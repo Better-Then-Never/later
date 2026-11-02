@@ -55,7 +55,7 @@ states for every list.
 P-01 counts wrap · P-02 section labels · P-03 superseded by Profile v4, no emoji · P-04 badges centred · P-05 one
 switch · P-06 names 16 / lines 14 · P-07 one list row · P-08 Add friends as a page · P-09 follower lists · P-10 Later
 card centred · S-01 the owner's share icon · C-01 chat header opens the profile · G-01 placeholders listed · G-02 PT
-Sans proposed and used for Russian · headers on the page colour · one sheet and card system · dark and five-language
+Sans proposed and used for Russian · the white header card on every page · one sheet and card system · dark and five-language
 care (RU, DE drawn).
 
 ## Not done
@@ -67,7 +67,15 @@ care (RU, DE drawn).
   in the ARBs; German and Russian are the long ones).
 - People invented for lists (requests, suggestions): Ida Novak, Jan Kowalski, Lena Hoff and others, design only.
 
-## Open questions for the owner
+## Owner decisions (2 Nov 2026)
 
-See page 17 and the list in the chat report: the Cyrillic font, pin limit 3 or 5, who may see follower lists, the
-header without its white card, Map data as a page, all toasts at the top, a name length limit.
+- Russian font: PT Sans for Cyrillic (G-02).
+- Pinned friends: up to 5 (the app allows 3 today).
+- Followers and following lists: visible to everyone who opens a profile.
+- The white header card (bg/surface, bottom corners 25, header shadow) stays on every page; added to all 136 page
+  headers in the design.
+- Map data and licenses: a page.
+- Names: at most 40 characters.
+
+Still open: should every toast (the short message after an action, e.g. "Link copied", "Friend request sent!") appear
+at the top of the screen?
