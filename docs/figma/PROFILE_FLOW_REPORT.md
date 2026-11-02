@@ -72,7 +72,7 @@ care (RU, DE drawn).
 - Russian font: PT Sans for Cyrillic (G-02).
 - Pinned friends: up to 5 (the app allows 3 today).
 - Followers and following lists: visible to everyone who opens a profile.
-- The white header card (bg/surface, bottom corners 25, header shadow) stays on every page; added to all 136 page
+- The white header card (bg/surface, bottom corners 25, no shadow) stays on every page; added to all 136 page
   headers in the design.
 - Tabs and filters (Received / Sent, Requests / Suggested, Followers / Following, All / Friends / Capsules / Places)
   sit inside the white header card, under the page title; the content starts 12 dp below the card. Moved in all 30
