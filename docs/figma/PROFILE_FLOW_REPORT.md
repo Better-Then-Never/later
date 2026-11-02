@@ -77,5 +77,6 @@ care (RU, DE drawn).
 - Map data and licenses: a page.
 - Names: at most 40 characters.
 
-Still open: should every toast (the short message after an action, e.g. "Link copied", "Friend request sent!") appear
-at the top of the screen?
+- Toasts (the short message after an action): always at the top, under the status bar; slide down 300 ms; stay 2 s
+  (3.5 s for errors); swipe up or tap to dismiss; a new one replaces the old. In the prototype: the "Link copied" and
+  "Profile picture updated" toasts can be swiped up or tapped away and leave by themselves after 2 s.
