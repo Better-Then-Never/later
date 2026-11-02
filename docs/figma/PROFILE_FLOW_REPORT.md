@@ -74,6 +74,9 @@ care (RU, DE drawn).
 - Followers and following lists: visible to everyone who opens a profile.
 - The white header card (bg/surface, bottom corners 25, header shadow) stays on every page; added to all 136 page
   headers in the design.
+- Tabs and filters (Received / Sent, Requests / Suggested, Followers / Following, All / Friends / Capsules / Places)
+  sit inside the white header card, under the page title; the content starts 12 dp below the card. Moved in all 30
+  frames that have them (light, dark, RU, DE).
 - Map data and licenses: a page.
 - Names: at most 40 characters.
 
