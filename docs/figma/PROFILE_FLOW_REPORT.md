@@ -12,18 +12,20 @@ the older pre-widget profile (owner's choice when asked).
 | 0 · Cover and Index | cover and the index of pages and docs |
 | 1 · Foundations | existing Color (Light / Dark), Primitives, Sizes; NEW Motion (durations, scale) and Typography (font sizes) variable collections; text and effect styles; G-02 Cyrillic font board |
 | 3 · Components | NEW section "Later v4 · components (code names)": 31 components with variants, properties and descriptions pointing at the code (SystemStatusBar, PageHeaderV2, SectionTitleV2, GroupLabelV2, AppSwitch, CountBadge, RowV2, SwitchRowV2, AppSegmentedTabs, NavbarWidget, PillV2, DefaultSearchBar, AchievementMark, Facepile, ProfileStamp, PostcardIconButton, StampSpeechBubble, UserListTile, EdgeSheetHeader, OptionsMenuItem, ConfirmDialog, PopupToast, SkeletonRow, EmptyState, MomentToast, ProfilePostcard, ProfilePhotoStrip, ProfileCapsulesCard, ProfileAddFriendsRow, ProfileFriendsCard, ProfilePlacesCard, AchievementsPanel) |
-| 15 · Profile and related | How to test, Navigation map, sections Own profile, Other user profile, Settings, Friends and requests, Followers and following, Gamification, Share, Notifications, Edit and customize, Dark theme (every screen), Languages (RU, DE) |
+| 15 · Profile and related | How to test, Navigation map, sections Own profile, Other user profile, Settings, Friends and requests, Followers and following, Gamification, Share, Notifications, Edit and customize, Dark theme (every screen), Languages (RU, DE, ES, PL) |
 | 16 · Motion spec | motion tokens table, 22 transition recipes, a playground of four looping flows |
 | 17 · Redlines and notes | per area, what changes against the app today; new strings; open questions |
 
-**Screens:** 73 light English frames (31 screens of the flow map plus their states, sheets, dialogs and the new
-pages), 73 dark copies (every one), 10 language copies (own profile, Settings home, Friend requests, Notification
-settings, Achievements; each in Russian with PT Sans and in German). 156 frames.
+**Screens:** 85 light English frames (31 screens of the flow map plus their states, sheets, dialogs and the new
+pages), 85 dark copies (every one), 20 language copies (own profile, Settings home, Friend requests, Notification
+settings, Achievements; each in Russian with PT Sans, German, Spanish and Polish). 190 frames.
 
 **New pages and states** (not in the app today): Followers / Following (P-09), Map data and licenses, the
 not-a-friend profile in the postcard style, the chat header entry (C-01, stub), Achievement sheet with real goals,
-Streak milestone moment, Passport visas / you and a friend / empty, Later card back, loading skeletons and empty
-states for every list.
+Streak milestone moment, Passport visas / visa sheet / your year / you and a friend / empty, Later card back,
+loading skeletons and empty states for every list, Notifications Capsules and Places filters, swipe a row to Read or
+Delete (with toasts), the Block confirm, the cover (background picture) options with their toast, Email and Password
+for a Google account.
 
 ## Prototype
 
@@ -62,9 +64,11 @@ care (RU, DE drawn).
 
 - Keyframe animations and MP4 previews (tool limit, BLOCKERS.md).
 - The phone pass for every state in light and dark (the phone is the owner's own); states come from the code.
-- Not drawn: the Visa sheet, Your year page, Notifications Capsules / Places filter states, swipe-to-read, the Block
-  confirm, the cover image options, Google variants of Email and Password, Spanish and Polish copies (the strings exist
-  in the ARBs; German and Russian are the long ones).
+- Drawn on 6 Nov (all of the earlier "not drawn" list, light and dark, wired): the Visa sheet, Your year page,
+  Notifications Capsules / Places filter states, swipe-to-read (Read / Delete with their toasts), the Block confirm,
+  the cover image options and toast, Google variants of Email and Password, Spanish and Polish copies of the five
+  language screens (strings from the ARBs; the few missing ones translated by hand, listed on the redlines page).
+- Only the Poland visa opens the visa sheet; the other visas are the same sheet with other towns.
 - People invented for lists (requests, suggestions): Ida Novak, Jan Kowalski, Lena Hoff and others, design only.
 
 ## Owner decisions (2 Nov 2026)
@@ -79,6 +83,8 @@ care (RU, DE drawn).
   frames that have them (light, dark, RU, DE).
 - Map data and licenses: a page.
 - Names: at most 40 characters.
+- Search fields (My friends, Add friends): inside the white header card too, under the title and the tabs (6 Nov);
+  moved in 20 frames.
 
 - Toasts (the short message after an action): always at the top, under the status bar; slide down 300 ms; stay 2 s
   (3.5 s for errors); swipe up or tap to dismiss; a new one replaces the old. In the prototype: the "Link copied" and
