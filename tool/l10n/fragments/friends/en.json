@@ -7,7 +7,7 @@
   "@friendsAcceptRequestLabel": {
     "description": "Accessibility label of the add icon on a suggestion when that user already sent a request."
   },
-  "friendsAdd": "Add",
+  "friendsAdd": "Add friend",
   "@friendsAdd": {
     "description": "Main button on the profile of someone who is not a friend yet: sends a friend request."
   },
@@ -16,7 +16,6 @@
   "@friendsBlock": {
     "description": "Menu item and confirm button that block a user."
   },
-  "friendsBlockConfirm": "Are you sure you want to block this user?",
   "friendsEmpty": "No friends added yet",
   "friendsErrorAcceptRequest": "Failed to accept request",
   "friendsErrorBlock": "Failed to block user",
@@ -46,10 +45,6 @@
   "friendsNoMatches": "No friends match your search",
   "friendsNoSuggestions": "No more suggested friends",
   "friendsOpenChat": "Open chat",
-  "friendsPending": "Pending",
-  "@friendsPending": {
-    "description": "Main button on a profile the user already sent a friend request to."
-  },
   "friendsQrHint": "Point your camera at the QR code to add a friend",
   "friendsQrInvalid": "Invalid QR code. Please scan a Later profile QR code.",
   "friendsQrTitle": "Scan QR Code",
@@ -61,8 +56,6 @@
   "@friendsRemoveAction": {
     "description": "Confirm button of the remove-friend dialog."
   },
-  "friendsRemoveConfirm": "Are you sure you want to remove user from friends?",
-  "friendsRemoving": "Removing...",
   "friendsReport": "Report",
   "@friendsReport": {
     "description": "Menu item that reports a user."
@@ -73,8 +66,6 @@
     "description": "Toast when the user taps add on someone they already sent a request to."
   },
   "friendsRequestCancelled": "Friend request cancelled",
-  "friendsRequestPendingInfo": "Friend request is pending",
-  "friendsRequestReceivedInfo": "This user sent you a friend request",
   "friendsRequestRejected": "Friend request rejected",
   "friendsRequestSent": "Friend request sent!",
   "friendsRequestsEmptySubtitle": "When someone sends you a friend request,\nit will appear here",
@@ -285,5 +276,45 @@
   "friendsFollowing": "Following",
   "@friendsFollowing": {
     "description": "State of the follow button when the user already follows this friend."
+  },
+  "friendsFollow": "Follow",
+  "@friendsFollow": {
+    "description": "Button on someone's profile that follows them (notifications about their capsules); friendsFollowing once they are followed."
+  },
+  "friendsBlockConfirmTitle": "Block {name}?",
+  "@friendsBlockConfirmTitle": {
+    "description": "Title of the card that asks before blocking someone; {name} is their full name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsBlockConfirmBody": "{name} will not see your profile or capsules and cannot message you. Unblock in Settings, Blocked users.",
+  "@friendsBlockConfirmBody": {
+    "description": "Under the title of the Block card: what blocking does and where to undo it; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsRemoveConfirmTitle": "Remove {name} from friends?",
+  "@friendsRemoveConfirmTitle": {
+    "description": "Title of the card that asks before removing a friend; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsRemoveConfirmBody": "You can add {name} again later.",
+  "@friendsRemoveConfirmBody": {
+    "description": "Under the title of the Remove friend card; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

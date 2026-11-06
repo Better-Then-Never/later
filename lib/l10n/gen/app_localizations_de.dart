@@ -1179,7 +1179,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsAcceptRequestLabel => 'Freundschaftsanfrage annehmen';
 
   @override
-  String get friendsAdd => 'Hinzufügen';
+  String get friendsAdd => 'Freund hinzufügen';
 
   @override
   String get friendsAddPlus => '+ Hinzufügen';
@@ -1194,8 +1194,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsBlock => 'Blockieren';
 
   @override
-  String get friendsBlockConfirm =>
-      'Möchtest du diese Person wirklich blockieren?';
+  String friendsBlockConfirmBody(String name) {
+    return '$name sieht dein Profil und deine Kapseln nicht mehr und kann dir nicht schreiben. Entblocken kannst du in den Einstellungen unter Blockierte Nutzer.';
+  }
+
+  @override
+  String friendsBlockConfirmTitle(String name) {
+    return '$name blockieren?';
+  }
 
   @override
   String friendsCount(int count) {
@@ -1255,6 +1261,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Suche nach @Nutzername oder scanne den QR-Code eines Freundes. Hier erscheinen Leute, die deine Freunde kennen.';
+
+  @override
+  String get friendsFollow => 'Folgen';
 
   @override
   String friendsFollowRow(String name) {
@@ -1342,9 +1351,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsOpenChat => 'Chat öffnen';
 
   @override
-  String get friendsPending => 'Ausstehend';
-
-  @override
   String get friendsPeopleYouMayKnow => 'Leute, die du kennen könntest';
 
   @override
@@ -1382,14 +1388,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsRemoveAction => 'Entfernen';
 
   @override
-  String get friendsRemoveConfirm =>
-      'Möchtest du diese Person wirklich aus deinen Freunden entfernen?';
+  String friendsRemoveConfirmBody(String name) {
+    return 'Du kannst $name später wieder hinzufügen.';
+  }
+
+  @override
+  String friendsRemoveConfirmTitle(String name) {
+    return '$name aus deinen Freunden entfernen?';
+  }
 
   @override
   String get friendsRemoveFriend => 'Freund entfernen';
-
-  @override
-  String get friendsRemoving => 'Wird entfernt...';
 
   @override
   String get friendsReport => 'Melden';
@@ -1403,14 +1412,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get friendsRequestCancelled => 'Freundschaftsanfrage zurückgezogen';
-
-  @override
-  String get friendsRequestPendingInfo =>
-      'Deine Freundschaftsanfrage ist noch offen';
-
-  @override
-  String get friendsRequestReceivedInfo =>
-      'Diese Person hat dir eine Freundschaftsanfrage geschickt';
 
   @override
   String get friendsRequestRejected => 'Freundschaftsanfrage abgelehnt';
@@ -2336,6 +2337,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get messagesUnreadDivider => 'Ungelesene Nachrichten';
 
   @override
+  String get messagesViewProfile => 'Profil ansehen';
+
+  @override
   String get messagesVoice => 'Sprachnachricht';
 
   @override
@@ -3031,6 +3035,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileLinkCopied => 'Link kopiert!';
+
+  @override
+  String profileMutualFriendsNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gemeinsame Freunde: $names',
+      one: '1 gemeinsamer Freund: $names',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get profileMyCapsules => 'Meine Kapseln';

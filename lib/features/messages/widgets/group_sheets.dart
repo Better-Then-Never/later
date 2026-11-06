@@ -14,7 +14,6 @@ import '../../../shared/styles/box_decorations.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/buttons/default_icon_button.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
-import '../../friends/friends_store.dart';
 import '../../users/user_directory.dart';
 
 /// Who is in a group; tapping someone opens their profile.
@@ -37,7 +36,6 @@ class GroupMembersSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
     final directory = context.watch<UserDirectory>();
-    final friends = context.watch<FriendsStore>();
     final palette = context.palette;
     final l10n = context.l10n;
     // The user first, then by name.
@@ -124,9 +122,7 @@ class GroupMembersSheet extends StatelessWidget {
                           ? null
                           : () {
                               Navigator.of(context).pop();
-                              friends.friendIds.contains(uid)
-                                  ? AppRoutes.toFriendProfile(root, uid)
-                                  : AppRoutes.toAddFriendProfile(root, uid);
+                              AppRoutes.toProfile(root, uid);
                             },
                     ),
                   ),

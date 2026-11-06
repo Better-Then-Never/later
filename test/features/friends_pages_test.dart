@@ -456,10 +456,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Remove friend'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('Are you sure you want to remove user from friends?'),
-        findsOneWidget,
-      );
+      expect(find.text('Remove Bob from friends?'), findsOneWidget);
+      expect(find.text('You can add Bob again later.'), findsOneWidget);
       await tester.tap(find.text('Remove'));
       await tester.pumpAndSettle();
       expect(friendsRepo.calls, ['remove:me-bob']);

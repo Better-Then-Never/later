@@ -21,7 +21,9 @@ import '../../features/capsules/social/capsule_detail_dialog.dart';
 import '../../features/map/map_focus.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/logging/app_logger.dart';
+import '../../data/models/friend_request.dart';
 import '../../data/repositories/repositories.dart';
+import '../../features/friends/friends_store.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
 import '../shell/selected_page.dart';
 import 'package:provider/provider.dart';
@@ -126,6 +128,13 @@ abstract final class AppRoutes {
       Navigator.of(
         context,
       ).push(appRoute(YourFriendProfilePage(friendUid: friendUid)));
+
+  /// Someone's profile: the friend's page when they are a friend, the
+  /// add-friend page otherwise (a chat's header, a group's members).
+  static Future<void> toProfile(BuildContext context, String uid) =>
+      context.read<FriendsStore>().relationTo(uid) == FriendRelation.friends
+      ? toFriendProfile(context, uid)
+      : toAddFriendProfile(context, uid);
 
   // Messages
   static Future<void> toChat(BuildContext context, String friendUid) =>

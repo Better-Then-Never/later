@@ -1943,7 +1943,7 @@ abstract class AppLocalizations {
   /// Main button on the profile of someone who is not a friend yet: sends a friend request.
   ///
   /// In en, this message translates to:
-  /// **'Add'**
+  /// **'Add friend'**
   String get friendsAdd;
 
   /// Small button on a suggested person: sends them a friend request.
@@ -1970,11 +1970,17 @@ abstract class AppLocalizations {
   /// **'Block'**
   String get friendsBlock;
 
-  /// No description provided for @friendsBlockConfirm.
+  /// Under the title of the Block card: what blocking does and where to undo it; {name} is their first name.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to block this user?'**
-  String get friendsBlockConfirm;
+  /// **'{name} will not see your profile or capsules and cannot message you. Unblock in Settings, Blocked users.'**
+  String friendsBlockConfirmBody(String name);
+
+  /// Title of the card that asks before blocking someone; {name} is their full name.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String friendsBlockConfirmTitle(String name);
 
   /// How many friends the user has, at the end of My friends.
   ///
@@ -2065,6 +2071,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by @username or scan a friend\'s QR code. People your friends know show up here.'**
   String get friendsFindByUsernameHint;
+
+  /// Button on someone's profile that follows them (notifications about their capsules); friendsFollowing once they are followed.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get friendsFollow;
 
   /// Row with a switch in a friend's menu: following the friend (notifications about their capsules). The name is the friend's first name.
   ///
@@ -2198,12 +2210,6 @@ abstract class AppLocalizations {
   /// **'Open chat'**
   String get friendsOpenChat;
 
-  /// Main button on a profile the user already sent a friend request to.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get friendsPending;
-
   /// Small label above the suggested people (shown in capitals).
   ///
   /// In en, this message translates to:
@@ -2270,23 +2276,23 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get friendsRemoveAction;
 
-  /// No description provided for @friendsRemoveConfirm.
+  /// Under the title of the Remove friend card; {name} is their first name.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to remove user from friends?'**
-  String get friendsRemoveConfirm;
+  /// **'You can add {name} again later.'**
+  String friendsRemoveConfirmBody(String name);
+
+  /// Title of the card that asks before removing a friend; {name} is their first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from friends?'**
+  String friendsRemoveConfirmTitle(String name);
 
   /// Row in a friend's menu: asks to confirm, then removes the friend.
   ///
   /// In en, this message translates to:
   /// **'Remove friend'**
   String get friendsRemoveFriend;
-
-  /// No description provided for @friendsRemoving.
-  ///
-  /// In en, this message translates to:
-  /// **'Removing...'**
-  String get friendsRemoving;
 
   /// Menu item that reports a user.
   ///
@@ -2311,18 +2317,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Friend request cancelled'**
   String get friendsRequestCancelled;
-
-  /// No description provided for @friendsRequestPendingInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Friend request is pending'**
-  String get friendsRequestPendingInfo;
-
-  /// No description provided for @friendsRequestReceivedInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'This user sent you a friend request'**
-  String get friendsRequestReceivedInfo;
 
   /// No description provided for @friendsRequestRejected.
   ///
@@ -3854,6 +3848,12 @@ abstract class AppLocalizations {
   /// **'Unread messages'**
   String get messagesUnreadDivider;
 
+  /// Menu item of a chat with one person: opens their profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get messagesViewProfile;
+
   /// A voice message: chat list preview and quotes (after a microphone sign).
   ///
   /// In en, this message translates to:
@@ -4837,6 +4837,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied to clipboard!'**
   String get profileLinkCopied;
+
+  /// Under the buttons on the profile of someone who is not a friend: how many friends the two have in common and their first names, comma-separated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend in common: {names}} other{{count} friends in common: {names}}}'**
+  String profileMutualFriendsNames(int count, String names);
 
   /// Section title on the own profile page.
   ///
