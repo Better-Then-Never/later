@@ -3209,6 +3209,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAboutHint => 'Собираю закаты с 2019 года';
 
   @override
+  String get settingsAboutLater => 'О Later';
+
+  @override
   String get settingsAboutLicenses => 'Лицензии открытого ПО';
 
   @override

@@ -37,7 +37,6 @@ class PrivacySettingsPage extends StatelessWidget {
     PopupNotificationService.showError(
       context: context,
       message: failure.message,
-      position: NotificationPosition.bottom,
     );
   }
 

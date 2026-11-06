@@ -3217,6 +3217,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsAboutHint => 'Zbieram zachody słońca od 2019';
 
   @override
+  String get settingsAboutLater => 'O Later';
+
+  @override
   String get settingsAboutLicenses => 'Licencje open source';
 
   @override

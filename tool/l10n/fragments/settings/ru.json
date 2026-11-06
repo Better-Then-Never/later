@@ -248,5 +248,6 @@
   "settingsSectionStreak": "СЕРИЯ",
   "settingsStreakReminderHint": "Каждый день в {time}, если сегодня ещё нет капсулы",
   "settingsStreakReminderTime": "Время",
-  "settingsStreakFooter": "Только этот телефон: напоминание приходит с этого телефона, даже без интернета, а не с других устройств."
+  "settingsStreakFooter": "Только этот телефон: напоминание приходит с этого телефона, даже без интернета, а не с других устройств.",
+  "settingsAboutLater": "О Later"
 }

@@ -56,7 +56,6 @@ class _StorageSettingsPageState extends State<StorageSettingsPage> {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.settingsStorageCleared,
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -72,7 +71,6 @@ class _StorageSettingsPageState extends State<StorageSettingsPage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     }
   }

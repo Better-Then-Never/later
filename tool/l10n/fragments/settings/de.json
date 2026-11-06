@@ -248,5 +248,6 @@
   "settingsSectionStreak": "SERIE",
   "settingsStreakReminderHint": "Jeden Tag um {time}, außer heute zählt schon eine Kapsel",
   "settingsStreakReminderTime": "Uhrzeit",
-  "settingsStreakFooter": "Nur dieses Telefon: Die Erinnerung kommt von diesem Telefon, auch offline, nicht von deinen anderen Geräten."
+  "settingsStreakFooter": "Nur dieses Telefon: Die Erinnerung kommt von diesem Telefon, auch offline, nicht von deinen anderen Geräten.",
+  "settingsAboutLater": "Über Later"
 }

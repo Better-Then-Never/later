@@ -64,15 +64,10 @@ class PinFriendsSheet extends StatefulWidget {
 /// The success or error toast after pins changed.
 void reportPinResult(BuildContext context, AppFailure? failure, String done) {
   failure == null
-      ? PopupNotificationService.showSuccess(
-          context: context,
-          message: done,
-          position: NotificationPosition.top,
-        )
+      ? PopupNotificationService.showSuccess(context: context, message: done)
       : PopupNotificationService.showError(
           context: context,
           message: failure.message,
-          position: NotificationPosition.top,
         );
 }
 
@@ -133,7 +128,6 @@ class _PinFriendsSheetState extends State<PinFriendsSheet> {
       PopupNotificationService.showError(
         context: context,
         message: context.l10n.profilePinLimit(widget.limit),
-        position: NotificationPosition.top,
       );
       return;
     }

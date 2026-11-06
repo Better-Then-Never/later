@@ -11,10 +11,9 @@ import 'friends_store.dart';
 /// disappears when the action succeeds, which used to swallow the success
 /// message (BUG-084).
 class FriendActions {
-  const FriendActions(this.context, {required this.position});
+  const FriendActions(this.context);
 
   final BuildContext context;
-  final NotificationPosition position;
 
   FriendsStore get _store => context.read<FriendsStore>();
 
@@ -32,20 +31,11 @@ class FriendActions {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: position,
       );
     } else if (success) {
-      PopupNotificationService.showSuccess(
-        context: context,
-        message: message,
-        position: position,
-      );
+      PopupNotificationService.showSuccess(context: context, message: message);
     } else {
-      PopupNotificationService.showInfo(
-        context: context,
-        message: message,
-        position: position,
-      );
+      PopupNotificationService.showInfo(context: context, message: message);
     }
   }
 
@@ -54,7 +44,6 @@ class FriendActions {
       PopupNotificationService.showInfo(
         context: context,
         message: context.l10n.friendsRequestAlreadyExists,
-        position: position,
       );
       return Future.value();
     }
@@ -90,7 +79,6 @@ class FriendActions {
     PopupNotificationService.showInfo(
       context: context,
       message: context.l10n.friendsSuggestionRemoved,
-      position: position,
     );
   }
 }

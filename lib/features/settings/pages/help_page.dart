@@ -39,7 +39,6 @@ class HelpPage extends StatelessWidget {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.settingsHelpCopied,
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -55,7 +54,6 @@ class HelpPage extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: context.l10n.settingsHelpNoEmailApp(AppLinks.supportEmail),
-        position: NotificationPosition.bottom,
       );
     }
   }

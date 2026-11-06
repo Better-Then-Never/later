@@ -47,13 +47,11 @@ class _AboutSettingsPageState extends State<AboutSettingsPage> {
       PopupNotificationService.showSuccess(
         context: context,
         message: context.l10n.settingsAboutUpdated,
-        position: NotificationPosition.center,
       );
     } else {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
     }
   }

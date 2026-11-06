@@ -248,5 +248,6 @@
   "settingsSectionStreak": "SERIA",
   "settingsStreakReminderHint": "Codziennie o {time}, chyba że dziś kapsuła już się liczy",
   "settingsStreakReminderTime": "Godzina",
-  "settingsStreakFooter": "Tylko ten telefon: przypomnienie przychodzi z tego telefonu, także offline, a nie z innych urządzeń."
+  "settingsStreakFooter": "Tylko ten telefon: przypomnienie przychodzi z tego telefonu, także offline, a nie z innych urządzeń.",
+  "settingsAboutLater": "O Later"
 }

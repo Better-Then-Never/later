@@ -47,7 +47,6 @@ class _PasswordSettingsPageState extends State<PasswordSettingsPage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
       return;
     }
@@ -57,7 +56,6 @@ class _PasswordSettingsPageState extends State<PasswordSettingsPage> {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.settingsPasswordChanged,
-      position: NotificationPosition.center,
     );
   }
 
@@ -71,14 +69,12 @@ class _PasswordSettingsPageState extends State<PasswordSettingsPage> {
       PopupNotificationService.showSuccess(
         context: context,
         message: context.l10n.settingsPasswordResetSent(email),
-        position: NotificationPosition.center,
       );
     } catch (e) {
       if (!mounted) return;
       PopupNotificationService.showError(
         context: context,
         message: context.l10n.settingsPasswordResetFailed,
-        position: NotificationPosition.center,
       );
     }
   }

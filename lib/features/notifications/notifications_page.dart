@@ -117,7 +117,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     PopupNotificationService.showInfo(
       context: context,
       message: context.l10n.notificationsMarkedRead(count),
-      position: NotificationPosition.bottom,
     );
     _controller.clearSelection();
   }
@@ -150,7 +149,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     PopupNotificationService.showInfo(
       context: context,
       message: context.l10n.notificationsDeleted(ids.length),
-      position: NotificationPosition.bottom,
     );
     _controller.clearSelection();
   }

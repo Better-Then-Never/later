@@ -47,7 +47,6 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
       return;
     }

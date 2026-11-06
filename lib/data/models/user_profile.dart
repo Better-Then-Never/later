@@ -127,6 +127,9 @@ class UserProfile {
     this.homeTown = '',
   });
 
+  /// Longest name (firestore.rules; owner, 2 Nov).
+  static const maxName = 40;
+
   /// Longest home town (firestore.rules).
   static const maxHomeTown = 40;
 

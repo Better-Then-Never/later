@@ -42,10 +42,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
     final store = context.watch<FriendsStore>();
     final directory = context.watch<UserDirectory>();
     // Actions use the page context: rows disappear on success (BUG-084).
-    final actions = FriendActions(
-      context,
-      position: NotificationPosition.bottom,
-    );
+    final actions = FriendActions(context);
 
     final uids = (_showReceived ? store.receivedFrom : store.sentTo).toList()
       ..sort();

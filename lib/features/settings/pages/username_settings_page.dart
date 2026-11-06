@@ -47,13 +47,11 @@ class _UsernameSettingsPageState extends State<UsernameSettingsPage> {
       PopupNotificationService.showSuccess(
         context: context,
         message: context.l10n.settingsUsernameUpdated,
-        position: NotificationPosition.center,
       );
     } else {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
     }
   }

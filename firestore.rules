@@ -33,7 +33,7 @@ service cloud.firestore {
     }
 
     function validName(n) {
-      return n is string && n.size() > 0 && n.size() <= 100;
+      return n is string && n.size() > 0 && n.size() <= 40;
     }
 
     function isServerTime(t) {

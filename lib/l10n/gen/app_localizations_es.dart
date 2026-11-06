@@ -3126,6 +3126,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsAboutHint => 'Coleccionando atardeceres desde 2019';
 
   @override
+  String get settingsAboutLater => 'Acerca de Later';
+
+  @override
   String get settingsAboutLicenses => 'Licencias de código abierto';
 
   @override

@@ -42,7 +42,6 @@ class ChatOptionsSheet extends StatelessWidget {
         PopupNotificationService.showError(
           context: context,
           message: failure.message,
-          position: NotificationPosition.bottom,
         );
       }
     },
@@ -89,7 +88,6 @@ class ChatOptionsSheet extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     } else {
       PopupNotificationService.showSuccess(
@@ -97,7 +95,6 @@ class ChatOptionsSheet extends StatelessWidget {
         message: muted
             ? context.l10n.messagesMutedToast
             : context.l10n.messagesUnmutedToast,
-        position: NotificationPosition.bottom,
       );
     }
   }
@@ -108,14 +105,9 @@ class ChatOptionsSheet extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     } else if (done != null) {
-      PopupNotificationService.showSuccess(
-        context: context,
-        message: done,
-        position: NotificationPosition.bottom,
-      );
+      PopupNotificationService.showSuccess(context: context, message: done);
     }
   }
 

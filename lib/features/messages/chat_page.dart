@@ -247,7 +247,6 @@ class _ChatViewState extends State<_ChatView> {
       PopupNotificationService.showError(
         context: context,
         message: l10n.messagesMicPermission,
-        position: NotificationPosition.top,
       );
       return;
     }
@@ -364,7 +363,6 @@ class _ChatViewState extends State<_ChatView> {
         PopupNotificationService.showSuccess(
           context: context,
           message: l10n.messagesCopied,
-          position: NotificationPosition.bottom,
         );
       case _MessageAction.forward:
         await _forward(message);
@@ -408,7 +406,6 @@ class _ChatViewState extends State<_ChatView> {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.messagesForwardedTo(target.name),
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -434,7 +431,6 @@ class _ChatViewState extends State<_ChatView> {
         PopupNotificationService.showError(
           context: context,
           message: l10n.messagesQuoteGone,
-          position: NotificationPosition.top,
         );
         return;
       }
@@ -478,7 +474,6 @@ class _ChatViewState extends State<_ChatView> {
     PopupNotificationService.showError(
       context: context,
       message: failure.toString(),
-      position: NotificationPosition.top,
     );
   }
 
@@ -494,7 +489,6 @@ class _ChatViewState extends State<_ChatView> {
       PopupNotificationService.showError(
         context: context,
         message: context.l10n.messagesCapsuleUnavailable,
-        position: NotificationPosition.top,
       );
       return;
     }

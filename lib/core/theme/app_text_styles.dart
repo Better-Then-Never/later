@@ -6,12 +6,21 @@ import 'app_palette.dart';
 /// The app's single font family (Inria Sans files registered as "Irina").
 const String kAppFontFamily = 'Irina';
 
+/// What a glyph Inria Sans lacks falls back to: PT Sans for Cyrillic (G-02,
+/// owner 2 Nov). The theme carries it to every Text; styles built outside a
+/// DefaultTextStyle (painters) pass it themselves.
+const List<String> kAppFontFallback = ['PTSans'];
+
 /// Named text styles from the design (DESIGN_SPEC.md §3). Screen-relative
 /// sizes are part of the look and are exposed as functions of the context
 /// (screen size and theme colours).
 abstract final class AppTextStyles {
   /// Body text; the colour comes from the caller (context.palette).
-  static const body = TextStyle(fontFamily: kAppFontFamily, fontSize: 14);
+  static const body = TextStyle(
+    fontFamily: kAppFontFamily,
+    fontFamilyFallback: kAppFontFallback,
+    fontSize: 14,
+  );
 
   static const authHeading = TextStyle(
     fontFamily: kAppFontFamily,

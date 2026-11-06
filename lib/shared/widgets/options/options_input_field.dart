@@ -10,6 +10,9 @@ class OptionsInputField extends StatelessWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
 
+  /// Most characters the field takes (the rules' limit); none when null.
+  final int? maxLength;
+
   const OptionsInputField({
     super.key,
     required this.controller,
@@ -19,6 +22,7 @@ class OptionsInputField extends StatelessWidget {
     this.autofillHints,
     this.textInputAction,
     this.onSubmitted,
+    this.maxLength,
   });
 
   @override
@@ -52,8 +56,11 @@ class OptionsInputField extends StatelessWidget {
         autofillHints: autofillHints,
         textInputAction: textInputAction,
         onSubmitted: onSubmitted,
+        maxLength: maxLength,
         decoration: InputDecoration(
           hintText: hintText,
+          // The limit stops the typing; no "12/40" under the field.
+          counterText: '',
           contentPadding: EdgeInsets.symmetric(
             horizontal: screenWidth * 0.04,
             vertical: screenHeight * 0.001,

@@ -55,7 +55,6 @@ class _CompleteProfilePageState extends State<CompleteProfilePage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
     }
   }

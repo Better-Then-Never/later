@@ -165,7 +165,6 @@ abstract final class AppRoutes {
       PopupNotificationService.showError(
         context: root,
         message: l10n.capsulesLinkNotShared,
-        position: NotificationPosition.top,
       );
       return;
     }

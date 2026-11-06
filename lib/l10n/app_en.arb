@@ -3482,6 +3482,10 @@
   "@settingsAboutHint": {
     "description": "Example text in the empty \"about me\" field."
   },
+  "settingsAboutLater": "About Later",
+  "@settingsAboutLater": {
+    "description": "Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses."
+  },
   "settingsAboutLicenses": "Open-source licenses",
   "settingsAboutMapData": "Map data and licenses",
   "@settingsAboutMapData": {

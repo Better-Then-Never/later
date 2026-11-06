@@ -118,7 +118,6 @@ class _GroupFriendsPickerState extends State<GroupFriendsPicker> {
       PopupNotificationService.showError(
         context: context,
         message: widget.tooManyText ?? l10n.messagesGroupTooMany,
-        position: NotificationPosition.top,
       );
       return;
     }
@@ -137,11 +136,7 @@ class _GroupFriendsPickerState extends State<GroupFriendsPicker> {
         ? l10n.messagesGroupNeedsPeople
         : null;
     if (problem != null) {
-      PopupNotificationService.showError(
-        context: context,
-        message: problem,
-        position: NotificationPosition.top,
-      );
+      PopupNotificationService.showError(context: context, message: problem);
       return;
     }
     Navigator.of(

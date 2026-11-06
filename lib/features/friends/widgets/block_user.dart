@@ -32,9 +32,5 @@ Future<void> unblockUser(BuildContext context, String uid) async {
 void _report(String? error) {
   final context = AppRoutes.navigatorKey.currentContext;
   if (error == null || context == null) return;
-  PopupNotificationService.showError(
-    context: context,
-    message: error,
-    position: NotificationPosition.bottom,
-  );
+  PopupNotificationService.showError(context: context, message: error);
 }

@@ -566,5 +566,9 @@
   "settingsStreakFooter": "This phone only: the reminder comes from this phone, even offline, and not from your other devices.",
   "@settingsStreakFooter": {
     "description": "Under the Streak section of notification settings."
+  },
+  "settingsAboutLater": "About Later",
+  "@settingsAboutLater": {
+    "description": "Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses."
   }
 }

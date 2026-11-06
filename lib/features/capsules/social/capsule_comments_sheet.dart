@@ -62,11 +62,8 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
     super.dispose();
   }
 
-  void _showError(String message) => PopupNotificationService.showError(
-    context: context,
-    message: message,
-    position: NotificationPosition.top,
-  );
+  void _showError(String message) =>
+      PopupNotificationService.showError(context: context, message: message);
 
   Future<void> _send() async {
     if (_sending || _text.text.trim().isEmpty) return;
@@ -131,7 +128,6 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
           PopupNotificationService.showSuccess(
             context: context,
             message: l10n.capsulesCopied,
-            position: NotificationPosition.top,
           );
         }
       case 'delete':

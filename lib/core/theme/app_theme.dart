@@ -15,6 +15,7 @@ abstract final class AppTheme {
       brightness: Brightness.light,
     ),
     fontFamily: kAppFontFamily,
+    fontFamilyFallback: kAppFontFallback,
     // No Android ink splash or press highlight anywhere: it spilled over the
     // rounded cards (rows, switches, menus).
     splashFactory: NoSplash.splashFactory,
@@ -32,6 +33,7 @@ abstract final class AppTheme {
         brightness: Brightness.dark,
       ).copyWith(surface: palette.surface, onSurface: palette.textPrimary),
       fontFamily: kAppFontFamily,
+      fontFamilyFallback: kAppFontFallback,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       scaffoldBackgroundColor: palette.background,

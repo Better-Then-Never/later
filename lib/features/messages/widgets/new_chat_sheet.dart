@@ -48,7 +48,6 @@ Future<void> startGroup(BuildContext root) async {
     PopupNotificationService.showError(
       context: root,
       message: failure?.message ?? l10n.messagesGroupFailed,
-      position: NotificationPosition.top,
     );
     return;
   }

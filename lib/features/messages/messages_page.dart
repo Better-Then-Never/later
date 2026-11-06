@@ -296,7 +296,6 @@ class _SwipeActions extends StatelessWidget {
           PopupNotificationService.showError(
             context: context,
             message: failure.message,
-            position: NotificationPosition.top,
           );
         }
         return false;

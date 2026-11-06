@@ -60,7 +60,6 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
     PopupNotificationService.showError(
       context: context,
       message: failure.message,
-      position: NotificationPosition.center,
     );
   }
 

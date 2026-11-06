@@ -16,6 +16,7 @@ class AuthTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.autofillHints,
+    this.maxLength,
   });
 
   final String hint;
@@ -24,6 +25,9 @@ class AuthTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
+
+  /// Most characters the field takes (the rules' limit); none when null.
+  final int? maxLength;
 
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -43,9 +47,11 @@ class _AuthTextFieldState extends State<AuthTextField> {
         keyboardType: widget.keyboardType,
         textInputAction: widget.textInputAction,
         autofillHints: widget.autofillHints,
+        maxLength: widget.maxLength,
         style: const TextStyle(fontSize: 20.0),
         decoration: InputDecoration(
           hintText: widget.hint,
+          counterText: '',
           suffixIcon: widget.obscure
               ? IconButton(
                   tooltip: _hidden

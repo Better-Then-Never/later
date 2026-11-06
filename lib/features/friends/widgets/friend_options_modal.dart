@@ -115,7 +115,6 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.top,
       );
     } else {
       PopupNotificationService.showSuccess(
@@ -123,7 +122,6 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
         message: wasFollowing
             ? context.l10n.friendsUnfollowed
             : context.l10n.friendsFollowed,
-        position: NotificationPosition.top,
       );
     }
   }
@@ -371,7 +369,6 @@ class _RemoveFriendConfirmModalState extends State<RemoveFriendConfirmModal> {
     PopupNotificationService.showError(
       context: context,
       message: failure.message,
-      position: NotificationPosition.bottom,
     );
   }
 

@@ -42,7 +42,6 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
         PopupNotificationService.showInfo(
           context: context,
           message: context.l10n.friendsThisIsYou,
-          position: NotificationPosition.center,
         );
       case FriendRelation.friends:
         AppRoutes.toFriendProfile(context, widget.userId);
@@ -50,13 +49,11 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
         PopupNotificationService.showInfo(
           context: context,
           message: context.l10n.friendsRequestPendingInfo,
-          position: NotificationPosition.center,
         );
       case FriendRelation.requestReceived:
         PopupNotificationService.showInfo(
           context: context,
           message: context.l10n.friendsRequestReceivedInfo,
-          position: NotificationPosition.center,
         );
       case FriendRelation.none:
         actions.sendRequest(widget.userId);
@@ -103,10 +100,7 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
       (s) => s.relationTo(userId),
     );
     final busy = context.select<FriendsStore, bool>((s) => s.isBusy(userId));
-    final actions = FriendActions(
-      context,
-      position: NotificationPosition.center,
-    );
+    final actions = FriendActions(context);
 
     return Scaffold(
       backgroundColor: context.palette.background,

@@ -147,20 +147,31 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// The page header of the v2 design (Figma "Header / Title row v2"): the
-/// surface with rounded bottom corners, a 26 dp title in the middle and a
-/// 34 dp back arrow on the left.
+/// The page header of the v2 design (Figma "PageHeaderV2"): the white card
+/// with rounded bottom corners and no shadow (owner, 2 Nov) from the top of
+/// the screen to 10 dp under the title row, a 26 dp title in the middle and
+/// a 34 dp back arrow on the left. [trailing] sits on the right of the title
+/// row (an icon or a [PageHeaderTextButton], 44 dp tall). [bottom] goes
+/// inside the card under the title (tabs, filters or a search field, owner
+/// 6 Nov); the card then ends 12 dp under it.
 class PageHeaderV2 extends StatelessWidget {
   const PageHeaderV2({
     super.key,
     required this.title,
     required this.onBack,
     required this.backLabel,
+    this.trailing,
+    this.bottom,
   });
 
   final String title;
   final VoidCallback onBack;
   final String backLabel;
+  final Widget? trailing;
+  final Widget? bottom;
+
+  /// The title row: a tap target for the buttons on either side.
+  static const rowHeight = 44.0;
 
   @override
   Widget build(BuildContext context) {
@@ -169,56 +180,149 @@ class PageHeaderV2 extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.only(
         top: MediaQuery.viewPaddingOf(context).top + 6,
-        bottom: 10,
+        bottom: bottom == null ? 10 : 12,
       ),
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(25)),
       ),
-      child: SizedBox(
-        height: 44,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 60),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontFamily: kAppFontFamily,
-                    fontSize: 26,
-                    height: 1.1,
-                    fontWeight: FontWeight.bold,
-                    color: palette.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              left: 11,
-              top: 0,
-              bottom: 0,
-              child: Semantics(
-                button: true,
-                label: backLabel,
-                child: InkResponse(
-                  onTap: onBack,
-                  radius: 24,
-                  child: SizedBox(
-                    width: 44,
-                    child: Center(
-                      child: Image.asset(AppIcons.goBack, width: 34),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: rowHeight,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 60),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: kAppFontFamily,
+                        fontSize: 26,
+                        height: 1.1,
+                        fontWeight: FontWeight.bold,
+                        color: palette.textPrimary,
+                      ),
                     ),
                   ),
                 ),
-              ),
+                Positioned(
+                  left: 11,
+                  top: 0,
+                  bottom: 0,
+                  child: Semantics(
+                    button: true,
+                    label: backLabel,
+                    child: InkResponse(
+                      onTap: onBack,
+                      radius: 24,
+                      child: SizedBox(
+                        width: rowHeight,
+                        child: Center(
+                          child: Image.asset(AppIcons.goBack, width: 34),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                if (trailing != null)
+                  Positioned(
+                    right: 11,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(child: trailing),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+          if (bottom != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              child: bottom,
+            ),
+        ],
       ),
     );
   }
+}
+
+/// A 44 dp icon on the right of a [PageHeaderV2] (share, QR).
+class PageHeaderIconButton extends StatelessWidget {
+  const PageHeaderIconButton({
+    super.key,
+    required this.assetPath,
+    required this.label,
+    required this.onTap,
+    this.size = 26,
+  });
+
+  final String assetPath;
+  final String label;
+  final VoidCallback onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 24,
+      child: SizedBox(
+        width: PageHeaderV2.rowHeight,
+        height: PageHeaderV2.rowHeight,
+        child: Center(child: Image.asset(assetPath, width: size)),
+      ),
+    ),
+  );
+}
+
+/// A word on the right of a [PageHeaderV2] ("Save", "Edit"): green, bold,
+/// the whole 44 dp row tall; grey while [enabled] is false.
+class PageHeaderTextButton extends StatelessWidget {
+  const PageHeaderTextButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.enabled = true,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: enabled,
+    child: InkResponse(
+      onTap: enabled ? onTap : null,
+      radius: 28,
+      child: SizedBox(
+        height: PageHeaderV2.rowHeight,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              label,
+              maxLines: 1,
+              style: AppTextStyles.body.copyWith(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: enabled
+                    ? context.palette.accentText
+                    : context.palette.textSecondary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

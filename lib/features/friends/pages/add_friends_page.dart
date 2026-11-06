@@ -78,10 +78,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
     final l10n = context.l10n;
     final store = context.watch<FriendsStore>();
     // Actions use the page context: rows disappear on success (BUG-084).
-    final actions = FriendActions(
-      context,
-      position: NotificationPosition.bottom,
-    );
+    final actions = FriendActions(context);
     if (_tab == null && store.incomingCount > 0) _tab = 0;
     final tab = _tab ?? 1;
 

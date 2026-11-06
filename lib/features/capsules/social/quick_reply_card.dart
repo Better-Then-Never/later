@@ -58,7 +58,6 @@ class _QuickReplyCardState extends State<QuickReplyCard> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.top,
       );
       return;
     }
@@ -70,7 +69,6 @@ class _QuickReplyCardState extends State<QuickReplyCard> {
         message: name == null
             ? l10n.messagesReceiptSent
             : l10n.capsulesQuickReplySent(name),
-        position: NotificationPosition.top,
       );
     }
   }

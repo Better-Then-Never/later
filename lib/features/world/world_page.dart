@@ -71,34 +71,15 @@ class _WorldPageState extends State<WorldPage> {
       backgroundColor: palette.backgroundAlt,
       body: Column(
         children: [
-          Stack(
-            children: [
-              PageHeaderV2(
-                title: title,
-                onBack: () => Navigator.of(context).maybePop(),
-                backLabel: l10n.commonBack,
-              ),
-              Positioned(
-                right: 11,
-                top: MediaQuery.viewPaddingOf(context).top + 6,
-                height: 44,
-                child: Semantics(
-                  button: true,
-                  label: l10n.passportShare,
-                  excludeSemantics: true,
-                  child: InkResponse(
-                    onTap: () => _book.currentState?.share(),
-                    radius: 24,
-                    child: SizedBox(
-                      width: 44,
-                      child: Center(
-                        child: Image.asset(AppIcons.shareBlack, width: 26),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          PageHeaderV2(
+            title: title,
+            onBack: () => Navigator.of(context).maybePop(),
+            backLabel: l10n.commonBack,
+            trailing: PageHeaderIconButton(
+              assetPath: AppIcons.shareBlack,
+              label: l10n.passportShare,
+              onTap: () => _book.currentState?.share(),
+            ),
           ),
           Expanded(
             child: StreamBuilder<WorldSummary>(

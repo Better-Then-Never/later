@@ -1,12 +1,19 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
-import 'package:later/shared/widgets/popup/popup_notification.dart';
+
+import 'package:flutter/material.dart';
 import 'package:later/core/theme/app_colors.dart';
+import 'package:later/shared/widgets/popup/popup_notification.dart';
+
 import '../../../core/theme/app_palette.dart';
 
-enum NotificationPosition { top, center, bottom }
-
+/// The toast after an action (Figma PopupToast; owner, 2 Nov): always at the
+/// top of the screen under the status bar, 16 dp from the sides. It slides
+/// down, stays [defaultDuration] (errors [errorDuration]) and goes with a
+/// swipe up or a tap; a new one replaces the one showing, never stacks.
 class PopupNotificationService {
+  static const defaultDuration = Duration(seconds: 2);
+  static const errorDuration = Duration(milliseconds: 3500);
+
   static OverlayEntry? _overlayEntry;
   static Timer? _timer;
   static GlobalKey<PopupNotificationState>? _currentKey;
@@ -18,10 +25,7 @@ class PopupNotificationService {
     Color textColor = AppColors.onAccent,
     Color iconColor = AppColors.onAccent,
     IconData? icon,
-    Duration duration = const Duration(seconds: 2),
-    double topOffset = 50,
-    double bottomOffset = 20,
-    NotificationPosition position = NotificationPosition.bottom,
+    Duration duration = defaultDuration,
     bool enableExitAnimation = true,
   }) {
     if (!context.mounted) return;
@@ -43,9 +47,6 @@ class PopupNotificationService {
         textColor: textColor,
         iconColor: iconColor,
         icon: icon,
-        position: position,
-        topOffset: topOffset,
-        bottomOffset: bottomOffset,
         enableExitAnimation: enableExitAnimation,
         onDismiss: hide,
       ),
@@ -55,7 +56,7 @@ class PopupNotificationService {
 
     _timer = Timer(duration, () {
       if (enableExitAnimation) {
-        _hideWithAnimation();
+        dismiss();
       } else {
         hide();
       }
@@ -65,8 +66,7 @@ class PopupNotificationService {
   static void showSuccess({
     required BuildContext context,
     required String message,
-    Duration duration = const Duration(seconds: 2),
-    NotificationPosition position = NotificationPosition.bottom,
+    Duration duration = defaultDuration,
     bool enableExitAnimation = true,
   }) {
     show(
@@ -75,16 +75,15 @@ class PopupNotificationService {
       backgroundColor: AppColors.brandGreen,
       icon: Icons.check_circle,
       duration: duration,
-      position: position,
       enableExitAnimation: enableExitAnimation,
     );
   }
 
+  /// An error stays longer: there is something to read.
   static void showError({
     required BuildContext context,
     required String message,
-    Duration duration = const Duration(seconds: 2),
-    NotificationPosition position = NotificationPosition.bottom,
+    Duration duration = errorDuration,
     bool enableExitAnimation = true,
   }) {
     show(
@@ -93,7 +92,6 @@ class PopupNotificationService {
       backgroundColor: AppColors.errorPopup,
       icon: Icons.error,
       duration: duration,
-      position: position,
       enableExitAnimation: enableExitAnimation,
     );
   }
@@ -101,8 +99,7 @@ class PopupNotificationService {
   static void showInfo({
     required BuildContext context,
     required String message,
-    Duration duration = const Duration(seconds: 2),
-    NotificationPosition position = NotificationPosition.bottom,
+    Duration duration = defaultDuration,
     bool enableExitAnimation = true,
   }) {
     show(
@@ -111,19 +108,23 @@ class PopupNotificationService {
       backgroundColor: AppColors.infoBlue,
       icon: Icons.info,
       duration: duration,
-      position: position,
       enableExitAnimation: enableExitAnimation,
     );
   }
 
-  static void _hideWithAnimation() {
-    if (_currentKey?.currentState != null) {
-      _currentKey!.currentState!.startExitAnimation();
+  /// Lets the toast leave the way it came (the time is up, a swipe, a tap).
+  static void dismiss() {
+    _timer?.cancel();
+    _timer = null;
+    final state = _currentKey?.currentState;
+    if (state != null) {
+      state.startExitAnimation();
     } else {
       hide();
     }
   }
 
+  /// Removes the toast at once.
   static void hide() {
     _timer?.cancel();
     _timer = null;

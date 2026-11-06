@@ -248,5 +248,6 @@
   "settingsSectionStreak": "RACHA",
   "settingsStreakReminderHint": "Cada día a las {time}, salvo si hoy ya cuenta una cápsula",
   "settingsStreakReminderTime": "Hora",
-  "settingsStreakFooter": "Solo este teléfono: el recordatorio llega desde este teléfono, incluso sin conexión, y no desde tus otros dispositivos."
+  "settingsStreakFooter": "Solo este teléfono: el recordatorio llega desde este teléfono, incluso sin conexión, y no desde tus otros dispositivos.",
+  "settingsAboutLater": "Acerca de Later"
 }

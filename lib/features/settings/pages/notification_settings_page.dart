@@ -79,7 +79,6 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     }
   }
@@ -129,7 +128,6 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
         PopupNotificationService.showError(
           context: context,
           message: l10n.settingsPlacesAlwaysDenied,
-          position: NotificationPosition.bottom,
         );
         return;
       }

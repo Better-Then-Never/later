@@ -5048,6 +5048,12 @@ abstract class AppLocalizations {
   /// **'Collecting sunsets since 2019'**
   String get settingsAboutHint;
 
+  /// Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'About Later'**
+  String get settingsAboutLater;
+
   /// No description provided for @settingsAboutLicenses.
   ///
   /// In en, this message translates to:

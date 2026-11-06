@@ -194,7 +194,7 @@ class SettingsPage extends StatelessWidget {
               navigateTo: const HelpPage(),
             ),
             OptionsSettingsRow(
-              title: l10n.settingsAbout,
+              title: l10n.settingsAboutLater,
               withDivider: false,
               navigateTo: const AboutPage(),
             ),

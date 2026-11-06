@@ -70,7 +70,6 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
         PopupNotificationService.showError(
           context: context,
           message: l10n.profileErrorShare,
-          position: NotificationPosition.bottom,
         );
       }
     } finally {

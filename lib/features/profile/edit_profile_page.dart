@@ -197,7 +197,6 @@ class HomeTownSheet extends StatefulWidget {
           context: context,
           message: context.l10n.editProfileHomeTownFailed,
           duration: const Duration(seconds: 3),
-          position: NotificationPosition.top,
         );
       }
     }

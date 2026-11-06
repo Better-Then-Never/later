@@ -20,7 +20,6 @@ class AboutPage extends StatelessWidget {
     PopupNotificationService.showError(
       context: context,
       message: context.l10n.settingsAboutOpenFailed,
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -32,7 +31,7 @@ class AboutPage extends StatelessWidget {
       builder: (context, snapshot) {
         final version = snapshot.data?.label ?? '...';
         return SettingsScaffold(
-          title: l10n.settingsAbout,
+          title: l10n.settingsAboutLater,
           description: '${l10n.appName} $version',
           children: [
             OptionsSection(

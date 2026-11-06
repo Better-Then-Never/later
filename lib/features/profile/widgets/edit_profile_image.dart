@@ -51,7 +51,6 @@ Future<void> editProfileImage(
     context: context,
     message: message,
     duration: const Duration(seconds: 3),
-    position: NotificationPosition.top,
   );
 
   if (option == ImageOption.delete) {
@@ -74,6 +73,5 @@ Future<void> editProfileImage(
     context: context,
     message: successMessage,
     duration: const Duration(seconds: 2),
-    position: NotificationPosition.top,
   );
 }

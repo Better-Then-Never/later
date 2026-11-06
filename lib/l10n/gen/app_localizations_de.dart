@@ -3160,6 +3160,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAboutHint => 'Sammle Sonnenuntergänge seit 2019';
 
   @override
+  String get settingsAboutLater => 'Über Later';
+
+  @override
   String get settingsAboutLicenses => 'Open-Source-Lizenzen';
 
   @override

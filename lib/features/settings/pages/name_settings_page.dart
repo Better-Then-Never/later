@@ -6,6 +6,7 @@ import 'package:later/shared/widgets/page_header.dart';
 import 'package:later/shared/widgets/options/options_input_field.dart';
 import 'package:later/shared/widgets/buttons/default_green_button.dart';
 import 'package:later/app/session/session_controller.dart';
+import 'package:later/data/models/user_profile.dart';
 import 'package:later/data/repositories/repositories.dart';
 import 'package:later/features/settings/account_settings.dart';
 import 'package:later/core/l10n/l10n.dart';
@@ -47,13 +48,11 @@ class _NameSettingsPageState extends State<NameSettingsPage> {
       PopupNotificationService.showSuccess(
         context: context,
         message: context.l10n.settingsNameUpdated,
-        position: NotificationPosition.center,
       );
     } else {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
     }
   }
@@ -80,6 +79,7 @@ class _NameSettingsPageState extends State<NameSettingsPage> {
               OptionsInputField(
                 controller: _nameController,
                 hintText: l10n.settingsNameHint,
+                maxLength: UserProfile.maxName,
               ),
             ],
           ),

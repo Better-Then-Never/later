@@ -13,7 +13,6 @@ import '../../../../data/repositories/repositories.dart';
 import '../../../../data/services/contacts_service.dart';
 import '../../../../shared/widgets/app_sheets.dart';
 import '../../../../shared/widgets/buttons/default_green_button.dart';
-import '../../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../../shared/widgets/v2/card_v2.dart';
 import '../../../users/user_directory.dart';
 import '../../contact_suggestions_controller.dart';
@@ -151,10 +150,7 @@ class _Found extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<FriendsStore>();
-    final actions = FriendActions(
-      context,
-      position: NotificationPosition.bottom,
-    );
+    final actions = FriendActions(context);
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),

@@ -36,7 +36,6 @@ class SharingService {
         PopupNotificationService.showError(
           context: context,
           message: context.l10n.profileErrorShare,
-          position: NotificationPosition.bottom,
         );
       }
     }
@@ -64,7 +63,6 @@ class SharingService {
         PopupNotificationService.showError(
           context: context,
           message: l10n.profileErrorShare,
-          position: NotificationPosition.bottom,
         );
       }
     }
@@ -95,7 +93,6 @@ class SharingService {
         PopupNotificationService.showError(
           context: context,
           message: l10n.profileErrorShare,
-          position: NotificationPosition.bottom,
         );
       }
     }
@@ -113,7 +110,6 @@ class SharingService {
         PopupNotificationService.showSuccess(
           context: context,
           message: context.l10n.profileLinkCopied,
-          position: NotificationPosition.bottom,
         );
       }
     } catch (e) {
@@ -121,7 +117,6 @@ class SharingService {
         PopupNotificationService.showError(
           context: context,
           message: context.l10n.profileErrorCopyLink,
-          position: NotificationPosition.bottom,
         );
       }
     }

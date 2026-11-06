@@ -143,7 +143,6 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar>
       PopupNotificationService.showError(
         context: context,
         message: l10n.messagesVoiceTooShort,
-        position: NotificationPosition.top,
       );
       widget.onDone();
       return;

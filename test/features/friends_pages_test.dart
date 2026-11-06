@@ -54,6 +54,20 @@ void main() {
     settingsRepo = FakeSettingsRepository();
   });
 
+  /// Two more friends (six in all): enough to fill the five pin slots.
+  void sixFriends() {
+    users
+      ..put(
+        _p(
+          'me',
+          'Me',
+          friends: ['ben', 'bob', 'carol', 'dave', 'erin', 'frank'],
+        ),
+      )
+      ..put(_p('erin', 'Erin Moss', username: 'erinm'))
+      ..put(_p('frank', 'Frank Ocean', username: 'franko'));
+  }
+
   /// Pumps [home] with the stores; [pins] are the pinned friends.
   Future<void> pump(
     WidgetTester tester,
@@ -115,7 +129,7 @@ void main() {
       expect(find.text('Carol'), findsOneWidget);
       expect(find.text('Bob'), findsOneWidget);
       expect(left(tester, 'Carol'), lessThan(left(tester, 'Bob')));
-      // Two of three: room for one more.
+      // Two of five: room for more.
       expect(find.text('Pin'), findsOneWidget);
 
       for (final letter in ['B', 'C', 'D']) {
@@ -136,7 +150,12 @@ void main() {
     testWidgets('a full row has no Pin slot; a search hides the row', (
       tester,
     ) async {
-      await pump(tester, const MyFriendsPage(), pins: ['carol', 'bob', 'dave']);
+      sixFriends();
+      await pump(
+        tester,
+        const MyFriendsPage(),
+        pins: ['carol', 'bob', 'dave', 'ben', 'erin'],
+      );
       expect(find.text('Pin'), findsNothing);
 
       await tester.enterText(find.byType(TextField), 'dav');
@@ -154,7 +173,7 @@ void main() {
       await tester.tap(find.text('Edit'));
       await tester.pumpAndSettle();
       expect(find.text('Pin to your profile'), findsOneWidget);
-      expect(find.text('1 of 3 pinned'), findsOneWidget);
+      expect(find.text('1 of 5 pinned'), findsOneWidget);
 
       await tester.tap(find.text('Ben').last);
       await tester.pump();
@@ -190,7 +209,7 @@ void main() {
             context,
             (_) => const PinFriendsSheet(
               pinned: ['carol', 'bob'],
-              friends: ['ben', 'bob', 'carol', 'dave'],
+              friends: ['ben', 'bob', 'carol', 'dave', 'erin', 'frank'],
             ),
           );
         },
@@ -214,12 +233,13 @@ void main() {
       tester,
     ) async {
       result = null;
+      sixFriends();
       await pump(tester, opener());
       // The directory knows the names (the real flow resolves them first).
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
 
-      expect(find.text('2 of 3 pinned'), findsOneWidget);
+      expect(find.text('2 of 5 pinned'), findsOneWidget);
       expect(badgeOf(tester, 'carol'), '1');
       expect(badgeOf(tester, 'bob'), '2');
       expect(badgeOf(tester, 'ben'), isNull);
@@ -228,15 +248,26 @@ void main() {
 
       await tester.tap(find.text('Ben'));
       await tester.pump();
-      expect(find.text('3 of 3 pinned'), findsOneWidget);
+      expect(find.text('3 of 5 pinned'), findsOneWidget);
       expect(badgeOf(tester, 'ben'), '3');
+      await tester.tap(find.text('Dave'));
+      await tester.tap(find.text('Erin'));
+      await tester.pump();
+      expect(find.text('5 of 5 pinned'), findsOneWidget);
+      expect(badgeOf(tester, 'erin'), '5');
 
       // Over the limit: the message, nothing pinned.
-      await tester.tap(find.text('Dave'));
+      await tester.tap(find.text('Frank'));
       await tester.pump();
-      expect(find.text('Up to 3 pinned friends'), findsOneWidget);
-      expect(badgeOf(tester, 'dave'), isNull);
+      expect(find.text('Up to 5 pinned friends'), findsOneWidget);
+      expect(badgeOf(tester, 'frank'), isNull);
       await drainToasts(tester);
+
+      // Back to the three the rest of the test counts on.
+      await tester.tap(find.text('Dave'));
+      await tester.tap(find.text('Erin'));
+      await tester.pump();
+      expect(find.text('3 of 5 pinned'), findsOneWidget);
 
       // Unpinning the first moves the others up.
       await tester.tap(find.text('Carol'));
@@ -460,6 +491,6 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Choose pinned friends'));
     await tester.pumpAndSettle();
     expect(find.text('Pin to your profile'), findsOneWidget);
-    expect(find.text('1 of 3 pinned'), findsOneWidget);
+    expect(find.text('1 of 5 pinned'), findsOneWidget);
   });
 }

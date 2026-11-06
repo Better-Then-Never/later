@@ -28,7 +28,6 @@ class LegalNotice extends StatelessWidget {
     PopupNotificationService.showError(
       context: context,
       message: context.l10n.authLinkOpenFailed,
-      position: NotificationPosition.bottom,
     );
   }
 
