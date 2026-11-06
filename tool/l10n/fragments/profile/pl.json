@@ -106,5 +106,6 @@
   "profileNoCapsulesHint": "Twoja pierwsza pojawi się tutaj",
   "profileStampsHint": "Pieczątki przychodzą z kapsułami",
   "profileAllAchievements": "Wszystkie osiągnięcia",
-  "profileOpenMap": "Otwórz mapę"
+  "profileOpenMap": "Otwórz mapę",
+  "profileMutualFriendsNames": "{count, plural, one{1 wspólny znajomy: {names}} few{{count} wspólnych znajomych: {names}} many{{count} wspólnych znajomych: {names}} other{{count} wspólnego znajomego: {names}}}"
 }

@@ -442,5 +442,9 @@
         "example": "anna"
       }
     }
+  },
+  "messagesViewProfile": "View profile",
+  "@messagesViewProfile": {
+    "description": "Menu item of a chat with one person: opens their profile."
   }
 }

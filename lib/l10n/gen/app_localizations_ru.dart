@@ -1194,7 +1194,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsAcceptRequestLabel => 'Принять заявку в друзья';
 
   @override
-  String get friendsAdd => 'Добавить';
+  String get friendsAdd => 'Добавить в друзья';
 
   @override
   String get friendsAddPlus => '+ Добавить';
@@ -1209,7 +1209,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsBlock => 'Заблокировать';
 
   @override
-  String get friendsBlockConfirm => 'Точно заблокировать этого пользователя?';
+  String friendsBlockConfirmBody(String name) {
+    return '$name не увидит ваш профиль и капсулы и не сможет вам писать. Разблокировать можно в Настройках, в разделе «Заблокированные».';
+  }
+
+  @override
+  String friendsBlockConfirmTitle(String name) {
+    return 'Заблокировать $name?';
+  }
 
   @override
   String friendsCount(int count) {
@@ -1270,6 +1277,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Найдите человека по @нику или отсканируйте QR-код друга. Здесь появятся знакомые ваших друзей.';
+
+  @override
+  String get friendsFollow => 'Подписаться';
 
   @override
   String friendsFollowRow(String name) {
@@ -1358,9 +1368,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsOpenChat => 'Открыть чат';
 
   @override
-  String get friendsPending => 'Заявка отправлена';
-
-  @override
   String get friendsPeopleYouMayKnow => 'Возможно, вы знакомы';
 
   @override
@@ -1397,13 +1404,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsRemoveAction => 'Удалить';
 
   @override
-  String get friendsRemoveConfirm => 'Точно удалить пользователя из друзей?';
+  String friendsRemoveConfirmBody(String name) {
+    return 'Вы сможете снова добавить $name позже.';
+  }
+
+  @override
+  String friendsRemoveConfirmTitle(String name) {
+    return 'Удалить $name из друзей?';
+  }
 
   @override
   String get friendsRemoveFriend => 'Удалить из друзей';
-
-  @override
-  String get friendsRemoving => 'Удаляем...';
 
   @override
   String get friendsReport => 'Пожаловаться';
@@ -1416,13 +1427,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get friendsRequestCancelled => 'Заявка в друзья отменена';
-
-  @override
-  String get friendsRequestPendingInfo => 'Заявка в друзья ждёт ответа';
-
-  @override
-  String get friendsRequestReceivedInfo =>
-      'Этот пользователь отправил вам заявку в друзья';
 
   @override
   String get friendsRequestRejected => 'Заявка в друзья отклонена';
@@ -2375,6 +2379,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messagesUnreadDivider => 'Непрочитанные сообщения';
 
   @override
+  String get messagesViewProfile => 'Открыть профиль';
+
+  @override
   String get messagesVoice => 'Голосовое сообщение';
 
   @override
@@ -3107,6 +3114,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileLinkCopied => 'Ссылка скопирована!';
+
+  @override
+  String profileMutualFriendsNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count общих друга: $names',
+      many: '$count общих друзей: $names',
+      few: '$count общих друга: $names',
+      one: '$count общий друг: $names',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get profileMyCapsules => 'Мои капсулы';

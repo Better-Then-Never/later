@@ -19,6 +19,7 @@ import '../pinned_friends_controller.dart';
 import 'block_user.dart';
 import 'friend_stamp.dart';
 import 'pin_friends_sheet.dart';
+import 'remove_friend.dart';
 import 'report_user.dart';
 
 /// What a row of the friend's menu asks for; done after the sheet closed,
@@ -63,7 +64,7 @@ class FriendOptionsModal extends StatefulWidget {
           userId: friendUid,
         );
       case _FriendMenu.remove:
-        RemoveFriendConfirmModal.show(context, friendUid, leavePage: leavePage);
+        await confirmRemoveFriend(context, friendUid, leavePage: leavePage);
       case _FriendMenu.block:
         await confirmBlockUser(context, friendUid);
       case _FriendMenu.report:
@@ -312,178 +313,6 @@ class _MenuRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class RemoveFriendConfirmModal extends StatefulWidget {
-  final String friendUid;
-
-  /// Leaves the page under this card too (the friend's profile).
-  final bool leavePage;
-
-  const RemoveFriendConfirmModal({
-    super.key,
-    required this.friendUid,
-    this.leavePage = true,
-  });
-
-  static void show(
-    BuildContext context,
-    String friendUid, {
-    bool leavePage = true,
-  }) {
-    showCenteredSheet<void>(
-      context,
-      RemoveFriendConfirmModal(friendUid: friendUid, leavePage: leavePage),
-    );
-  }
-
-  @override
-  State<RemoveFriendConfirmModal> createState() =>
-      _RemoveFriendConfirmModalState();
-}
-
-class _RemoveFriendConfirmModalState extends State<RemoveFriendConfirmModal> {
-  bool _isRemoving = false;
-
-  /// Removes the friend, closes this sheet and leaves their profile page
-  /// (it no longer applies). The navigator is captured before the await so
-  /// both pops target the right routes (BUG-089).
-  Future<void> _removeFriend() async {
-    if (_isRemoving) return;
-    setState(() => _isRemoving = true);
-
-    final navigator = Navigator.of(context);
-    final failure = await context.read<FriendsStore>().removeFriend(
-      widget.friendUid,
-    );
-    if (!mounted) return;
-
-    if (failure == null) {
-      navigator.pop();
-      if (widget.leavePage) await navigator.maybePop('friend_removed');
-      return;
-    }
-    setState(() => _isRemoving = false);
-    PopupNotificationService.showError(
-      context: context,
-      message: failure.message,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 240,
-      padding: const EdgeInsets.only(top: 12, bottom: 1, left: 12, right: 12),
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        borderRadius: BorderRadius.circular(25),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.l10n.friendsRemoveConfirm,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              fontFamily: kAppFontFamily,
-              color: context.palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          _ConfirmButton(
-            text: _isRemoving
-                ? context.l10n.friendsRemoving
-                : context.l10n.friendsRemoveAction,
-            onPressed: _isRemoving ? null : _removeFriend,
-            backgroundColor: AppColors.danger,
-            textColor: AppColors.onAccent,
-            isLoading: _isRemoving,
-          ),
-          _CancelButton(
-            onPressed: _isRemoving ? null : () => Navigator.pop(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ConfirmButton extends StatelessWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final Color backgroundColor;
-  final Color textColor;
-  final bool isLoading;
-
-  const _ConfirmButton({
-    required this.text,
-    required this.onPressed,
-    required this.backgroundColor,
-    required this.textColor,
-    this.isLoading = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 140,
-      height: 45,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(25),
-      ),
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          foregroundColor: textColor,
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            fontFamily: kAppFontFamily,
-          ),
-          splashFactory: NoSplash.splashFactory,
-          overlayColor: Colors.transparent,
-        ),
-        child: isLoading
-            ? SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  color: textColor,
-                  strokeWidth: 2,
-                ),
-              )
-            : Text(text),
-      ),
-    );
-  }
-}
-
-class _CancelButton extends StatelessWidget {
-  final VoidCallback? onPressed;
-
-  const _CancelButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return TextButton(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        foregroundColor: context.palette.textSecondary,
-        textStyle: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          fontFamily: kAppFontFamily,
-        ),
-        splashFactory: NoSplash.splashFactory,
-        overlayColor: Colors.transparent,
-      ),
-      child: Text(context.l10n.commonCancel),
     );
   }
 }

@@ -106,5 +106,6 @@
   "profileNoCapsulesHint": "Deine erste erscheint hier",
   "profileStampsHint": "Stempel kommen mit deinen Kapseln",
   "profileAllAchievements": "Alle Erfolge",
-  "profileOpenMap": "Karte öffnen"
+  "profileOpenMap": "Karte öffnen",
+  "profileMutualFriendsNames": "{count, plural, =1{1 gemeinsamer Freund: {names}} other{{count} gemeinsame Freunde: {names}}}"
 }

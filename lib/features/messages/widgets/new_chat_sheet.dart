@@ -18,9 +18,9 @@ import '../../../shared/widgets/buttons/default_icon_button.dart';
 import '../../../shared/widgets/default_empty_inbox_info.dart';
 import '../../../shared/widgets/default_search_bar.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
-import '../../../shared/widgets/user/user_round_avatar.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
 import '../../../shared/widgets/user/user_row_skeleton.dart';
+import '../../../shared/widgets/user/user_stamp.dart';
 import '../../friends/friends_store.dart';
 import '../chats_store.dart';
 import 'group_friends_picker.dart';
@@ -63,7 +63,7 @@ class _NewGroupRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screen = MediaQuery.sizeOf(context);
-    final radius = UserRoundAvatar.listRadius(screen.width);
+    const radius = UserStamp.listSize / 2;
     return Semantics(
       button: true,
       child: AppPressable(

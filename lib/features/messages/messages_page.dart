@@ -20,8 +20,8 @@ import '../../shared/widgets/default_empty_inbox_info.dart';
 import '../../shared/widgets/default_search_bar.dart';
 import '../../shared/widgets/page_header.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
-import '../../shared/widgets/user/user_round_avatar.dart';
 import '../../shared/widgets/user/user_row_skeleton.dart';
+import '../../shared/widgets/user/user_stamp.dart';
 import '../settings/settings_store.dart';
 import '../users/user_directory.dart';
 import 'chats_store.dart';
@@ -166,9 +166,7 @@ class _ChatList extends StatelessWidget {
                       avatar: GroupAvatar(
                         groupId: chat.id,
                         name: chat.name,
-                        radius: UserRoundAvatar.listRadius(
-                          MediaQuery.sizeOf(context).width,
-                        ),
+                        radius: UserStamp.listSize / 2,
                       ),
                       name: chat.name,
                       semanticsLabel: l10n.messagesOpenGroup(chat.name),

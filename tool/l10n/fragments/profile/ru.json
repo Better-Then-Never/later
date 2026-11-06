@@ -106,5 +106,6 @@
   "profileNoCapsulesHint": "Первая появится здесь",
   "profileStampsHint": "Штампы появляются с капсулами",
   "profileAllAchievements": "Все достижения",
-  "profileOpenMap": "Открыть карту"
+  "profileOpenMap": "Открыть карту",
+  "profileMutualFriendsNames": "{count, plural, one{{count} общий друг: {names}} few{{count} общих друга: {names}} many{{count} общих друзей: {names}} other{{count} общих друга: {names}}}"
 }

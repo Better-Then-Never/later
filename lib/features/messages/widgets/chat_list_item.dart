@@ -8,12 +8,12 @@ import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/styles/box_decorations.dart';
 import '../../../shared/widgets/count_badge.dart';
 import '../../../shared/widgets/pin_mark.dart';
-import '../../../shared/widgets/user/user_round_avatar.dart';
+import '../../../shared/widgets/user/user_stamp.dart';
 import '../chat_time.dart';
 
-/// A chat in the list, styled like the friend rows: white card, round
-/// avatar, bold name, grey preview of the last message, its time and the
-/// unread count (grey when the chat is muted).
+/// A chat in the list, styled like the friend rows: white card, the
+/// friend's stamp, bold name, grey preview of the last message, its time
+/// and the unread count (grey when the chat is muted).
 class ChatListItem extends StatelessWidget {
   const ChatListItem({
     super.key,
@@ -64,11 +64,7 @@ class ChatListItem extends StatelessWidget {
             vertical: 2,
           ),
           leading:
-              avatar ??
-              UserRoundAvatar(
-                userId: friendUid,
-                radius: UserRoundAvatar.listRadius(screen.width),
-              ),
+              avatar ?? UserStamp(userId: friendUid, size: UserStamp.listSize),
           title: Text(
             name,
             semanticsLabel: semanticsLabel,
