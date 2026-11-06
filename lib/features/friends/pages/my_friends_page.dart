@@ -128,10 +128,8 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
             title: l10n.friendsMyFriendsTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: DefaultSearchBar(
+            // The search inside the header card (owner, 6 Nov).
+            bottom: DefaultSearchBar(
               controller: _searchController,
               hintText: l10n.friendsSearchHint,
               trailingButton: DefaultIconButton(

@@ -87,15 +87,15 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             title: l10n.friendsRequestsTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
-          ),
-          const SizedBox(height: 8),
-          AppSegmentedTabs(
-            labels: [
-              l10n.friendsRequestsReceivedTab,
-              l10n.friendsRequestsSentTab,
-            ],
-            selected: _showReceived ? 0 : 1,
-            onChanged: (i) => setState(() => _showReceived = i == 0),
+            // The switch inside the header card (owner, 2 Nov).
+            bottom: AppSegmentedTabs(
+              labels: [
+                l10n.friendsRequestsReceivedTab,
+                l10n.friendsRequestsSentTab,
+              ],
+              selected: _showReceived ? 0 : 1,
+              onChanged: (i) => setState(() => _showReceived = i == 0),
+            ),
           ),
           Expanded(child: list),
         ],

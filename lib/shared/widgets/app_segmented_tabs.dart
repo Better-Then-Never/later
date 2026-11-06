@@ -24,6 +24,20 @@ class AppSegmentedTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final duration = AppMotion.of(context, AppMotion.standard);
+    // Centred while the pills fit; scrolls sideways when a language's words
+    // are too long for them to (four filters in Spanish, a narrow phone).
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          child: Center(child: _pills(palette, duration)),
+        ),
+      ),
+    );
+  }
+
+  Widget _pills(AppPalette palette, Duration duration) {
     return Center(
       child: Row(
         mainAxisSize: MainAxisSize.min,

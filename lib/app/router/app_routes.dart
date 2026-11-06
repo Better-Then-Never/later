@@ -108,7 +108,8 @@ abstract final class AppRoutes {
 
   // Friends
   static Future<void> toAddFriends(BuildContext context, {String query = ''}) =>
-      Navigator.of(context).push(appSheetRoute(AddFriendsPage(query: query)));
+      // A page like every other, pushed from the right (P-08).
+      Navigator.of(context).push(appRoute(AddFriendsPage(query: query)));
 
   static Future<void> toFriendRequests(BuildContext context) =>
       Navigator.of(context).push(appRoute(const FriendRequestsPage()));

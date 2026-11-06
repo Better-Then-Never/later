@@ -90,6 +90,27 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             title: l10n.friendsAddTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
+            // The switch and the search inside the header card (owner,
+            // 2 and 6 Nov); a search hides the switch.
+            bottom: Column(
+              children: [
+                if (!_searching) ...[
+                  AppSegmentedTabs(
+                    labels: [
+                      l10n.friendsRequestsTab(store.incomingCount),
+                      l10n.friendsSuggestedTab,
+                    ],
+                    selected: tab,
+                    onChanged: (i) => setState(() => _tab = i),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+                DefaultSearchBar(
+                  controller: _searchController,
+                  hintText: l10n.friendsSearchPeopleHint,
+                ),
+              ],
+            ),
           ),
           Expanded(
             child: ListView(
@@ -100,10 +121,6 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                 24 + MediaQuery.viewPaddingOf(context).bottom,
               ),
               children: [
-                DefaultSearchBar(
-                  controller: _searchController,
-                  hintText: l10n.friendsSearchPeopleHint,
-                ),
                 if (_searching)
                   SuggestedFriendsList(
                     controller: _suggestions,
@@ -111,17 +128,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                     label: l10n.friendsSearchResults,
                   )
                 else ...[
-                  const SizedBox(height: 4),
                   const _Tiles(),
-                  const SizedBox(height: 12),
-                  AppSegmentedTabs(
-                    labels: [
-                      l10n.friendsRequestsTab(store.incomingCount),
-                      l10n.friendsSuggestedTab,
-                    ],
-                    selected: tab,
-                    onChanged: (i) => setState(() => _tab = i),
-                  ),
                   const SizedBox(height: 8),
                   if (tab == 0)
                     _Requests(actions: actions)

@@ -12,7 +12,7 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 | Phase | What | State |
 |---|---|---|
 | A | Foundations: `PageHeaderV2` gets `trailing` and `bottom` slots; toasts always at the top (swipe up or tap to close, 2 s, errors 3.5 s, one at a time); PT Sans as the Cyrillic fallback; pinned friends 5; names 40; "About Later" | done |
-| B | Tabs, filters and search inside the white header card: Notifications (All / Friends / Capsules / Places as `AppSegmentedTabs`), Friend requests, Add friends, My friends | |
+| B | Tabs, filters and search inside the white header card: Notifications (All / Friends / Capsules / Places as `AppSegmentedTabs`), Friend requests, Add friends, My friends; Add friends pushes like every page (P-08) | done |
 | C | Settings on `PageHeaderV2` and the v2 cards (labels, rows, switches, fields); Map data and licenses as a page; username availability; the Delete account warning card | |
 | D | Followers / Following (P-09): the page, the counts open it, rules let any signed-in user read the lists | |
 | E | Not-a-friend profile on the postcard; C-01 (a chat's header opens the profile, View profile in the menu); stamps instead of round avatars | |
@@ -35,4 +35,4 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 
 ## Log
 
-- 6 Nov: Phase A.
+- 6 Nov: Phase A (31cbdcb), Phase B.
