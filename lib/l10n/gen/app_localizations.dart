@@ -1718,6 +1718,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get commonCancel;
 
+  /// Under a text field: how many characters are typed out of the most allowed, e.g. 11 / 30.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {max}'**
+  String commonCharCounter(int count, int max);
+
   /// No description provided for @commonConfirm.
   ///
   /// In en, this message translates to:
@@ -5060,12 +5066,6 @@ abstract class AppLocalizations {
   /// **'Open-source licenses'**
   String get settingsAboutLicenses;
 
-  /// About page: opens the map's data sources and their licences.
-  ///
-  /// In en, this message translates to:
-  /// **'Map data and licenses'**
-  String get settingsAboutMapData;
-
   /// No description provided for @settingsAboutOpenFailed.
   ///
   /// In en, this message translates to:
@@ -5588,6 +5588,12 @@ abstract class AppLocalizations {
   /// **'Map and camera'**
   String get settingsMapAndCamera;
 
+  /// Settings > Support row and the title of the page with the map's data sources and the open-source licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Map data and licenses'**
+  String get settingsMapData;
+
   /// Map type: satellite imagery with street and place names.
   ///
   /// In en, this message translates to:
@@ -6038,6 +6044,12 @@ abstract class AppLocalizations {
   /// **'Within 200 m of one you can open'**
   String get settingsPlacesNearbyHint;
 
+  /// Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone only'**
+  String get settingsPlacesThisPhoneOnly;
+
   /// No description provided for @settingsPrivacy.
   ///
   /// In en, this message translates to:
@@ -6476,6 +6488,12 @@ abstract class AppLocalizations {
   /// **'Username'**
   String get settingsUsername;
 
+  /// Username page, under the field: the typed username is not taken (a green check next to it).
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is free'**
+  String settingsUsernameAvailable(String username);
+
   /// No description provided for @settingsUsernameDescription.
   ///
   /// In en, this message translates to:
@@ -6487,6 +6505,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter new username'**
   String get settingsUsernameHint;
+
+  /// Username page, under the field: someone else has the typed username (in red).
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is taken'**
+  String settingsUsernameTaken(String username);
 
   /// No description provided for @settingsUsernameUpdated.
   ///

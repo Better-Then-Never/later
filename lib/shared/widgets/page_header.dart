@@ -150,10 +150,11 @@ class PageHeader extends StatelessWidget {
 /// The page header of the v2 design (Figma "PageHeaderV2"): the white card
 /// with rounded bottom corners and no shadow (owner, 2 Nov) from the top of
 /// the screen to 10 dp under the title row, a 26 dp title in the middle and
-/// a 34 dp back arrow on the left. [trailing] sits on the right of the title
-/// row (an icon or a [PageHeaderTextButton], 44 dp tall). [bottom] goes
-/// inside the card under the title (tabs, filters or a search field, owner
-/// 6 Nov); the card then ends 12 dp under it.
+/// a 34 dp back arrow on the left (none when [onBack] is null: a page one
+/// cannot leave). [trailing] sits on the right of the title row (an icon or
+/// a [PageHeaderTextButton], 44 dp tall). [bottom] goes inside the card
+/// under the title (tabs, filters or a search field, owner 6 Nov); the card
+/// then ends 12 dp under it.
 class PageHeaderV2 extends StatelessWidget {
   const PageHeaderV2({
     super.key,
@@ -165,7 +166,7 @@ class PageHeaderV2 extends StatelessWidget {
   });
 
   final String title;
-  final VoidCallback onBack;
+  final VoidCallback? onBack;
   final String backLabel;
   final Widget? trailing;
   final Widget? bottom;
@@ -211,25 +212,26 @@ class PageHeaderV2 extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 11,
-                  top: 0,
-                  bottom: 0,
-                  child: Semantics(
-                    button: true,
-                    label: backLabel,
-                    child: InkResponse(
-                      onTap: onBack,
-                      radius: 24,
-                      child: SizedBox(
-                        width: rowHeight,
-                        child: Center(
-                          child: Image.asset(AppIcons.goBack, width: 34),
+                if (onBack case final back?)
+                  Positioned(
+                    left: 11,
+                    top: 0,
+                    bottom: 0,
+                    child: Semantics(
+                      button: true,
+                      label: backLabel,
+                      child: InkResponse(
+                        onTap: back,
+                        radius: 24,
+                        child: SizedBox(
+                          width: rowHeight,
+                          child: Center(
+                            child: Image.asset(AppIcons.goBack, width: 34),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
                 if (trailing != null)
                   Positioned(
                     right: 11,

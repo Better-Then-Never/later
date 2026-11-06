@@ -1083,6 +1083,18 @@
     "description": "Accessibility label of the back arrow."
   },
   "commonCancel": "Cancel",
+  "commonCharCounter": "{count} / {max}",
+  "@commonCharCounter": {
+    "description": "Under a text field: how many characters are typed out of the most allowed, e.g. 11 / 30.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "commonConfirm": "Confirm",
   "commonContinue": "Continue",
   "commonDelete": "Delete",
@@ -3487,10 +3499,6 @@
     "description": "Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses."
   },
   "settingsAboutLicenses": "Open-source licenses",
-  "settingsAboutMapData": "Map data and licenses",
-  "@settingsAboutMapData": {
-    "description": "About page: opens the map's data sources and their licences."
-  },
   "settingsAboutOpenFailed": "Could not open the page.",
   "settingsAboutPrivacy": "Privacy policy",
   "settingsAboutTerms": "Terms of use",
@@ -3693,6 +3701,10 @@
   "settingsLogOut": "Log Out",
   "settingsLogOutConfirm": "Are you sure you want to log out?",
   "settingsMapAndCamera": "Map and camera",
+  "settingsMapData": "Map data and licenses",
+  "@settingsMapData": {
+    "description": "Settings > Support row and the title of the page with the map's data sources and the open-source licenses."
+  },
   "settingsMapLookHybrid": "Satellite with labels",
   "@settingsMapLookHybrid": {
     "description": "Map type: satellite imagery with street and place names."
@@ -3845,6 +3857,10 @@
   "settingsPlacesNearbyHint": "Within 200 m of one you can open",
   "@settingsPlacesNearbyHint": {
     "description": "Under \"Capsules near you\"."
+  },
+  "settingsPlacesThisPhoneOnly": "This phone only",
+  "@settingsPlacesThisPhoneOnly": {
+    "description": "Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account."
   },
   "settingsPrivacy": "Privacy",
   "settingsPrivacyAchievements": "Show my achievements",
@@ -4029,8 +4045,28 @@
     "description": "Explains the Wi-Fi only switch."
   },
   "settingsUsername": "Username",
+  "settingsUsernameAvailable": "{username} is free",
+  "@settingsUsernameAvailable": {
+    "description": "Username page, under the field: the typed username is not taken (a green check next to it).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
   "settingsUsernameDescription": "This is how your friends find and add you on Later",
   "settingsUsernameHint": "Enter new username",
+  "settingsUsernameTaken": "{username} is taken",
+  "@settingsUsernameTaken": {
+    "description": "Username page, under the field: someone else has the typed username (in red).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
   "settingsUsernameUpdated": "Username updated successfully!",
   "settingsVisibilityFriends": "Friends",
   "settingsVisibilityFriendsHint": "Only your friends",

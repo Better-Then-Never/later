@@ -1,16 +1,21 @@
-import 'package:flutter/material.dart';
-import 'package:later/core/assets/app_assets.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'dart:io';
-import 'package:later/core/l10n/l10n.dart';
-import 'package:later/core/theme/app_colors.dart';
-import 'package:later/core/theme/app_palette.dart';
-import 'package:later/core/theme/app_text_styles.dart';
-import 'package:later/shared/widgets/buttons/go_back_button.dart';
-import 'package:later/shared/widgets/confirm_dialog.dart';
-import 'package:later/shared/widgets/options/options_section.dart';
-import 'package:later/shared/widgets/page_header.dart';
 
+import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+import '../../../core/assets/app_assets.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/later_loading_bar.dart';
+import '../../../shared/widgets/options/options_section.dart';
+import '../widgets/settings_scaffold.dart';
+
+/// What the phone lets Later use (camera, location, notifications), each
+/// with a switch: asking for it here, giving it back in the phone's
+/// settings.
 class PermissionsSettingsPage extends StatefulWidget {
   const PermissionsSettingsPage({super.key});
 
@@ -102,7 +107,7 @@ class _PermissionsSettingsPageState extends State<PermissionsSettingsPage>
     }
   }
 
-  /// Revoking, or asking again after "Don't ask again", happens in the
+  /// Revoking, or asking again after "Do not ask again", happens in the
   /// system settings.
   void _showSettingsDialog({required bool revoke}) {
     final l10n = context.l10n;
@@ -120,161 +125,157 @@ class _PermissionsSettingsPageState extends State<PermissionsSettingsPage>
     );
   }
 
-  String _getPermissionStatusText(
-    AppLocalizations l10n,
-    PermissionStatus status,
-  ) {
-    switch (status) {
-      case PermissionStatus.granted:
-        return l10n.settingsPermissionGranted;
-      case PermissionStatus.denied:
-        return l10n.settingsPermissionDenied;
-      case PermissionStatus.restricted:
-        return l10n.settingsPermissionRestricted;
-      case PermissionStatus.limited:
-        return l10n.settingsPermissionLimited;
-      case PermissionStatus.permanentlyDenied:
-        return l10n.settingsPermissionPermanentlyDenied;
-      case PermissionStatus.provisional:
-        return l10n.settingsPermissionProvisional;
-    }
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SettingsScaffold(
+      title: l10n.settingsAppPermissions,
+      description: l10n.settingsPermissionsDescription,
+      children: [
+        if (_isLoading)
+          const Padding(
+            padding: EdgeInsets.only(top: 40),
+            child: LaterLoadingBar(width: 100, height: 100),
+          )
+        else
+          OptionsSection(
+            children: [
+              for (final (i, permission) in _permissions.indexed)
+                _PermissionRow(
+                  permission: permission,
+                  status:
+                      _permissionStatuses[permission.permission] ??
+                      PermissionStatus.denied,
+                  last: i == _permissions.length - 1,
+                  onToggle: () => _togglePermission(permission.permission),
+                ),
+            ],
+          ),
+      ],
+    );
   }
+}
 
-  Color _getPermissionStatusColor(PermissionStatus status) {
-    switch (status) {
-      case PermissionStatus.granted:
-        return AppColors.brandGreen;
-      case PermissionStatus.denied:
-      case PermissionStatus.permanentlyDenied:
-        return AppColors.errorPopup;
-      case PermissionStatus.restricted:
-      case PermissionStatus.limited:
-      case PermissionStatus.provisional:
-        return AppColors.warningOrange;
-    }
-  }
+/// One permission: its icon, name, what it is for, a chip with its state
+/// and the switch.
+class _PermissionRow extends StatelessWidget {
+  const _PermissionRow({
+    required this.permission,
+    required this.status,
+    required this.last,
+    required this.onToggle,
+  });
+
+  final AppPermissionSetting permission;
+  final PermissionStatus status;
+  final bool last;
+  final VoidCallback onToggle;
+
+  static String _statusText(AppLocalizations l10n, PermissionStatus status) =>
+      switch (status) {
+        PermissionStatus.granted => l10n.settingsPermissionGranted,
+        PermissionStatus.denied => l10n.settingsPermissionDenied,
+        PermissionStatus.restricted => l10n.settingsPermissionRestricted,
+        PermissionStatus.limited => l10n.settingsPermissionLimited,
+        PermissionStatus.permanentlyDenied =>
+          l10n.settingsPermissionPermanentlyDenied,
+        PermissionStatus.provisional => l10n.settingsPermissionProvisional,
+      };
+
+  /// The chip's fill (at 10 %) and its words.
+  static (Color, Color) _statusColors(
+    AppPalette palette,
+    PermissionStatus status,
+  ) => switch (status) {
+    PermissionStatus.granted => (AppColors.brandGreen, palette.accentText),
+    PermissionStatus.denied ||
+    PermissionStatus.permanentlyDenied => (AppColors.danger, AppColors.danger),
+    PermissionStatus.restricted ||
+    PermissionStatus.limited ||
+    PermissionStatus.provisional => (
+      AppColors.warningOrange,
+      AppColors.warningOrange,
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final palette = context.palette;
     final l10n = context.l10n;
-
-    return Scaffold(
-      backgroundColor: palette.backgroundAlt,
-      body: Column(
-        children: [
-          PageHeader(
-            mainText: l10n.settingsAppPermissions,
-            description: l10n.settingsPermissionsDescription,
-            leadingButton: GoBackButton(context: context),
-          ),
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    padding: EdgeInsets.only(
-                      left: screenWidth * 0.04,
-                      right: screenWidth * 0.04,
-                      top: screenWidth * 0.04,
-                      bottom: screenHeight * 0.04,
-                    ),
-                    itemCount: _permissions.length,
-                    itemBuilder: (context, index) {
-                      final permission = _permissions[index];
-                      final status =
-                          _permissionStatuses[permission.permission] ??
-                          PermissionStatus.denied;
-
-                      return Container(
-                        margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                        decoration: BoxDecoration(
-                          color: palette.surface,
-                          borderRadius: BorderRadius.circular(15),
-                          // A hairline edge in dark, where shadows do not
-                          // show (as on every card); nothing in light.
-                          border: palette.isDark
-                              ? Border.all(color: palette.cardBorder)
-                              : null,
-                          boxShadow: [
-                            BoxShadow(
-                              color: palette.shadowCard.withValues(alpha: 0.05),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: ListTile(
-                          contentPadding: const EdgeInsets.all(16),
-                          leading: Container(
-                            width: 50,
-                            height: 50,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Image.asset(
-                              permission.iconAsset,
-                              width: 24,
-                              height: 24,
-                            ),
-                          ),
-                          title: Text(
-                            permission.name(l10n),
-                            style: TextStyle(
-                              fontFamily: kAppFontFamily,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                              color: palette.textPrimary,
-                            ),
-                          ),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 4),
-                              Text(
-                                permission.description(l10n),
-                                style: TextStyle(
-                                  fontFamily: kAppFontFamily,
-                                  fontSize: 14,
-                                  color: palette.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _getPermissionStatusColor(
-                                    status,
-                                  ).withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  _getPermissionStatusText(l10n, status),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: _getPermissionStatusColor(status),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          trailing: AppSwitch(
-                            value: status.isGranted,
-                            onChanged: (_) =>
-                                _togglePermission(permission.permission),
-                          ),
-                        ),
-                      );
-                    },
+    final palette = context.palette;
+    final (fill, ink) = _statusColors(palette, status);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: Center(
+                  child: Image.asset(
+                    permission.iconAsset,
+                    width: 26,
+                    height: 26,
                   ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      permission.name(l10n),
+                      style: AppTextStyles.body.copyWith(
+                        fontSize: 16,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      permission.description(l10n),
+                      style: AppTextStyles.body.copyWith(
+                        fontSize: 13,
+                        height: 1.3,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: fill.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          _statusText(l10n, status),
+                          style: AppTextStyles.body.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              AppSwitch(
+                value: status.isGranted,
+                onChanged: (_) => onToggle(),
+                compact: true,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        if (!last) const OptionsDivider(indent: 58),
+      ],
     );
   }
 }

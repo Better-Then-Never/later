@@ -5,12 +5,13 @@ import 'package:provider/provider.dart';
 import '../../../core/config/feature_flags.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_settings.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/options/options_settings_row.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
-import '../../../shared/widgets/default_text.dart';
 import '../../places/background_places.dart';
 import '../../streak/streak_reminder.dart';
 import '../../streak/streak_reminder_controls.dart';
@@ -157,6 +158,16 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
         alwaysUse24HourFormat: MediaQuery.of(context).alwaysUse24HourFormat,
       );
 
+  /// On the right of a group label: these switches live on this phone, not
+  /// in the account.
+  Widget _thisPhoneOnly(BuildContext context) => Text(
+    context.l10n.settingsPlacesThisPhoneOnly,
+    style: AppTextStyles.body.copyWith(
+      fontSize: 14,
+      color: context.palette.textTertiary,
+    ),
+  );
+
   /// Switches of the features that are on (FeatureFlags); the last one has
   /// no divider.
   List<Widget> _activityRows(
@@ -228,10 +239,8 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
             children: [
               OptionsSettingsRow(
                 title: l10n.settingsNotificationsAllow,
-                subtitle: DefaultText(
-                  l10n.settingsNotificationsOffInPhone,
-                  textAlign: TextAlign.left,
-                ),
+                subtitle: l10n.settingsNotificationsOffInPhone,
+                subtitleColor: AppColors.danger,
                 withDivider: false,
                 onTap: _allowInSystem,
               ),
@@ -286,6 +295,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
               final device = context.watch<DeviceSettingsStore>();
               return OptionsSection(
                 title: l10n.settingsSectionPlaces,
+                trailing: _thisPhoneOnly(context),
                 footer: l10n.settingsPlacesFooter,
                 children: [
                   OptionsSwitchRow(
@@ -323,6 +333,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
               );
               return OptionsSection(
                 title: l10n.settingsSectionStreak,
+                trailing: _thisPhoneOnly(context),
                 footer: l10n.settingsStreakFooter,
                 children: [
                   OptionsSwitchRow(
@@ -337,7 +348,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
                   if (device.streakReminder)
                     OptionsSettingsRow(
                       title: l10n.settingsStreakReminderTime,
-                      trailing: DefaultText(time),
+                      value: time,
                       withDivider: false,
                       onTap: on
                           ? () => StreakReminderControls.pickTime(context)
@@ -397,12 +408,12 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage>
             if (quiet.enabled) ...[
               OptionsSettingsRow(
                 title: l10n.settingsQuietHoursFrom,
-                trailing: DefaultText(_time(quiet.start)),
+                value: _time(quiet.start),
                 onTap: on ? () => _pickTime(quiet, start: true) : null,
               ),
               OptionsSettingsRow(
                 title: l10n.settingsQuietHoursUntil,
-                trailing: DefaultText(_time(quiet.end)),
+                value: _time(quiet.end),
                 withDivider: false,
                 onTap: on ? () => _pickTime(quiet, start: false) : null,
               ),

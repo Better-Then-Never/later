@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/config/app_links.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../shared/widgets/default_text.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/options/options_settings_row.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
-import '../../map/widgets/map_credits_control.dart';
 import '../app_info.dart';
 import '../widgets/settings_scaffold.dart';
 
-/// Version, legal documents and the licenses of the code Later uses.
+/// The app's version and legal documents (the map's sources and the
+/// licenses have a page of their own, Settings > Map data and licenses).
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
 
@@ -26,19 +27,41 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final palette = context.palette;
     return FutureBuilder<AppInfo>(
       future: AppInfo.load(),
       builder: (context, snapshot) {
-        final version = snapshot.data?.label ?? '...';
+        final info = snapshot.data;
+        final version = info?.label ?? '...';
+        // "Later 0.0.38" under the logo; the row has the build too.
+        final short = info == null || info.version.isEmpty
+            ? version
+            : info.version;
         return SettingsScaffold(
           title: l10n.settingsAboutLater,
-          description: '${l10n.appName} $version',
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              child: Column(
+                children: [
+                  Image.asset(AppImages.laterLogo, width: 72),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${l10n.appName} $short',
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             OptionsSection(
               children: [
                 OptionsSettingsRow(
                   title: l10n.settingsAboutVersion,
-                  trailing: DefaultText(version),
+                  value: version,
                 ),
                 OptionsSettingsRow(
                   title: l10n.settingsAboutPrivacy,
@@ -46,28 +69,8 @@ class AboutPage extends StatelessWidget {
                 ),
                 OptionsSettingsRow(
                   title: l10n.settingsAboutTerms,
-                  onTap: () => _open(context, AppLinks.termsOfService),
-                ),
-                OptionsSettingsRow(
-                  title: l10n.settingsAboutMapData,
-                  onTap: () => showMapCredits(context),
-                ),
-                OptionsSettingsRow(
-                  title: l10n.settingsAboutLicenses,
                   withDivider: false,
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: l10n.appName,
-                    applicationVersion: version,
-                    applicationIcon: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Image.asset(
-                        AppImages.laterLogo,
-                        width: 64,
-                        height: 64,
-                      ),
-                    ),
-                  ),
+                  onTap: () => _open(context, AppLinks.termsOfService),
                 ),
               ],
             ),

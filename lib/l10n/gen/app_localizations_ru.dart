@@ -1060,6 +1060,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonCancel => 'Отмена';
 
   @override
+  String commonCharCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
   String get commonConfirm => 'Подтвердить';
 
   @override
@@ -3215,9 +3220,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAboutLicenses => 'Лицензии открытого ПО';
 
   @override
-  String get settingsAboutMapData => 'Данные карты и лицензии';
-
-  @override
   String get settingsAboutOpenFailed => 'Не удалось открыть страницу.';
 
   @override
@@ -3538,6 +3540,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMapAndCamera => 'Карта и камера';
 
   @override
+  String get settingsMapData => 'Данные карты и лицензии';
+
+  @override
   String get settingsMapLookHybrid => 'Спутник с подписями';
 
   @override
@@ -3799,6 +3804,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'В 200 м от той, которую можно открыть';
 
   @override
+  String get settingsPlacesThisPhoneOnly => 'Только этот телефон';
+
+  @override
   String get settingsPrivacy => 'Приватность';
 
   @override
@@ -4041,11 +4049,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsUsername => 'Имя пользователя';
 
   @override
+  String settingsUsernameAvailable(String username) {
+    return '$username свободен';
+  }
+
+  @override
   String get settingsUsernameDescription =>
       'По нему друзья найдут и добавят вас в Later';
 
   @override
   String get settingsUsernameHint => 'Новое имя пользователя';
+
+  @override
+  String settingsUsernameTaken(String username) {
+    return '$username занят';
+  }
 
   @override
   String get settingsUsernameUpdated => 'Имя пользователя обновлено!';

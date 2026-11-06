@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../motion/app_motion_widgets.dart';
+import 'white_circular_progress_indicator.dart';
 
 /// How a [PillV2] is filled: solid green for the one main action, soft
 /// green for a secondary one, outlined for the rest.
@@ -21,6 +22,8 @@ class PillV2 extends StatelessWidget {
     this.onTap,
     this.kind = PillV2Kind.solid,
     this.size = PillV2Size.medium,
+    this.danger = false,
+    this.busy = false,
   });
 
   final String label;
@@ -30,48 +33,55 @@ class PillV2 extends StatelessWidget {
   final PillV2Kind kind;
   final PillV2Size size;
 
+  /// Red instead of green: the action deletes something.
+  final bool danger;
+
+  /// Working: a small spinner instead of the words, and no taps.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final small = size == PillV2Size.small;
     final height = small ? 28.0 : 36.0;
-    final color = kind == PillV2Kind.solid
-        ? AppColors.onAccent
-        : palette.accentText;
+    final accent = danger ? AppColors.danger : palette.accentText;
+    final color = kind == PillV2Kind.solid ? AppColors.onAccent : accent;
     final pill = Container(
       height: height,
       padding: EdgeInsets.symmetric(horizontal: small ? 12 : 16),
       decoration: BoxDecoration(
         color: switch (kind) {
-          PillV2Kind.solid => AppColors.brandGreen,
+          PillV2Kind.solid => danger ? AppColors.danger : AppColors.brandGreen,
           PillV2Kind.soft => palette.accentSoft,
           PillV2Kind.outline => null,
         },
         borderRadius: BorderRadius.circular(height / 2),
         border: kind == PillV2Kind.outline
-            ? Border.all(color: palette.accentText, width: 1.5)
+            ? Border.all(color: accent, width: 1.5)
             : null,
       ),
       // As wide as its words (a Container with an alignment would fill
       // the room it is given).
       child: Center(
         widthFactor: 1,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: kAppFontFamily,
-            fontSize: small ? 13 : 15,
-            fontWeight: FontWeight.bold,
-            height: 1,
-            color: color,
-          ),
-        ),
+        child: busy
+            ? WhiteCircularProgressIndicator(size: small ? 12 : 16)
+            : Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: kAppFontFamily,
+                  fontSize: small ? 13 : 15,
+                  fontWeight: FontWeight.bold,
+                  height: 1,
+                  color: color,
+                ),
+              ),
       ),
     );
     final tap = onTap;
-    if (tap == null) return pill;
+    if (tap == null || busy) return pill;
     return Semantics(
       button: true,
       child: AppPressable(
