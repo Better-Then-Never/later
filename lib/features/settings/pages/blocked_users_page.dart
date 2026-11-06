@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_profile.dart';
-import '../../../shared/motion/idle_float.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
 import '../../../shared/widgets/user/user_row_skeleton.dart';
-import '../../../shared/widgets/v2/card_v2.dart';
+import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../friends/friends_store.dart';
 import '../../friends/widgets/block_user.dart';
 import '../../users/user_directory.dart';
@@ -31,9 +29,13 @@ class BlockedUsersPage extends StatelessWidget {
       description: l10n.settingsBlockedDescription,
       children: [
         if (blocked.isEmpty)
-          _EmptyCard(
-            title: l10n.settingsBlockedEmpty,
-            hint: l10n.settingsBlockedEmptyHint,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: EmptyStateV2(
+              iconPath: AppIcons.profileMyFriends,
+              title: l10n.settingsBlockedEmpty,
+              hint: l10n.settingsBlockedEmptyHint,
+            ),
           )
         else
           OptionsSection(
@@ -72,61 +74,6 @@ class _BlockedRow extends StatelessWidget {
         kind: PillV2Kind.outline,
         size: PillV2Size.small,
         onTap: busy ? null : () => unblockUser(context, uid),
-      ),
-    );
-  }
-}
-
-/// Nobody blocked: the empty state on a card (a 64 dp disc with a Material
-/// glyph as a placeholder until the owner draws one, the title, the hint).
-class _EmptyCard extends StatelessWidget {
-  const _EmptyCard({required this.title, required this.hint});
-
-  final String title;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-      child: CardV2(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-        child: Column(
-          children: [
-            IdleFloat(
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: palette.background,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.group, size: 30, color: palette.icon),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: palette.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              hint,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 14,
-                height: 1.35,
-                color: palette.textSecondary,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

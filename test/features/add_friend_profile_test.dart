@@ -163,7 +163,7 @@ void main() {
     await tester.tap(find.text('Follow'));
     await tester.pumpAndSettle();
     expect(friendsRepo.following, {'me>leo'});
-    expect(pill(tester, 'Following').kind, PillV2Kind.solid);
+    expect(pill(tester, 'Following').kind, PillV2Kind.outline);
     await drainToasts(tester);
 
     await tester.tap(find.text('Following'));

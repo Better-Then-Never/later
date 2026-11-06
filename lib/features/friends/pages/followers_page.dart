@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/theme/app_palette.dart';
@@ -16,6 +17,7 @@ import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
 import '../../../shared/widgets/user/user_row_skeleton.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
+import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../users/user_directory.dart';
 import '../friends_store.dart';
 import '../widgets/friend_stamp.dart';
@@ -123,17 +125,20 @@ class _FollowersPageState extends State<FollowersPage> {
       );
     } else if (ids.isEmpty) {
       final own = widget.uid == store.uid;
-      body = _EmptyCard(
-        icon: Icons.people,
-        title: _showFollowing
-            ? l10n.followingEmptyTitle
-            : l10n.followersEmptyTitle,
-        hint: switch ((_showFollowing, own)) {
-          (true, true) => l10n.followingEmptyHint,
-          (true, false) => l10n.followingEmptyHintOther,
-          (false, true) => l10n.followersEmptyHint,
-          (false, false) => l10n.followersEmptyHintOther,
-        },
+      body = Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: EmptyStateV2(
+          iconPath: AppIcons.profileMyFriends,
+          title: _showFollowing
+              ? l10n.followingEmptyTitle
+              : l10n.followersEmptyTitle,
+          hint: switch ((_showFollowing, own)) {
+            (true, true) => l10n.followingEmptyHint,
+            (true, false) => l10n.followingEmptyHintOther,
+            (false, true) => l10n.followersEmptyHint,
+            (false, false) => l10n.followersEmptyHintOther,
+          },
+        ),
       );
     } else {
       body = Column(
@@ -235,64 +240,6 @@ class _FollowersPageState extends State<FollowersPage> {
                   ? null
                   : () => _toggleFollow(uid, following: following),
             ),
-    );
-  }
-}
-
-/// The empty state (the pattern of My friends): a glyph in a 64 dp circle,
-/// a bold title and a grey hint, in a card.
-class _EmptyCard extends StatelessWidget {
-  const _EmptyCard({
-    required this.icon,
-    required this.title,
-    required this.hint,
-  });
-
-  final IconData icon;
-  final String title;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(top: 24),
-      child: CardV2(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-        child: Column(
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: palette.surfaceMuted,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 28, color: palette.icon),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: palette.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              hint,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 13,
-                height: 1.3,
-                color: palette.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

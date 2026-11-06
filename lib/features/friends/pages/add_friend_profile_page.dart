@@ -44,14 +44,8 @@ class AddFriendProfilePage extends StatefulWidget {
 }
 
 class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
-  bool _isFollowing = false;
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _checkFollowStatus();
-  }
+  /// A follow or unfollow is on its way.
+  bool _followBusy = false;
 
   @override
   void dispose() {
@@ -59,32 +53,16 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
     super.dispose();
   }
 
-  Future<void> _checkFollowStatus() async {
-    final isFollowing = await context.read<FriendsStore>().isFollowing(
-      widget.userId,
-    );
-    if (mounted) {
-      setState(() {
-        _isFollowing = isFollowing;
-        _isLoading = false;
-      });
-    }
-  }
-
-  Future<void> _toggleFollow() async {
+  Future<void> _toggleFollow(bool wasFollowing) async {
     final store = context.read<FriendsStore>();
-    final wasFollowing = _isFollowing;
-    setState(() => _isLoading = true);
+    setState(() => _followBusy = true);
 
     final failure = wasFollowing
         ? await store.unfollow(widget.userId)
         : await store.follow(widget.userId);
     if (!mounted) return;
 
-    setState(() {
-      if (failure == null) _isFollowing = !wasFollowing;
-      _isLoading = false;
-    });
+    setState(() => _followBusy = false);
     if (failure != null) {
       PopupNotificationService.showError(
         context: context,
@@ -156,6 +134,10 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
   /// received; only the main one on the user's own profile). Still while
   /// an action runs.
   Widget _buttons(FriendRelation relation, bool busy, FriendActions actions) {
+    // Live: the store follows whom I follow.
+    final following = context.select<FriendsStore, bool>(
+      (s) => s.following.contains(widget.userId),
+    );
     final l10n = context.l10n;
     if (relation == FriendRelation.requestReceived) {
       return Row(
@@ -194,11 +176,13 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
         ),
         if (relation != FriendRelation.self) ...[
           const SizedBox(width: 8),
+          // The second button stays outlined (the solid one is the main
+          // action); its word says whether I follow them.
           Expanded(
             child: PillV2(
-              label: _isFollowing ? l10n.friendsFollowing : l10n.friendsFollow,
-              kind: _isFollowing ? PillV2Kind.solid : PillV2Kind.outline,
-              onTap: _isLoading ? null : _toggleFollow,
+              label: following ? l10n.friendsFollowing : l10n.friendsFollow,
+              kind: PillV2Kind.outline,
+              onTap: _followBusy ? null : () => _toggleFollow(following),
             ),
           ),
         ],
