@@ -285,5 +285,33 @@
   "friendsFollowing": "Following",
   "@friendsFollowing": {
     "description": "State of the follow button when the user already follows this friend."
+  },
+  "friendsFollow": "Follow",
+  "@friendsFollow": {
+    "description": "Small pill on a row of the Followers / Following lists: start following this person (notifications about their capsules). Keep it short."
+  },
+  "followersEmptyTitle": "No followers yet",
+  "@followersEmptyTitle": {
+    "description": "Title of the empty Followers tab (the user's own profile or someone else's)."
+  },
+  "followersEmptyHint": "People who follow your capsules show up here.",
+  "@followersEmptyHint": {
+    "description": "Under followersEmptyTitle on the user's own profile."
+  },
+  "followersEmptyHintOther": "People who follow their capsules show up here.",
+  "@followersEmptyHintOther": {
+    "description": "Under followersEmptyTitle on someone else's profile."
+  },
+  "followingEmptyTitle": "Not following anyone yet",
+  "@followingEmptyTitle": {
+    "description": "Title of the empty Following tab (the user's own profile or someone else's)."
+  },
+  "followingEmptyHint": "People you follow show up here.",
+  "@followingEmptyHint": {
+    "description": "Under followingEmptyTitle on the user's own profile."
+  },
+  "followingEmptyHintOther": "People they follow show up here.",
+  "@followingEmptyHintOther": {
+    "description": "Under followingEmptyTitle on someone else's profile."
   }
 }

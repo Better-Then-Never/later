@@ -341,6 +341,33 @@ describe('notifications, follows and tokens', () => {
     await assertFails(setDoc(doc(as('carol'), 'users/alice/followers/carol'), { followedAt: serverTimestamp() }));
   });
 
+  test('anyone signed in sees who follows whom; only the two of them change it', async () => {
+    await seed(async (db) => {
+      await setDoc(doc(db, 'users/alice/following/bob'), { followedAt: Timestamp.now(), notificationsEnabled: true });
+      await setDoc(doc(db, 'users/bob/followers/alice'), { followedAt: Timestamp.now() });
+    });
+    // The lists as the app reads them, newest first.
+    const following = await assertSucceeds(
+      getDocs(query(collection(as('carol'), 'users/alice/following'), orderBy('followedAt', 'desc'))),
+    );
+    assert.deepEqual(following.docs.map((d) => d.id), ['bob']);
+    const followers = await assertSucceeds(
+      getDocs(query(collection(as('carol'), 'users/bob/followers'), orderBy('followedAt', 'desc'))),
+    );
+    assert.deepEqual(followers.docs.map((d) => d.id), ['alice']);
+    await assertFails(getDocs(collection(anon(), 'users/alice/following')));
+    await assertFails(getDocs(collection(anon(), 'users/bob/followers')));
+    await assertFails(getDoc(doc(anon(), 'users/bob/followers/alice')));
+    // Reading is all a third person may do.
+    await assertFails(deleteDoc(doc(as('carol'), 'users/alice/following/bob')));
+    await assertFails(deleteDoc(doc(as('carol'), 'users/bob/followers/alice')));
+    await assertFails(
+      setDoc(doc(as('carol'), 'users/alice/following/dave'), { followedAt: serverTimestamp(), notificationsEnabled: true }),
+    );
+    await assertSucceeds(deleteDoc(doc(as('alice'), 'users/alice/following/bob')));
+    await assertSucceeds(deleteDoc(doc(as('bob'), 'users/bob/followers/alice')));
+  });
+
   test('only the recipient reads, marks read and deletes', async () => {
     await seed((db) =>
       setDoc(doc(db, 'users/alice/notifications/n1'), { ...followNotice('bob'), timestamp: Timestamp.now() }),

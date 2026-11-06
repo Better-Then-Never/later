@@ -91,5 +91,12 @@
   "friendsShareTheirCard": "Поделиться карточкой: {name}",
   "friendsFollowRow": "Уведомления о капсулах: {name}",
   "friendsRemoveFriend": "Удалить из друзей",
-  "friendsFollowing": "Вы подписаны"
+  "friendsFollowing": "Вы подписаны",
+  "friendsFollow": "Подписаться",
+  "followersEmptyTitle": "Подписчиков пока нет",
+  "followersEmptyHint": "Здесь появятся те, кто подписан на ваши капсулы.",
+  "followersEmptyHintOther": "Здесь появятся те, кто подписан на капсулы этого человека.",
+  "followingEmptyTitle": "Подписок пока нет",
+  "followingEmptyHint": "Здесь появятся люди, на которых вы подписаны.",
+  "followingEmptyHintOther": "Здесь появятся люди, на которых подписан этот человек."
 }

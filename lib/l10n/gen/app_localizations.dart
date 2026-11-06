@@ -1928,6 +1928,42 @@ abstract class AppLocalizations {
   /// **'You are not allowed to do that.'**
   String get failurePermission;
 
+  /// Under followersEmptyTitle on the user's own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People who follow your capsules show up here.'**
+  String get followersEmptyHint;
+
+  /// Under followersEmptyTitle on someone else's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People who follow their capsules show up here.'**
+  String get followersEmptyHintOther;
+
+  /// Title of the empty Followers tab (the user's own profile or someone else's).
+  ///
+  /// In en, this message translates to:
+  /// **'No followers yet'**
+  String get followersEmptyTitle;
+
+  /// Under followingEmptyTitle on the user's own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People you follow show up here.'**
+  String get followingEmptyHint;
+
+  /// Under followingEmptyTitle on someone else's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People they follow show up here.'**
+  String get followingEmptyHintOther;
+
+  /// Title of the empty Following tab (the user's own profile or someone else's).
+  ///
+  /// In en, this message translates to:
+  /// **'Not following anyone yet'**
+  String get followingEmptyTitle;
+
   /// Button that accepts a received friend request.
   ///
   /// In en, this message translates to:
@@ -2065,6 +2101,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by @username or scan a friend\'s QR code. People your friends know show up here.'**
   String get friendsFindByUsernameHint;
+
+  /// Small pill on a row of the Followers / Following lists: start following this person (notifications about their capsules). Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get friendsFollow;
 
   /// Row with a switch in a friend's menu: following the friend (notifications about their capsules). The name is the friend's first name.
   ///

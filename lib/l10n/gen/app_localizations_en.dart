@@ -1150,6 +1150,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failurePermission => 'You are not allowed to do that.';
 
   @override
+  String get followersEmptyHint =>
+      'People who follow your capsules show up here.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'People who follow their capsules show up here.';
+
+  @override
+  String get followersEmptyTitle => 'No followers yet';
+
+  @override
+  String get followingEmptyHint => 'People you follow show up here.';
+
+  @override
+  String get followingEmptyHintOther => 'People they follow show up here.';
+
+  @override
+  String get followingEmptyTitle => 'Not following anyone yet';
+
+  @override
   String get friendsAccept => 'Accept';
 
   @override
@@ -1226,6 +1246,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Search by @username or scan a friend\'s QR code. People your friends know show up here.';
+
+  @override
+  String get friendsFollow => 'Follow';
 
   @override
   String friendsFollowRow(String name) {

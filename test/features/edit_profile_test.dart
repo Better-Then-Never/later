@@ -93,6 +93,8 @@ void main() {
     tester,
   ) async {
     await pumpPage(tester);
+    await tester.ensureVisible(find.text('Home town'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Home town'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '  Kraków ');

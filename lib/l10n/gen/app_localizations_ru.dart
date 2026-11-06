@@ -1188,6 +1188,28 @@ class AppLocalizationsRu extends AppLocalizations {
   String get failurePermission => 'У вас нет прав на это действие.';
 
   @override
+  String get followersEmptyHint =>
+      'Здесь появятся те, кто подписан на ваши капсулы.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'Здесь появятся те, кто подписан на капсулы этого человека.';
+
+  @override
+  String get followersEmptyTitle => 'Подписчиков пока нет';
+
+  @override
+  String get followingEmptyHint =>
+      'Здесь появятся люди, на которых вы подписаны.';
+
+  @override
+  String get followingEmptyHintOther =>
+      'Здесь появятся люди, на которых подписан этот человек.';
+
+  @override
+  String get followingEmptyTitle => 'Подписок пока нет';
+
+  @override
   String get friendsAccept => 'Принять';
 
   @override
@@ -1266,6 +1288,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Найдите человека по @нику или отсканируйте QR-код друга. Здесь появятся знакомые ваших друзей.';
+
+  @override
+  String get friendsFollow => 'Подписаться';
 
   @override
   String friendsFollowRow(String name) {

@@ -91,5 +91,12 @@
   "friendsShareTheirCard": "Compartir la tarjeta de {name}",
   "friendsFollowRow": "Avisos de las cápsulas de {name}",
   "friendsRemoveFriend": "Eliminar amigo",
-  "friendsFollowing": "Siguiendo"
+  "friendsFollowing": "Siguiendo",
+  "friendsFollow": "Seguir",
+  "followersEmptyTitle": "Aún no hay seguidores",
+  "followersEmptyHint": "Aquí aparecerán las personas que siguen tus cápsulas.",
+  "followersEmptyHintOther": "Aquí aparecerán las personas que siguen sus cápsulas.",
+  "followingEmptyTitle": "Aún no sigue a nadie",
+  "followingEmptyHint": "Aquí aparecerán las personas a las que sigues.",
+  "followingEmptyHintOther": "Aquí aparecerán las personas a las que sigue."
 }

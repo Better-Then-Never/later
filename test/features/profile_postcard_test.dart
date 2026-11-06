@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:later/data/models/profile_stamp.dart';
+import 'package:later/data/models/user_profile.dart';
+import 'package:later/features/profile/postcard/own_postcard.dart';
 import 'package:later/features/profile/postcard/postcard_scroll.dart';
 import 'package:later/features/profile/postcard/profile_postcard.dart';
 import 'package:later/shared/widgets/user/profile_stamp.dart';
@@ -157,5 +158,39 @@ void main() {
       tester.getSize(find.byKey(const ValueKey('cover'))).height,
       ProfilePostcard.photoOpen,
     );
+  });
+
+  testWidgets('the counts wrap in Russian instead of ending in an ellipsis', (
+    tester,
+  ) async {
+    const alice = UserProfile(
+      uid: 'alice',
+      name: 'Alice',
+      username: 'alice',
+      followerCount: 30,
+      followingCount: 20,
+      stats: UserStats(countries: 16),
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('ru'),
+        home: const Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(width: 300, child: PostcardCounts(profile: alice)),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('30 подписчиков'), findsOneWidget);
+    expect(find.text('20 подписок'), findsOneWidget);
+    expect(find.text('16 стран'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('30 подписчиков')).dy,
+      lessThan(tester.getTopLeft(find.text('16 стран')).dy),
+    );
+    for (final text in tester.widgetList<Text>(find.byType(Text))) {
+      expect(text.overflow, isNot(TextOverflow.ellipsis));
+    }
   });
 }

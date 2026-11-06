@@ -91,5 +91,12 @@
   "friendsShareTheirCard": "Udostępnij kartę: {name}",
   "friendsFollowRow": "Powiadomienia o kapsułach: {name}",
   "friendsRemoveFriend": "Usuń ze znajomych",
-  "friendsFollowing": "Obserwujesz"
+  "friendsFollowing": "Obserwujesz",
+  "friendsFollow": "Obserwuj",
+  "followersEmptyTitle": "Brak obserwujących",
+  "followersEmptyHint": "Tu pojawią się osoby obserwujące twoje kapsuły.",
+  "followersEmptyHintOther": "Tu pojawią się osoby obserwujące kapsuły tej osoby.",
+  "followingEmptyTitle": "Brak obserwowanych",
+  "followingEmptyHint": "Tu pojawią się osoby, które obserwujesz.",
+  "followingEmptyHintOther": "Tu pojawią się osoby, które obserwuje ta osoba."
 }
