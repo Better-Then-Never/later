@@ -234,7 +234,6 @@
   "settingsUploadsWifiOnlyHint": "Kapsuły zrobione bez Wi-Fi czekają na telefonie na Wi-Fi.",
   "settingsNotificationsVibrate": "Wibracje",
   "settingsNotificationsVibrateNeedsSound": "Działa razem z dźwiękiem",
-  "settingsAboutMapData": "Dane mapy i licencje",
   "settingsSectionPlaces": "MIEJSCA",
   "settingsPlacesNearby": "Kapsuły w pobliżu",
   "settingsPlacesNearbyHint": "W promieniu 200 m od takiej, którą możesz otworzyć",
@@ -249,5 +248,9 @@
   "settingsStreakReminderHint": "Codziennie o {time}, chyba że dziś kapsuła już się liczy",
   "settingsStreakReminderTime": "Godzina",
   "settingsStreakFooter": "Tylko ten telefon: przypomnienie przychodzi z tego telefonu, także offline, a nie z innych urządzeń.",
-  "settingsAboutLater": "O Later"
+  "settingsAboutLater": "O Later",
+  "settingsUsernameAvailable": "{username} jest wolna",
+  "settingsUsernameTaken": "{username} jest zajęta",
+  "settingsMapData": "Dane mapy i licencje",
+  "settingsPlacesThisPhoneOnly": "Tylko ten telefon"
 }

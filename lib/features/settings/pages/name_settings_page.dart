@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:later/shared/widgets/popup/popup_notification_service.dart';
-import 'package:later/shared/widgets/buttons/go_back_button.dart';
 import 'package:provider/provider.dart';
-import 'package:later/shared/widgets/page_header.dart';
-import 'package:later/shared/widgets/options/options_input_field.dart';
-import 'package:later/shared/widgets/buttons/default_green_button.dart';
-import 'package:later/app/session/session_controller.dart';
-import 'package:later/data/models/user_profile.dart';
-import 'package:later/data/repositories/repositories.dart';
-import 'package:later/features/settings/account_settings.dart';
-import 'package:later/core/l10n/l10n.dart';
-import 'package:later/core/theme/app_palette.dart';
 
+import '../../../app/session/session_controller.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../data/models/user_profile.dart';
+import '../../../data/repositories/repositories.dart';
+import '../../../shared/widgets/options/options_input_field.dart';
+import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/popup/popup_notification_service.dart';
+import '../account_settings.dart';
+import '../widgets/settings_scaffold.dart';
+
+/// The name shown on the profile and in lists; Save sits in the header.
 class NameSettingsPage extends StatefulWidget {
   const NameSettingsPage({super.key});
 
@@ -20,29 +20,27 @@ class NameSettingsPage extends StatefulWidget {
 }
 
 class _NameSettingsPageState extends State<NameSettingsPage> {
-  final TextEditingController _nameController = TextEditingController();
-  bool _isSaving = false;
+  late final _name = TextEditingController(
+    text: context.read<SessionController>().profile?.name ?? '',
+  );
+  bool _saving = false;
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _name.dispose();
     super.dispose();
   }
 
-  Future<void> _saveName() async {
-    if (_isSaving) return;
+  Future<void> _save() async {
+    if (_saving) return;
     final users = context.read<UserRepository>();
     final uid = context.read<SessionController>().uid!;
 
-    setState(() => _isSaving = true);
-    final failure = await AccountSettings.saveName(
-      users,
-      uid,
-      _nameController.text,
-    );
+    setState(() => _saving = true);
+    final failure = await AccountSettings.saveName(users, uid, _name.text);
     // The page may have been closed while saving (BUG-090).
     if (!mounted) return;
-    setState(() => _isSaving = false);
+    setState(() => _saving = false);
 
     if (failure == null) {
       PopupNotificationService.showSuccess(
@@ -59,40 +57,32 @@ class _NameSettingsPageState extends State<NameSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     final l10n = context.l10n;
-
-    return Scaffold(
-      backgroundColor: context.palette.backgroundAlt,
-      body: Column(
-        children: [
-          PageHeader(
-            mainText: l10n.settingsName,
-            description: l10n.settingsNameDescription,
-            leadingButton: GoBackButton(context: context),
-          ),
-          Column(
-            children: [
-              SizedBox(height: screenHeight * 0.02),
-              OptionsInputField(
-                controller: _nameController,
-                hintText: l10n.settingsNameHint,
-                maxLength: UserProfile.maxName,
-              ),
-            ],
-          ),
-        ],
+    return SettingsScaffold(
+      title: l10n.settingsName,
+      description: l10n.settingsNameDescription,
+      trailing: PageHeaderTextButton(
+        label: l10n.commonSave,
+        enabled: !_saving,
+        onTap: _save,
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: EdgeInsets.all(screenWidth * 0.15),
-        child: DefaultGreenButton(
-          onTap: _saveName,
-          text: l10n.commonSave,
-          isLoading: _isSaving,
+      children: [
+        OptionsFieldCard(
+          children: [
+            OptionsInputField(
+              controller: _name,
+              label: l10n.settingsName,
+              hintText: l10n.settingsNameHint,
+              maxLength: UserProfile.maxName,
+              autofocus: true,
+              autofillHints: const [AutofillHints.name],
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _save(),
+            ),
+          ],
         ),
-      ),
+      ],
     );
   }
 }

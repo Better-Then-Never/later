@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
-import '../../styles/box_decorations.dart';
-import '../default_text.dart';
-import 'settings_row_layout.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../v2/card_v2.dart';
 
-/// A titled white card of settings rows, as on the Settings page.
+/// A card of settings rows (a [CardV2]) with a [GroupLabelV2] above it and
+/// a grey note under it, 16 dp from the screen's edges and 14 dp above the
+/// next section.
 class OptionsSection extends StatelessWidget {
   const OptionsSection({
     super.key,
     this.title,
+    this.trailing,
     this.footer,
     required this.children,
   });
@@ -18,56 +20,69 @@ class OptionsSection extends StatelessWidget {
   /// Upper-case label above the card; none for a card on its own.
   final String? title;
 
+  /// On the right of the label ("This phone only").
+  final Widget? trailing;
+
   /// Grey explanation under the card.
   final String? footer;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Padding(
-      padding: EdgeInsets.only(bottom: screenHeight * 0.02),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (title != null)
-            DefaultText(
-              title!,
-              textAlign: TextAlign.left,
-              padding: EdgeInsets.only(
-                left: screenWidth * 0.09,
-                bottom: screenHeight * 0.01,
-              ),
-              fontWeight: FontWeight.bold,
-              fontSize: screenWidth * 0.045,
-            ),
-          Center(
-            child: Container(
-              width: screenWidth * 0.92,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecorations.whiteCard(context),
-              child: Column(children: children),
-            ),
-          ),
-          if (footer != null)
-            DefaultText(
-              footer!,
-              textAlign: TextAlign.left,
-              color: context.palette.textSecondary,
-              padding: EdgeInsets.only(
-                left: screenWidth * 0.09,
-                right: screenWidth * 0.09,
-                top: screenHeight * 0.008,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title case final title?) GroupLabelV2(title, trailing: trailing),
+        CardV2(child: Column(children: children)),
+        if (footer case final footer?) OptionsNote(footer),
+      ],
+    ),
+  );
 }
 
-/// A settings row with an on/off switch.
+/// The grey 13 sp note under a card.
+class OptionsNote extends StatelessWidget {
+  const OptionsNote(
+    this.text, {
+    super.key,
+    this.padding = const EdgeInsets.fromLTRB(12, 8, 12, 0),
+  });
+
+  final String text;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: padding,
+    child: Text(
+      text,
+      style: AppTextStyles.body.copyWith(
+        fontSize: 13,
+        height: 1.4,
+        color: context.palette.textSecondary,
+      ),
+    ),
+  );
+}
+
+/// The hairline between the rows of a card, from the words on.
+class OptionsDivider extends StatelessWidget {
+  const OptionsDivider({super.key, this.indent = 16});
+
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) => Divider(
+    height: 1,
+    thickness: 1,
+    indent: indent,
+    color: context.palette.divider,
+  );
+}
+
+/// A settings row with an on/off switch (Figma "SwitchRowV2"): the title
+/// over a grey line, the switch on the right; a tap anywhere toggles it.
 class OptionsSwitchRow extends StatelessWidget {
   const OptionsSwitchRow({
     super.key,
@@ -88,41 +103,53 @@ class OptionsSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final palette = context.palette;
     final enabled = onChanged != null;
     return Column(
       children: [
         MergeSemantics(
-          child: SettingsRowLayout(
-            verticalPadding: 6,
-            padding: EdgeInsets.only(
-              left: screenWidth * 0.05,
-              right: screenWidth * 0.03,
-            ),
-            title: DefaultText(
-              title,
-              textAlign: TextAlign.start,
-              fontWeight: FontWeight.bold,
-              fontSize: screenWidth * 0.045,
-              color: enabled
-                  ? context.palette.textPrimary
-                  : context.palette.iconMuted,
-            ),
-            subtitle: subtitle == null
-                ? null
-                : DefaultText(
-                    subtitle!,
-                    textAlign: TextAlign.start,
-                    color: enabled
-                        ? context.palette.textSecondary
-                        : context.palette.iconMuted,
-                  ),
-            trailing: AppSwitch(value: value, onChanged: onChanged),
+          child: InkWell(
             onTap: enabled ? () => onChanged!(!value) : null,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: AppTextStyles.body.copyWith(
+                            fontSize: 16,
+                            height: 1.25,
+                            color: enabled
+                                ? palette.textPrimary
+                                : palette.iconMuted,
+                          ),
+                        ),
+                        if (subtitle case final line?)
+                          Text(
+                            line,
+                            style: AppTextStyles.body.copyWith(
+                              fontSize: 13,
+                              height: 1.25,
+                              color: enabled
+                                  ? palette.textSecondary
+                                  : palette.iconMuted,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  AppSwitch(value: value, onChanged: onChanged, compact: true),
+                ],
+              ),
+            ),
           ),
         ),
-        if (withDivider)
-          Divider(height: 1, thickness: 1, color: context.palette.divider),
+        if (withDivider) const OptionsDivider(),
       ],
     );
   }

@@ -1062,6 +1062,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get commonCancel => 'Anuluj';
 
   @override
+  String commonCharCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
   String get commonConfirm => 'Potwierdź';
 
   @override
@@ -3289,9 +3294,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsAboutLicenses => 'Licencje open source';
 
   @override
-  String get settingsAboutMapData => 'Dane mapy i licencje';
-
-  @override
   String get settingsAboutOpenFailed => 'Nie udało się otworzyć strony.';
 
   @override
@@ -3613,6 +3615,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsMapAndCamera => 'Mapa i aparat';
 
   @override
+  String get settingsMapData => 'Dane mapy i licencje';
+
+  @override
   String get settingsMapLookHybrid => 'Satelitarna z nazwami';
 
   @override
@@ -3875,6 +3880,9 @@ class AppLocalizationsPl extends AppLocalizations {
       'W promieniu 200 m od takiej, którą możesz otworzyć';
 
   @override
+  String get settingsPlacesThisPhoneOnly => 'Tylko ten telefon';
+
+  @override
   String get settingsPrivacy => 'Prywatność';
 
   @override
@@ -4118,11 +4126,21 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsUsername => 'Nazwa użytkownika';
 
   @override
+  String settingsUsernameAvailable(String username) {
+    return '$username jest wolna';
+  }
+
+  @override
   String get settingsUsernameDescription =>
       'Po niej znajomi znajdą cię i dodadzą w Later';
 
   @override
   String get settingsUsernameHint => 'Nowa nazwa użytkownika';
+
+  @override
+  String settingsUsernameTaken(String username) {
+    return '$username jest zajęta';
+  }
 
   @override
   String get settingsUsernameUpdated => 'Nazwa użytkownika zaktualizowana!';

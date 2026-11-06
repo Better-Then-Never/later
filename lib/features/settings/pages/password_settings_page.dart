@@ -6,11 +6,13 @@ import '../../../data/repositories/repositories.dart';
 import '../../../shared/widgets/options/options_input_field.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/options/options_settings_row.dart';
+import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../account_settings.dart';
 import '../widgets/settings_scaffold.dart';
 
-/// Change the password: the current one confirms it is the user.
+/// Change the password: the current one confirms it is the user. Save sits
+/// in the header.
 class PasswordSettingsPage extends StatefulWidget {
   const PasswordSettingsPage({super.key});
 
@@ -87,50 +89,47 @@ class _PasswordSettingsPageState extends State<PasswordSettingsPage> {
       return SettingsScaffold(
         title: l10n.settingsPassword,
         description: l10n.settingsPasswordGoogleDescription,
-        children: [SettingsNote(l10n.settingsPasswordGoogleNote)],
+        children: [SettingsTextCard(l10n.settingsPasswordGoogleNote)],
       );
     }
-    final gap = SizedBox(height: MediaQuery.of(context).size.height * 0.015);
     return SettingsScaffold(
       title: l10n.settingsPassword,
       description: l10n.settingsPasswordDescription,
-      buttonText: l10n.commonSave,
-      onButton: _save,
-      busy: _saving,
+      trailing: PageHeaderTextButton(
+        label: l10n.commonSave,
+        enabled: !_saving,
+        onTap: _save,
+      ),
       children: [
-        Center(
-          child: AutofillGroup(
-            child: Column(
-              children: [
-                OptionsInputField(
-                  controller: _current,
-                  hintText: l10n.settingsPasswordCurrent,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.password],
-                  textInputAction: TextInputAction.next,
+        AutofillGroup(
+          child: OptionsFieldCard(
+            children: [
+              OptionsInputField(
+                controller: _current,
+                hintText: l10n.settingsPasswordCurrent,
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                textInputAction: TextInputAction.next,
+                autofocus: true,
+              ),
+              OptionsInputField(
+                controller: _next,
+                hintText: l10n.settingsPasswordNew(
+                  AccountSecurity.minPasswordLength,
                 ),
-                gap,
-                OptionsInputField(
-                  controller: _next,
-                  hintText: l10n.settingsPasswordNew(
-                    AccountSecurity.minPasswordLength,
-                  ),
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.newPassword],
-                  textInputAction: TextInputAction.next,
-                ),
-                gap,
-                OptionsInputField(
-                  controller: _confirm,
-                  hintText: l10n.settingsPasswordRepeat,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.newPassword],
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _save(),
-                ),
-                gap,
-              ],
-            ),
+                obscureText: true,
+                autofillHints: const [AutofillHints.newPassword],
+                textInputAction: TextInputAction.next,
+              ),
+              OptionsInputField(
+                controller: _confirm,
+                hintText: l10n.settingsPasswordRepeat,
+                obscureText: true,
+                autofillHints: const [AutofillHints.newPassword],
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _save(),
+              ),
+            ],
           ),
         ),
         OptionsSection(

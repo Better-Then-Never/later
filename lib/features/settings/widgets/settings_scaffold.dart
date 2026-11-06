@@ -1,21 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/assets/app_assets.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
-import '../../../shared/widgets/buttons/default_green_button.dart';
-import '../../../shared/widgets/buttons/go_back_button.dart';
-import '../../../shared/widgets/default_text.dart';
-import '../../../shared/widgets/options/settings_row_layout.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/widgets/pill_v2.dart';
+import '../../../shared/widgets/v2/card_v2.dart';
 
-/// Frame of every settings page: the white header with a back button, a
-/// scrolling body and an optional green button at the bottom.
+/// Frame of every settings page: the white header card with a back arrow
+/// (and a word such as "Save" on the right), a grey line saying what the
+/// page is for, the scrolling cards 12 dp under the header, and a
+/// full-width pill at the end when the page has one action.
 class SettingsScaffold extends StatelessWidget {
   const SettingsScaffold({
     super.key,
     required this.title,
     this.description,
     required this.children,
+    this.trailing,
+    this.canGoBack = true,
     this.buttonText,
     this.onButton,
     this.busy = false,
@@ -26,52 +32,73 @@ class SettingsScaffold extends StatelessWidget {
   final String? description;
   final List<Widget> children;
 
-  /// The bottom button (e.g. "Save"); none when null.
+  /// On the right of the title (a [PageHeaderTextButton]).
+  final Widget? trailing;
+
+  /// Off on a page one cannot leave (Complete profile).
+  final bool canGoBack;
+
+  /// The pill at the end (e.g. "Send confirmation link"); none when null.
   final String? buttonText;
   final VoidCallback? onButton;
   final bool busy;
 
-  /// The bottom button deletes something (red).
+  /// The pill deletes something (red).
   final bool destructive;
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    final palette = context.palette;
     return Scaffold(
-      backgroundColor: context.palette.backgroundAlt,
+      backgroundColor: palette.background,
       body: Column(
         children: [
-          PageHeader(
-            mainText: title,
-            description: description,
-            leadingButton: GoBackButton(context: context),
+          PageHeaderV2(
+            title: title,
+            onBack: canGoBack ? () => Navigator.of(context).maybePop() : null,
+            backLabel: context.l10n.commonBack,
+            trailing: trailing,
           ),
           Expanded(
             child: ListView(
-              padding: EdgeInsets.only(
-                top: screenHeight * 0.02,
-                bottom: screenHeight * 0.04,
+              padding: EdgeInsets.fromLTRB(
+                0,
+                12,
+                0,
+                MediaQuery.paddingOf(context).bottom + 40,
               ),
-              children: children,
+              children: [
+                if (description case final words?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+                    child: Text(
+                      words,
+                      style: AppTextStyles.body.copyWith(
+                        fontSize: 15,
+                        height: 1.33,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ),
+                ...children,
+                if (buttonText case final label?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: PillV2(
+                        label: label,
+                        onTap: onButton,
+                        danger: destructive,
+                        busy: busy,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
       ),
-      bottomNavigationBar: buttonText == null
-          ? null
-          : SafeArea(
-              minimum: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.15,
-                vertical: screenWidth * 0.08,
-              ),
-              child: DefaultGreenButton(
-                onTap: onButton ?? () {},
-                text: buttonText!,
-                isLoading: busy,
-                destructive: destructive,
-              ),
-            ),
     );
   }
 }
@@ -83,23 +110,35 @@ class SettingsNote extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    return DefaultText(
-      text,
-      textAlign: TextAlign.left,
-      color: context.palette.textSecondary,
-      padding: EdgeInsets.only(
-        left: screenWidth * 0.09,
-        right: screenWidth * 0.09,
-        bottom: screenHeight * 0.015,
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      OptionsNote(text, padding: const EdgeInsets.fromLTRB(28, 0, 28, 14));
 }
 
-/// One option of a single choice (map look, starting camera): a green check
+/// A card with only words: the note of a page that has nothing to change
+/// (Email and Password of a Google account).
+class SettingsTextCard extends StatelessWidget {
+  const SettingsTextCard(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+    child: CardV2(
+      padding: const EdgeInsets.all(16),
+      child: Text(
+        text,
+        style: AppTextStyles.body.copyWith(
+          fontSize: 14,
+          height: 1.35,
+          color: context.palette.textSecondary,
+        ),
+      ),
+    ),
+  );
+}
+
+/// One option of a single choice (theme, starting camera): a green check
 /// marks the selected one.
 class SettingsChoiceRow extends StatelessWidget {
   const SettingsChoiceRow({
@@ -120,45 +159,25 @@ class SettingsChoiceRow extends StatelessWidget {
   final bool withDivider;
 
   @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    return Column(
-      children: [
-        Semantics(
-          selected: selected,
-          button: true,
-          child: SettingsRowLayout(
-            verticalPadding: 6,
-            padding: EdgeInsets.only(
-              left: screenWidth * 0.05,
-              right: screenWidth * 0.05,
-            ),
-            title: DefaultText(
-              title,
-              textAlign: TextAlign.start,
-              fontWeight: FontWeight.bold,
-              fontSize: screenWidth * 0.045,
-            ),
-            subtitle: subtitle == null
-                ? null
-                : DefaultText(
-                    subtitle!,
-                    textAlign: TextAlign.start,
-                    color: context.palette.textSecondary,
-                  ),
-            trailing: selected
-                ? Icon(
-                    Icons.check_circle,
-                    color: AppColors.brandGreen,
-                    size: screenWidth * 0.065,
-                  )
-                : null,
-            onTap: onTap,
-          ),
+  Widget build(BuildContext context) => Column(
+    children: [
+      Semantics(
+        selected: selected,
+        child: RowV2(
+          title: title,
+          subtitle: subtitle,
+          onTap: onTap,
+          arrow: false,
+          trailing: selected
+              ? Image.asset(
+                  AppIcons.profileDone,
+                  width: 22,
+                  color: AppColors.brandGreen,
+                )
+              : null,
         ),
-        if (withDivider)
-          Divider(height: 1, thickness: 1, color: context.palette.divider),
-      ],
-    );
-  }
+      ),
+      if (withDivider) const OptionsDivider(),
+    ],
+  );
 }

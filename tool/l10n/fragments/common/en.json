@@ -82,5 +82,17 @@
         "type": "int"
       }
     }
+  },
+  "commonCharCounter": "{count} / {max}",
+  "@commonCharCounter": {
+    "description": "Under a text field: how many characters are typed out of the most allowed, e.g. 11 / 30.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
   }
 }

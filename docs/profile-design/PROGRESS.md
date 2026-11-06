@@ -13,9 +13,9 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 |---|---|---|
 | A | Foundations: `PageHeaderV2` gets `trailing` and `bottom` slots; toasts always at the top (swipe up or tap to close, 2 s, errors 3.5 s, one at a time); PT Sans as the Cyrillic fallback; pinned friends 5; names 40; "About Later" | done |
 | B | Tabs, filters and search inside the white header card: Notifications (All / Friends / Capsules / Places as `AppSegmentedTabs`), Friend requests, Add friends, My friends; Add friends pushes like every page (P-08) | done |
-| C | Settings on `PageHeaderV2` and the v2 cards (labels, rows, switches, fields); Map data and licenses as a page; username availability; the Delete account warning card | |
-| D | Followers / Following (P-09): the page, the counts open it, rules let any signed-in user read the lists | |
-| E | Not-a-friend profile on the postcard; C-01 (a chat's header opens the profile, View profile in the menu); stamps instead of round avatars | |
+| C | Settings on `PageHeaderV2` and the v2 cards (labels, rows, switches, fields); Map data and licenses as a page; username availability; the Delete account warning card | done |
+| D | Followers / Following (P-09): the page, the counts open it and wrap (P-01), rules let any signed-in user read the lists | done |
+| E | Not-a-friend profile on the postcard; C-01 (a chat's header opens the profile, View profile in the menu); stamps instead of round avatars; the Block and Remove confirms | done |
 | F | The smaller items: skeletons while loading (My friends, Notifications, Passport), the empty states as `EmptyStateV2`, the flame without an emoji, the reaction notification without the emoji, request tabs with counts, the Later card centred (P-10), the QR scanner's toast and hint | done (the Block confirm, the counts that wrap and the Places rows belong to D and E) |
 | G | Gates, the phone, docs | |
 
@@ -31,8 +31,28 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 
 ## Backend (not deployed)
 
-- `firestore.rules`: `validName` is 40 characters (was 100).
+- `firestore.rules`: `validName` is 40 characters (was 100); `users/{uid}/followers` and `following` readable by any
+  signed-in user (the lists are visible to everyone, owner 2 Nov). Rules tests: 92 pass.
 
 ## Log
 
-- 6 Nov: Phase A (31cbdcb), Phase B (b8c0568); C, D and E run in parallel worktrees (`wt/c-settings`, `wt/d-followers`, `wt/e-people`); Phase F.
+- 6 Nov: Phase A (31cbdcb), Phase B (b8c0568), Phase F (94c05be) on this branch; C, D and E built in parallel worktrees
+  and merged: E (`wt/e-people`, c28c286), D (`wt/d-followers`, 280b986), C (`wt/c-settings`).
+
+### Phase C notes
+
+- Every settings page is on `SettingsScaffold` (`PageHeaderV2`, the grey intro line, cards with 16 dp sides, the pill at
+  the end); `OptionsSection` / `OptionsSettingsRow` (on `RowV2`) / `OptionsSwitchRow` / `SettingsChoiceRow` carry the
+  v2 look, so the map credits sheet changed with them. The old `SettingsRowLayout` is gone.
+- Fields: `OptionsFieldCard` holds `OptionsInputField`s (label over the words, a counter under them when there is a
+  limit). Name, Username, About me and Password save from the header; Email, Delete account and Complete profile keep a
+  full-width `PillV2` after the content (`PillV2` learnt `danger` and `busy`).
+- Username looks the name up half a second after the last keystroke: a green check with `settingsUsernameAvailable`,
+  or `settingsUsernameTaken` in red (Save off until it changes); the user's own name says nothing.
+- Settings > Support has Help, About Later (with the version) and Map data and licenses (`MapDataPage`: the sources,
+  Improve this map, Map rendered with MapLibre, Open-source licenses). About Later keeps the logo, the version, Privacy
+  policy and Terms of use (the Figma frame still lists the map data and licenses rows there; owner to confirm).
+- Delete account: the warning disc is tinted `danger` as in the Figma (not the page background); the `info_outline`
+  and `group` (Blocked users, empty) glyphs are Material placeholders on the token allowlist until the owner draws
+  them. The Blocked users empty card has the shape of `EmptyStateV2`; switch to it after the merge.
+- Not done: the Data and storage row on Settings home does not show the cache size (measuring it is file IO).

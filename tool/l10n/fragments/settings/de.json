@@ -234,7 +234,6 @@
   "settingsUploadsWifiOnlyHint": "Kapseln ohne WLAN warten auf dem Telefon, bis WLAN da ist.",
   "settingsNotificationsVibrate": "Vibration",
   "settingsNotificationsVibrateNeedsSound": "Nur zusammen mit dem Ton",
-  "settingsAboutMapData": "Kartendaten und Lizenzen",
   "settingsSectionPlaces": "ORTE",
   "settingsPlacesNearby": "Kapseln in deiner Nähe",
   "settingsPlacesNearbyHint": "Bis 200 m an einer, die du öffnen kannst",
@@ -249,5 +248,9 @@
   "settingsStreakReminderHint": "Jeden Tag um {time}, außer heute zählt schon eine Kapsel",
   "settingsStreakReminderTime": "Uhrzeit",
   "settingsStreakFooter": "Nur dieses Telefon: Die Erinnerung kommt von diesem Telefon, auch offline, nicht von deinen anderen Geräten.",
-  "settingsAboutLater": "Über Later"
+  "settingsAboutLater": "Über Later",
+  "settingsUsernameAvailable": "{username} ist frei",
+  "settingsUsernameTaken": "{username} ist vergeben",
+  "settingsMapData": "Kartendaten und Lizenzen",
+  "settingsPlacesThisPhoneOnly": "Nur dieses Telefon"
 }

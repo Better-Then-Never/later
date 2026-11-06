@@ -256,7 +256,10 @@ bool _listEquals(List<String> a, List<String> b) {
 
 /// Username rules shared by signup, settings and Google sign-in.
 abstract final class Usernames {
-  static final _allowed = RegExp(r'^[a-z0-9._-]{3,30}$');
+  /// Longest username (the rules take 3 to 30 characters).
+  static const maxLength = 30;
+
+  static final _allowed = RegExp('^[a-z0-9._-]{3,$maxLength}\$');
 
   /// Turns arbitrary text (e.g. an email prefix) into an allowed username.
   static String sanitize(String input) {

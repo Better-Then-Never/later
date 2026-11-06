@@ -502,10 +502,6 @@
   "@settingsNotificationsVibrateNeedsSound": {
     "description": "Under the vibration switch while sound is off (it is greyed out then)."
   },
-  "settingsAboutMapData": "Map data and licenses",
-  "@settingsAboutMapData": {
-    "description": "About page: opens the map's data sources and their licences."
-  },
   "settingsSectionPlaces": "PLACES",
   "@settingsSectionPlaces": {
     "description": "Notification settings section: alerts from where the phone is."
@@ -570,5 +566,33 @@
   "settingsAboutLater": "About Later",
   "@settingsAboutLater": {
     "description": "Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses."
+  },
+  "settingsUsernameAvailable": "{username} is free",
+  "@settingsUsernameAvailable": {
+    "description": "Username page, under the field: the typed username is not taken (a green check next to it).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "settingsUsernameTaken": "{username} is taken",
+  "@settingsUsernameTaken": {
+    "description": "Username page, under the field: someone else has the typed username (in red).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "settingsMapData": "Map data and licenses",
+  "@settingsMapData": {
+    "description": "Settings > Support row and the title of the page with the map's data sources and the open-source licenses."
+  },
+  "settingsPlacesThisPhoneOnly": "This phone only",
+  "@settingsPlacesThisPhoneOnly": {
+    "description": "Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account."
   }
 }
