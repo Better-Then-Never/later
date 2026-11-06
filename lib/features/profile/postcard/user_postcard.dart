@@ -9,16 +9,25 @@ import '../../../shared/widgets/user/user_stamp.dart';
 import '../../../shared/widgets/user/verified_name.dart';
 import '../../users/user_directory.dart';
 import 'own_postcard.dart';
+import 'postcard_morph.dart';
 import 'profile_postcard.dart';
 
 /// Someone else's postcard (Profile v4): their cover, their stamp in the
 /// shape and colour they chose, name, town, what they wrote and their
 /// numbers. Nothing on it is editable.
 class UserPostcard extends StatelessWidget {
-  const UserPostcard({super.key, required this.userId, required this.open});
+  const UserPostcard({
+    super.key,
+    required this.userId,
+    required this.open,
+    this.morph,
+  });
 
   final String userId;
   final bool open;
+
+  /// On their profile page: how far it has turned into the strip.
+  final PostcardMorph? morph;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +42,10 @@ class UserPostcard extends StatelessWidget {
       photoHeight: open
           ? ProfilePostcard.photoOpen
           : ProfilePostcard.photoDefault,
+      morph: morph,
+      stripName: profile?.name ?? '',
+      stripUsername: username,
+      stampTilt: -5,
       cover: UserBackgroundImage(userId: userId),
       stamp: UserStamp(
         userId: userId,

@@ -13,8 +13,6 @@ import '../../../data/models/user_profile.dart';
 import '../../../shared/widgets/options_menu.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
-import '../../../shared/widgets/user/user_background_image.dart';
-import '../../../shared/widgets/user/user_stamp.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../achievements/achievements_view.dart';
 import '../../profile/postcard/postcard_scaffold.dart';
@@ -219,14 +217,8 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
     );
 
     return PostcardScaffold(
-      postcard: (context, open) => UserPostcard(userId: userId, open: open),
-      strip: ProfilePhotoStrip(
-        cover: UserBackgroundImage(userId: userId),
-        stamp: UserStamp(userId: userId, size: 56, tilt: -4),
-        name: profile?.name ?? '',
-        username: profile?.username ?? '',
-        leading: const SizedBox(width: 40),
-      ),
+      postcard: (context, open, morph) =>
+          UserPostcard(userId: userId, open: open, morph: morph),
       leading: PostcardIconButton(
         asset: AppIcons.goBackCircle,
         label: l10n.commonBack,

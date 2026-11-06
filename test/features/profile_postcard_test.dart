@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/data/models/user_profile.dart';
 import 'package:later/features/profile/postcard/own_postcard.dart';
+import 'package:later/features/profile/postcard/postcard_morph.dart';
+import 'package:later/features/profile/postcard/postcard_scaffold.dart';
 import 'package:later/features/profile/postcard/postcard_scroll.dart';
 import 'package:later/features/profile/postcard/profile_postcard.dart';
 import 'package:later/shared/widgets/user/profile_stamp.dart';
@@ -42,7 +44,6 @@ void main() {
           overscroll: -20,
           dragDetails: drag,
         ),
-        stripAt: 300,
       );
     }
     expect(s.open, isFalse, reason: '60 of 64 pulled');
@@ -53,19 +54,12 @@ void main() {
         overscroll: -10,
         dragDetails: drag,
       ),
-      stripAt: 300,
     );
     expect(s.open, isTrue);
     // Stays open while resting at the top.
-    s.onScroll(
-      ScrollEndNotification(metrics: _metrics(0), context: ctx),
-      stripAt: 300,
-    );
+    s.onScroll(ScrollEndNotification(metrics: _metrics(0), context: ctx));
     expect(s.open, isTrue);
-    s.onScroll(
-      ScrollUpdateNotification(metrics: _metrics(40), context: ctx),
-      stripAt: 300,
-    );
+    s.onScroll(ScrollUpdateNotification(metrics: _metrics(40), context: ctx));
     expect(s.open, isFalse);
   });
 
@@ -85,38 +79,8 @@ void main() {
         context: ctx,
         dragDetails: DragUpdateDetails(globalPosition: Offset.zero),
       ),
-      stripAt: 300,
     );
     expect(s.open, isTrue);
-  });
-
-  testWidgets('the strip shows only past its threshold', (tester) async {
-    await tester.pumpWidget(
-      Builder(
-        builder: (c) {
-          ctx = c;
-          return const SizedBox();
-        },
-      ),
-    );
-    final s = PostcardScroll();
-    var notified = 0;
-    s.addListener(() => notified++);
-    s.onScroll(
-      ScrollUpdateNotification(metrics: _metrics(200), context: ctx),
-      stripAt: 300,
-    );
-    expect(s.strip, isFalse);
-    s.onScroll(
-      ScrollUpdateNotification(metrics: _metrics(320), context: ctx),
-      stripAt: 300,
-    );
-    s.onScroll(
-      ScrollUpdateNotification(metrics: _metrics(400), context: ctx),
-      stripAt: 300,
-    );
-    expect(s.strip, isTrue);
-    expect(notified, 1, reason: 'one change, one rebuild');
   });
 
   testWidgets('the postcard: photo height, stamp, words and numbers', (
@@ -192,5 +156,128 @@ void main() {
     for (final text in tester.widgetList<Text>(find.byType(Text))) {
       expect(text.overflow, isNot(TextOverflow.ellipsis));
     }
+  });
+
+  group('The postcard turns into the strip (version 1, shared morph)', () {
+    Future<void> pumpPage(WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(1080, 2400)
+        ..devicePixelRatio = 1080 / 411;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          home: PostcardScaffold(
+            postcard: (context, open, morph) => ProfilePostcard(
+              morph: morph,
+              photoHeight: ProfilePostcard.photoDefault,
+              stampTilt: 4,
+              stripName: 'Alice Walker',
+              stripUsername: 'alice',
+              cover: const ColoredBox(
+                key: ValueKey('cover'),
+                color: Color(0xFF336699),
+              ),
+              stamp: const ProfileStamp(
+                key: ValueKey('stamp'),
+                style: ProfileStampStyle(),
+                size: ProfilePostcard.stampSize,
+                initial: 'A',
+              ),
+              name: const Text('Alice Walker'),
+              subtitle: const Text('@alice  ·  Warszawa'),
+              about: const Text('Collecting small moments'),
+              counts: const Text('30 followers'),
+            ),
+            buttons: const SizedBox(),
+            body: [for (var i = 0; i < 12; i++) const SizedBox(height: 120)],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Rect cover(WidgetTester tester) =>
+        tester.getRect(find.byKey(const ValueKey('cover')));
+
+    double wordsOpacity(WidgetTester tester) => tester
+        .widgetList<Opacity>(
+          find.ancestor(
+            of: find.text('Collecting small moments'),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .first
+        .opacity;
+
+    testWidgets('at rest: the whole postcard', (tester) async {
+      await pumpPage(tester);
+      expect(cover(tester), const Rect.fromLTWH(16, 16, 411 - 32, 200));
+      expect(find.text('@alice'), findsNothing);
+      expect(wordsOpacity(tester), 1);
+      final header = tester.getSize(find.byType(MorphingPostcard)).height;
+      expect(header, greaterThan(300), reason: 'the measured card');
+    });
+
+    testWidgets('scrolled: the strip, the stamp in its corner', (tester) async {
+      await pumpPage(tester);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await tester.pumpAndSettle();
+      expect(cover(tester), const Rect.fromLTWH(0, 0, 411, 80));
+      expect(
+        tester.getSize(find.byType(MorphingPostcard)).height,
+        PostcardMorph.stripHeight,
+      );
+      final stamp = tester.getCenter(find.byKey(const ValueKey('stamp')));
+      expect(stamp.dx, closeTo(16 + PostcardMorph.stripStamp / 2, 1));
+      expect(stamp.dy, closeTo(10 + 29, 1));
+      expect(find.text('@alice'), findsOneWidget);
+      expect(wordsOpacity(tester), 0);
+
+      // A tap on the strip goes back to the top.
+      await tester.tapAt(const Offset(200, 70));
+      await tester.pumpAndSettle();
+      expect(cover(tester).top, 16);
+    });
+
+    testWidgets('let go half way, it settles on the nearer end', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final range =
+          tester.getSize(find.byType(MorphingPostcard)).height -
+          PostcardMorph.stripHeight;
+      final list = find.byType(CustomScrollView);
+
+      await tester.timedDrag(
+        list,
+        Offset(0, -range * 0.3),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(cover(tester).top, 16, reason: 'back to the postcard');
+
+      await tester.timedDrag(
+        list,
+        Offset(0, -range * 0.7),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(cover(tester).height, PostcardMorph.stripHeight, reason: 'on');
+    });
+
+    testWidgets('half way: the parts are between their places', (tester) async {
+      await pumpPage(tester);
+      final gesture = await tester.startGesture(const Offset(200, 600));
+      await gesture.moveBy(const Offset(0, -20));
+      await gesture.moveBy(const Offset(0, -120));
+      await tester.pump();
+      final c = cover(tester);
+      expect(c.left, inExclusiveRange(0, 16));
+      expect(c.height, inExclusiveRange(80, 200));
+      final stamp = tester.getCenter(find.byKey(const ValueKey('stamp')));
+      expect(stamp.dx, inExclusiveRange(44, 411 - 24 - 58));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
   });
 }

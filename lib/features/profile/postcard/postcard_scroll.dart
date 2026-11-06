@@ -4,11 +4,11 @@ import 'package:flutter/widgets.dart';
 ///
 /// - pulled down at the top by [openPull] or more, it opens to the whole
 ///   photo and stays open (Samsung Settings' big title);
-/// - scrolled by [closeAt] or more while open, it closes again;
-/// - scrolled past `stripAt`, the photo strip shows.
+/// - scrolled by [closeAt] or more while open, it closes again.
 ///
-/// Works with both Android's clamping scroll (the pull arrives as
-/// overscroll) and iOS's bounce (negative pixels).
+/// How it becomes the photo strip follows the scroll itself (see
+/// [PostcardMorph]). Works with both Android's clamping scroll (the pull
+/// arrives as overscroll) and iOS's bounce (negative pixels).
 class PostcardScroll extends ChangeNotifier {
   static const openPull = 64.0;
   static const closeAt = 24.0;
@@ -16,12 +16,9 @@ class PostcardScroll extends ChangeNotifier {
   bool get open => _open;
   bool _open = false;
 
-  bool get strip => _strip;
-  bool _strip = false;
-
   double _pull = 0;
 
-  void onScroll(ScrollNotification n, {required double stripAt}) {
+  void onScroll(ScrollNotification n) {
     if (n.depth != 0) return;
     final pixels = n.metrics.pixels;
     if (n is OverscrollNotification &&
@@ -34,11 +31,6 @@ class PostcardScroll extends ChangeNotifier {
       if (_open && pixels > closeAt) _setOpen(false);
     } else if (n is ScrollEndNotification || n is ScrollStartNotification) {
       _pull = 0;
-    }
-    final strip = pixels > stripAt;
-    if (strip != _strip) {
-      _strip = strip;
-      notifyListeners();
     }
   }
 

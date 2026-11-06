@@ -19,16 +19,25 @@ import '../../settings/pages/about_settings_page.dart';
 import '../profile_image_editor.dart';
 import '../stamp/stamp_sheet.dart';
 import '../widgets/edit_profile_image.dart';
+import 'postcard_morph.dart';
 import 'profile_postcard.dart';
 
 /// The signed-in user's postcard (Profile v4): their cover, their stamp,
 /// name, town, About me and numbers. Tapping the cover or the stamp changes
 /// that picture; the About me opens its editor.
 class OwnPostcard extends StatelessWidget {
-  const OwnPostcard({super.key, required this.open, this.editHints = false});
+  const OwnPostcard({
+    super.key,
+    required this.open,
+    this.editHints = false,
+    this.morph,
+  });
 
   /// Pulled open: the whole photo.
   final bool open;
+
+  /// On the profile page: how far it has turned into the strip.
+  final PostcardMorph? morph;
 
   /// "Change cover" on the photo too (Edit profile), not only when there is
   /// no cover yet.
@@ -52,6 +61,10 @@ class OwnPostcard extends StatelessWidget {
         photoHeight: open
             ? ProfilePostcard.photoOpen
             : ProfilePostcard.photoDefault,
+        morph: morph,
+        stripName: profile?.name ?? '',
+        stripUsername: username,
+        stampTilt: 4,
         cover: OwnCover(editable: true, changeChip: editHints),
         stamp: OwnStamp(
           size: ProfilePostcard.stampSize,

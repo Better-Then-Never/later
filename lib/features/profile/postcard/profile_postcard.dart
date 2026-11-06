@@ -5,6 +5,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/buttons/default_icon_button.dart';
+import 'postcard_morph.dart';
 
 /// The profile's header in Profile v4 (Figma page 13, Round 5 and Profile
 /// v4): a postcard. The cover photo with a white print margin, the person's
@@ -12,6 +13,9 @@ import '../../../shared/widgets/buttons/default_icon_button.dart';
 /// "says" (the About me bubble) and their numbers.
 ///
 /// [photoHeight] is 200 by default and 294 when pulled open; it animates.
+/// With [morph] (the header of a profile page) it turns into the photo
+/// strip as the page scrolls, with [stripName] and [stripUsername] in it
+/// (see [MorphingPostcard]); without, it is a card on its own.
 class ProfilePostcard extends StatelessWidget {
   const ProfilePostcard({
     super.key,
@@ -23,6 +27,10 @@ class ProfilePostcard extends StatelessWidget {
     required this.about,
     required this.counts,
     this.onCoverTap,
+    this.morph,
+    this.stampTilt = 0,
+    this.stripName = '',
+    this.stripUsername = '',
   });
 
   /// The default and pulled-open photo heights (dp).
@@ -45,9 +53,31 @@ class ProfilePostcard extends StatelessWidget {
   final Widget about;
   final Widget counts;
   final VoidCallback? onCoverTap;
+  final PostcardMorph? morph;
+
+  /// The stamp's tilt on the card (degrees), to turn it level in the strip.
+  final double stampTilt;
+  final String stripName;
+  final String stripUsername;
 
   @override
   Widget build(BuildContext context) {
+    if (morph case final morph?) {
+      return MorphingPostcard(
+        morph: morph,
+        photoHeight: photoHeight,
+        cover: cover,
+        stamp: stamp,
+        stampTilt: stampTilt,
+        name: name,
+        subtitle: subtitle,
+        about: about,
+        counts: counts,
+        stripName: stripName,
+        stripUsername: stripUsername,
+        onCoverTap: onCoverTap,
+      );
+    }
     final palette = context.palette;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -195,93 +225,6 @@ class _BubblePainter extends CustomPainter {
   @override
   bool shouldRepaint(_BubblePainter old) =>
       old.color != color || old.tailFromRight != tailFromRight;
-}
-
-/// The postcard when scrolled away: a strip of the cover photo across the
-/// top with round bottom corners, the stamp and name inside it (option B).
-class ProfilePhotoStrip extends StatelessWidget {
-  const ProfilePhotoStrip({
-    super.key,
-    required this.cover,
-    required this.stamp,
-    required this.name,
-    required this.username,
-    this.leading,
-  });
-
-  /// The strip's height below the status bar.
-  static const height = 80.0;
-
-  final Widget cover;
-  final Widget stamp;
-  final String name;
-  final String username;
-
-  /// Before the stamp (a friend's profile: Back).
-  final Widget? leading;
-
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    return Container(
-      height: top + height,
-      clipBehavior: Clip.antiAlias,
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.passportShadow,
-            blurRadius: 14,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          cover,
-          const ColoredBox(color: AppColors.mediaScrim),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, top + 10, 150, 12),
-            child: Row(
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 10)],
-                stamp,
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.body.copyWith(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.onMedia,
-                        ),
-                      ),
-                      Text(
-                        '@$username',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.body.copyWith(
-                          fontSize: 13,
-                          color: AppColors.onMediaMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// A white icon in a dark circle, readable on any photo: the buttons on a

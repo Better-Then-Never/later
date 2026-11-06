@@ -16,8 +16,6 @@ import 'package:later/data/models/user_profile.dart';
 import 'package:later/features/achievements/achievements_view.dart';
 import 'package:later/features/users/user_directory.dart';
 import 'package:later/features/world/world_page.dart';
-import 'package:later/shared/widgets/user/user_background_image.dart';
-import 'package:later/shared/widgets/user/user_stamp.dart';
 import 'package:later/shared/widgets/v2/card_v2.dart';
 import 'package:provider/provider.dart';
 
@@ -39,14 +37,8 @@ class YourFriendProfilePage extends StatelessWidget {
     final stats = friend?.stats;
 
     return PostcardScaffold(
-      postcard: (context, open) => UserPostcard(userId: friendUid, open: open),
-      strip: ProfilePhotoStrip(
-        cover: UserBackgroundImage(userId: friendUid),
-        stamp: UserStamp(userId: friendUid, size: 56, tilt: -4),
-        name: friend?.name ?? '',
-        username: friend?.username ?? '',
-        leading: const SizedBox(width: 40),
-      ),
+      postcard: (context, open, morph) =>
+          UserPostcard(userId: friendUid, open: open, morph: morph),
       leading: PostcardIconButton(
         asset: AppIcons.goBackCircle,
         label: l10n.commonBack,

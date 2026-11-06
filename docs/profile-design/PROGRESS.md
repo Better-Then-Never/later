@@ -64,6 +64,18 @@ cut "Signed in with Google" (now "Google"); a Followers list that cannot be read
 deployed) showed "0 followers" and "nobody": it now keeps the profile's counts and says it could not load;
 "Log Out" → "Log out".
 
+## The postcard's animation (owner, 6 Nov: version 1 of the prototypes)
+
+Five animations were drawn as working prototypes on a Claude canvas ("Postcard collapse animations"); the owner
+picked version 1, the shared morph. Built in `lib/features/profile/postcard/postcard_morph.dart`: the postcard is the
+page's pinned header (`PostcardScaffold`, a `SliverPersistentHeader` whose height is the measured card), and every
+part follows the scroll between the card and the strip: the card shrinks with the page, the photo grows to the edges,
+the stamp flies along a curve into the strip's corner with a small swing, the name and username slide and shrink into
+the strip and turn white, About me and the numbers fade first. Let go in between: it settles on the nearer end
+(300 ms). A tap on the strip goes back to the top. The same on a friend's and a not-a-friend profile (their Back
+button keeps its place; the strip makes room for it). The old fade-in `ProfilePhotoStrip` is gone. Checked on the
+phone: a fling and a slow drag end on the strip; a short drag goes back; pull to open still works.
+
 ## Log
 
 - 6 Nov: Phase A (31cbdcb), Phase B (b8c0568), Phase F (94c05be) on this branch; C, D and E built in parallel worktrees
