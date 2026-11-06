@@ -10,6 +10,7 @@ import '../../features/settings/settings_page.dart';
 import '../../features/profile/share/share_profile_page.dart';
 import '../../features/friends/pages/add_friend_profile_page.dart';
 import '../../features/friends/pages/add_friends_page.dart';
+import '../../features/friends/pages/followers_page.dart';
 import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/my_friends_page.dart';
 import '../../features/friends/pages/your_friend_profile_page.dart';
@@ -118,6 +119,15 @@ abstract final class AppRoutes {
 
   static Future<void> toMyFriends(BuildContext context) =>
       Navigator.of(context).push(appRoute(const MyFriendsPage()));
+
+  /// Who follows [uid] and whom they follow; [following] opens that tab.
+  static Future<void> toFollowers(
+    BuildContext context,
+    String uid, {
+    bool following = false,
+  }) => Navigator.of(
+    context,
+  ).push(appRoute(FollowersPage(uid: uid, following: following)));
 
   static Future<void> toAddFriendProfile(BuildContext context, String userId) =>
       Navigator.of(

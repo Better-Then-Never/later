@@ -1173,6 +1173,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get failurePermission => 'Das darfst du nicht.';
 
   @override
+  String get followersEmptyHint =>
+      'Hier erscheinen die Leute, die deinen Kapseln folgen.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'Hier erscheinen die Leute, die den Kapseln dieser Person folgen.';
+
+  @override
+  String get followersEmptyTitle => 'Noch keine Follower';
+
+  @override
+  String get followingEmptyHint =>
+      'Hier erscheinen die Leute, denen du folgst.';
+
+  @override
+  String get followingEmptyHintOther =>
+      'Hier erscheinen die Leute, denen diese Person folgt.';
+
+  @override
+  String get followingEmptyTitle => 'Folgt noch niemandem';
+
+  @override
   String get friendsAccept => 'Annehmen';
 
   @override

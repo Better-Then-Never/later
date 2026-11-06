@@ -1190,6 +1190,27 @@ class AppLocalizationsPl extends AppLocalizations {
   String get failurePermission => 'Nie masz uprawnień do tej czynności.';
 
   @override
+  String get followersEmptyHint =>
+      'Tu pojawią się osoby obserwujące twoje kapsuły.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'Tu pojawią się osoby obserwujące kapsuły tej osoby.';
+
+  @override
+  String get followersEmptyTitle => 'Brak obserwujących';
+
+  @override
+  String get followingEmptyHint => 'Tu pojawią się osoby, które obserwujesz.';
+
+  @override
+  String get followingEmptyHintOther =>
+      'Tu pojawią się osoby, które obserwuje ta osoba.';
+
+  @override
+  String get followingEmptyTitle => 'Brak obserwowanych';
+
+  @override
   String get friendsAccept => 'Przyjmij';
 
   @override

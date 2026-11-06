@@ -92,6 +92,9 @@ class OwnPostcard extends StatelessWidget {
 }
 
 /// Followers, following and countries, under the line on the postcard.
+/// Followers and following open that person's lists (P-09). Long words
+/// (Russian) go on to a second line, each after its dot, instead of
+/// ending in an ellipsis (P-01).
 class PostcardCounts extends StatelessWidget {
   const PostcardCounts({super.key, required this.profile});
 
@@ -102,19 +105,44 @@ class PostcardCounts extends StatelessWidget {
     final p = profile;
     if (p == null) return const SizedBox(height: 18);
     final l10n = context.l10n;
-    final parts = [
-      l10n.profileFollowers(p.followerCount),
-      l10n.profileFollowing(p.followingCount),
-      if (p.stats.countries > 0) l10n.profileCountries(p.stats.countries),
-    ];
-    return Text(
-      parts.join('  ·  '),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTextStyles.body.copyWith(
-        fontSize: 13,
-        color: context.palette.textSecondary,
+    final style = AppTextStyles.body.copyWith(
+      fontSize: 13,
+      color: context.palette.textSecondary,
+    );
+    final parts = <(String, VoidCallback?)>[
+      (
+        l10n.profileFollowers(p.followerCount),
+        () => AppRoutes.toFollowers(context, p.uid),
       ),
+      (
+        l10n.profileFollowing(p.followingCount),
+        () => AppRoutes.toFollowers(context, p.uid, following: true),
+      ),
+      if (p.stats.countries > 0)
+        (l10n.profileCountries(p.stats.countries), null),
+    ];
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final (i, (words, onTap)) in parts.indexed)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (onTap == null)
+                Text(words, style: style)
+              else
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTap,
+                    child: Text(words, style: style),
+                  ),
+                ),
+              if (i < parts.length - 1) Text('  ·  ', style: style),
+            ],
+          ),
+      ],
     );
   }
 }

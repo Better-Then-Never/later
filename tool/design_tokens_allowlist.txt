@@ -7,6 +7,7 @@ material-icon lib/features/friends/pages/qr_code_scanner_page.dart Icons.flash_o
 material-icon lib/features/friends/pages/qr_code_scanner_page.dart Icons.flash_off  # original design
 material-icon lib/features/friends/widgets/friend_options_modal.dart Icons.notifications_active  # original design (follow)
 material-icon lib/features/friends/widgets/friend_options_modal.dart Icons.notifications_outlined  # original design (follow)
+material-icon lib/features/friends/pages/followers_page.dart Icons.people  # the empty state's glyph (profile design, page 15)
 material-icon lib/features/history/widgets/capsule_list_tile.dart Icons.favorite  # original design
 material-icon lib/features/history/widgets/capsule_list_tile.dart Icons.favorite_border  # original design
 material-icon lib/features/history/widgets/capsule_list_tile.dart Icons.lock_clock  # original design (locked capsule)

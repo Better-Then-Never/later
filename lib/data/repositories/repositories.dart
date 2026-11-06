@@ -129,6 +129,12 @@ abstract interface class FriendsRepository {
   });
   Future<void> unfollow({required String me, required String target});
 
+  /// Who follows [uid], newest first (`users/{uid}/followers`).
+  Stream<List<String>> watchFollowers(String uid);
+
+  /// Whom [uid] follows, newest first (`users/{uid}/following`).
+  Stream<List<String>> watchFollowing(String uid);
+
   /// Users [uid] blocked (`users/{uid}/blocked/{other}`).
   Stream<Set<String>> watchBlocked(String uid);
   Future<void> block({required String me, required String other});

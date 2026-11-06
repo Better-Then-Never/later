@@ -1208,6 +1208,30 @@
   },
   "failureNotFound": "This item no longer exists.",
   "failurePermission": "You are not allowed to do that.",
+  "followersEmptyHint": "People who follow your capsules show up here.",
+  "@followersEmptyHint": {
+    "description": "Under followersEmptyTitle on the user's own profile."
+  },
+  "followersEmptyHintOther": "People who follow their capsules show up here.",
+  "@followersEmptyHintOther": {
+    "description": "Under followersEmptyTitle on someone else's profile."
+  },
+  "followersEmptyTitle": "No followers yet",
+  "@followersEmptyTitle": {
+    "description": "Title of the empty Followers tab (the user's own profile or someone else's)."
+  },
+  "followingEmptyHint": "People you follow show up here.",
+  "@followingEmptyHint": {
+    "description": "Under followingEmptyTitle on the user's own profile."
+  },
+  "followingEmptyHintOther": "People they follow show up here.",
+  "@followingEmptyHintOther": {
+    "description": "Under followingEmptyTitle on someone else's profile."
+  },
+  "followingEmptyTitle": "Not following anyone yet",
+  "@followingEmptyTitle": {
+    "description": "Title of the empty Following tab (the user's own profile or someone else's)."
+  },
   "friendsAccept": "Accept",
   "@friendsAccept": {
     "description": "Button that accepts a received friend request."
@@ -1289,7 +1313,7 @@
   "friendsFindByUsernameHint": "Search by @username or scan a friend's QR code. People your friends know show up here.",
   "friendsFollow": "Follow",
   "@friendsFollow": {
-    "description": "Button on someone's profile that follows them (notifications about their capsules); friendsFollowing once they are followed."
+    "description": "Follows someone: the pill on their profile and on a row of the Followers / Following lists."
   },
   "friendsFollowRow": "Notifications about {name}'s capsules",
   "@friendsFollowRow": {

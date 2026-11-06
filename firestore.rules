@@ -290,9 +290,12 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/users/$(uid)/followers/$(me()));
       }
 
+      // Anyone signed in may see who follows whom: the Followers and
+      // Following lists of every profile (owner, 6 Nov 2026).
       // Create and update: following again re-writes the same documents.
       match /following/{target} {
-        allow read, delete: if isMe(uid);
+        allow read: if signedIn();
+        allow delete: if isMe(uid);
         allow create, update: if isMe(uid) && target != uid
           && request.resource.data.keys().hasOnly(['followedAt', 'notificationsEnabled'])
           && isServerTime(request.resource.data.followedAt)
@@ -300,7 +303,7 @@ service cloud.firestore {
       }
 
       match /followers/{follower} {
-        allow read: if isMe(uid) || isMe(follower);
+        allow read: if signedIn();
         allow create, update: if isMe(follower) && follower != uid
           && request.resource.data.keys().hasOnly(['followedAt'])
           && isServerTime(request.resource.data.followedAt)
