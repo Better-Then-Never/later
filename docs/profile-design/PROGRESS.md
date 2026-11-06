@@ -76,6 +76,13 @@ the strip and turn white, About me and the numbers fade first. Let go in between
 button keeps its place; the strip makes room for it). The old fade-in `ProfilePhotoStrip` is gone. Checked on the
 phone: a fling and a slow drag end on the strip; a short drag goes back; pull to open still works.
 
+Fixed after the owner's report (friend page crashed on scroll), found in debug mode on the phone (7488ffa): a short
+page could not scroll far enough to fold the postcard, and the settle aimed at an end it could not reach and ran again
+every frame (585 times in 10 s). The page now always has room to fold, the settle never aims past the end and never
+runs again off its own movement; the strip's words stop at the buttons actually there; the friend capsule strip's
+loading cards no longer overflow. A debug tour (own profile, notifications, settings, followers, my friends, a friend,
+a not-a-friend, chat, passport) showed no other Flutter errors.
+
 ## Log
 
 - 6 Nov: Phase A (31cbdcb), Phase B (b8c0568), Phase F (94c05be) on this branch; C, D and E built in parallel worktrees
