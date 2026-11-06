@@ -514,5 +514,9 @@
         "type": "String"
       }
     }
+  },
+  "editProfileChangeCover": "Change cover",
+  "@editProfileChangeCover": {
+    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
   }
 }

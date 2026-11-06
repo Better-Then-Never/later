@@ -34,10 +34,29 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 - `firestore.rules`: `validName` is 40 characters (was 100); `users/{uid}/followers` and `following` readable by any
   signed-in user (the lists are visible to everyone, owner 2 Nov). Rules tests: 92 pass.
 
+## Before a release
+
+1. Deploy `firestore.rules` (owner's go): until then another person's Followers / Following list is refused in
+   production and shows as empty (your own lists work); names stay limited to 40 by the app alone.
+2. The owner's look on the phone, page by page, light and dark, in Russian too (PT Sans).
+
+## Open, for the owner
+
+- About Later: the Figma frame still lists Map data and licenses and Open-source licenses there; they now live only on
+  the new Map data and licenses page (Settings > Support).
+- The map's (i) button still opens the old credits sheet (restyled); it could open the new page instead.
+- The not-a-friend profile has no capsules strip: `CapsuleRepository.sharedBy` asks for friends-only capsules too,
+  which the rules refuse for a stranger; a public-only query would bring it.
+- The Followers rows: "Follow" solid, "Following" outlined (as drawn); on a profile both stay outlined next to the
+  solid main button.
+- Kept as they are: the Notifications settings row names (the Figma renamed a few); the cache size on Settings home.
+
 ## Log
 
 - 6 Nov: Phase A (31cbdcb), Phase B (b8c0568), Phase F (94c05be) on this branch; C, D and E built in parallel worktrees
-  and merged: E (`wt/e-people`, c28c286), D (`wt/d-followers`, 280b986), C (`wt/c-settings`).
+  and merged: E (`wt/e-people`, c28c286), D (`wt/d-followers`, 280b986), C (`wt/c-settings`, cf7c383). Gates after
+  the merges: format, analyze, tokens, unused strings, ARB check clean; `flutter test` 718 pass (1 skipped); rules
+  tests 92 pass.
 
 ### Phase C notes
 
@@ -53,6 +72,6 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
   Improve this map, Map rendered with MapLibre, Open-source licenses). About Later keeps the logo, the version, Privacy
   policy and Terms of use (the Figma frame still lists the map data and licenses rows there; owner to confirm).
 - Delete account: the warning disc is tinted `danger` as in the Figma (not the page background); the `info_outline`
-  and `group` (Blocked users, empty) glyphs are Material placeholders on the token allowlist until the owner draws
-  them. The Blocked users empty card has the shape of `EmptyStateV2`; switch to it after the merge.
+  glyph is a Material placeholder on the token allowlist until the owner draws it. Blocked users and Followers use
+  `EmptyStateV2` (2ef5940).
 - Not done: the Data and storage row on Settings home does not show the cache size (measuring it is file IO).

@@ -1155,6 +1155,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get editProfileChange => 'Zmień';
 
   @override
+  String get editProfileChangeCover => 'Zmień okładkę';
+
+  @override
   String get editProfileCover => 'Zdjęcie w tle';
 
   @override

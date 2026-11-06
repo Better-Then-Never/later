@@ -1153,6 +1153,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editProfileChange => 'Изменить';
 
   @override
+  String get editProfileChangeCover => 'Сменить обложку';
+
+  @override
   String get editProfileCover => 'Обложка';
 
   @override

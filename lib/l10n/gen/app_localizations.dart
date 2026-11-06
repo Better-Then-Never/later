@@ -1862,6 +1862,12 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get editProfileChange;
 
+  /// Chip on the cover photo in Edit profile: tap to change the cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get editProfileChangeCover;
+
   /// Row on Edit profile.
   ///
   /// In en, this message translates to:

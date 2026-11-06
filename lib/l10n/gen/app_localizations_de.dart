@@ -1137,6 +1137,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editProfileChange => 'Ändern';
 
   @override
+  String get editProfileChangeCover => 'Titelbild ändern';
+
+  @override
   String get editProfileCover => 'Titelbild';
 
   @override

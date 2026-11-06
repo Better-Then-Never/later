@@ -107,5 +107,6 @@
   "profileStampsHint": "Stempel kommen mit deinen Kapseln",
   "profileAllAchievements": "Alle Erfolge",
   "profileOpenMap": "Karte öffnen",
-  "profileMutualFriendsNames": "{count, plural, =1{1 gemeinsamer Freund: {names}} other{{count} gemeinsame Freunde: {names}}}"
+  "profileMutualFriendsNames": "{count, plural, =1{1 gemeinsamer Freund: {names}} other{{count} gemeinsame Freunde: {names}}}",
+  "editProfileChangeCover": "Titelbild ändern"
 }

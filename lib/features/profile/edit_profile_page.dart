@@ -86,7 +86,7 @@ class EditProfilePage extends StatelessWidget {
                   MediaQuery.paddingOf(context).bottom + 24,
                 ),
                 children: [
-                  const OwnPostcard(open: false),
+                  const OwnPostcard(open: false, editHints: true),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
                     child: Text(

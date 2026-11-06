@@ -1170,6 +1170,10 @@
   "@editProfileChange": {
     "description": "Value of the cover photo and photo rows on Edit profile."
   },
+  "editProfileChangeCover": "Change cover",
+  "@editProfileChangeCover": {
+    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
+  },
   "editProfileCover": "Cover photo",
   "@editProfileCover": {
     "description": "Row on Edit profile."

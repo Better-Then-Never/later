@@ -25,10 +25,14 @@ import 'profile_postcard.dart';
 /// name, town, About me and numbers. Tapping the cover or the stamp changes
 /// that picture; the About me opens its editor.
 class OwnPostcard extends StatelessWidget {
-  const OwnPostcard({super.key, required this.open});
+  const OwnPostcard({super.key, required this.open, this.editHints = false});
 
   /// Pulled open: the whole photo.
   final bool open;
+
+  /// "Change cover" on the photo too (Edit profile), not only when there is
+  /// no cover yet.
+  final bool editHints;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +52,7 @@ class OwnPostcard extends StatelessWidget {
         photoHeight: open
             ? ProfilePostcard.photoOpen
             : ProfilePostcard.photoDefault,
-        cover: const OwnCover(editable: true),
+        cover: OwnCover(editable: true, changeChip: editHints),
         stamp: OwnStamp(
           size: ProfilePostcard.stampSize,
           tilt: 4,
@@ -208,11 +212,13 @@ class _DashedRRect extends CustomPainter {
 }
 
 /// The signed-in user's cover photo, filling its box. Without one: soft
-/// green and, when [editable], "Add a cover photo" with the camera.
+/// green and, when [editable], "Add a cover photo" with the camera; with
+/// one and [changeChip], "Change cover" in the corner (Edit profile).
 class OwnCover extends StatelessWidget {
-  const OwnCover({super.key, this.editable = false});
+  const OwnCover({super.key, this.editable = false, this.changeChip = false});
 
   final bool editable;
+  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -223,15 +229,16 @@ class OwnCover extends StatelessWidget {
         images: context.read<ImageStorageRepository>(),
         cache: context.read<ProfileImageCache>(),
       ),
-      child: _CoverView(editable: editable),
+      child: _CoverView(editable: editable, changeChip: changeChip),
     );
   }
 }
 
 class _CoverView extends StatelessWidget {
-  const _CoverView({required this.editable});
+  const _CoverView({required this.editable, required this.changeChip});
 
   final bool editable;
+  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -255,6 +262,21 @@ class _CoverView extends StatelessWidget {
       );
     } else if (image != null) {
       child = Image(image: image, fit: BoxFit.cover, gaplessPlayback: true);
+      if (editable && changeChip) {
+        child = Stack(
+          fit: StackFit.expand,
+          children: [
+            child,
+            Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: _AddCoverChip(label: l10n.editProfileChangeCover),
+              ),
+            ),
+          ],
+        );
+      }
     } else if (!resolved) {
       child = ColoredBox(color: palette.skeleton);
     } else {
