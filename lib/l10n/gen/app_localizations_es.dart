@@ -3928,9 +3928,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSignInMethods => 'Métodos de inicio de sesión';
 
   @override
-  String get settingsSignedInWithGoogle => 'Sesión iniciada con Google';
-
-  @override
   String get settingsSizeFooter =>
       'Hace todo lo que hay en pantalla más pequeño o más grande, también el texto.';
 

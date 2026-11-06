@@ -11,10 +11,6 @@
   "settingsUsername": "Username",
   "settingsEmail": "Email",
   "settingsPassword": "Password",
-  "settingsSignedInWithGoogle": "Signed in with Google",
-  "@settingsSignedInWithGoogle": {
-    "description": "Under the Password row for accounts that sign in with Google only."
-  },
   "settingsSectionNotificationsPrivacy": "NOTIFICATIONS AND PRIVACY",
   "settingsNotifications": "Notifications",
   "settingsNotificationsOn": "On",
@@ -49,7 +45,7 @@
   "@settingsAbout": {
     "description": "Settings row and page title: the \"about me\" line on the profile."
   },
-  "settingsLogOut": "Log Out",
+  "settingsLogOut": "Log out",
   "settingsLogOutConfirm": "Are you sure you want to log out?",
   "settingsDeleteAccount": "Delete account",
   "settingsAboutOpenFailed": "Could not open the page.",

@@ -3496,7 +3496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsLogOut => 'Log Out';
+  String get settingsLogOut => 'Log out';
 
   @override
   String get settingsLogOutConfirm => 'Are you sure you want to log out?';
@@ -3904,9 +3904,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSignInMethods => 'Sign-in methods';
-
-  @override
-  String get settingsSignedInWithGoogle => 'Signed in with Google';
 
   @override
   String get settingsSizeFooter =>

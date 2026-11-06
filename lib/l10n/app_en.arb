@@ -3810,7 +3810,7 @@
       }
     }
   },
-  "settingsLogOut": "Log Out",
+  "settingsLogOut": "Log out",
   "settingsLogOutConfirm": "Are you sure you want to log out?",
   "settingsMapAndCamera": "Map and camera",
   "settingsMapData": "Map data and licenses",
@@ -4073,10 +4073,6 @@
   "settingsSignInMethods": "Sign-in methods",
   "@settingsSignInMethods": {
     "description": "Account row: how the user can sign in (email, Google)."
-  },
-  "settingsSignedInWithGoogle": "Signed in with Google",
-  "@settingsSignedInWithGoogle": {
-    "description": "Under the Password row for accounts that sign in with Google only."
   },
   "settingsSizeFooter": "Makes everything on screen smaller or larger, text included.",
   "settingsSizeLarge": "Large",

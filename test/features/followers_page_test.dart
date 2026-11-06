@@ -234,6 +234,23 @@ void main() {
     });
   });
 
+  testWidgets("a list that cannot be read keeps the profile's count", (
+    tester,
+  ) async {
+    final followers = StreamController<List<String>>();
+    addTearDown(followers.close);
+    friendsRepo = _SlowFriendsRepository(followers.stream);
+    await pump(tester, const FollowersPage(uid: 'alice'));
+    followers.addError(Exception('permission-denied'));
+    await tester.pumpAndSettle();
+    expect(find.text('30 followers'), findsOneWidget);
+    expect(find.text('No followers yet'), findsNothing);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
+  });
+
   group('The counts on the postcard', () {
     testWidgets('"30 followers" opens her followers', (tester) async {
       await alicesLists();

@@ -4025,9 +4025,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsSignInMethods => 'Metody logowania';
 
   @override
-  String get settingsSignedInWithGoogle => 'Logowanie przez Google';
-
-  @override
   String get settingsSizeFooter =>
       'Zmniejsza lub powiększa wszystko na ekranie, także tekst.';
 

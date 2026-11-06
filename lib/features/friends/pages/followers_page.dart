@@ -47,6 +47,11 @@ class _FollowersPageState extends State<FollowersPage> {
   List<String>? _followers;
   List<String>? _following;
 
+  /// A list could not be read (offline, or refused): the profile's counts
+  /// stay on the tabs and the page says so instead of "nobody".
+  bool _followersFailed = false;
+  bool _followingFailed = false;
+
   /// Skeleton rows while nothing is known yet (the design shows eight).
   static const _skeletonRows = 8;
 
@@ -56,22 +61,34 @@ class _FollowersPageState extends State<FollowersPage> {
     final friends = context.read<FriendsRepository>();
     _subs
       ..add(
-        _listen(friends.watchFollowers(widget.uid), (ids) => _followers = ids),
+        _listen(
+          friends.watchFollowers(widget.uid),
+          (ids) => _followers = ids,
+          () => _followersFailed = true,
+        ),
       )
       ..add(
-        _listen(friends.watchFollowing(widget.uid), (ids) => _following = ids),
+        _listen(
+          friends.watchFollowing(widget.uid),
+          (ids) => _following = ids,
+          () => _followingFailed = true,
+        ),
       );
   }
 
-  /// A list that cannot be read shows as empty rather than loading for good.
+  /// A list that cannot be read says so rather than loading for good.
   StreamSubscription<List<String>> _listen(
     Stream<List<String>> stream,
     void Function(List<String> ids) keep,
+    void Function() failed,
   ) => stream.listen(
     (ids) => setState(() => keep(ids)),
     onError: (Object e, StackTrace st) {
       AppLogger.warning('Follow list failed', error: e, stackTrace: st);
-      setState(() => keep(const []));
+      setState(() {
+        keep(const []);
+        failed();
+      });
     },
   );
 
@@ -122,6 +139,14 @@ class _FollowersPageState extends State<FollowersPage> {
           for (var i = 0; i < rows; i++)
             UserRowSkeleton(screenWidth: screenWidth),
         ],
+      );
+    } else if (_showFollowing ? _followingFailed : _followersFailed) {
+      body = Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: EmptyStateV2(
+          iconPath: AppIcons.profileMyFriends,
+          title: l10n.commonErrorGeneric,
+        ),
       );
     } else if (ids.isEmpty) {
       final own = widget.uid == store.uid;
@@ -182,10 +207,14 @@ class _FollowersPageState extends State<FollowersPage> {
             bottom: AppSegmentedTabs(
               labels: [
                 l10n.profileFollowers(
-                  _followers?.length ?? profile?.followerCount ?? 0,
+                  (_followersFailed ? null : _followers?.length) ??
+                      profile?.followerCount ??
+                      0,
                 ),
                 l10n.profileFollowing(
-                  _following?.length ?? profile?.followingCount ?? 0,
+                  (_followingFailed ? null : _following?.length) ??
+                      profile?.followingCount ??
+                      0,
                 ),
               ],
               selected: _showFollowing ? 1 : 0,

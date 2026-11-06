@@ -21,8 +21,20 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   String? get currentUid => _auth.currentUser?.uid;
 
+  /// The account's email; for some Google sign-ins Firebase leaves the
+  /// user's own field empty and only the provider carries it.
   @override
-  String? get currentEmail => _auth.currentUser?.email;
+  String? get currentEmail {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final own = user.email;
+    if (own != null && own.isNotEmpty) return own;
+    for (final provider in user.providerData) {
+      final email = provider.email;
+      if (email != null && email.isNotEmpty) return email;
+    }
+    return own;
+  }
 
   @override
   Future<void> signInWithEmail(String email, String password) async {

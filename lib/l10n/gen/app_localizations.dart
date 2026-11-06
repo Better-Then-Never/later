@@ -5639,7 +5639,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLogOut.
   ///
   /// In en, this message translates to:
-  /// **'Log Out'**
+  /// **'Log out'**
   String get settingsLogOut;
 
   /// No description provided for @settingsLogOutConfirm.
@@ -6373,12 +6373,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign-in methods'**
   String get settingsSignInMethods;
-
-  /// Under the Password row for accounts that sign in with Google only.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in with Google'**
-  String get settingsSignedInWithGoogle;
 
   /// No description provided for @settingsSizeFooter.
   ///

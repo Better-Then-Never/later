@@ -3969,9 +3969,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSignInMethods => 'Anmeldemethoden';
 
   @override
-  String get settingsSignedInWithGoogle => 'Angemeldet mit Google';
-
-  @override
   String get settingsSizeFooter =>
       'Macht alles auf dem Bildschirm kleiner oder größer, auch den Text.';
 

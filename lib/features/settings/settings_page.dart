@@ -99,7 +99,8 @@ class SettingsPage extends StatelessWidget {
             ),
             OptionsSettingsRow(
               title: l10n.settingsPassword,
-              value: hasPassword ? _dots : l10n.settingsSignedInWithGoogle,
+              // "Google" fits the value's room; the page says the rest.
+              value: hasPassword ? _dots : 'Google',
               navigateTo: const PasswordSettingsPage(),
             ),
             OptionsSettingsRow(

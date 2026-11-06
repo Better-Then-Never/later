@@ -4018,9 +4018,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSignInMethods => 'Способы входа';
 
   @override
-  String get settingsSignedInWithGoogle => 'Вход через Google';
-
-  @override
   String get settingsSizeFooter =>
       'Делает всё на экране мельче или крупнее, включая текст.';
 

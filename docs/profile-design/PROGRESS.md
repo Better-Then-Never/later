@@ -17,7 +17,7 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 | D | Followers / Following (P-09): the page, the counts open it and wrap (P-01), rules let any signed-in user read the lists | done |
 | E | Not-a-friend profile on the postcard; C-01 (a chat's header opens the profile, View profile in the menu); stamps instead of round avatars; the Block and Remove confirms | done |
 | F | The smaller items: skeletons while loading (My friends, Notifications, Passport), the empty states as `EmptyStateV2`, the flame without an emoji, the reaction notification without the emoji, request tabs with counts, the Later card centred (P-10), the QR scanner's toast and hint | done (the Block confirm, the counts that wrap and the Places rows belong to D and E) |
-| G | Gates, the phone, docs | |
+| G | Gates, the phone, docs | done (the phone pass below) |
 
 ## Decisions applied (owner, 2 and 6 Nov)
 
@@ -50,6 +50,19 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 - The Followers rows: "Follow" solid, "Following" outlined (as drawn); on a profile both stay outlined next to the
   solid main button.
 - Kept as they are: the Notifications settings row names (the Figma renamed a few); the cache size on Settings home.
+
+## Phone pass (6 Nov, the owner's S20, release build, production account)
+
+Checked: own profile (the counts, 4 pinned + the Pin slot), Followers / Following (own lists), Notifications (the
+filters in the header card, Places), Settings home, Email (Google account), Map data and licenses, Edit profile
+(Change cover), My friends (search in the card, stamps), a friend's profile, a chat's header opening the profile (C-01),
+Add friends, a not-a-friend profile, the streak flame on the map; Russian names and titles in PT Sans. Nothing was sent
+from the account (no follow, request or edit).
+
+Found and fixed: the email was empty for a Google sign-in (Firebase keeps it on the provider only); the Password row
+cut "Signed in with Google" (now "Google"); a Followers list that cannot be read (another person's, until the rules are
+deployed) showed "0 followers" and "nobody": it now keeps the profile's counts and says it could not load;
+"Log Out" → "Log out".
 
 ## Log
 
