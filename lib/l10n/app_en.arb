@@ -1252,6 +1252,10 @@
     "description": "Text button next to the pinned friends label: opens the Pin a friend sheet."
   },
   "friendsEmpty": "No friends added yet",
+  "friendsEmptyHint": "Search by @username or scan a friend's QR code. People your friends know show up here.",
+  "@friendsEmptyHint": {
+    "description": "Under \"No friends added yet\" on My friends: how to find people."
+  },
   "friendsErrorAcceptRequest": "Failed to accept request",
   "friendsErrorBlock": "Failed to block user",
   "friendsErrorCancelRequest": "Failed to cancel request",
@@ -1384,7 +1388,10 @@
   "@friendsPinnedOnProfile": {
     "description": "Small label above the row of pinned friends on My friends (shown in capitals)."
   },
-  "friendsQrHint": "Point your camera at the QR code to add a friend",
+  "friendsQrHint": "Point at a Later code",
+  "@friendsQrHint": {
+    "description": "Under the scan window of the QR scanner."
+  },
   "friendsQrInvalid": "Invalid QR code. Please scan a Later profile QR code.",
   "friendsQrTitle": "Scan QR Code",
   "friendsReject": "Reject",
@@ -1419,15 +1426,31 @@
   "@friendsRequested": {
     "description": "Shown instead of + Add when the user already sent a friend request."
   },
-  "friendsRequestsEmptySubtitle": "When someone sends you a friend request,\nit will appear here",
-  "friendsRequestsEmptyTitle": "No friend requests",
-  "friendsRequestsReceivedTab": "Received",
-  "@friendsRequestsReceivedTab": {
-    "description": "Toggle on Friend Requests: requests other people sent to the user."
+  "friendsRequestsEmptySubtitle": "When someone asks to be your friend, it shows up here",
+  "@friendsRequestsEmptySubtitle": {
+    "description": "Under \"No requests yet\"."
   },
-  "friendsRequestsSentTab": "Sent",
-  "@friendsRequestsSentTab": {
-    "description": "Toggle on Friend Requests: requests the user sent."
+  "friendsRequestsEmptyTitle": "No requests yet",
+  "@friendsRequestsEmptyTitle": {
+    "description": "Empty received friend requests."
+  },
+  "friendsRequestsReceivedTabCount": "{count, plural, =0{Received} other{Received ({count})}}",
+  "@friendsRequestsReceivedTabCount": {
+    "description": "Tab of the friend requests page: the requests received, with how many when there are any.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendsRequestsSentTabCount": "{count, plural, =0{Sent} other{Sent ({count})}}",
+  "@friendsRequestsSentTabCount": {
+    "description": "Tab of the friend requests page: the requests sent, with how many when there are any.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "friendsRequestsTab": "{count, plural, =0{Requests} other{Requests ({count})}}",
   "@friendsRequestsTab": {
@@ -2684,6 +2707,10 @@
   "@notificationsEmptyPlaces": {
     "description": "Empty state of the Places filter on the notifications page."
   },
+  "notificationsEmptyTitle": "Nothing new yet",
+  "@notificationsEmptyTitle": {
+    "description": "Title of the empty notifications list (the All filter)."
+  },
   "notificationsFilterCapsules": "Capsules",
   "@notificationsFilterCapsules": {
     "description": "Filter pill on the notifications page: new capsules, reactions, comments, opened capsules. Keep it short."
@@ -2788,13 +2815,23 @@
   "@notificationsNowFriends": {
     "description": "Under a friend request notification once accepted."
   },
-  "notificationsReactionBody": "{name} reacted {emoji} to your capsule",
+  "notificationsReactionBody": "{name} reacted to your capsule",
   "@notificationsReactionBody": {
+    "description": "A notification: someone reacted to one of the user's capsules (no emoji in the text, G-01).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReactionBodyWithTitle": "{name} reacted to your capsule “{title}”",
+  "@notificationsReactionBodyWithTitle": {
+    "description": "The same notification when the capsule's title is known.",
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "emoji": {
+      "title": {
         "type": "String"
       }
     }

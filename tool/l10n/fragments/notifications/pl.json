@@ -29,7 +29,7 @@
   "notificationsTypeFriendRequest": "Zaproszenie do znajomych",
   "notificationsTypeFriendAccepted": "Nowy znajomy",
   "notificationsTypeAchievement": "Osiągnięcie",
-  "notificationsReactionBody": "{name} reaguje {emoji} na twoją kapsułę",
+  "notificationsReactionBody": "{name} zareagował(a) na Twoją kapsułę",
   "notificationsFriendRequestBody": "{name} chce dodać cię do znajomych",
   "notificationsFriendAcceptedBody": "{name} akceptuje twoje zaproszenie",
   "notificationsAchievementBody": "{name}: masz nowe osiągnięcie",
@@ -74,5 +74,7 @@
   "notificationsFollowBack": "Obserwuj też",
   "notificationsEmptyFriends": "Tutaj pojawią się nowi obserwujący i znajomi",
   "notificationsEmptyCapsules": "Tutaj pojawią się reakcje, komentarze i otwarte kapsuły",
-  "notificationsEmptyPlaces": "Tutaj pojawią się kapsuły, które czekają na ciebie w swoich miejscach"
+  "notificationsEmptyPlaces": "Tutaj pojawią się kapsuły, które czekają na ciebie w swoich miejscach",
+  "notificationsEmptyTitle": "Na razie nic nowego",
+  "notificationsReactionBodyWithTitle": "{name} zareagował(a) na Twoją kapsułę „{title}”"
 }

@@ -26,7 +26,7 @@
   "friendsNoSuggestions": "Больше рекомендаций нет",
   "friendsOpenChat": "Открыть чат",
   "friendsPending": "Заявка отправлена",
-  "friendsQrHint": "Наведите камеру на QR-код, чтобы добавить друга",
+  "friendsQrHint": "Наведите на код Later",
   "friendsQrInvalid": "Неверный QR-код. Отсканируйте QR-код профиля Later.",
   "friendsQrTitle": "Сканировать QR-код",
   "friendsReject": "Отклонить",
@@ -41,10 +41,8 @@
   "friendsRequestReceivedInfo": "Этот пользователь отправил вам заявку в друзья",
   "friendsRequestRejected": "Заявка в друзья отклонена",
   "friendsRequestSent": "Заявка в друзья отправлена!",
-  "friendsRequestsEmptySubtitle": "Когда кто-то отправит вам заявку в друзья,\nона появится здесь",
-  "friendsRequestsEmptyTitle": "Нет заявок в друзья",
-  "friendsRequestsReceivedTab": "Входящие",
-  "friendsRequestsSentTab": "Отправленные",
+  "friendsRequestsEmptySubtitle": "Когда кто-то захочет добавить вас в друзья, заявка появится здесь",
+  "friendsRequestsEmptyTitle": "Заявок пока нет",
   "friendsRequestsTitle": "Заявки в друзья",
   "friendsSearchHint": "Поиск среди друзей",
   "friendsSendCapsule": "Отправить капсулу",
@@ -91,5 +89,8 @@
   "friendsShareTheirCard": "Поделиться карточкой: {name}",
   "friendsFollowRow": "Уведомления о капсулах: {name}",
   "friendsRemoveFriend": "Удалить из друзей",
-  "friendsFollowing": "Вы подписаны"
+  "friendsFollowing": "Вы подписаны",
+  "friendsEmptyHint": "Ищите по @имени или отсканируйте QR-код друга. Здесь появятся знакомые ваших друзей.",
+  "friendsRequestsReceivedTabCount": "{count, plural, =0{Полученные} other{Полученные ({count})}}",
+  "friendsRequestsSentTabCount": "{count, plural, =0{Отправленные} other{Отправленные ({count})}}"
 }

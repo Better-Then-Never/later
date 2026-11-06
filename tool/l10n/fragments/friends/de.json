@@ -26,7 +26,7 @@
   "friendsNoSuggestions": "Keine weiteren Vorschläge",
   "friendsOpenChat": "Chat öffnen",
   "friendsPending": "Ausstehend",
-  "friendsQrHint": "Richte die Kamera auf den QR-Code, um einen Freund hinzuzufügen",
+  "friendsQrHint": "Auf einen Later-Code richten",
   "friendsQrInvalid": "Ungültiger QR-Code. Scanne den QR-Code eines Later-Profils.",
   "friendsQrTitle": "QR-Code scannen",
   "friendsReject": "Ablehnen",
@@ -41,10 +41,8 @@
   "friendsRequestReceivedInfo": "Diese Person hat dir eine Freundschaftsanfrage geschickt",
   "friendsRequestRejected": "Freundschaftsanfrage abgelehnt",
   "friendsRequestSent": "Freundschaftsanfrage gesendet!",
-  "friendsRequestsEmptySubtitle": "Wenn dir jemand eine Freundschaftsanfrage schickt,\nsiehst du sie hier",
-  "friendsRequestsEmptyTitle": "Keine Freundschaftsanfragen",
-  "friendsRequestsReceivedTab": "Erhalten",
-  "friendsRequestsSentTab": "Gesendet",
+  "friendsRequestsEmptySubtitle": "Wenn jemand deine Freundschaft anfragt, erscheint es hier",
+  "friendsRequestsEmptyTitle": "Noch keine Anfragen",
   "friendsRequestsTitle": "Freundschaftsanfragen",
   "friendsSearchHint": "Freunde durchsuchen",
   "friendsSendCapsule": "Kapsel senden",
@@ -91,5 +89,8 @@
   "friendsShareTheirCard": "Karte von {name} teilen",
   "friendsFollowRow": "Benachrichtigungen zu Kapseln von {name}",
   "friendsRemoveFriend": "Freund entfernen",
-  "friendsFollowing": "Gefolgt"
+  "friendsFollowing": "Gefolgt",
+  "friendsEmptyHint": "Suche nach @Benutzername oder scanne den QR-Code eines Freundes. Leute, die deine Freunde kennen, erscheinen hier.",
+  "friendsRequestsReceivedTabCount": "{count, plural, =0{Erhalten} other{Erhalten ({count})}}",
+  "friendsRequestsSentTabCount": "{count, plural, =0{Gesendet} other{Gesendet ({count})}}"
 }

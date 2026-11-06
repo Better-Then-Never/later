@@ -16,7 +16,7 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 | C | Settings on `PageHeaderV2` and the v2 cards (labels, rows, switches, fields); Map data and licenses as a page; username availability; the Delete account warning card | |
 | D | Followers / Following (P-09): the page, the counts open it, rules let any signed-in user read the lists | |
 | E | Not-a-friend profile on the postcard; C-01 (a chat's header opens the profile, View profile in the menu); stamps instead of round avatars | |
-| F | The smaller items: skeletons while loading, the flame without an emoji, Places rows, counts that wrap, the Block confirm, Add friends pushes, the Later card centred, the QR scanner's toast | |
+| F | The smaller items: skeletons while loading (My friends, Notifications, Passport), the empty states as `EmptyStateV2`, the flame without an emoji, the reaction notification without the emoji, request tabs with counts, the Later card centred (P-10), the QR scanner's toast and hint | done (the Block confirm, the counts that wrap and the Places rows belong to D and E) |
 | G | Gates, the phone, docs | |
 
 ## Decisions applied (owner, 2 and 6 Nov)
@@ -35,4 +35,4 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 
 ## Log
 
-- 6 Nov: Phase A (31cbdcb), Phase B.
+- 6 Nov: Phase A (31cbdcb), Phase B (b8c0568); C, D and E run in parallel worktrees (`wt/c-settings`, `wt/d-followers`, `wt/e-people`); Phase F.

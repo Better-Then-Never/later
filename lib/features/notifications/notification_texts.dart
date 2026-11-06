@@ -57,10 +57,14 @@ abstract final class NotificationTexts {
         text.isEmpty
             ? strings.notificationsReplyBody(_name)
             : strings.notificationsReplyBodyWithText(_name, text),
-      NotificationType.reaction => strings.notificationsReactionBody(
-        _name,
-        n.reaction ?? '',
-      ),
+      // Without the emoji (G-01); the capsule's name when it is known.
+      NotificationType.reaction =>
+        (n.capsuleTitle ?? '').trim().isEmpty
+            ? strings.notificationsReactionBody(_name)
+            : strings.notificationsReactionBodyWithTitle(
+                _name,
+                n.capsuleTitle!.trim(),
+              ),
       NotificationType.friendRequest => strings.notificationsFriendRequestBody(
         _name,
       ),

@@ -179,13 +179,11 @@
   "notificationsTypeFriendRequest": "Friend Request",
   "notificationsTypeFriendAccepted": "New Friend",
   "notificationsTypeAchievement": "Achievement",
-  "notificationsReactionBody": "{name} reacted {emoji} to your capsule",
+  "notificationsReactionBody": "{name} reacted to your capsule",
   "@notificationsReactionBody": {
+    "description": "A notification: someone reacted to one of the user's capsules (no emoji in the text, G-01).",
     "placeholders": {
       "name": {
-        "type": "String"
-      },
-      "emoji": {
         "type": "String"
       }
     }
@@ -427,5 +425,21 @@
   "notificationsEmptyPlaces": "Capsules waiting for you at their places will appear here",
   "@notificationsEmptyPlaces": {
     "description": "Empty state of the Places filter on the notifications page."
+  },
+  "notificationsEmptyTitle": "Nothing new yet",
+  "@notificationsEmptyTitle": {
+    "description": "Title of the empty notifications list (the All filter)."
+  },
+  "notificationsReactionBodyWithTitle": "{name} reacted to your capsule “{title}”",
+  "@notificationsReactionBodyWithTitle": {
+    "description": "The same notification when the capsule's title is known.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

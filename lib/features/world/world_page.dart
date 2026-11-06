@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/assets/app_assets.dart';
+import '../passport/passport_skeleton.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_palette.dart';
 import '../../data/models/world.dart';
@@ -86,7 +87,7 @@ class _WorldPageState extends State<WorldPage> {
               stream: _world,
               builder: (context, snap) {
                 final world = snap.data;
-                if (world == null) return const SizedBox.shrink();
+                if (world == null) return const PassportSkeleton();
                 final mine = _mine;
                 if (mine == null || viewer == null) {
                   return PassportBook(
@@ -100,7 +101,7 @@ class _WorldPageState extends State<WorldPage> {
                   stream: mine,
                   builder: (context, snap) {
                     final myWorld = snap.data;
-                    if (myWorld == null) return const SizedBox.shrink();
+                    if (myWorld == null) return const PassportSkeleton();
                     return PassportBook(
                       key: _book,
                       uid: widget.uid,

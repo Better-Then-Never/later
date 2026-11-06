@@ -2000,6 +2000,12 @@ abstract class AppLocalizations {
   /// **'No friends added yet'**
   String get friendsEmpty;
 
+  /// Under "No friends added yet" on My friends: how to find people.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by @username or scan a friend\'s QR code. People your friends know show up here.'**
+  String get friendsEmptyHint;
+
   /// No description provided for @friendsErrorAcceptRequest.
   ///
   /// In en, this message translates to:
@@ -2240,10 +2246,10 @@ abstract class AppLocalizations {
   /// **'Pinned on your profile'**
   String get friendsPinnedOnProfile;
 
-  /// No description provided for @friendsQrHint.
+  /// Under the scan window of the QR scanner.
   ///
   /// In en, this message translates to:
-  /// **'Point your camera at the QR code to add a friend'**
+  /// **'Point at a Later code'**
   String get friendsQrHint;
 
   /// No description provided for @friendsQrInvalid.
@@ -2342,29 +2348,29 @@ abstract class AppLocalizations {
   /// **'Requested'**
   String get friendsRequested;
 
-  /// No description provided for @friendsRequestsEmptySubtitle.
+  /// Under "No requests yet".
   ///
   /// In en, this message translates to:
-  /// **'When someone sends you a friend request,\nit will appear here'**
+  /// **'When someone asks to be your friend, it shows up here'**
   String get friendsRequestsEmptySubtitle;
 
-  /// No description provided for @friendsRequestsEmptyTitle.
+  /// Empty received friend requests.
   ///
   /// In en, this message translates to:
-  /// **'No friend requests'**
+  /// **'No requests yet'**
   String get friendsRequestsEmptyTitle;
 
-  /// Toggle on Friend Requests: requests other people sent to the user.
+  /// Tab of the friend requests page: the requests received, with how many when there are any.
   ///
   /// In en, this message translates to:
-  /// **'Received'**
-  String get friendsRequestsReceivedTab;
+  /// **'{count, plural, =0{Received} other{Received ({count})}}'**
+  String friendsRequestsReceivedTabCount(int count);
 
-  /// Toggle on Friend Requests: requests the user sent.
+  /// Tab of the friend requests page: the requests sent, with how many when there are any.
   ///
   /// In en, this message translates to:
-  /// **'Sent'**
-  String get friendsRequestsSentTab;
+  /// **'{count, plural, =0{Sent} other{Sent ({count})}}'**
+  String friendsRequestsSentTabCount(int count);
 
   /// Tab on Add friends with the friend requests the user received, and how many.
   ///
@@ -4124,6 +4130,12 @@ abstract class AppLocalizations {
   /// **'Capsules waiting for you at their places will appear here'**
   String get notificationsEmptyPlaces;
 
+  /// Title of the empty notifications list (the All filter).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new yet'**
+  String get notificationsEmptyTitle;
+
   /// Filter pill on the notifications page: new capsules, reactions, comments, opened capsules. Keep it short.
   ///
   /// In en, this message translates to:
@@ -4220,11 +4232,17 @@ abstract class AppLocalizations {
   /// **'You are friends now'**
   String get notificationsNowFriends;
 
-  /// No description provided for @notificationsReactionBody.
+  /// A notification: someone reacted to one of the user's capsules (no emoji in the text, G-01).
   ///
   /// In en, this message translates to:
-  /// **'{name} reacted {emoji} to your capsule'**
-  String notificationsReactionBody(String name, String emoji);
+  /// **'{name} reacted to your capsule'**
+  String notificationsReactionBody(String name);
+
+  /// The same notification when the capsule's title is known.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reacted to your capsule “{title}”'**
+  String notificationsReactionBodyWithTitle(String name, String title);
 
   /// Notification text: a reply to the user (no reply text stored). The name is bold and cannot be inflected.
   ///

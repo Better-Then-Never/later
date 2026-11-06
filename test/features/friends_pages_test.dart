@@ -360,7 +360,7 @@ void main() {
 
       await tester.tap(find.text('Requests'));
       await tester.pumpAndSettle();
-      expect(find.text('No friend requests'), findsOneWidget);
+      expect(find.text('No requests yet'), findsOneWidget);
       expect(find.text('Frank Ocean'), findsOneWidget, reason: 'sent');
     });
 

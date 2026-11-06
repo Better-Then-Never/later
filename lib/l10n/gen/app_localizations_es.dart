@@ -1202,6 +1202,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get friendsEmpty => 'Aún no has añadido amigos';
 
   @override
+  String get friendsEmptyHint =>
+      'Busca por @usuario o escanea el código QR de un amigo. Aquí aparecen las personas que conocen tus amigos.';
+
+  @override
   String get friendsErrorAcceptRequest => 'No se pudo aceptar la solicitud';
 
   @override
@@ -1346,8 +1350,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get friendsPinnedOnProfile => 'Fijados en tu perfil';
 
   @override
-  String get friendsQrHint =>
-      'Apunta la cámara al código QR para añadir a un amigo';
+  String get friendsQrHint => 'Apunta a un código de Later';
 
   @override
   String get friendsQrInvalid =>
@@ -1404,16 +1407,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get friendsRequestsEmptySubtitle =>
-      'Cuando alguien te envíe una solicitud de amistad,\naparecerá aquí';
+      'Cuando alguien quiera ser tu amigo, aparecerá aquí';
 
   @override
-  String get friendsRequestsEmptyTitle => 'No hay solicitudes de amistad';
+  String get friendsRequestsEmptyTitle => 'Aún no hay solicitudes';
 
   @override
-  String get friendsRequestsReceivedTab => 'Recibidas';
+  String friendsRequestsReceivedTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recibidas ($count)',
+      zero: 'Recibidas',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get friendsRequestsSentTab => 'Enviadas';
+  String friendsRequestsSentTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enviadas ($count)',
+      zero: 'Enviadas',
+    );
+    return '$_temp0';
+  }
 
   @override
   String friendsRequestsTab(int count) {
@@ -2506,6 +2525,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aquí aparecerán las cápsulas que te esperan en sus lugares';
 
   @override
+  String get notificationsEmptyTitle => 'Nada nuevo todavía';
+
+  @override
   String get notificationsFilterCapsules => 'Cápsulas';
 
   @override
@@ -2594,8 +2616,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notificationsNowFriends => 'Ahora sois amigos';
 
   @override
-  String notificationsReactionBody(String name, String emoji) {
-    return '$name reaccionó con $emoji a tu cápsula';
+  String notificationsReactionBody(String name) {
+    return '$name reaccionó a tu cápsula';
+  }
+
+  @override
+  String notificationsReactionBodyWithTitle(String name, String title) {
+    return '$name reaccionó a tu cápsula «$title»';
   }
 
   @override

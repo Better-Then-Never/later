@@ -29,7 +29,7 @@
   "notificationsTypeFriendRequest": "Заявка в друзья",
   "notificationsTypeFriendAccepted": "Новый друг",
   "notificationsTypeAchievement": "Достижение",
-  "notificationsReactionBody": "{name} реагирует {emoji} на вашу капсулу",
+  "notificationsReactionBody": "{name} отреагировал(а) на вашу капсулу",
   "notificationsFriendRequestBody": "{name} хочет добавить вас в друзья",
   "notificationsFriendAcceptedBody": "{name} принимает вашу заявку в друзья",
   "notificationsAchievementBody": "{name}: у вас новое достижение",
@@ -74,5 +74,7 @@
   "notificationsFollowBack": "Подписаться",
   "notificationsEmptyFriends": "Здесь появятся новые подписчики и друзья",
   "notificationsEmptyCapsules": "Здесь появятся реакции, комментарии и открытые капсулы",
-  "notificationsEmptyPlaces": "Здесь появятся капсулы, которые ждут вас в своих местах"
+  "notificationsEmptyPlaces": "Здесь появятся капсулы, которые ждут вас в своих местах",
+  "notificationsEmptyTitle": "Пока ничего нового",
+  "notificationsReactionBodyWithTitle": "{name} отреагировал(а) на вашу капсулу «{title}»"
 }

@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:later/app/router/app_link_handler.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/l10n/l10n.dart';
+import 'package:later/shared/widgets/popup/popup_notification_service.dart';
 
 class QRScannerPage extends StatefulWidget {
   const QRScannerPage({super.key});
@@ -34,14 +35,10 @@ class _QRScannerPageState extends State<QRScannerPage> {
         if (AppLinkHandler.isProfileLink(scannedData)) {
           Navigator.pop(context, scannedData);
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: DefaultText(
-                context.l10n.friendsQrInvalid,
-                color: AppColors.onAccent,
-              ),
-              backgroundColor: AppColors.materialRed,
-            ),
+          // The app's toast, not a Material snackbar.
+          PopupNotificationService.showError(
+            context: context,
+            message: context.l10n.friendsQrInvalid,
           );
 
           Future.delayed(const Duration(seconds: 2), () {
