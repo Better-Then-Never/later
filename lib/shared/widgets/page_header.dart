@@ -147,14 +147,16 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// The page header of the v2 design (Figma "PageHeaderV2"): the white card
-/// with rounded bottom corners and no shadow (owner, 2 Nov) from the top of
-/// the screen to 10 dp under the title row, a 26 dp title in the middle and
-/// a 34 dp back arrow on the left (none when [onBack] is null: a page one
-/// cannot leave). [trailing] sits on the right of the title row (an icon or
-/// a [PageHeaderTextButton], 44 dp tall). [bottom] goes inside the card
-/// under the title (tabs, filters or a search field, owner 6 Nov); the card
-/// then ends 12 dp under it.
+/// The page header of the v2 design (Figma "PageHeaderV2", 7202:48): the
+/// white card with rounded bottom corners and no shadow (owner, 2 Nov). Its
+/// title row is 56 dp: a 64 dp back button 8 dp from the left edge (the
+/// 30 dp arrow 16 dp from the edge; none when [onBack] is null, a page one
+/// cannot leave), the 26 dp title centred between 72 dp insets (it shrinks
+/// rather than run under the buttons), and [trailing] in a 64 dp slot 8 dp
+/// from the right edge, its content 16 dp from the edge (a
+/// [PageHeaderIconButton] or a [PageHeaderTextButton]). The card ends 10 dp
+/// under the row; [bottom] goes inside it under the title (tabs, filters or
+/// a search field, owner 6 Nov), and the card then ends 12 dp under that.
 class PageHeaderV2 extends StatelessWidget {
   const PageHeaderV2({
     super.key,
@@ -171,8 +173,20 @@ class PageHeaderV2 extends StatelessWidget {
   final Widget? trailing;
   final Widget? bottom;
 
-  /// The title row: a tap target for the buttons on either side.
-  static const rowHeight = 44.0;
+  /// The title row (Figma: 56 dp, its buttons 44 dp tall in the middle).
+  static const rowHeight = 56.0;
+
+  /// The buttons' tap targets: 64 dp wide, 44 dp tall (D-24).
+  static const buttonWidth = 64.0;
+  static const buttonHeight = 44.0;
+
+  /// From the screen edge to a button's tap target, and from there to its
+  /// arrow or icon.
+  static const edgeInset = 8.0;
+  static const contentInset = 8.0;
+
+  /// Room the title leaves for the buttons on either side.
+  static const titleInset = edgeInset + buttonWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +194,7 @@ class PageHeaderV2 extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
-        top: MediaQuery.viewPaddingOf(context).top + 6,
+        top: MediaQuery.viewPaddingOf(context).top,
         bottom: bottom == null ? 10 : 12,
       ),
       decoration: BoxDecoration(
@@ -190,13 +204,16 @@ class PageHeaderV2 extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The whole width: the buttons sit at the screen's edges, not
+          // around the title.
           SizedBox(
+            width: double.infinity,
             height: rowHeight,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 60),
+                  padding: const EdgeInsets.symmetric(horizontal: titleInset),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -214,19 +231,20 @@ class PageHeaderV2 extends StatelessWidget {
                 ),
                 if (onBack case final back?)
                   Positioned(
-                    left: 11,
-                    top: 0,
-                    bottom: 0,
+                    left: edgeInset,
+                    width: buttonWidth,
+                    height: buttonHeight,
                     child: Semantics(
                       button: true,
                       label: backLabel,
                       child: InkResponse(
                         onTap: back,
                         radius: 24,
-                        child: SizedBox(
-                          width: rowHeight,
-                          child: Center(
-                            child: Image.asset(AppIcons.goBack, width: 34),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: contentInset),
+                            child: Image.asset(AppIcons.goBack, width: 30),
                           ),
                         ),
                       ),
@@ -234,10 +252,16 @@ class PageHeaderV2 extends StatelessWidget {
                   ),
                 if (trailing != null)
                   Positioned(
-                    right: 11,
-                    top: 0,
-                    bottom: 0,
-                    child: Center(child: trailing),
+                    right: edgeInset,
+                    height: buttonHeight,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minWidth: buttonWidth),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        widthFactor: 1,
+                        child: trailing,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -253,14 +277,15 @@ class PageHeaderV2 extends StatelessWidget {
   }
 }
 
-/// A 44 dp icon on the right of a [PageHeaderV2] (share, QR).
+/// An icon on the right of a [PageHeaderV2] (share, QR): 28 dp, 16 dp from
+/// the screen edge, in a 64 × 44 dp tap target.
 class PageHeaderIconButton extends StatelessWidget {
   const PageHeaderIconButton({
     super.key,
     required this.assetPath,
     required this.label,
     required this.onTap,
-    this.size = 26,
+    this.size = 28,
   });
 
   final String assetPath;
@@ -277,16 +302,23 @@ class PageHeaderIconButton extends StatelessWidget {
       onTap: onTap,
       radius: 24,
       child: SizedBox(
-        width: PageHeaderV2.rowHeight,
-        height: PageHeaderV2.rowHeight,
-        child: Center(child: Image.asset(assetPath, width: size)),
+        width: PageHeaderV2.buttonWidth,
+        height: PageHeaderV2.buttonHeight,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(right: PageHeaderV2.contentInset),
+            child: Image.asset(assetPath, width: size),
+          ),
+        ),
       ),
     ),
   );
 }
 
-/// A word on the right of a [PageHeaderV2] ("Save", "Edit"): green, bold,
-/// the whole 44 dp row tall; grey while [enabled] is false.
+/// A word on the right of a [PageHeaderV2] ("Save", "Edit"): 16 dp green,
+/// bold, 16 dp from the screen edge, 44 dp tall; grey while [enabled] is
+/// false.
 class PageHeaderTextButton extends StatelessWidget {
   const PageHeaderTextButton({
     super.key,
@@ -307,15 +339,19 @@ class PageHeaderTextButton extends StatelessWidget {
       onTap: enabled ? onTap : null,
       radius: 28,
       child: SizedBox(
-        height: PageHeaderV2.rowHeight,
+        height: PageHeaderV2.buttonHeight,
         child: Center(
+          widthFactor: 1,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.only(
+              left: PageHeaderV2.contentInset,
+              right: PageHeaderV2.contentInset,
+            ),
             child: Text(
               label,
               maxLines: 1,
               style: AppTextStyles.body.copyWith(
-                fontSize: 15,
+                fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: enabled
                     ? context.palette.accentText

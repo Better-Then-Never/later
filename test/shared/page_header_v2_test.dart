@@ -62,6 +62,41 @@ void main() {
     expect(tab, 1);
   });
 
+  testWidgets('the arrow and the action sit at the screen edges (Figma)', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1080, 2400)
+      ..devicePixelRatio = 1080 / 411;
+    addTearDown(tester.view.reset);
+    for (final title in ['Help', 'Map data and licenses']) {
+      await tester.pumpWidget(
+        testApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                PageHeaderV2(
+                  title: title,
+                  backLabel: 'Back',
+                  onBack: () {},
+                  trailing: PageHeaderTextButton(label: 'Save', onTap: () {}),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final arrow = tester.getRect(find.byType(Image));
+      // Figma 7202:48: the 30 dp arrow 16 dp from the left, whatever the
+      // title; the action's words end 16 dp from the right.
+      expect(arrow.left, closeTo(16, 0.5), reason: title);
+      expect(arrow.width, 30);
+      expect(tester.getRect(find.text('Save')).right, closeTo(411 - 16, 0.5));
+      expect(tester.getSize(find.byType(PageHeaderV2)).height, 56 + 10);
+    }
+  });
+
   testWidgets('a long title shrinks instead of being cut', (tester) async {
     await tester.pumpWidget(
       testApp(
@@ -84,7 +119,7 @@ void main() {
       find.text('Zaproszenia do znajomych i obserwujących'),
     );
     final card = tester.getRect(find.byType(PageHeaderV2));
-    expect(title.left, greaterThanOrEqualTo(card.left + 60));
-    expect(title.right, lessThanOrEqualTo(card.right - 60));
+    expect(title.left, greaterThanOrEqualTo(card.left + 72));
+    expect(title.right, lessThanOrEqualTo(card.right - 72));
   });
 }

@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../shared/widgets/buttons/default_icon_button.dart';
-import '../../../shared/widgets/buttons/go_back_button.dart';
+import '../../../shared/widgets/page_header.dart';
 
 /// White header like every page: back, the friend's stamp and name (or
 /// the group's), a line under the name (typing, members, muted), menu.
@@ -30,13 +28,19 @@ class ChatHeader extends StatelessWidget {
   final VoidCallback onMenu;
   final VoidCallback? onProfile;
 
+  /// The row under the status bar (Figma `7215:8718`: 70 dp).
+  static const rowHeight = 70.0;
+
+  /// The stamp (Figma: 40 dp), as a radius for [avatar].
+  static const avatarRadius = 20.0;
+
   @override
   Widget build(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context);
+    final palette = context.palette;
     final person = Row(
       children: [
-        avatar(screen.width * 0.06),
-        SizedBox(width: screen.width * 0.03),
+        avatar(avatarRadius),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,9 +50,12 @@ class ChatHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.pageTitle(
-                  context,
-                ).copyWith(fontSize: screen.height * 0.028),
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 17,
+                  height: 1.2,
+                  fontWeight: FontWeight.bold,
+                  color: palette.textPrimary,
+                ),
               ),
               AnimatedSize(
                 duration: AppMotion.of(context, AppMotion.standard),
@@ -61,44 +68,64 @@ class ChatHeader extends StatelessWidget {
         ),
       ],
     );
+    // The back arrow and the menu where every page header has them
+    // (PageHeaderV2: 16 dp from the screen's edges).
     return Container(
       decoration: BoxDecoration(
-        color: context.palette.surface,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadii.l),
-          bottomRight: Radius.circular(AppRadii.l),
-        ),
+        color: palette.surface,
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(25)),
       ),
-      padding: EdgeInsets.fromLTRB(
-        16,
-        screen.height * 0.04,
-        16,
-        screen.height * 0.012,
-      ),
-      child: Row(
-        children: [
-          GoBackButton(context: context),
-          SizedBox(width: screen.width * 0.04),
-          Expanded(
-            child: onProfile == null
-                ? person
-                : Semantics(
-                    button: true,
-                    hint: context.l10n.messagesViewProfile,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onProfile,
-                      child: person,
+      padding: EdgeInsets.only(top: MediaQuery.viewPaddingOf(context).top),
+      child: SizedBox(
+        height: rowHeight,
+        child: Row(
+          children: [
+            const SizedBox(width: PageHeaderV2.edgeInset),
+            Semantics(
+              button: true,
+              label: context.l10n.commonBack,
+              excludeSemantics: true,
+              child: InkResponse(
+                onTap: () => Navigator.maybePop(context),
+                radius: 24,
+                child: SizedBox(
+                  width: 48,
+                  height: PageHeaderV2.buttonHeight,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        left: PageHeaderV2.contentInset,
+                      ),
+                      child: Image.asset(AppIcons.goBack, width: 30),
                     ),
                   ),
-          ),
-          DefaultIconButton(
-            onTap: onMenu,
-            assetPath: AppIcons.messagesChatMenu,
-            semanticLabel: context.l10n.messagesChatOptions,
-            size: screen.width * 0.12,
-          ),
-        ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            Expanded(
+              child: onProfile == null
+                  ? person
+                  : Semantics(
+                      button: true,
+                      hint: context.l10n.messagesViewProfile,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onProfile,
+                        child: person,
+                      ),
+                    ),
+            ),
+            PageHeaderIconButton(
+              assetPath: AppIcons.messagesChatMenu,
+              label: context.l10n.messagesChatOptions,
+              onTap: onMenu,
+              size: 30,
+            ),
+            const SizedBox(width: PageHeaderV2.edgeInset),
+          ],
+        ),
       ),
     );
   }
