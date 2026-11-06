@@ -20,6 +20,7 @@ class PostcardMorph {
     required this.extent,
     required this.onHeight,
     this.leadingSlot = 0,
+    this.trailingRoom = 150,
     this.onStripTap,
   });
 
@@ -41,6 +42,10 @@ class PostcardMorph {
 
   /// Room in the strip for a button on the left (a friend's Back).
   final double leadingSlot;
+
+  /// Room the buttons on the right take in the strip: the name and the
+  /// username stop before it.
+  final double trailingRoom;
 
   /// A tap on the strip (back to the top).
   final VoidCallback? onStripTap;
@@ -164,7 +169,7 @@ class MorphingPostcard extends StatelessWidget {
     final fade = _eo(_seg(p, 0, 0.3));
     final lift = -14 * _eo(_seg(p, 0, 0.35));
 
-    final natural = _SizeReporter(
+    final natural = ReportSize(
       onSize: (size) => morph.onHeight(top + 8 + size.height),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -333,7 +338,10 @@ class MorphingPostcard extends StatelessWidget {
                     scale: lerpDouble(1 / ratio, 1, en)!,
                     alignment: Alignment.topLeft,
                     child: SizedBox(
-                      width: math.max(0, width - smallLeft - 150),
+                      width: math.max(
+                        0,
+                        width - smallLeft - morph.trailingRoom,
+                      ),
                       child: _StripWords(
                         name: stripName,
                         username: stripUsername,
@@ -397,25 +405,25 @@ class _StripWords extends StatelessWidget {
 }
 
 /// Tells [onSize] its child's size after each layout that changed it (the
-/// card's height, for the header's scroll range).
-class _SizeReporter extends SingleChildRenderObjectWidget {
-  const _SizeReporter({required this.onSize, required super.child});
+/// card's height for the header's scroll range, the buttons' width).
+class ReportSize extends SingleChildRenderObjectWidget {
+  const ReportSize({super.key, required this.onSize, required super.child});
 
   final ValueChanged<Size> onSize;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderSizeReporter(onSize);
+      RenderReportSize(onSize);
 
   @override
   void updateRenderObject(
     BuildContext context,
-    _RenderSizeReporter renderObject,
+    RenderReportSize renderObject,
   ) => renderObject.onSize = onSize;
 }
 
-class _RenderSizeReporter extends RenderProxyBox {
-  _RenderSizeReporter(this.onSize);
+class RenderReportSize extends RenderProxyBox {
+  RenderReportSize(this.onSize);
 
   ValueChanged<Size> onSize;
   Size? _last;

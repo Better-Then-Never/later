@@ -56,20 +56,32 @@ class _FriendCapsulesStripState extends State<FriendCapsulesStrip> {
       future: _capsules,
       builder: (context, snap) {
         if (!snap.hasData) {
+          // Three cards' worth, cut at the edge like the real strip
+          // (it overflowed a narrow screen).
           return SizedBox(
             height: _height,
-            child: Row(
-              children: [
-                for (var i = 0; i < 3; i++)
-                  Container(
-                    width: _cardWidth,
-                    margin: const EdgeInsets.only(right: 10),
-                    decoration: BoxDecoration(
-                      color: palette.skeleton,
-                      borderRadius: BorderRadius.circular(AppRadii.thumbnail),
-                    ),
-                  ),
-              ],
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                maxWidth: double.infinity,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Container(
+                        width: _cardWidth,
+                        height: _height,
+                        margin: const EdgeInsets.only(right: 10),
+                        decoration: BoxDecoration(
+                          color: palette.skeleton,
+                          borderRadius: BorderRadius.circular(
+                            AppRadii.thumbnail,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           );
         }

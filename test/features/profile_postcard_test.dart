@@ -159,7 +159,7 @@ void main() {
   });
 
   group('The postcard turns into the strip (version 1, shared morph)', () {
-    Future<void> pumpPage(WidgetTester tester) async {
+    Future<void> pumpPage(WidgetTester tester, {int rows = 12}) async {
       tester.view
         ..physicalSize = const Size(1080, 2400)
         ..devicePixelRatio = 1080 / 411;
@@ -189,7 +189,7 @@ void main() {
               counts: const Text('30 followers'),
             ),
             buttons: const SizedBox(),
-            body: [for (var i = 0; i < 12; i++) const SizedBox(height: 120)],
+            body: [for (var i = 0; i < rows; i++) const SizedBox(height: 120)],
           ),
         ),
       );
@@ -263,6 +263,27 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(cover(tester).height, PostcardMorph.stripHeight, reason: 'on');
+    });
+
+    testWidgets('a short page still folds all the way, and comes to rest', (
+      tester,
+    ) async {
+      // A friend with little on their page: the page alone is too short to
+      // scroll the postcard away. Settling towards an end it could not
+      // reach used to run again every frame (the friend page "crash").
+      await pumpPage(tester, rows: 1);
+      final range =
+          tester.getSize(find.byType(MorphingPostcard)).height -
+          PostcardMorph.stripHeight;
+      await tester.timedDrag(
+        find.byType(CustomScrollView),
+        Offset(0, -range * 0.8),
+        const Duration(seconds: 1),
+      );
+      // Times out if it never rests.
+      await tester.pumpAndSettle();
+      expect(cover(tester).height, PostcardMorph.stripHeight);
+      expect(find.text('@alice'), findsOneWidget);
     });
 
     testWidgets('half way: the parts are between their places', (tester) async {

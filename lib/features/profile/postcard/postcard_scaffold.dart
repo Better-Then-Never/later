@@ -50,6 +50,9 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
   /// Until then: about a card with a two-line About me.
   static const _guess = 420.0;
 
+  /// The buttons' width, once laid out: the strip's words stop before them.
+  double _buttons = 136;
+
   @override
   void initState() {
     super.initState();
@@ -69,6 +72,11 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     setState(() => _height = height);
   }
 
+  void _buttonsMeasured(Size size) {
+    if (!mounted || (size.width - _buttons).abs() < 0.5) return;
+    setState(() => _buttons = size.width);
+  }
+
   @override
   void dispose() {
     _postcard.removeListener(_changed);
@@ -77,12 +85,27 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     super.dispose();
   }
 
-  /// Let go between the postcard and the strip: on to the nearer end.
+  /// The page is settling by itself (its end must not settle it again).
+  bool _settling = false;
+
+  /// Let go between the postcard and the strip: on to the nearer end, once.
   void _settle(double pixels, double range) {
+    if (_settling) {
+      _settling = false;
+      return;
+    }
     if (pixels <= 0.5 || pixels >= range - 0.5) return;
-    final target = pixels < range / 2 ? 0.0 : range;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
+      final position = _scroll.position;
+      // Never past the page's end: a target it cannot reach would end
+      // short of it and settle again, every frame.
+      final target = math.min(
+        position.pixels < range / 2 ? 0.0 : range,
+        position.maxScrollExtent,
+      );
+      if ((target - position.pixels).abs() < 0.5) return;
+      _settling = true;
       _scroll.animateTo(
         target,
         duration: AppMotion.of(context, AppMotion.slow),
@@ -132,6 +155,7 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
                         extent: extent,
                         onHeight: _measured,
                         leadingSlot: slot,
+                        trailingRoom: 14 + _buttons + 8,
                         onStripTap: _toTop,
                       ),
                     ),
@@ -141,12 +165,29 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
                   padding: EdgeInsets.fromLTRB(16, 8, 16, widget.bottomPadding),
                   sliver: SliverList.list(children: widget.body),
                 ),
+                // A short page (a friend with little on it) still scrolls
+                // far enough for the postcard to become the strip.
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    final short =
+                        constraints.viewportMainAxisExtent +
+                        (max - min) -
+                        constraints.precedingScrollExtent;
+                    return SliverToBoxAdapter(
+                      child: SizedBox(height: math.max(0, short)),
+                    );
+                  },
+                ),
               ],
             ),
           ),
           if (widget.leading != null)
             Positioned(top: top + 14, left: 14, child: widget.leading!),
-          Positioned(top: top + 14, right: 14, child: widget.buttons),
+          Positioned(
+            top: top + 14,
+            right: 14,
+            child: ReportSize(onSize: _buttonsMeasured, child: widget.buttons),
+          ),
         ],
       ),
     );
