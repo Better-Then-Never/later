@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
@@ -104,6 +103,9 @@ class ProfileFriendsCard extends StatelessWidget {
                       uid: uid,
                       tilt: FriendStamp.tiltAt(i),
                       pinned: controller.isPinned(uid),
+                      pin:
+                          AppIcons.pinnedFriendPins[i %
+                              AppIcons.pinnedFriendPins.length],
                       onTap: () => _quickActions(context, controller, uid),
                       onLongPress: () =>
                           togglePinnedFriend(context, controller, uid),
@@ -247,6 +249,7 @@ class _FriendChip extends StatelessWidget {
     required this.uid,
     required this.tilt,
     required this.pinned,
+    required this.pin,
     required this.onTap,
     required this.onLongPress,
   });
@@ -254,6 +257,9 @@ class _FriendChip extends StatelessWidget {
   final String uid;
   final double tilt;
   final bool pinned;
+
+  /// The push pin's picture, when [pinned].
+  final String pin;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -283,13 +289,13 @@ class _FriendChip extends StatelessWidget {
                       size: ProfileFriendsCard._stamp,
                       tilt: tilt,
                     ),
-                    // The pin stuck in the paper's corner, nothing behind
-                    // it (a white disc cut the photo's corner, owner 3 Dec).
+                    // A coloured push pin stuck in the paper's top corner,
+                    // its point in the stamp (owner, 3 Dec).
                     if (pinned)
-                      const Positioned(
-                        right: -3,
-                        top: -6,
-                        child: PinMark(color: AppColors.brandGreen, size: 14),
+                      Positioned(
+                        right: -9,
+                        top: -11,
+                        child: Image.asset(pin, width: 24, height: 24),
                       ),
                   ],
                 ),

@@ -73,6 +73,18 @@ abstract final class AppIcons {
     return 'assets/icons/capsule/pin_${_capsulePinColors.contains(name) ? name : 'red'}.png';
   }
 
+  /// The push pins of the friends pinned on a profile, one colour each in
+  /// this order (owner, 3 Dec): the capsule pins and a pink one.
+  static const pinnedFriendPins = [
+    'assets/icons/capsule/pin_red.png',
+    'assets/icons/capsule/pin_yellow.png',
+    'assets/icons/capsule/pin_blue.png',
+    'assets/icons/capsule/pin_green.png',
+    'assets/icons/capsule/pin_orange.png',
+    'assets/icons/capsule/pin_pink.png',
+    'assets/icons/capsule/pin_purple.png',
+  ];
+
   // Friends
   static const friendsDeleteReset = 'assets/icons/friends/delete_reset.png';
   static const friendsBook = 'assets/icons/friends/friend_book.png';
@@ -165,6 +177,7 @@ abstract final class AppIcons {
     capsuleSendArrow,
     capsuleFavorites,
     for (final c in _capsulePinColors) capsulePin(c),
+    ...pinnedFriendPins,
     friendsDeleteReset,
     friendsBook,
     friendsRequest,
