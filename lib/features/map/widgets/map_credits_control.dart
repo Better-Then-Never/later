@@ -221,7 +221,6 @@ class _MapCreditsSheet extends StatelessWidget {
     PopupNotificationService.showError(
       context: context,
       message: context.l10n.settingsAboutOpenFailed,
-      position: NotificationPosition.bottom,
     );
   }
 

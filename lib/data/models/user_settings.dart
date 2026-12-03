@@ -231,8 +231,9 @@ class UserSettings {
     this.language,
   });
 
-  /// Most friends pinned at the start of the profile's friends.
-  static const maxPinnedFriends = 3;
+  /// Most friends pinned at the start of the profile's friends (owner,
+  /// 2 Nov: five; firestore.rules allows ten).
+  static const maxPinnedFriends = 5;
 
   /// Friends first on the profile, first pinned first (on every phone).
   final List<String> pinnedFriends;

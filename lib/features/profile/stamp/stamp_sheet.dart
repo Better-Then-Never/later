@@ -97,7 +97,6 @@ class StampSheet extends StatefulWidget {
           context: context,
           message: context.l10n.stampSaveFailed,
           duration: const Duration(seconds: 3),
-          position: NotificationPosition.top,
         );
       }
     }

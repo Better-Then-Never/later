@@ -106,5 +106,7 @@
   "profileNoCapsulesHint": "Tu primera aparecerá aquí",
   "profileStampsHint": "Los sellos llegan con tus cápsulas",
   "profileAllAchievements": "Todos los logros",
-  "profileOpenMap": "Abrir el mapa"
+  "profileOpenMap": "Abrir el mapa",
+  "profileMutualFriendsNames": "{count, plural, =1{1 amigo en común: {names}} other{{count} amigos en común: {names}}}",
+  "editProfileChangeCover": "Cambiar portada"
 }

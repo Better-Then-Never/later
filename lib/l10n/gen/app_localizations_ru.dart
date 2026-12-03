@@ -1060,6 +1060,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonCancel => 'Отмена';
 
   @override
+  String commonCharCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
   String get commonConfirm => 'Подтвердить';
 
   @override
@@ -1148,6 +1153,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editProfileChange => 'Изменить';
 
   @override
+  String get editProfileChangeCover => 'Сменить обложку';
+
+  @override
   String get editProfileCover => 'Обложка';
 
   @override
@@ -1188,13 +1196,35 @@ class AppLocalizationsRu extends AppLocalizations {
   String get failurePermission => 'У вас нет прав на это действие.';
 
   @override
+  String get followersEmptyHint =>
+      'Здесь появятся те, кто подписан на ваши капсулы.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'Здесь появятся те, кто подписан на капсулы этого человека.';
+
+  @override
+  String get followersEmptyTitle => 'Подписчиков пока нет';
+
+  @override
+  String get followingEmptyHint =>
+      'Здесь появятся люди, на которых вы подписаны.';
+
+  @override
+  String get followingEmptyHintOther =>
+      'Здесь появятся люди, на которых подписан этот человек.';
+
+  @override
+  String get followingEmptyTitle => 'Подписок пока нет';
+
+  @override
   String get friendsAccept => 'Принять';
 
   @override
   String get friendsAcceptRequestLabel => 'Принять заявку в друзья';
 
   @override
-  String get friendsAdd => 'Добавить';
+  String get friendsAdd => 'Добавить в друзья';
 
   @override
   String get friendsAddPlus => '+ Добавить';
@@ -1209,7 +1239,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsBlock => 'Заблокировать';
 
   @override
-  String get friendsBlockConfirm => 'Точно заблокировать этого пользователя?';
+  String friendsBlockConfirmBody(String name) {
+    return '$name не увидит ваш профиль и капсулы и не сможет вам писать. Разблокировать можно в Настройках, в разделе «Заблокированные».';
+  }
+
+  @override
+  String friendsBlockConfirmTitle(String name) {
+    return 'Заблокировать $name?';
+  }
 
   @override
   String friendsCount(int count) {
@@ -1232,6 +1269,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get friendsEmpty => 'Вы пока не добавили друзей';
+
+  @override
+  String get friendsEmptyHint =>
+      'Ищите по @имени или отсканируйте QR-код друга. Здесь появятся знакомые ваших друзей.';
 
   @override
   String get friendsErrorAcceptRequest => 'Не удалось принять заявку';
@@ -1266,6 +1307,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Найдите человека по @нику или отсканируйте QR-код друга. Здесь появятся знакомые ваших друзей.';
+
+  @override
+  String get friendsFollow => 'Подписаться';
 
   @override
   String friendsFollowRow(String name) {
@@ -1354,9 +1398,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsOpenChat => 'Открыть чат';
 
   @override
-  String get friendsPending => 'Заявка отправлена';
-
-  @override
   String get friendsPeopleYouMayKnow => 'Возможно, вы знакомы';
 
   @override
@@ -1377,7 +1418,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsPinnedOnProfile => 'Закреплены в профиле';
 
   @override
-  String get friendsQrHint => 'Наведите камеру на QR-код, чтобы добавить друга';
+  String get friendsQrHint => 'Наведите на код Later';
 
   @override
   String get friendsQrInvalid =>
@@ -1393,13 +1434,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsRemoveAction => 'Удалить';
 
   @override
-  String get friendsRemoveConfirm => 'Точно удалить пользователя из друзей?';
+  String friendsRemoveConfirmBody(String name) {
+    return 'Вы сможете снова добавить $name позже.';
+  }
+
+  @override
+  String friendsRemoveConfirmTitle(String name) {
+    return 'Удалить $name из друзей?';
+  }
 
   @override
   String get friendsRemoveFriend => 'Удалить из друзей';
-
-  @override
-  String get friendsRemoving => 'Удаляем...';
 
   @override
   String get friendsReport => 'Пожаловаться';
@@ -1414,13 +1459,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsRequestCancelled => 'Заявка в друзья отменена';
 
   @override
-  String get friendsRequestPendingInfo => 'Заявка в друзья ждёт ответа';
-
-  @override
-  String get friendsRequestReceivedInfo =>
-      'Этот пользователь отправил вам заявку в друзья';
-
-  @override
   String get friendsRequestRejected => 'Заявка в друзья отклонена';
 
   @override
@@ -1431,16 +1469,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get friendsRequestsEmptySubtitle =>
-      'Когда кто-то отправит вам заявку в друзья,\nона появится здесь';
+      'Когда кто-то захочет добавить вас в друзья, заявка появится здесь';
 
   @override
-  String get friendsRequestsEmptyTitle => 'Нет заявок в друзья';
+  String get friendsRequestsEmptyTitle => 'Заявок пока нет';
 
   @override
-  String get friendsRequestsReceivedTab => 'Входящие';
+  String friendsRequestsReceivedTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Полученные ($count)',
+      zero: 'Полученные',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get friendsRequestsSentTab => 'Отправленные';
+  String friendsRequestsSentTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Отправленные ($count)',
+      zero: 'Отправленные',
+    );
+    return '$_temp0';
+  }
 
   @override
   String friendsRequestsTab(int count) {
@@ -2355,6 +2409,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messagesUnreadDivider => 'Непрочитанные сообщения';
 
   @override
+  String get messagesViewProfile => 'Открыть профиль';
+
+  @override
   String get messagesVoice => 'Голосовое сообщение';
 
   @override
@@ -2563,6 +2620,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Здесь появятся капсулы, которые ждут вас в своих местах';
 
   @override
+  String get notificationsEmptyTitle => 'Пока ничего нового';
+
+  @override
   String get notificationsFilterCapsules => 'Капсулы';
 
   @override
@@ -2659,8 +2719,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsNowFriends => 'Теперь вы друзья';
 
   @override
-  String notificationsReactionBody(String name, String emoji) {
-    return '$name реагирует $emoji на вашу капсулу';
+  String notificationsReactionBody(String name) {
+    return '$name отреагировал(а) на вашу капсулу';
+  }
+
+  @override
+  String notificationsReactionBodyWithTitle(String name, String title) {
+    return '$name отреагировал(а) на вашу капсулу «$title»';
   }
 
   @override
@@ -3081,6 +3146,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileLinkCopied => 'Ссылка скопирована!';
 
   @override
+  String profileMutualFriendsNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count общих друга: $names',
+      many: '$count общих друзей: $names',
+      few: '$count общих друга: $names',
+      one: '$count общий друг: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileMyCapsules => 'Мои капсулы';
 
   @override
@@ -3209,10 +3287,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsAboutHint => 'Собираю закаты с 2019 года';
 
   @override
-  String get settingsAboutLicenses => 'Лицензии открытого ПО';
+  String get settingsAboutLater => 'О Later';
 
   @override
-  String get settingsAboutMapData => 'Данные карты и лицензии';
+  String get settingsAboutLicenses => 'Лицензии открытого ПО';
 
   @override
   String get settingsAboutOpenFailed => 'Не удалось открыть страницу.';
@@ -3535,6 +3613,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsMapAndCamera => 'Карта и камера';
 
   @override
+  String get settingsMapData => 'Данные карты и лицензии';
+
+  @override
   String get settingsMapLookHybrid => 'Спутник с подписями';
 
   @override
@@ -3796,6 +3877,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'В 200 м от той, которую можно открыть';
 
   @override
+  String get settingsPlacesThisPhoneOnly => 'Только этот телефон';
+
+  @override
   String get settingsPrivacy => 'Приватность';
 
   @override
@@ -3934,9 +4018,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSignInMethods => 'Способы входа';
 
   @override
-  String get settingsSignedInWithGoogle => 'Вход через Google';
-
-  @override
   String get settingsSizeFooter =>
       'Делает всё на экране мельче или крупнее, включая текст.';
 
@@ -4038,11 +4119,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsUsername => 'Имя пользователя';
 
   @override
+  String settingsUsernameAvailable(String username) {
+    return '$username свободен';
+  }
+
+  @override
   String get settingsUsernameDescription =>
       'По нему друзья найдут и добавят вас в Later';
 
   @override
   String get settingsUsernameHint => 'Новое имя пользователя';
+
+  @override
+  String settingsUsernameTaken(String username) {
+    return '$username занят';
+  }
 
   @override
   String get settingsUsernameUpdated => 'Имя пользователя обновлено!';

@@ -32,7 +32,6 @@ Future<void> leaveCapsule(BuildContext context, String capsuleId) async {
     PopupNotificationService.showError(
       context: context,
       message: failure.message,
-      position: NotificationPosition.bottom,
     );
     return;
   }
@@ -42,7 +41,6 @@ Future<void> leaveCapsule(BuildContext context, String capsuleId) async {
     PopupNotificationService.showSuccess(
       context: root,
       message: l10n.capsulesLeftCoAuthors,
-      position: NotificationPosition.bottom,
     );
   }
 }
@@ -70,13 +68,11 @@ void showReportResult(BuildContext context, AppFailure? failure) {
     PopupNotificationService.showError(
       context: context,
       message: failure.message,
-      position: NotificationPosition.bottom,
     );
   } else {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.capsulesReportSent,
-      position: NotificationPosition.top,
     );
   }
 }
@@ -256,7 +252,6 @@ class CapsuleReactionsBar extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     }
   }

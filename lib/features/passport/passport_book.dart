@@ -149,7 +149,6 @@ class PassportBookState extends State<PassportBook> {
         PopupNotificationService.showError(
           context: context,
           message: l10n.profileErrorShare,
-          position: NotificationPosition.bottom,
         );
       }
     }

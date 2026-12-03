@@ -22,6 +22,10 @@ class UserStamp extends StatelessWidget {
     this.elevation = 2,
   });
 
+  /// The stamp of a person in a list row: 44 dp, as the design's rows and
+  /// the smallest tap target (the polaroid, 52 tall, still fits a ListTile).
+  static const listSize = 44.0;
+
   final String userId;
   final double size;
   final double tilt;

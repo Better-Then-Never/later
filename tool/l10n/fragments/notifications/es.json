@@ -29,7 +29,7 @@
   "notificationsTypeFriendRequest": "Solicitud de amistad",
   "notificationsTypeFriendAccepted": "Nuevo amigo",
   "notificationsTypeAchievement": "Logro",
-  "notificationsReactionBody": "{name} reaccionó con {emoji} a tu cápsula",
+  "notificationsReactionBody": "{name} reaccionó a tu cápsula",
   "notificationsFriendRequestBody": "{name} quiere ser tu amigo",
   "notificationsFriendAcceptedBody": "{name} aceptó tu solicitud de amistad",
   "notificationsAchievementBody": "{name}: desbloqueaste un logro nuevo",
@@ -74,5 +74,7 @@
   "notificationsFollowBack": "Seguir también",
   "notificationsEmptyFriends": "Aquí aparecerán tus nuevos seguidores y amigos",
   "notificationsEmptyCapsules": "Aquí aparecerán reacciones, comentarios y cápsulas abiertas",
-  "notificationsEmptyPlaces": "Aquí aparecerán las cápsulas que te esperan en sus lugares"
+  "notificationsEmptyPlaces": "Aquí aparecerán las cápsulas que te esperan en sus lugares",
+  "notificationsEmptyTitle": "Nada nuevo todavía",
+  "notificationsReactionBodyWithTitle": "{name} reaccionó a tu cápsula «{title}»"
 }

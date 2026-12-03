@@ -11,10 +11,6 @@
   "settingsUsername": "Username",
   "settingsEmail": "Email",
   "settingsPassword": "Password",
-  "settingsSignedInWithGoogle": "Signed in with Google",
-  "@settingsSignedInWithGoogle": {
-    "description": "Under the Password row for accounts that sign in with Google only."
-  },
   "settingsSectionNotificationsPrivacy": "NOTIFICATIONS AND PRIVACY",
   "settingsNotifications": "Notifications",
   "settingsNotificationsOn": "On",
@@ -49,7 +45,7 @@
   "@settingsAbout": {
     "description": "Settings row and page title: the \"about me\" line on the profile."
   },
-  "settingsLogOut": "Log Out",
+  "settingsLogOut": "Log out",
   "settingsLogOutConfirm": "Are you sure you want to log out?",
   "settingsDeleteAccount": "Delete account",
   "settingsAboutOpenFailed": "Could not open the page.",
@@ -502,10 +498,6 @@
   "@settingsNotificationsVibrateNeedsSound": {
     "description": "Under the vibration switch while sound is off (it is greyed out then)."
   },
-  "settingsAboutMapData": "Map data and licenses",
-  "@settingsAboutMapData": {
-    "description": "About page: opens the map's data sources and their licences."
-  },
   "settingsSectionPlaces": "PLACES",
   "@settingsSectionPlaces": {
     "description": "Notification settings section: alerts from where the phone is."
@@ -566,5 +558,37 @@
   "settingsStreakFooter": "This phone only: the reminder comes from this phone, even offline, and not from your other devices.",
   "@settingsStreakFooter": {
     "description": "Under the Streak section of notification settings."
+  },
+  "settingsAboutLater": "About Later",
+  "@settingsAboutLater": {
+    "description": "Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses."
+  },
+  "settingsUsernameAvailable": "{username} is free",
+  "@settingsUsernameAvailable": {
+    "description": "Username page, under the field: the typed username is not taken (a green check next to it).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "settingsUsernameTaken": "{username} is taken",
+  "@settingsUsernameTaken": {
+    "description": "Username page, under the field: someone else has the typed username (in red).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
+  "settingsMapData": "Map data and licenses",
+  "@settingsMapData": {
+    "description": "Settings > Support row and the title of the page with the map's data sources and the open-source licenses."
+  },
+  "settingsPlacesThisPhoneOnly": "This phone only",
+  "@settingsPlacesThisPhoneOnly": {
+    "description": "Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account."
   }
 }

@@ -8,10 +8,11 @@ import '../../../core/config/app_links.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
-import '../../../shared/widgets/default_text.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/options/options_settings_row.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
+import '../../../shared/widgets/v2/card_v2.dart';
 import '../app_info.dart';
 import '../widgets/settings_scaffold.dart';
 
@@ -39,7 +40,6 @@ class HelpPage extends StatelessWidget {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.settingsHelpCopied,
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -55,7 +55,6 @@ class HelpPage extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: context.l10n.settingsHelpNoEmailApp(AppLinks.supportEmail),
-        position: NotificationPosition.bottom,
       );
     }
   }
@@ -119,25 +118,17 @@ class _FaqRowState extends State<_FaqRow> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
     return Column(
       children: [
-        OptionsSettingsRow(
+        RowV2(
           title: widget.question,
-          withDivider: false,
+          arrow: false,
+          // The same arrow as every settings row, turned down when open.
           trailing: AnimatedRotation(
             turns: _open ? 0.25 : 0,
             duration: AppMotion.of(context, AppMotion.fast),
             curve: AppMotion.standardCurve,
-            // The same arrow as every settings row, turned down when open.
-            child: Opacity(
-              opacity: 0.3,
-              child: Image.asset(
-                AppIcons.goHere,
-                width: screenWidth * 0.09,
-                height: screenWidth * 0.09,
-              ),
-            ),
+            child: Image.asset(AppIcons.goHere, width: 20),
           ),
           onTap: () => setState(() => _open = !_open),
         ),
@@ -146,20 +137,20 @@ class _FaqRowState extends State<_FaqRow> {
           curve: AppMotion.standardCurve,
           alignment: Alignment.topCenter,
           child: _open
-              ? DefaultText(
-                  widget.answer,
-                  textAlign: TextAlign.left,
-                  color: context.palette.textSecondary,
-                  padding: EdgeInsets.only(
-                    left: screenWidth * 0.05,
-                    right: screenWidth * 0.05,
-                    bottom: screenWidth * 0.03,
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                  child: Text(
+                    widget.answer,
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 14,
+                      height: 1.35,
+                      color: context.palette.textSecondary,
+                    ),
                   ),
                 )
               : const SizedBox(width: double.infinity),
         ),
-        if (!widget.last)
-          Divider(height: 1, thickness: 1, color: context.palette.divider),
+        if (!widget.last) const OptionsDivider(),
       ],
     );
   }

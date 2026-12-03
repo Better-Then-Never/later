@@ -27,8 +27,6 @@ import '../../data/services/push_messaging_service.dart';
 import '../../data/services/voice_service.dart';
 import '../../shared/motion/app_motion_widgets.dart';
 import '../../shared/motion/reaction_burst.dart';
-import '../../shared/widgets/buttons/default_icon_button.dart';
-import '../../shared/widgets/buttons/go_back_button.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/default_empty_inbox_info.dart';
 import '../../shared/widgets/default_search_bar.dart';
@@ -36,7 +34,7 @@ import '../../shared/widgets/app_sheets.dart';
 import '../../shared/widgets/options_menu.dart';
 import '../../shared/widgets/photo_viewer.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
-import '../../shared/widgets/user/user_round_avatar.dart';
+import '../../shared/widgets/user/user_stamp.dart';
 import '../friends/friends_store.dart';
 import '../capsules/opening/capsule_locks.dart';
 import '../capsules/social/capsule_detail_dialog.dart';
@@ -50,6 +48,7 @@ import 'chat_time.dart';
 import 'chats_store.dart';
 import 'hidden_messages.dart';
 import 'widgets/forward_sheet.dart';
+import 'widgets/chat_header.dart';
 import 'widgets/chat_options_sheet.dart';
 import 'widgets/group_avatar.dart';
 import 'widgets/message_bubble.dart';
@@ -247,7 +246,6 @@ class _ChatViewState extends State<_ChatView> {
       PopupNotificationService.showError(
         context: context,
         message: l10n.messagesMicPermission,
-        position: NotificationPosition.top,
       );
       return;
     }
@@ -364,7 +362,6 @@ class _ChatViewState extends State<_ChatView> {
         PopupNotificationService.showSuccess(
           context: context,
           message: l10n.messagesCopied,
-          position: NotificationPosition.bottom,
         );
       case _MessageAction.forward:
         await _forward(message);
@@ -408,7 +405,6 @@ class _ChatViewState extends State<_ChatView> {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.messagesForwardedTo(target.name),
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -434,7 +430,6 @@ class _ChatViewState extends State<_ChatView> {
         PopupNotificationService.showError(
           context: context,
           message: l10n.messagesQuoteGone,
-          position: NotificationPosition.top,
         );
         return;
       }
@@ -478,7 +473,6 @@ class _ChatViewState extends State<_ChatView> {
     PopupNotificationService.showError(
       context: context,
       message: failure.toString(),
-      position: NotificationPosition.top,
     );
   }
 
@@ -494,7 +488,6 @@ class _ChatViewState extends State<_ChatView> {
       PopupNotificationService.showError(
         context: context,
         message: context.l10n.messagesCapsuleUnavailable,
-        position: NotificationPosition.top,
       );
       return;
     }
@@ -529,13 +522,17 @@ class _ChatViewState extends State<_ChatView> {
       backgroundColor: context.palette.background,
       body: Column(
         children: [
-          _ChatHeader(
+          ChatHeader(
             avatar: (radius) => groupId != null
                 ? GroupAvatar(groupId: groupId, name: title, radius: radius)
-                : UserRoundAvatar(userId: friendUid!, radius: radius),
+                : UserStamp(userId: friendUid!, size: radius * 2),
             title: title,
             subtitle: _subtitle(controller, nameOf),
             onMenu: () => ChatOptionsSheet.show(context, controller),
+            // Their profile (C-01); a group has its members sheet instead.
+            onProfile: friendUid == null
+                ? null
+                : () => AppRoutes.toProfile(context, friendUid),
           ),
           if (controller.isSearching)
             _SearchRow(
@@ -826,78 +823,6 @@ class _ChatViewState extends State<_ChatView> {
           ),
         );
       },
-    );
-  }
-}
-
-/// White header like every page: back, the friend's avatar and name (or
-/// the group's), a line under the name (typing, members, muted), menu.
-class _ChatHeader extends StatelessWidget {
-  const _ChatHeader({
-    required this.avatar,
-    required this.title,
-    required this.subtitle,
-    required this.onMenu,
-  });
-
-  final Widget Function(double radius) avatar;
-  final String title;
-  final Widget? subtitle;
-  final VoidCallback onMenu;
-
-  @override
-  Widget build(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(AppRadii.l),
-          bottomRight: Radius.circular(AppRadii.l),
-        ),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        16,
-        screen.height * 0.04,
-        16,
-        screen.height * 0.012,
-      ),
-      child: Row(
-        children: [
-          GoBackButton(context: context),
-          SizedBox(width: screen.width * 0.04),
-          avatar(screen.width * 0.06),
-          SizedBox(width: screen.width * 0.03),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.pageTitle(
-                    context,
-                  ).copyWith(fontSize: screen.height * 0.028),
-                ),
-                AnimatedSize(
-                  duration: AppMotion.of(context, AppMotion.standard),
-                  curve: AppMotion.standardCurve,
-                  alignment: Alignment.topLeft,
-                  child: subtitle ?? const SizedBox(width: double.infinity),
-                ),
-              ],
-            ),
-          ),
-          DefaultIconButton(
-            onTap: onMenu,
-            assetPath: AppIcons.messagesChatMenu,
-            semanticLabel: context.l10n.messagesChatOptions,
-            size: screen.width * 0.12,
-          ),
-        ],
-      ),
     );
   }
 }

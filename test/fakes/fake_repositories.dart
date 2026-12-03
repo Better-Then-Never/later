@@ -474,7 +474,11 @@ class FakeFriendsRepository implements FriendsRepository {
     required String friend,
   }) async => calls.add('remove:$me-$friend');
 
+  /// "me>target" pairs, in the order the follows were made.
   final Set<String> following = {};
+
+  /// Following and unfollowing fail (no connection).
+  bool failFollows = false;
 
   @override
   Future<bool> isFollowing({
@@ -487,11 +491,45 @@ class FakeFriendsRepository implements FriendsRepository {
     required String me,
     required String target,
     required String myUsername,
-  }) async => following.add('$me>$target');
+  }) async {
+    if (failFollows) throw StateError('follow failed');
+    following.add('$me>$target');
+    _notify();
+  }
 
   @override
-  Future<void> unfollow({required String me, required String target}) async =>
-      following.remove('$me>$target');
+  Future<void> unfollow({required String me, required String target}) async {
+    if (failFollows) throw StateError('unfollow failed');
+    following.remove('$me>$target');
+    _notify();
+  }
+
+  /// The other side of the pairs [where] picks, newest first.
+  List<String> _followList(
+    bool Function(String pair) where,
+    String Function(String pair) other,
+  ) => [
+    for (final pair in following.toList().reversed)
+      if (where(pair)) other(pair),
+  ];
+
+  @override
+  Stream<List<String>> watchFollowers(String uid) => seeded(
+    () => _followList(
+      (p) => p.endsWith('>$uid'),
+      (p) => p.substring(0, p.length - uid.length - 1),
+    ),
+    _changes.stream,
+  );
+
+  @override
+  Stream<List<String>> watchFollowing(String uid) => seeded(
+    () => _followList(
+      (p) => p.startsWith('$uid>'),
+      (p) => p.substring(uid.length + 1),
+    ),
+    _changes.stream,
+  );
 
   /// "uid>other" pairs: uid blocked other.
   final Set<String> blocks = {};

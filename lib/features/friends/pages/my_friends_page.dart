@@ -10,7 +10,8 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../shared/widgets/buttons/default_icon_button.dart';
-import '../../../shared/widgets/default_empty_inbox_info.dart';
+import '../../../shared/widgets/v2/card_v2.dart';
+import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../../shared/widgets/default_search_bar.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../settings/settings_store.dart';
@@ -81,7 +82,7 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
 
     Widget body;
     if (loading) {
-      body = const Center();
+      body = const _LoadingBody();
     } else {
       final friends = [
         for (final uid in ids)
@@ -89,9 +90,20 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
       ];
       final grouped = groupFriendsByInitial(friends, _query);
       if (grouped.isEmpty) {
-        body = DefaultEmptyInboxInfo(
-          message: _query.isEmpty ? l10n.friendsEmpty : l10n.friendsNoMatches,
-          assetPath: AppIcons.profileFriendSearch,
+        body = ListView(
+          padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
+          children: [
+            _query.isEmpty
+                ? EmptyStateV2(
+                    iconPath: AppIcons.profileMyFriends,
+                    title: l10n.friendsEmpty,
+                    hint: l10n.friendsEmptyHint,
+                  )
+                : EmptyStateV2(
+                    iconPath: AppIcons.profileFriendSearch,
+                    title: l10n.friendsNoMatches,
+                  ),
+          ],
         );
       } else {
         body = MyFriendsGroupedByLetterList(
@@ -128,10 +140,8 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
             title: l10n.friendsMyFriendsTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: DefaultSearchBar(
+            // The search inside the header card (owner, 6 Nov).
+            bottom: DefaultSearchBar(
               controller: _searchController,
               hintText: l10n.friendsSearchHint,
               trailingButton: DefaultIconButton(
@@ -143,6 +153,49 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
             ),
           ),
           Expanded(child: body),
+        ],
+      ),
+    );
+  }
+}
+
+/// While the friends load (Figma "My friends / Loading"): the pinned row as
+/// three empty slots, then a card of placeholder rows; never a blank page.
+class _LoadingBody extends StatelessWidget {
+  const _LoadingBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final skeleton = context.palette.skeleton;
+    return ExcludeSemantics(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+        children: [
+          GroupLabelV2(context.l10n.friendsPinnedOnProfile),
+          Row(
+            children: [
+              for (var i = 0; i < 3; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: 14),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: skeleton,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(width: 36, height: 10, color: skeleton),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const SkeletonCardV2(rows: 7),
         ],
       ),
     );

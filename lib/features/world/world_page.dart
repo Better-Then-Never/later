@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/assets/app_assets.dart';
+import '../passport/passport_skeleton.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_palette.dart';
 import '../../data/models/world.dart';
@@ -71,41 +72,22 @@ class _WorldPageState extends State<WorldPage> {
       backgroundColor: palette.backgroundAlt,
       body: Column(
         children: [
-          Stack(
-            children: [
-              PageHeaderV2(
-                title: title,
-                onBack: () => Navigator.of(context).maybePop(),
-                backLabel: l10n.commonBack,
-              ),
-              Positioned(
-                right: 11,
-                top: MediaQuery.viewPaddingOf(context).top + 6,
-                height: 44,
-                child: Semantics(
-                  button: true,
-                  label: l10n.passportShare,
-                  excludeSemantics: true,
-                  child: InkResponse(
-                    onTap: () => _book.currentState?.share(),
-                    radius: 24,
-                    child: SizedBox(
-                      width: 44,
-                      child: Center(
-                        child: Image.asset(AppIcons.shareBlack, width: 26),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          PageHeaderV2(
+            title: title,
+            onBack: () => Navigator.of(context).maybePop(),
+            backLabel: l10n.commonBack,
+            trailing: PageHeaderIconButton(
+              assetPath: AppIcons.shareBlack,
+              label: l10n.passportShare,
+              onTap: () => _book.currentState?.share(),
+            ),
           ),
           Expanded(
             child: StreamBuilder<WorldSummary>(
               stream: _world,
               builder: (context, snap) {
                 final world = snap.data;
-                if (world == null) return const SizedBox.shrink();
+                if (world == null) return const PassportSkeleton();
                 final mine = _mine;
                 if (mine == null || viewer == null) {
                   return PassportBook(
@@ -119,7 +101,7 @@ class _WorldPageState extends State<WorldPage> {
                   stream: mine,
                   builder: (context, snap) {
                     final myWorld = snap.data;
-                    if (myWorld == null) return const SizedBox.shrink();
+                    if (myWorld == null) return const PassportSkeleton();
                     return PassportBook(
                       key: _book,
                       uid: widget.uid,

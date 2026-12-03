@@ -1718,6 +1718,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get commonCancel;
 
+  /// Under a text field: how many characters are typed out of the most allowed, e.g. 11 / 30.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {max}'**
+  String commonCharCounter(int count, int max);
+
   /// No description provided for @commonConfirm.
   ///
   /// In en, this message translates to:
@@ -1856,6 +1862,12 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get editProfileChange;
 
+  /// Chip on the cover photo in Edit profile: tap to change the cover.
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get editProfileChangeCover;
+
   /// Row on Edit profile.
   ///
   /// In en, this message translates to:
@@ -1928,6 +1940,42 @@ abstract class AppLocalizations {
   /// **'You are not allowed to do that.'**
   String get failurePermission;
 
+  /// Under followersEmptyTitle on the user's own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People who follow your capsules show up here.'**
+  String get followersEmptyHint;
+
+  /// Under followersEmptyTitle on someone else's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People who follow their capsules show up here.'**
+  String get followersEmptyHintOther;
+
+  /// Title of the empty Followers tab (the user's own profile or someone else's).
+  ///
+  /// In en, this message translates to:
+  /// **'No followers yet'**
+  String get followersEmptyTitle;
+
+  /// Under followingEmptyTitle on the user's own profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People you follow show up here.'**
+  String get followingEmptyHint;
+
+  /// Under followingEmptyTitle on someone else's profile.
+  ///
+  /// In en, this message translates to:
+  /// **'People they follow show up here.'**
+  String get followingEmptyHintOther;
+
+  /// Title of the empty Following tab (the user's own profile or someone else's).
+  ///
+  /// In en, this message translates to:
+  /// **'Not following anyone yet'**
+  String get followingEmptyTitle;
+
   /// Button that accepts a received friend request.
   ///
   /// In en, this message translates to:
@@ -1943,7 +1991,7 @@ abstract class AppLocalizations {
   /// Main button on the profile of someone who is not a friend yet: sends a friend request.
   ///
   /// In en, this message translates to:
-  /// **'Add'**
+  /// **'Add friend'**
   String get friendsAdd;
 
   /// Small button on a suggested person: sends them a friend request.
@@ -1970,11 +2018,17 @@ abstract class AppLocalizations {
   /// **'Block'**
   String get friendsBlock;
 
-  /// No description provided for @friendsBlockConfirm.
+  /// Under the title of the Block card: what blocking does and where to undo it; {name} is their first name.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to block this user?'**
-  String get friendsBlockConfirm;
+  /// **'{name} will not see your profile or capsules and cannot message you. Unblock in Settings, Blocked users.'**
+  String friendsBlockConfirmBody(String name);
+
+  /// Title of the card that asks before blocking someone; {name} is their full name.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String friendsBlockConfirmTitle(String name);
 
   /// How many friends the user has, at the end of My friends.
   ///
@@ -1999,6 +2053,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No friends added yet'**
   String get friendsEmpty;
+
+  /// Under "No friends added yet" on My friends: how to find people.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by @username or scan a friend\'s QR code. People your friends know show up here.'**
+  String get friendsEmptyHint;
 
   /// No description provided for @friendsErrorAcceptRequest.
   ///
@@ -2065,6 +2125,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by @username or scan a friend\'s QR code. People your friends know show up here.'**
   String get friendsFindByUsernameHint;
+
+  /// Follows someone: the pill on their profile and on a row of the Followers / Following lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get friendsFollow;
 
   /// Row with a switch in a friend's menu: following the friend (notifications about their capsules). The name is the friend's first name.
   ///
@@ -2198,12 +2264,6 @@ abstract class AppLocalizations {
   /// **'Open chat'**
   String get friendsOpenChat;
 
-  /// Main button on a profile the user already sent a friend request to.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending'**
-  String get friendsPending;
-
   /// Small label above the suggested people (shown in capitals).
   ///
   /// In en, this message translates to:
@@ -2240,10 +2300,10 @@ abstract class AppLocalizations {
   /// **'Pinned on your profile'**
   String get friendsPinnedOnProfile;
 
-  /// No description provided for @friendsQrHint.
+  /// Under the scan window of the QR scanner.
   ///
   /// In en, this message translates to:
-  /// **'Point your camera at the QR code to add a friend'**
+  /// **'Point at a Later code'**
   String get friendsQrHint;
 
   /// No description provided for @friendsQrInvalid.
@@ -2270,23 +2330,23 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get friendsRemoveAction;
 
-  /// No description provided for @friendsRemoveConfirm.
+  /// Under the title of the Remove friend card; {name} is their first name.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to remove user from friends?'**
-  String get friendsRemoveConfirm;
+  /// **'You can add {name} again later.'**
+  String friendsRemoveConfirmBody(String name);
+
+  /// Title of the card that asks before removing a friend; {name} is their first name.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from friends?'**
+  String friendsRemoveConfirmTitle(String name);
 
   /// Row in a friend's menu: asks to confirm, then removes the friend.
   ///
   /// In en, this message translates to:
   /// **'Remove friend'**
   String get friendsRemoveFriend;
-
-  /// No description provided for @friendsRemoving.
-  ///
-  /// In en, this message translates to:
-  /// **'Removing...'**
-  String get friendsRemoving;
 
   /// Menu item that reports a user.
   ///
@@ -2312,18 +2372,6 @@ abstract class AppLocalizations {
   /// **'Friend request cancelled'**
   String get friendsRequestCancelled;
 
-  /// No description provided for @friendsRequestPendingInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Friend request is pending'**
-  String get friendsRequestPendingInfo;
-
-  /// No description provided for @friendsRequestReceivedInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'This user sent you a friend request'**
-  String get friendsRequestReceivedInfo;
-
   /// No description provided for @friendsRequestRejected.
   ///
   /// In en, this message translates to:
@@ -2342,29 +2390,29 @@ abstract class AppLocalizations {
   /// **'Requested'**
   String get friendsRequested;
 
-  /// No description provided for @friendsRequestsEmptySubtitle.
+  /// Under "No requests yet".
   ///
   /// In en, this message translates to:
-  /// **'When someone sends you a friend request,\nit will appear here'**
+  /// **'When someone asks to be your friend, it shows up here'**
   String get friendsRequestsEmptySubtitle;
 
-  /// No description provided for @friendsRequestsEmptyTitle.
+  /// Empty received friend requests.
   ///
   /// In en, this message translates to:
-  /// **'No friend requests'**
+  /// **'No requests yet'**
   String get friendsRequestsEmptyTitle;
 
-  /// Toggle on Friend Requests: requests other people sent to the user.
+  /// Tab of the friend requests page: the requests received, with how many when there are any.
   ///
   /// In en, this message translates to:
-  /// **'Received'**
-  String get friendsRequestsReceivedTab;
+  /// **'{count, plural, =0{Received} other{Received ({count})}}'**
+  String friendsRequestsReceivedTabCount(int count);
 
-  /// Toggle on Friend Requests: requests the user sent.
+  /// Tab of the friend requests page: the requests sent, with how many when there are any.
   ///
   /// In en, this message translates to:
-  /// **'Sent'**
-  String get friendsRequestsSentTab;
+  /// **'{count, plural, =0{Sent} other{Sent ({count})}}'**
+  String friendsRequestsSentTabCount(int count);
 
   /// Tab on Add friends with the friend requests the user received, and how many.
   ///
@@ -3854,6 +3902,12 @@ abstract class AppLocalizations {
   /// **'Unread messages'**
   String get messagesUnreadDivider;
 
+  /// Menu item of a chat with one person: opens their profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get messagesViewProfile;
+
   /// A voice message: chat list preview and quotes (after a microphone sign).
   ///
   /// In en, this message translates to:
@@ -4124,6 +4178,12 @@ abstract class AppLocalizations {
   /// **'Capsules waiting for you at their places will appear here'**
   String get notificationsEmptyPlaces;
 
+  /// Title of the empty notifications list (the All filter).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new yet'**
+  String get notificationsEmptyTitle;
+
   /// Filter pill on the notifications page: new capsules, reactions, comments, opened capsules. Keep it short.
   ///
   /// In en, this message translates to:
@@ -4220,11 +4280,17 @@ abstract class AppLocalizations {
   /// **'You are friends now'**
   String get notificationsNowFriends;
 
-  /// No description provided for @notificationsReactionBody.
+  /// A notification: someone reacted to one of the user's capsules (no emoji in the text, G-01).
   ///
   /// In en, this message translates to:
-  /// **'{name} reacted {emoji} to your capsule'**
-  String notificationsReactionBody(String name, String emoji);
+  /// **'{name} reacted to your capsule'**
+  String notificationsReactionBody(String name);
+
+  /// The same notification when the capsule's title is known.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} reacted to your capsule “{title}”'**
+  String notificationsReactionBodyWithTitle(String name, String title);
 
   /// Notification text: a reply to the user (no reply text stored). The name is bold and cannot be inflected.
   ///
@@ -4838,6 +4904,12 @@ abstract class AppLocalizations {
   /// **'Link copied to clipboard!'**
   String get profileLinkCopied;
 
+  /// Under the buttons on the profile of someone who is not a friend: how many friends the two have in common and their first names, comma-separated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 friend in common: {names}} other{{count} friends in common: {names}}}'**
+  String profileMutualFriendsNames(int count, String names);
+
   /// Section title on the own profile page.
   ///
   /// In en, this message translates to:
@@ -5048,17 +5120,17 @@ abstract class AppLocalizations {
   /// **'Collecting sunsets since 2019'**
   String get settingsAboutHint;
 
+  /// Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'About Later'**
+  String get settingsAboutLater;
+
   /// No description provided for @settingsAboutLicenses.
   ///
   /// In en, this message translates to:
   /// **'Open-source licenses'**
   String get settingsAboutLicenses;
-
-  /// About page: opens the map's data sources and their licences.
-  ///
-  /// In en, this message translates to:
-  /// **'Map data and licenses'**
-  String get settingsAboutMapData;
 
   /// No description provided for @settingsAboutOpenFailed.
   ///
@@ -5567,7 +5639,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLogOut.
   ///
   /// In en, this message translates to:
-  /// **'Log Out'**
+  /// **'Log out'**
   String get settingsLogOut;
 
   /// No description provided for @settingsLogOutConfirm.
@@ -5581,6 +5653,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map and camera'**
   String get settingsMapAndCamera;
+
+  /// Settings > Support row and the title of the page with the map's data sources and the open-source licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Map data and licenses'**
+  String get settingsMapData;
 
   /// Map type: satellite imagery with street and place names.
   ///
@@ -6032,6 +6110,12 @@ abstract class AppLocalizations {
   /// **'Within 200 m of one you can open'**
   String get settingsPlacesNearbyHint;
 
+  /// Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone only'**
+  String get settingsPlacesThisPhoneOnly;
+
   /// No description provided for @settingsPrivacy.
   ///
   /// In en, this message translates to:
@@ -6290,12 +6374,6 @@ abstract class AppLocalizations {
   /// **'Sign-in methods'**
   String get settingsSignInMethods;
 
-  /// Under the Password row for accounts that sign in with Google only.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in with Google'**
-  String get settingsSignedInWithGoogle;
-
   /// No description provided for @settingsSizeFooter.
   ///
   /// In en, this message translates to:
@@ -6470,6 +6548,12 @@ abstract class AppLocalizations {
   /// **'Username'**
   String get settingsUsername;
 
+  /// Username page, under the field: the typed username is not taken (a green check next to it).
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is free'**
+  String settingsUsernameAvailable(String username);
+
   /// No description provided for @settingsUsernameDescription.
   ///
   /// In en, this message translates to:
@@ -6481,6 +6565,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter new username'**
   String get settingsUsernameHint;
+
+  /// Username page, under the field: someone else has the typed username (in red).
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is taken'**
+  String settingsUsernameTaken(String username);
 
   /// No description provided for @settingsUsernameUpdated.
   ///

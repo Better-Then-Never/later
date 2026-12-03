@@ -294,7 +294,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('Zoe reacted 🔥 to your capsule', findRichText: true),
+      find.text('Zoe reacted to your capsule', findRichText: true),
       findsOneWidget,
     );
   });

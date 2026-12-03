@@ -1044,6 +1044,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonCancel => 'Abbrechen';
 
   @override
+  String commonCharCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
   String get commonConfirm => 'Bestätigen';
 
   @override
@@ -1132,6 +1137,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editProfileChange => 'Ändern';
 
   @override
+  String get editProfileChangeCover => 'Titelbild ändern';
+
+  @override
   String get editProfileCover => 'Titelbild';
 
   @override
@@ -1173,13 +1181,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get failurePermission => 'Das darfst du nicht.';
 
   @override
+  String get followersEmptyHint =>
+      'Hier erscheinen die Leute, die deinen Kapseln folgen.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'Hier erscheinen die Leute, die den Kapseln dieser Person folgen.';
+
+  @override
+  String get followersEmptyTitle => 'Noch keine Follower';
+
+  @override
+  String get followingEmptyHint =>
+      'Hier erscheinen die Leute, denen du folgst.';
+
+  @override
+  String get followingEmptyHintOther =>
+      'Hier erscheinen die Leute, denen diese Person folgt.';
+
+  @override
+  String get followingEmptyTitle => 'Folgt noch niemandem';
+
+  @override
   String get friendsAccept => 'Annehmen';
 
   @override
   String get friendsAcceptRequestLabel => 'Freundschaftsanfrage annehmen';
 
   @override
-  String get friendsAdd => 'Hinzufügen';
+  String get friendsAdd => 'Freund hinzufügen';
 
   @override
   String get friendsAddPlus => '+ Hinzufügen';
@@ -1194,8 +1224,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsBlock => 'Blockieren';
 
   @override
-  String get friendsBlockConfirm =>
-      'Möchtest du diese Person wirklich blockieren?';
+  String friendsBlockConfirmBody(String name) {
+    return '$name sieht dein Profil und deine Kapseln nicht mehr und kann dir nicht schreiben. Entblocken kannst du in den Einstellungen unter Blockierte Nutzer.';
+  }
+
+  @override
+  String friendsBlockConfirmTitle(String name) {
+    return '$name blockieren?';
+  }
 
   @override
   String friendsCount(int count) {
@@ -1216,6 +1252,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get friendsEmpty => 'Du hast noch keine Freunde hinzugefügt';
+
+  @override
+  String get friendsEmptyHint =>
+      'Suche nach @Benutzername oder scanne den QR-Code eines Freundes. Leute, die deine Freunde kennen, erscheinen hier.';
 
   @override
   String get friendsErrorAcceptRequest =>
@@ -1255,6 +1295,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Suche nach @Nutzername oder scanne den QR-Code eines Freundes. Hier erscheinen Leute, die deine Freunde kennen.';
+
+  @override
+  String get friendsFollow => 'Folgen';
 
   @override
   String friendsFollowRow(String name) {
@@ -1342,9 +1385,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsOpenChat => 'Chat öffnen';
 
   @override
-  String get friendsPending => 'Ausstehend';
-
-  @override
   String get friendsPeopleYouMayKnow => 'Leute, die du kennen könntest';
 
   @override
@@ -1365,8 +1405,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsPinnedOnProfile => 'Auf deinem Profil angeheftet';
 
   @override
-  String get friendsQrHint =>
-      'Richte die Kamera auf den QR-Code, um einen Freund hinzuzufügen';
+  String get friendsQrHint => 'Auf einen Later-Code richten';
 
   @override
   String get friendsQrInvalid =>
@@ -1382,14 +1421,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsRemoveAction => 'Entfernen';
 
   @override
-  String get friendsRemoveConfirm =>
-      'Möchtest du diese Person wirklich aus deinen Freunden entfernen?';
+  String friendsRemoveConfirmBody(String name) {
+    return 'Du kannst $name später wieder hinzufügen.';
+  }
+
+  @override
+  String friendsRemoveConfirmTitle(String name) {
+    return '$name aus deinen Freunden entfernen?';
+  }
 
   @override
   String get friendsRemoveFriend => 'Freund entfernen';
-
-  @override
-  String get friendsRemoving => 'Wird entfernt...';
 
   @override
   String get friendsReport => 'Melden';
@@ -1405,14 +1447,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get friendsRequestCancelled => 'Freundschaftsanfrage zurückgezogen';
 
   @override
-  String get friendsRequestPendingInfo =>
-      'Deine Freundschaftsanfrage ist noch offen';
-
-  @override
-  String get friendsRequestReceivedInfo =>
-      'Diese Person hat dir eine Freundschaftsanfrage geschickt';
-
-  @override
   String get friendsRequestRejected => 'Freundschaftsanfrage abgelehnt';
 
   @override
@@ -1423,16 +1457,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get friendsRequestsEmptySubtitle =>
-      'Wenn dir jemand eine Freundschaftsanfrage schickt,\nsiehst du sie hier';
+      'Wenn jemand deine Freundschaft anfragt, erscheint es hier';
 
   @override
-  String get friendsRequestsEmptyTitle => 'Keine Freundschaftsanfragen';
+  String get friendsRequestsEmptyTitle => 'Noch keine Anfragen';
 
   @override
-  String get friendsRequestsReceivedTab => 'Erhalten';
+  String friendsRequestsReceivedTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erhalten ($count)',
+      zero: 'Erhalten',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get friendsRequestsSentTab => 'Gesendet';
+  String friendsRequestsSentTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gesendet ($count)',
+      zero: 'Gesendet',
+    );
+    return '$_temp0';
+  }
 
   @override
   String friendsRequestsTab(int count) {
@@ -2336,6 +2386,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get messagesUnreadDivider => 'Ungelesene Nachrichten';
 
   @override
+  String get messagesViewProfile => 'Profil ansehen';
+
+  @override
   String get messagesVoice => 'Sprachnachricht';
 
   @override
@@ -2537,6 +2590,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kapseln, die an ihren Orten auf dich warten, erscheinen hier';
 
   @override
+  String get notificationsEmptyTitle => 'Noch nichts Neues';
+
+  @override
   String get notificationsFilterCapsules => 'Kapseln';
 
   @override
@@ -2625,8 +2681,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notificationsNowFriends => 'Ihr seid jetzt Freunde';
 
   @override
-  String notificationsReactionBody(String name, String emoji) {
-    return '$name hat mit $emoji auf deine Kapsel reagiert';
+  String notificationsReactionBody(String name) {
+    return '$name hat auf deine Kapsel reagiert';
+  }
+
+  @override
+  String notificationsReactionBodyWithTitle(String name, String title) {
+    return '$name hat auf deine Kapsel „$title“ reagiert';
   }
 
   @override
@@ -3033,6 +3094,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profileLinkCopied => 'Link kopiert!';
 
   @override
+  String profileMutualFriendsNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gemeinsame Freunde: $names',
+      one: '1 gemeinsamer Freund: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileMyCapsules => 'Meine Kapseln';
 
   @override
@@ -3160,10 +3232,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAboutHint => 'Sammle Sonnenuntergänge seit 2019';
 
   @override
-  String get settingsAboutLicenses => 'Open-Source-Lizenzen';
+  String get settingsAboutLater => 'Über Later';
 
   @override
-  String get settingsAboutMapData => 'Kartendaten und Lizenzen';
+  String get settingsAboutLicenses => 'Open-Source-Lizenzen';
 
   @override
   String get settingsAboutOpenFailed => 'Die Seite ließ sich nicht öffnen.';
@@ -3490,6 +3562,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMapAndCamera => 'Karte und Kamera';
 
   @override
+  String get settingsMapData => 'Kartendaten und Lizenzen';
+
+  @override
   String get settingsMapLookHybrid => 'Satellit mit Beschriftung';
 
   @override
@@ -3752,6 +3827,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bis 200 m an einer, die du öffnen kannst';
 
   @override
+  String get settingsPlacesThisPhoneOnly => 'Nur dieses Telefon';
+
+  @override
   String get settingsPrivacy => 'Datenschutz';
 
   @override
@@ -3891,9 +3969,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSignInMethods => 'Anmeldemethoden';
 
   @override
-  String get settingsSignedInWithGoogle => 'Angemeldet mit Google';
-
-  @override
   String get settingsSizeFooter =>
       'Macht alles auf dem Bildschirm kleiner oder größer, auch den Text.';
 
@@ -3995,11 +4070,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsUsername => 'Benutzername';
 
   @override
+  String settingsUsernameAvailable(String username) {
+    return '$username ist frei';
+  }
+
+  @override
   String get settingsUsernameDescription =>
       'Darüber finden dich deine Freunde auf Later und fügen dich hinzu';
 
   @override
   String get settingsUsernameHint => 'Neuer Benutzername';
+
+  @override
+  String settingsUsernameTaken(String username) {
+    return '$username ist vergeben';
+  }
 
   @override
   String get settingsUsernameUpdated => 'Benutzername geändert!';

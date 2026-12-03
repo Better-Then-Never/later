@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/cache_service.dart';
-import '../../../shared/widgets/default_text.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/options/options_settings_row.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
@@ -56,7 +55,6 @@ class _StorageSettingsPageState extends State<StorageSettingsPage> {
     PopupNotificationService.showSuccess(
       context: context,
       message: context.l10n.settingsStorageCleared,
-      position: NotificationPosition.bottom,
     );
   }
 
@@ -72,7 +70,6 @@ class _StorageSettingsPageState extends State<StorageSettingsPage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     }
   }
@@ -90,15 +87,8 @@ class _StorageSettingsPageState extends State<StorageSettingsPage> {
           children: [
             OptionsSettingsRow(
               title: l10n.settingsStorageCache,
-              trailing: DefaultText(
-                size == null ? '...' : CacheService.format(size),
-              ),
-              withDivider: false,
+              value: size == null ? '...' : CacheService.format(size),
             ),
-          ],
-        ),
-        OptionsSection(
-          children: [
             OptionsSettingsRow(
               title: _clearing
                   ? l10n.settingsStorageClearing

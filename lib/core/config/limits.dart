@@ -1,3 +1,5 @@
+import '../../data/models/user_settings.dart';
+
 /// What one account may do: the one place for the app's limits (B7, the
 /// `entitlements/limits` extension point). The defaults are today's
 /// numbers; the `entitlements/limits` document in Firestore may lower them,
@@ -10,7 +12,7 @@ class Limits {
     this.loopFrames = maxLoopFrames,
     this.coAuthors = maxCoAuthors,
     this.groupMembers = maxGroupMembers,
-    this.pinnedFriends = 3,
+    this.pinnedFriends = UserSettings.maxPinnedFriends,
   });
 
   /// Ceilings the rules hold (firestore.rules); the config cannot go above.
@@ -52,7 +54,11 @@ class Limits {
       loopFrames: pick('loopFrames', maxLoopFrames, maxLoopFrames),
       coAuthors: pick('coAuthors', maxCoAuthors, maxCoAuthors),
       groupMembers: pick('groupMembers', maxGroupMembers, maxGroupMembers),
-      pinnedFriends: pick('pinnedFriends', 3, maxPinnedFriends),
+      pinnedFriends: pick(
+        'pinnedFriends',
+        UserSettings.maxPinnedFriends,
+        maxPinnedFriends,
+      ),
     );
   }
 

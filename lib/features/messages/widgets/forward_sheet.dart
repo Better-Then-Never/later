@@ -9,7 +9,7 @@ import '../../../shared/styles/box_decorations.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/buttons/default_icon_button.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
-import '../../../shared/widgets/user/user_round_avatar.dart';
+import '../../../shared/widgets/user/user_stamp.dart';
 import '../../friends/friends_store.dart';
 import '../../users/user_directory.dart';
 import '../chats_store.dart';
@@ -38,7 +38,7 @@ class ForwardSheet extends StatelessWidget {
           (directory.profile(b)?.name ?? '').toLowerCase(),
         ),
       );
-    final radius = UserRoundAvatar.listRadius(screen.width);
+    const radius = UserStamp.listSize / 2;
 
     Widget row(Widget child) => Padding(
       padding: const EdgeInsets.only(bottom: 8),

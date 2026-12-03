@@ -70,7 +70,6 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
         PopupNotificationService.showError(
           context: context,
           message: l10n.profileErrorShare,
-          position: NotificationPosition.bottom,
         );
       }
     } finally {
@@ -99,83 +98,98 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
               backLabel: l10n.commonBack,
             ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-                children: [
-                  GestureDetector(
-                    onTap: () => setState(() => _back = !_back),
-                    child: RepaintBoundary(
-                      key: _card,
-                      child: _Flip(
-                        back: _back,
-                        front: LaterCardFront(uid: uid, profile: profile),
-                        backSide: LaterCardBack(uid: uid, profile: profile),
-                      ),
+              // The card sits in the middle of the free space (P-10) and
+              // the page still scrolls on a short screen.
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - 32,
                     ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    _back ? l10n.laterCardTurnBack : l10n.laterCardTurn,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 13,
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Semantics(
-                    label: l10n.laterCardSide(_back ? 2 : 1),
-                    child: Row(
+                    child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _Dot(on: !_back),
-                        const SizedBox(width: 6),
-                        _Dot(on: _back),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      PillV2(
-                        label: l10n.profileShare,
-                        onTap: _sharing
-                            ? null
-                            : () => _share(uid, profile?.name ?? ''),
-                      ),
-                      const SizedBox(width: 10),
-                      PillV2(
-                        label: l10n.profileCopyLink,
-                        kind: PillV2Kind.outline,
-                        onTap: () => SharingService.copyProfileLink(
-                          context: context,
-                          userId: uid,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-                  Center(
-                    child: Semantics(
-                      button: true,
-                      child: GestureDetector(
-                        onTap: () => AppRoutes.scanProfileQr(context),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Text(
-                            l10n.laterCardScanFriend,
-                            style: AppTextStyles.body.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: palette.accentText,
+                        GestureDetector(
+                          onTap: () => setState(() => _back = !_back),
+                          child: RepaintBoundary(
+                            key: _card,
+                            child: _Flip(
+                              back: _back,
+                              front: LaterCardFront(uid: uid, profile: profile),
+                              backSide: LaterCardBack(
+                                uid: uid,
+                                profile: profile,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 14),
+                        Text(
+                          _back ? l10n.laterCardTurnBack : l10n.laterCardTurn,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.body.copyWith(
+                            fontSize: 13,
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Semantics(
+                          label: l10n.laterCardSide(_back ? 2 : 1),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _Dot(on: !_back),
+                              const SizedBox(width: 6),
+                              _Dot(on: _back),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            PillV2(
+                              label: l10n.profileShare,
+                              onTap: _sharing
+                                  ? null
+                                  : () => _share(uid, profile?.name ?? ''),
+                            ),
+                            const SizedBox(width: 10),
+                            PillV2(
+                              label: l10n.profileCopyLink,
+                              kind: PillV2Kind.outline,
+                              onTap: () => SharingService.copyProfileLink(
+                                context: context,
+                                userId: uid,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 22),
+                        Center(
+                          child: Semantics(
+                            button: true,
+                            child: GestureDetector(
+                              onTap: () => AppRoutes.scanProfileQr(context),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Text(
+                                  l10n.laterCardScanFriend,
+                                  style: AppTextStyles.body.copyWith(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: palette.accentText,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ],

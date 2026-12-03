@@ -6,7 +6,7 @@ import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
-import '../../../shared/widgets/default_empty_inbox_info.dart';
+import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../../shared/widgets/page_header.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
@@ -42,27 +42,29 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
     final store = context.watch<FriendsStore>();
     final directory = context.watch<UserDirectory>();
     // Actions use the page context: rows disappear on success (BUG-084).
-    final actions = FriendActions(
-      context,
-      position: NotificationPosition.bottom,
-    );
+    final actions = FriendActions(context);
 
     final uids = (_showReceived ? store.receivedFrom : store.sentTo).toList()
       ..sort();
 
     Widget list;
     if (uids.isEmpty) {
-      list = _showReceived
-          ? DefaultEmptyInboxInfo(
-              message: l10n.friendsRequestsEmptyTitle,
-              subtitle: l10n.friendsRequestsEmptySubtitle,
-              assetPath: AppIcons.friendsRequestPage,
-            )
-          : DefaultEmptyInboxInfo(
-              message: l10n.friendsSentEmptyTitle,
-              subtitle: l10n.friendsSentEmptySubtitle,
-              assetPath: AppIcons.friendsRequestPage,
-            );
+      list = ListView(
+        padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
+        children: [
+          _showReceived
+              ? EmptyStateV2(
+                  iconPath: AppIcons.friendsRequestPage,
+                  title: l10n.friendsRequestsEmptyTitle,
+                  hint: l10n.friendsRequestsEmptySubtitle,
+                )
+              : EmptyStateV2(
+                  iconPath: AppIcons.friendsRequestPage,
+                  title: l10n.friendsSentEmptyTitle,
+                  hint: l10n.friendsSentEmptySubtitle,
+                ),
+        ],
+      );
     } else {
       list = ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -90,15 +92,15 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             title: l10n.friendsRequestsTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
-          ),
-          const SizedBox(height: 8),
-          AppSegmentedTabs(
-            labels: [
-              l10n.friendsRequestsReceivedTab,
-              l10n.friendsRequestsSentTab,
-            ],
-            selected: _showReceived ? 0 : 1,
-            onChanged: (i) => setState(() => _showReceived = i == 0),
+            // The switch inside the header card (owner, 2 Nov).
+            bottom: AppSegmentedTabs(
+              labels: [
+                l10n.friendsRequestsReceivedTabCount(store.incomingCount),
+                l10n.friendsRequestsSentTabCount(store.sentTo.length),
+              ],
+              selected: _showReceived ? 0 : 1,
+              onChanged: (i) => setState(() => _showReceived = i == 0),
+            ),
           ),
           Expanded(child: list),
         ],

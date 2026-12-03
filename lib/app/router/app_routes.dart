@@ -10,6 +10,7 @@ import '../../features/settings/settings_page.dart';
 import '../../features/profile/share/share_profile_page.dart';
 import '../../features/friends/pages/add_friend_profile_page.dart';
 import '../../features/friends/pages/add_friends_page.dart';
+import '../../features/friends/pages/followers_page.dart';
 import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/my_friends_page.dart';
 import '../../features/friends/pages/your_friend_profile_page.dart';
@@ -21,7 +22,9 @@ import '../../features/capsules/social/capsule_detail_dialog.dart';
 import '../../features/map/map_focus.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/logging/app_logger.dart';
+import '../../data/models/friend_request.dart';
 import '../../data/repositories/repositories.dart';
+import '../../features/friends/friends_store.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
 import '../shell/selected_page.dart';
 import 'package:provider/provider.dart';
@@ -108,13 +111,23 @@ abstract final class AppRoutes {
 
   // Friends
   static Future<void> toAddFriends(BuildContext context, {String query = ''}) =>
-      Navigator.of(context).push(appSheetRoute(AddFriendsPage(query: query)));
+      // A page like every other, pushed from the right (P-08).
+      Navigator.of(context).push(appRoute(AddFriendsPage(query: query)));
 
   static Future<void> toFriendRequests(BuildContext context) =>
       Navigator.of(context).push(appRoute(const FriendRequestsPage()));
 
   static Future<void> toMyFriends(BuildContext context) =>
       Navigator.of(context).push(appRoute(const MyFriendsPage()));
+
+  /// Who follows [uid] and whom they follow; [following] opens that tab.
+  static Future<void> toFollowers(
+    BuildContext context,
+    String uid, {
+    bool following = false,
+  }) => Navigator.of(
+    context,
+  ).push(appRoute(FollowersPage(uid: uid, following: following)));
 
   static Future<void> toAddFriendProfile(BuildContext context, String userId) =>
       Navigator.of(
@@ -125,6 +138,13 @@ abstract final class AppRoutes {
       Navigator.of(
         context,
       ).push(appRoute(YourFriendProfilePage(friendUid: friendUid)));
+
+  /// Someone's profile: the friend's page when they are a friend, the
+  /// add-friend page otherwise (a chat's header, a group's members).
+  static Future<void> toProfile(BuildContext context, String uid) =>
+      context.read<FriendsStore>().relationTo(uid) == FriendRelation.friends
+      ? toFriendProfile(context, uid)
+      : toAddFriendProfile(context, uid);
 
   // Messages
   static Future<void> toChat(BuildContext context, String friendUid) =>
@@ -165,7 +185,6 @@ abstract final class AppRoutes {
       PopupNotificationService.showError(
         context: root,
         message: l10n.capsulesLinkNotShared,
-        position: NotificationPosition.top,
       );
       return;
     }

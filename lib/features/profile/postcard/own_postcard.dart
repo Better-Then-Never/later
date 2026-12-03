@@ -19,16 +19,29 @@ import '../../settings/pages/about_settings_page.dart';
 import '../profile_image_editor.dart';
 import '../stamp/stamp_sheet.dart';
 import '../widgets/edit_profile_image.dart';
+import 'postcard_morph.dart';
 import 'profile_postcard.dart';
 
 /// The signed-in user's postcard (Profile v4): their cover, their stamp,
 /// name, town, About me and numbers. Tapping the cover or the stamp changes
 /// that picture; the About me opens its editor.
 class OwnPostcard extends StatelessWidget {
-  const OwnPostcard({super.key, required this.open});
+  const OwnPostcard({
+    super.key,
+    required this.open,
+    this.editHints = false,
+    this.morph,
+  });
 
   /// Pulled open: the whole photo.
   final bool open;
+
+  /// On the profile page: how far it has turned into the strip.
+  final PostcardMorph? morph;
+
+  /// "Change cover" on the photo too (Edit profile), not only when there is
+  /// no cover yet.
+  final bool editHints;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +61,11 @@ class OwnPostcard extends StatelessWidget {
         photoHeight: open
             ? ProfilePostcard.photoOpen
             : ProfilePostcard.photoDefault,
-        cover: const OwnCover(editable: true),
+        morph: morph,
+        stripName: profile?.name ?? '',
+        stripUsername: username,
+        stampTilt: 4,
+        cover: OwnCover(editable: true, changeChip: editHints),
         stamp: OwnStamp(
           size: ProfilePostcard.stampSize,
           tilt: 4,
@@ -92,6 +109,9 @@ class OwnPostcard extends StatelessWidget {
 }
 
 /// Followers, following and countries, under the line on the postcard.
+/// Followers and following open that person's lists (P-09). Long words
+/// (Russian) go on to a second line, each after its dot, instead of
+/// ending in an ellipsis (P-01).
 class PostcardCounts extends StatelessWidget {
   const PostcardCounts({super.key, required this.profile});
 
@@ -102,19 +122,44 @@ class PostcardCounts extends StatelessWidget {
     final p = profile;
     if (p == null) return const SizedBox(height: 18);
     final l10n = context.l10n;
-    final parts = [
-      l10n.profileFollowers(p.followerCount),
-      l10n.profileFollowing(p.followingCount),
-      if (p.stats.countries > 0) l10n.profileCountries(p.stats.countries),
-    ];
-    return Text(
-      parts.join('  ·  '),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTextStyles.body.copyWith(
-        fontSize: 13,
-        color: context.palette.textSecondary,
+    final style = AppTextStyles.body.copyWith(
+      fontSize: 13,
+      color: context.palette.textSecondary,
+    );
+    final parts = <(String, VoidCallback?)>[
+      (
+        l10n.profileFollowers(p.followerCount),
+        () => AppRoutes.toFollowers(context, p.uid),
       ),
+      (
+        l10n.profileFollowing(p.followingCount),
+        () => AppRoutes.toFollowers(context, p.uid, following: true),
+      ),
+      if (p.stats.countries > 0)
+        (l10n.profileCountries(p.stats.countries), null),
+    ];
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        for (final (i, (words, onTap)) in parts.indexed)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (onTap == null)
+                Text(words, style: style)
+              else
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTap,
+                    child: Text(words, style: style),
+                  ),
+                ),
+              if (i < parts.length - 1) Text('  ·  ', style: style),
+            ],
+          ),
+      ],
     );
   }
 }
@@ -180,11 +225,13 @@ class _DashedRRect extends CustomPainter {
 }
 
 /// The signed-in user's cover photo, filling its box. Without one: soft
-/// green and, when [editable], "Add a cover photo" with the camera.
+/// green and, when [editable], "Add a cover photo" with the camera; with
+/// one and [changeChip], "Change cover" in the corner (Edit profile).
 class OwnCover extends StatelessWidget {
-  const OwnCover({super.key, this.editable = false});
+  const OwnCover({super.key, this.editable = false, this.changeChip = false});
 
   final bool editable;
+  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -195,15 +242,16 @@ class OwnCover extends StatelessWidget {
         images: context.read<ImageStorageRepository>(),
         cache: context.read<ProfileImageCache>(),
       ),
-      child: _CoverView(editable: editable),
+      child: _CoverView(editable: editable, changeChip: changeChip),
     );
   }
 }
 
 class _CoverView extends StatelessWidget {
-  const _CoverView({required this.editable});
+  const _CoverView({required this.editable, required this.changeChip});
 
   final bool editable;
+  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -227,6 +275,21 @@ class _CoverView extends StatelessWidget {
       );
     } else if (image != null) {
       child = Image(image: image, fit: BoxFit.cover, gaplessPlayback: true);
+      if (editable && changeChip) {
+        child = Stack(
+          fit: StackFit.expand,
+          children: [
+            child,
+            Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: _AddCoverChip(label: l10n.editProfileChangeCover),
+              ),
+            ),
+          ],
+        );
+      }
     } else if (!resolved) {
       child = ColoredBox(color: palette.skeleton);
     } else {

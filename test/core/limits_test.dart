@@ -34,7 +34,7 @@ void main() {
     expect(l.loopFrames, 6);
     expect(l.coAuthors, Limits.maxCoAuthors, reason: 'above the rules');
     expect(l.groupMembers, Limits.maxGroupMembers, reason: 'not a number');
-    expect(l.pinnedFriends, 3, reason: 'below one');
+    expect(l.pinnedFriends, 5, reason: 'below one');
     expect(Limits.fromMap({'capsulesPerWeek': null}).capsulesPerWeek, isNull);
   });
 

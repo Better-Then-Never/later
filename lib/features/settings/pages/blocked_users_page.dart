@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/user_profile.dart';
-import '../../../shared/widgets/buttons/default_text_button.dart';
-import '../../../shared/widgets/default_empty_inbox_info.dart';
 import '../../../shared/widgets/options/options_section.dart';
+import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
 import '../../../shared/widgets/user/user_row_skeleton.dart';
+import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../friends/friends_store.dart';
 import '../../friends/widgets/block_user.dart';
 import '../../users/user_directory.dart';
@@ -29,10 +29,13 @@ class BlockedUsersPage extends StatelessWidget {
       description: l10n.settingsBlockedDescription,
       children: [
         if (blocked.isEmpty)
-          DefaultEmptyInboxInfo(
-            message: l10n.settingsBlockedEmpty,
-            subtitle: l10n.settingsBlockedEmptyHint,
-            assetPath: AppIcons.friendsRequestPage,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+            child: EmptyStateV2(
+              iconPath: AppIcons.profileMyFriends,
+              title: l10n.settingsBlockedEmpty,
+              hint: l10n.settingsBlockedEmptyHint,
+            ),
           )
         else
           OptionsSection(
@@ -64,11 +67,13 @@ class _BlockedRow extends StatelessWidget {
       name: user?.name ?? context.l10n.settingsDeletedAccount,
       username: user?.username ?? '',
       screenWidth: screenWidth,
-      trailing: DefaultTextButton(
-        text: busy
+      trailing: PillV2(
+        label: busy
             ? context.l10n.settingsUnblocking
             : context.l10n.settingsUnblock,
-        onTap: busy ? () {} : () => unblockUser(context, uid),
+        kind: PillV2Kind.outline,
+        size: PillV2Size.small,
+        onTap: busy ? null : () => unblockUser(context, uid),
       ),
     );
   }

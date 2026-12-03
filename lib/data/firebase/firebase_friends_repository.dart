@@ -117,6 +117,20 @@ class FirebaseFriendsRepository implements FriendsRepository {
     return batch.commit();
   }
 
+  Stream<List<String>> _followList(String uid, String collection) => _user(uid)
+      .collection(collection)
+      .orderBy('followedAt', descending: true)
+      .snapshots()
+      .map((snap) => [for (final d in snap.docs) d.id]);
+
+  @override
+  Stream<List<String>> watchFollowers(String uid) =>
+      _followList(uid, FirestorePaths.followers);
+
+  @override
+  Stream<List<String>> watchFollowing(String uid) =>
+      _followList(uid, FirestorePaths.following);
+
   DocumentReference<Map<String, dynamic>> _blocked(String uid, String other) =>
       _user(uid).collection(FirestorePaths.blocked).doc(other);
 

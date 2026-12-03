@@ -120,6 +120,7 @@ class RowV2 extends StatelessWidget {
     this.iconPath,
     this.leading,
     this.subtitle,
+    this.subtitleColor,
     this.value,
     this.trailing,
     this.tint = false,
@@ -132,6 +133,9 @@ class RowV2 extends StatelessWidget {
   final String? iconPath;
   final Widget? leading;
   final String? subtitle;
+
+  /// The grey line in another colour (red for a warning).
+  final Color? subtitleColor;
   final String? value;
 
   /// Instead of the value (a badge, a switch).
@@ -182,7 +186,7 @@ class RowV2 extends StatelessWidget {
                           style: AppTextStyles.body.copyWith(
                             fontSize: 13,
                             height: 1.25,
-                            color: palette.textSecondary,
+                            color: subtitleColor ?? palette.textSecondary,
                           ),
                         ),
                     ],

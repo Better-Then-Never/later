@@ -255,7 +255,6 @@ class _CapsuleCreationView extends StatelessWidget {
         PopupNotificationService.showSuccess(
           context: context,
           message: context.l10n.capsulesQueued,
-          position: NotificationPosition.top,
         );
       }
       return true;
@@ -263,7 +262,6 @@ class _CapsuleCreationView extends StatelessWidget {
     PopupNotificationService.showError(
       context: context,
       message: failure.message,
-      position: NotificationPosition.center,
     );
     return false;
   }

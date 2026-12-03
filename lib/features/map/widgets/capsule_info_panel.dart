@@ -165,11 +165,8 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
     final l10n = context.l10n;
     final location = context.read<LocationService>();
     setState(() => _opening = true);
-    void say(String message) => PopupNotificationService.showError(
-      context: context,
-      message: message,
-      position: NotificationPosition.top,
-    );
+    void say(String message) =>
+        PopupNotificationService.showError(context: context, message: message);
     try {
       final fix = await location.currentFix(request: true);
       if (!mounted) return;

@@ -7,16 +7,17 @@ import 'package:later/core/errors/app_failure.dart';
 import 'package:later/features/notifications/notifications_store.dart';
 import 'package:later/shared/widgets/confirm_dialog.dart';
 import 'package:later/shared/widgets/page_header.dart';
-import 'package:later/features/notifications/widgets/notification_filter_pills.dart';
+import 'package:later/shared/widgets/app_segmented_tabs.dart';
 import 'package:later/features/notifications/widgets/notification_selection_action_bar.dart';
 import 'package:later/features/notifications/widgets/notifications_list.dart';
 import 'package:provider/provider.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
 
-/// The notifications (Profile v4, reached from the bell): the v2 header,
-/// the filter pills, then the list. A long press selects rows to mark read
-/// or delete together.
+/// The notifications (Profile v4, reached from the bell): the v2 header with
+/// the filter tabs inside its card (All / Friends / Capsules / Places, the
+/// one switch of the app, P-05), then the list. A long press selects rows to
+/// mark read or delete together.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
@@ -60,13 +61,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
               title: l10n.notificationsTitle,
               backLabel: l10n.commonBack,
               onBack: () => Navigator.maybePop(context),
+              bottom: AppSegmentedTabs(
+                labels: [
+                  for (final filter in NotificationFilter.values)
+                    filter.label(l10n),
+                ],
+                selected: _filter.index,
+                onChanged: (i) =>
+                    setState(() => _filter = NotificationFilter.values[i]),
+              ),
             ),
-            const SizedBox(height: 12),
-            NotificationFilterPills(
-              selected: _filter,
-              onSelected: (filter) => setState(() => _filter = filter),
-            ),
-            const SizedBox(height: 4),
             AnimatedBuilder(
               animation: _controller,
               builder: (context, child) {
@@ -117,7 +121,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     PopupNotificationService.showInfo(
       context: context,
       message: context.l10n.notificationsMarkedRead(count),
-      position: NotificationPosition.bottom,
     );
     _controller.clearSelection();
   }
@@ -150,7 +153,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     PopupNotificationService.showInfo(
       context: context,
       message: context.l10n.notificationsDeleted(ids.length),
-      position: NotificationPosition.bottom,
     );
     _controller.clearSelection();
   }

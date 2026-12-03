@@ -707,7 +707,6 @@ class _MapViewState extends State<_MapView> {
           LocationAvailability.deniedForever => l10n.mapLocationDenied,
           LocationAvailability.available => l10n.mapLocationUnknown,
         },
-        position: NotificationPosition.top,
       );
       // Only the system settings can turn these back on.
       if (availability == LocationAvailability.deniedForever) {
@@ -742,7 +741,6 @@ class _MapViewState extends State<_MapView> {
           LocationAvailability.deniedForever => l10n.mapLocationDenied,
           LocationAvailability.available => l10n.mapLocationUnknown,
         },
-        position: NotificationPosition.top,
       );
     });
   }

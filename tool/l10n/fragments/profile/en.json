@@ -502,5 +502,21 @@
   "profileOpenMap": "Open the map",
   "@profileOpenMap": {
     "description": "Screen reader label of the small map on the profile's Places card."
+  },
+  "profileMutualFriendsNames": "{count, plural, =1{1 friend in common: {names}} other{{count} friends in common: {names}}}",
+  "@profileMutualFriendsNames": {
+    "description": "Under the buttons on the profile of someone who is not a friend: how many friends the two have in common and their first names, comma-separated.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "editProfileChangeCover": "Change cover",
+  "@editProfileChangeCover": {
+    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
   }
 }

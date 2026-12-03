@@ -951,7 +951,6 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     PopupNotificationService.showError(
       context: context,
       message: context.l10n.mapCapsuleUnavailable,
-      position: NotificationPosition.top,
     );
   }
 
@@ -1072,7 +1071,6 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
           LocationAvailability.deniedForever => l10n.mapLocationDenied,
           LocationAvailability.available => l10n.mapLocationUnknown,
         },
-        position: NotificationPosition.top,
       );
       // Only the system settings can turn these back on.
       if (availability == LocationAvailability.deniedForever) {
@@ -1106,7 +1104,6 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
           LocationAvailability.deniedForever => l10n.mapLocationDenied,
           LocationAvailability.available => l10n.mapLocationUnknown,
         },
-        position: NotificationPosition.top,
       );
     });
   }

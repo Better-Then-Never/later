@@ -7,7 +7,7 @@
   "@friendsAcceptRequestLabel": {
     "description": "Accessibility label of the add icon on a suggestion when that user already sent a request."
   },
-  "friendsAdd": "Add",
+  "friendsAdd": "Add friend",
   "@friendsAdd": {
     "description": "Main button on the profile of someone who is not a friend yet: sends a friend request."
   },
@@ -16,7 +16,6 @@
   "@friendsBlock": {
     "description": "Menu item and confirm button that block a user."
   },
-  "friendsBlockConfirm": "Are you sure you want to block this user?",
   "friendsEmpty": "No friends added yet",
   "friendsErrorAcceptRequest": "Failed to accept request",
   "friendsErrorBlock": "Failed to block user",
@@ -46,11 +45,7 @@
   "friendsNoMatches": "No friends match your search",
   "friendsNoSuggestions": "No more suggested friends",
   "friendsOpenChat": "Open chat",
-  "friendsPending": "Pending",
-  "@friendsPending": {
-    "description": "Main button on a profile the user already sent a friend request to."
-  },
-  "friendsQrHint": "Point your camera at the QR code to add a friend",
+  "friendsQrHint": "Point at a Later code",
   "friendsQrInvalid": "Invalid QR code. Please scan a Later profile QR code.",
   "friendsQrTitle": "Scan QR Code",
   "friendsReject": "Reject",
@@ -61,8 +56,6 @@
   "@friendsRemoveAction": {
     "description": "Confirm button of the remove-friend dialog."
   },
-  "friendsRemoveConfirm": "Are you sure you want to remove user from friends?",
-  "friendsRemoving": "Removing...",
   "friendsReport": "Report",
   "@friendsReport": {
     "description": "Menu item that reports a user."
@@ -73,20 +66,10 @@
     "description": "Toast when the user taps add on someone they already sent a request to."
   },
   "friendsRequestCancelled": "Friend request cancelled",
-  "friendsRequestPendingInfo": "Friend request is pending",
-  "friendsRequestReceivedInfo": "This user sent you a friend request",
   "friendsRequestRejected": "Friend request rejected",
   "friendsRequestSent": "Friend request sent!",
-  "friendsRequestsEmptySubtitle": "When someone sends you a friend request,\nit will appear here",
-  "friendsRequestsEmptyTitle": "No friend requests",
-  "friendsRequestsReceivedTab": "Received",
-  "@friendsRequestsReceivedTab": {
-    "description": "Toggle on Friend Requests: requests other people sent to the user."
-  },
-  "friendsRequestsSentTab": "Sent",
-  "@friendsRequestsSentTab": {
-    "description": "Toggle on Friend Requests: requests the user sent."
-  },
+  "friendsRequestsEmptySubtitle": "When someone asks to be your friend, it shows up here",
+  "friendsRequestsEmptyTitle": "No requests yet",
   "friendsRequestsTitle": "Friend Requests",
   "friendsSearchHint": "Find my friends",
   "@friendsSearchHint": {
@@ -285,5 +268,100 @@
   "friendsFollowing": "Following",
   "@friendsFollowing": {
     "description": "State of the follow button when the user already follows this friend."
+  },
+  "friendsFollow": "Follow",
+  "@friendsFollow": {
+    "description": "Follows someone: the pill on their profile and on a row of the Followers / Following lists."
+  },
+  "followersEmptyTitle": "No followers yet",
+  "@followersEmptyTitle": {
+    "description": "Title of the empty Followers tab (the user's own profile or someone else's)."
+  },
+  "followersEmptyHint": "People who follow your capsules show up here.",
+  "@followersEmptyHint": {
+    "description": "Under followersEmptyTitle on the user's own profile."
+  },
+  "followersEmptyHintOther": "People who follow their capsules show up here.",
+  "@followersEmptyHintOther": {
+    "description": "Under followersEmptyTitle on someone else's profile."
+  },
+  "followingEmptyTitle": "Not following anyone yet",
+  "@followingEmptyTitle": {
+    "description": "Title of the empty Following tab (the user's own profile or someone else's)."
+  },
+  "followingEmptyHint": "People you follow show up here.",
+  "@followingEmptyHint": {
+    "description": "Under followingEmptyTitle on the user's own profile."
+  },
+  "followingEmptyHintOther": "People they follow show up here.",
+  "@followingEmptyHintOther": {
+    "description": "Under followingEmptyTitle on someone else's profile."
+  },
+  "friendsBlockConfirmTitle": "Block {name}?",
+  "@friendsBlockConfirmTitle": {
+    "description": "Title of the card that asks before blocking someone; {name} is their full name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsBlockConfirmBody": "{name} will not see your profile or capsules and cannot message you. Unblock in Settings, Blocked users.",
+  "@friendsBlockConfirmBody": {
+    "description": "Under the title of the Block card: what blocking does and where to undo it; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsRemoveConfirmTitle": "Remove {name} from friends?",
+  "@friendsRemoveConfirmTitle": {
+    "description": "Title of the card that asks before removing a friend; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsRemoveConfirmBody": "You can add {name} again later.",
+  "@friendsRemoveConfirmBody": {
+    "description": "Under the title of the Remove friend card; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsEmptyHint": "Search by @username or scan a friend's QR code. People your friends know show up here.",
+  "@friendsEmptyHint": {
+    "description": "Under \"No friends added yet\" on My friends: how to find people."
+  },
+  "@friendsRequestsEmptyTitle": {
+    "description": "Empty received friend requests."
+  },
+  "@friendsRequestsEmptySubtitle": {
+    "description": "Under \"No requests yet\"."
+  },
+  "friendsRequestsReceivedTabCount": "{count, plural, =0{Received} other{Received ({count})}}",
+  "@friendsRequestsReceivedTabCount": {
+    "description": "Tab of the friend requests page: the requests received, with how many when there are any.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendsRequestsSentTabCount": "{count, plural, =0{Sent} other{Sent ({count})}}",
+  "@friendsRequestsSentTabCount": {
+    "description": "Tab of the friend requests page: the requests sent, with how many when there are any.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@friendsQrHint": {
+    "description": "Under the scan window of the QR scanner."
   }
 }

@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 
-/// The streak's flame (an emoji, the app's only fire). It swells twice when
-/// it appears, then rests; give it a new key to play again (the streak grew).
-/// [greyed]: the streak is at risk (today not counted yet), the flame has no
-/// colour. Reduced motion: still.
+/// The streak's flame: the Material fire glyph in the capsule orange, a
+/// placeholder for the owner's drawing (G-01: no emoji in the UI). It swells
+/// twice when it appears, then rests; give it a new key to play again (the
+/// streak grew). [greyed]: the streak is at risk (today not counted yet),
+/// the flame has no colour. Reduced motion: still.
 class StreakFlame extends StatefulWidget {
   const StreakFlame({super.key, this.size = 14, this.greyed = false});
 
@@ -57,7 +59,11 @@ class _StreakFlameState extends State<StreakFlame>
 
   @override
   Widget build(BuildContext context) {
-    Widget flame = Text('🔥', style: TextStyle(fontSize: widget.size));
+    Widget flame = Icon(
+      Icons.local_fire_department,
+      size: widget.size * 1.15,
+      color: AppColors.capsuleOrange,
+    );
     if (widget.greyed) {
       flame = ColorFiltered(colorFilter: StreakFlame._grey, child: flame);
     }

@@ -57,7 +57,6 @@ class VoiceMessageView extends StatelessWidget {
         PopupNotificationService.showError(
           context: context,
           message: l10n.messagesVoiceFailed,
-          position: NotificationPosition.top,
         );
       }
     }

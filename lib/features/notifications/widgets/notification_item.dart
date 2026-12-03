@@ -184,7 +184,6 @@ class _FollowBackState extends State<_FollowBack> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
       return;
     }
@@ -242,10 +241,7 @@ class _RequestAnswer extends StatelessWidget {
       );
     }
     if (relation != FriendRelation.requestReceived) return const SizedBox();
-    final actions = FriendActions(
-      context,
-      position: NotificationPosition.bottom,
-    );
+    final actions = FriendActions(context);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(

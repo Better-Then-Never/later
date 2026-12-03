@@ -120,3 +120,12 @@ flutter:
           weight: 700
         - asset: assets/fonts/inria_sans/InriaSans-Italic.ttf
           style: italic
+    # PT Sans (OFL, assets/fonts/pt_sans/OFL.txt): the fallback for the
+    # Cyrillic that Inria Sans lacks (G-02, owner 2 Nov). Latin stays Inria.
+    - family: PTSans
+      fonts:
+        - asset: assets/fonts/pt_sans/PTSans-Regular.ttf
+        - asset: assets/fonts/pt_sans/PTSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/pt_sans/PTSans-Italic.ttf
+          style: italic

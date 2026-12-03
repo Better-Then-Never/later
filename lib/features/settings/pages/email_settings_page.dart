@@ -47,7 +47,6 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.center,
       );
       return;
     }
@@ -64,10 +63,9 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
       return SettingsScaffold(
         title: l10n.settingsEmail,
         description: l10n.settingsEmailGoogleDescription(current),
-        children: [SettingsNote(l10n.settingsEmailGoogleNote)],
+        children: [SettingsTextCard(l10n.settingsEmailGoogleNote)],
       );
     }
-    final gap = SizedBox(height: MediaQuery.of(context).size.height * 0.015);
     final sentTo = _sentTo;
     return SettingsScaffold(
       title: l10n.settingsEmail,
@@ -78,8 +76,9 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
       children: [
         if (sentTo != null)
           SettingsNote(l10n.settingsEmailLinkSent(sentTo, current)),
-        Center(
-          child: Column(
+        AutofillGroup(
+          child: OptionsFieldCard(
+            footer: l10n.settingsPasswordConfirmsNote,
             children: [
               OptionsInputField(
                 controller: _email,
@@ -87,8 +86,8 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
+                autofocus: true,
               ),
-              gap,
               OptionsInputField(
                 controller: _password,
                 hintText: l10n.settingsYourPassword,
@@ -97,11 +96,9 @@ class _EmailSettingsPageState extends State<EmailSettingsPage> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _save(),
               ),
-              gap,
             ],
           ),
         ),
-        SettingsNote(l10n.settingsPasswordConfirmsNote),
       ],
     );
   }

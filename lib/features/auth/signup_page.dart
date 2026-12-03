@@ -5,6 +5,7 @@ import '../../app/router/app_routes.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_palette.dart';
+import '../../data/models/user_profile.dart';
 import '../../data/repositories/repositories.dart';
 import 'auth_controller.dart';
 import 'widgets/auth_heading.dart';
@@ -106,6 +107,7 @@ class _SignupViewState extends State<_SignupView> {
                                   hint: l10n.authNameHint,
                                   textInputAction: TextInputAction.next,
                                   autofillHints: const [AutofillHints.name],
+                                  maxLength: UserProfile.maxName,
                                 ),
                                 const SizedBox(height: 10.0),
                                 AuthTextField(

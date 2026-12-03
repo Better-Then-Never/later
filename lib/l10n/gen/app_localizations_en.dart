@@ -1024,6 +1024,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCancel => 'Cancel';
 
   @override
+  String commonCharCounter(int count, int max) {
+    return '$count / $max';
+  }
+
+  @override
   String get commonConfirm => 'Confirm';
 
   @override
@@ -1110,6 +1115,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileChange => 'Change';
 
   @override
+  String get editProfileChangeCover => 'Change cover';
+
+  @override
   String get editProfileCover => 'Cover photo';
 
   @override
@@ -1150,13 +1158,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get failurePermission => 'You are not allowed to do that.';
 
   @override
+  String get followersEmptyHint =>
+      'People who follow your capsules show up here.';
+
+  @override
+  String get followersEmptyHintOther =>
+      'People who follow their capsules show up here.';
+
+  @override
+  String get followersEmptyTitle => 'No followers yet';
+
+  @override
+  String get followingEmptyHint => 'People you follow show up here.';
+
+  @override
+  String get followingEmptyHintOther => 'People they follow show up here.';
+
+  @override
+  String get followingEmptyTitle => 'Not following anyone yet';
+
+  @override
   String get friendsAccept => 'Accept';
 
   @override
   String get friendsAcceptRequestLabel => 'Accept friend request';
 
   @override
-  String get friendsAdd => 'Add';
+  String get friendsAdd => 'Add friend';
 
   @override
   String get friendsAddPlus => '+ Add';
@@ -1171,7 +1199,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsBlock => 'Block';
 
   @override
-  String get friendsBlockConfirm => 'Are you sure you want to block this user?';
+  String friendsBlockConfirmBody(String name) {
+    return '$name will not see your profile or capsules and cannot message you. Unblock in Settings, Blocked users.';
+  }
+
+  @override
+  String friendsBlockConfirmTitle(String name) {
+    return 'Block $name?';
+  }
 
   @override
   String friendsCount(int count) {
@@ -1192,6 +1227,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsEmpty => 'No friends added yet';
+
+  @override
+  String get friendsEmptyHint =>
+      'Search by @username or scan a friend\'s QR code. People your friends know show up here.';
 
   @override
   String get friendsErrorAcceptRequest => 'Failed to accept request';
@@ -1226,6 +1265,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get friendsFindByUsernameHint =>
       'Search by @username or scan a friend\'s QR code. People your friends know show up here.';
+
+  @override
+  String get friendsFollow => 'Follow';
 
   @override
   String friendsFollowRow(String name) {
@@ -1313,9 +1355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsOpenChat => 'Open chat';
 
   @override
-  String get friendsPending => 'Pending';
-
-  @override
   String get friendsPeopleYouMayKnow => 'People you may know';
 
   @override
@@ -1336,8 +1375,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsPinnedOnProfile => 'Pinned on your profile';
 
   @override
-  String get friendsQrHint =>
-      'Point your camera at the QR code to add a friend';
+  String get friendsQrHint => 'Point at a Later code';
 
   @override
   String get friendsQrInvalid =>
@@ -1353,14 +1391,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsRemoveAction => 'Remove';
 
   @override
-  String get friendsRemoveConfirm =>
-      'Are you sure you want to remove user from friends?';
+  String friendsRemoveConfirmBody(String name) {
+    return 'You can add $name again later.';
+  }
+
+  @override
+  String friendsRemoveConfirmTitle(String name) {
+    return 'Remove $name from friends?';
+  }
 
   @override
   String get friendsRemoveFriend => 'Remove friend';
-
-  @override
-  String get friendsRemoving => 'Removing...';
 
   @override
   String get friendsReport => 'Report';
@@ -1375,13 +1416,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsRequestCancelled => 'Friend request cancelled';
 
   @override
-  String get friendsRequestPendingInfo => 'Friend request is pending';
-
-  @override
-  String get friendsRequestReceivedInfo =>
-      'This user sent you a friend request';
-
-  @override
   String get friendsRequestRejected => 'Friend request rejected';
 
   @override
@@ -1392,16 +1426,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get friendsRequestsEmptySubtitle =>
-      'When someone sends you a friend request,\nit will appear here';
+      'When someone asks to be your friend, it shows up here';
 
   @override
-  String get friendsRequestsEmptyTitle => 'No friend requests';
+  String get friendsRequestsEmptyTitle => 'No requests yet';
 
   @override
-  String get friendsRequestsReceivedTab => 'Received';
+  String friendsRequestsReceivedTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Received ($count)',
+      zero: 'Received',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get friendsRequestsSentTab => 'Sent';
+  String friendsRequestsSentTabCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sent ($count)',
+      zero: 'Sent',
+    );
+    return '$_temp0';
+  }
 
   @override
   String friendsRequestsTab(int count) {
@@ -2292,6 +2342,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesUnreadDivider => 'Unread messages';
 
   @override
+  String get messagesViewProfile => 'View profile';
+
+  @override
   String get messagesVoice => 'Voice message';
 
   @override
@@ -2492,6 +2545,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Capsules waiting for you at their places will appear here';
 
   @override
+  String get notificationsEmptyTitle => 'Nothing new yet';
+
+  @override
   String get notificationsFilterCapsules => 'Capsules';
 
   @override
@@ -2580,8 +2636,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsNowFriends => 'You are friends now';
 
   @override
-  String notificationsReactionBody(String name, String emoji) {
-    return '$name reacted $emoji to your capsule';
+  String notificationsReactionBody(String name) {
+    return '$name reacted to your capsule';
+  }
+
+  @override
+  String notificationsReactionBodyWithTitle(String name, String title) {
+    return '$name reacted to your capsule “$title”';
   }
 
   @override
@@ -2986,6 +3047,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLinkCopied => 'Link copied to clipboard!';
 
   @override
+  String profileMutualFriendsNames(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count friends in common: $names',
+      one: '1 friend in common: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get profileMyCapsules => 'My capsules';
 
   @override
@@ -3112,10 +3184,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAboutHint => 'Collecting sunsets since 2019';
 
   @override
-  String get settingsAboutLicenses => 'Open-source licenses';
+  String get settingsAboutLater => 'About Later';
 
   @override
-  String get settingsAboutMapData => 'Map data and licenses';
+  String get settingsAboutLicenses => 'Open-source licenses';
 
   @override
   String get settingsAboutOpenFailed => 'Could not open the page.';
@@ -3424,13 +3496,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsLogOut => 'Log Out';
+  String get settingsLogOut => 'Log out';
 
   @override
   String get settingsLogOutConfirm => 'Are you sure you want to log out?';
 
   @override
   String get settingsMapAndCamera => 'Map and camera';
+
+  @override
+  String get settingsMapData => 'Map data and licenses';
 
   @override
   String get settingsMapLookHybrid => 'Satellite with labels';
@@ -3690,6 +3765,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPlacesNearbyHint => 'Within 200 m of one you can open';
 
   @override
+  String get settingsPlacesThisPhoneOnly => 'This phone only';
+
+  @override
   String get settingsPrivacy => 'Privacy';
 
   @override
@@ -3828,9 +3906,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSignInMethods => 'Sign-in methods';
 
   @override
-  String get settingsSignedInWithGoogle => 'Signed in with Google';
-
-  @override
   String get settingsSizeFooter =>
       'Makes everything on screen smaller or larger, text included.';
 
@@ -3931,11 +4006,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsUsername => 'Username';
 
   @override
+  String settingsUsernameAvailable(String username) {
+    return '$username is free';
+  }
+
+  @override
   String get settingsUsernameDescription =>
       'This is how your friends find and add you on Later';
 
   @override
   String get settingsUsernameHint => 'Enter new username';
+
+  @override
+  String settingsUsernameTaken(String username) {
+    return '$username is taken';
+  }
 
   @override
   String get settingsUsernameUpdated => 'Username updated successfully!';

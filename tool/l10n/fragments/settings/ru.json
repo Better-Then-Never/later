@@ -5,7 +5,6 @@
   "settingsUsername": "Имя пользователя",
   "settingsEmail": "Электронная почта",
   "settingsPassword": "Пароль",
-  "settingsSignedInWithGoogle": "Вход через Google",
   "settingsSectionNotificationsPrivacy": "УВЕДОМЛЕНИЯ И ПРИВАТНОСТЬ",
   "settingsNotifications": "Уведомления",
   "settingsNotificationsOn": "Включены",
@@ -234,7 +233,6 @@
   "settingsUploadsWifiOnlyHint": "Капсулы, созданные без Wi-Fi, ждут на телефоне, пока он не появится.",
   "settingsNotificationsVibrate": "Вибрация",
   "settingsNotificationsVibrateNeedsSound": "Работает вместе со звуком",
-  "settingsAboutMapData": "Данные карты и лицензии",
   "settingsSectionPlaces": "МЕСТА",
   "settingsPlacesNearby": "Капсулы рядом",
   "settingsPlacesNearbyHint": "В 200 м от той, которую можно открыть",
@@ -248,5 +246,10 @@
   "settingsSectionStreak": "СЕРИЯ",
   "settingsStreakReminderHint": "Каждый день в {time}, если сегодня ещё нет капсулы",
   "settingsStreakReminderTime": "Время",
-  "settingsStreakFooter": "Только этот телефон: напоминание приходит с этого телефона, даже без интернета, а не с других устройств."
+  "settingsStreakFooter": "Только этот телефон: напоминание приходит с этого телефона, даже без интернета, а не с других устройств.",
+  "settingsAboutLater": "О Later",
+  "settingsUsernameAvailable": "{username} свободен",
+  "settingsUsernameTaken": "{username} занят",
+  "settingsMapData": "Данные карты и лицензии",
+  "settingsPlacesThisPhoneOnly": "Только этот телефон"
 }

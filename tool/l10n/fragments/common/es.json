@@ -30,5 +30,6 @@
   "navNewCapsule": "Nueva cápsula",
   "navMessages": "Mensajes",
   "navProfile": "Perfil",
-  "commonNewCount": "{count, plural, one{{count} nuevo} other{{count} nuevos}}"
+  "commonNewCount": "{count, plural, one{{count} nuevo} other{{count} nuevos}}",
+  "commonCharCounter": "{count} / {max}"
 }

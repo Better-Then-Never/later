@@ -288,25 +288,26 @@ void main() {
       },
     );
 
-    test(
-      'three at most; pins kept on this phone move to the account',
-      () async {
-        users.put(_p('me', friends: ['bob', 'dave', 'erin', 'zed']));
-        final prefs = PreferencesStore();
-        await prefs.setPinnedFriends('me', ['bob', 'dave']);
-        final c = controller(prefs: prefs);
-        await pumpEventQueue();
-        expect(c.pinnedUids, ['bob', 'dave'], reason: 'migrated once');
-        expect(settingsRepo.docs['me']!.pinnedFriends, ['bob', 'dave']);
+    test('five at most; pins kept on this phone move to the account', () async {
+      users.put(
+        _p('me', friends: ['bob', 'dave', 'erin', 'frank', 'gus', 'zed']),
+      );
+      final prefs = PreferencesStore();
+      await prefs.setPinnedFriends('me', ['bob', 'dave']);
+      final c = controller(prefs: prefs);
+      await pumpEventQueue();
+      expect(c.pinnedUids, ['bob', 'dave'], reason: 'migrated once');
+      expect(settingsRepo.docs['me']!.pinnedFriends, ['bob', 'dave']);
 
-        expect(await c.togglePin('erin'), isNull);
-        // The fake delivers settings a turn late; a real tap comes later too.
+      for (final uid in ['erin', 'frank', 'gus']) {
+        expect(await c.togglePin(uid), isNull);
+        // The fake delivers settings a turn late; a real tap comes later.
         await pumpEventQueue();
-        expect(await c.togglePin('zed'), isA<ValidationFailure>());
-        expect(c.pinnedUids, ['bob', 'dave', 'erin']);
-        c.dispose();
-      },
-    );
+      }
+      expect(await c.togglePin('zed'), isA<ValidationFailure>());
+      expect(c.pinnedUids, ['bob', 'dave', 'erin', 'frank', 'gus']);
+      c.dispose();
+    });
   });
 
   test('friends with an empty name are grouped under # (BUG-077)', () {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app/entitlements_store.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
@@ -15,8 +16,8 @@ import '../chat_controller.dart';
 import 'group_friends_picker.dart';
 import 'group_sheets.dart';
 
-/// Menu of an open chat: search, mute, clear history, block or unblock; in
-/// a group: search, members, add people, rename, mute, leave.
+/// Menu of an open chat: their profile, search, mute, clear history, block
+/// or unblock; in a group: search, members, add people, rename, mute, leave.
 class ChatOptionsSheet extends StatelessWidget {
   const ChatOptionsSheet({super.key, required this.controller});
 
@@ -42,7 +43,6 @@ class ChatOptionsSheet extends StatelessWidget {
         PopupNotificationService.showError(
           context: context,
           message: failure.message,
-          position: NotificationPosition.bottom,
         );
       }
     },
@@ -89,7 +89,6 @@ class ChatOptionsSheet extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     } else {
       PopupNotificationService.showSuccess(
@@ -97,7 +96,6 @@ class ChatOptionsSheet extends StatelessWidget {
         message: muted
             ? context.l10n.messagesMutedToast
             : context.l10n.messagesUnmutedToast,
-        position: NotificationPosition.bottom,
       );
     }
   }
@@ -108,14 +106,9 @@ class ChatOptionsSheet extends StatelessWidget {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
     } else if (done != null) {
-      PopupNotificationService.showSuccess(
-        context: context,
-        message: done,
-        position: NotificationPosition.bottom,
-      );
+      PopupNotificationService.showSuccess(context: context, message: done);
     }
   }
 
@@ -241,8 +234,16 @@ class ChatOptionsSheet extends StatelessWidget {
     return OptionsMenu(
       children: [
         OptionsMenuItem(
-          text: l10n.messagesMenuSearch,
+          text: l10n.messagesViewProfile,
           isFirst: true,
+          onPressed: () {
+            Navigator.pop(context);
+            AppRoutes.toProfile(page, friendUid);
+          },
+        ),
+        const OptionsMenuDivider(),
+        OptionsMenuItem(
+          text: l10n.messagesMenuSearch,
           onPressed: () {
             Navigator.pop(context);
             if (!controller.isSearching) controller.toggleSearch();

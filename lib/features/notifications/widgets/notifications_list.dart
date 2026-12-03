@@ -14,8 +14,8 @@ import '../../../data/models/social.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/push_messaging_service.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
-import '../../../shared/motion/idle_float.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
+import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../settings/settings_store.dart';
 import '../notification_groups.dart';
 import '../notification_router.dart';
@@ -131,6 +131,7 @@ class _NotificationsListState extends State<NotificationsList> {
 
     if (items.isEmpty && news.isEmpty) {
       // Pullable too: an empty list is when a fresh look helps most.
+      // Placeholder rows until the first answer: never "empty" early.
       return refreshable(
         ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -138,7 +139,10 @@ class _NotificationsListState extends State<NotificationsList> {
           children: [
             ?requests,
             const SizedBox(height: 16),
-            _EmptyState(filter: filter),
+            if (store.isLoaded)
+              _EmptyState(filter: filter)
+            else
+              const SkeletonCardV2(rows: 5),
           ],
         ),
       );
@@ -357,10 +361,9 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final palette = context.palette;
     final (title, subtitle, icon) = switch (filter) {
       NotificationFilter.all => (
-        l10n.notificationsTitle,
+        l10n.notificationsEmptyTitle,
         l10n.notificationsEmptyAll,
         AppIcons.notificationsBlack,
       ),
@@ -380,33 +383,6 @@ class _EmptyState extends StatelessWidget {
         AppIcons.capsuleLocation,
       ),
     };
-    return CardV2(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
-      child: Column(
-        children: [
-          IdleFloat(child: Image.asset(icon, width: 56, height: 56)),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.body.copyWith(
-              fontSize: 14,
-              height: 1.3,
-              color: palette.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
+    return EmptyStateV2(iconPath: icon, title: title, hint: subtitle);
   }
 }

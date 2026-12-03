@@ -74,14 +74,12 @@ class _HistoryPageState extends State<HistoryPage> {
           PopupNotificationService.showError(
             context: context,
             message: failure.message,
-            position: NotificationPosition.bottom,
           );
           return;
         }
         PopupNotificationService.showInfo(
           context: context,
           message: context.l10n.historyDeleted(count),
-          position: NotificationPosition.bottom,
         );
         _controller.clearSelection();
       },
@@ -96,7 +94,6 @@ class _HistoryPageState extends State<HistoryPage> {
       PopupNotificationService.showError(
         context: context,
         message: failure.message,
-        position: NotificationPosition.bottom,
       );
       return;
     }
@@ -106,7 +103,6 @@ class _HistoryPageState extends State<HistoryPage> {
       message: added
           ? context.l10n.historyFavoriteAdded(capsule.title)
           : context.l10n.historyFavoriteRemoved(capsule.title),
-      position: NotificationPosition.bottom,
     );
   }
 

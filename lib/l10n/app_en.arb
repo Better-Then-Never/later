@@ -1083,6 +1083,18 @@
     "description": "Accessibility label of the back arrow."
   },
   "commonCancel": "Cancel",
+  "commonCharCounter": "{count} / {max}",
+  "@commonCharCounter": {
+    "description": "Under a text field: how many characters are typed out of the most allowed, e.g. 11 / 30.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "commonConfirm": "Confirm",
   "commonContinue": "Continue",
   "commonDelete": "Delete",
@@ -1158,6 +1170,10 @@
   "@editProfileChange": {
     "description": "Value of the cover photo and photo rows on Edit profile."
   },
+  "editProfileChangeCover": "Change cover",
+  "@editProfileChangeCover": {
+    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
+  },
   "editProfileCover": "Cover photo",
   "@editProfileCover": {
     "description": "Row on Edit profile."
@@ -1208,6 +1224,30 @@
   },
   "failureNotFound": "This item no longer exists.",
   "failurePermission": "You are not allowed to do that.",
+  "followersEmptyHint": "People who follow your capsules show up here.",
+  "@followersEmptyHint": {
+    "description": "Under followersEmptyTitle on the user's own profile."
+  },
+  "followersEmptyHintOther": "People who follow their capsules show up here.",
+  "@followersEmptyHintOther": {
+    "description": "Under followersEmptyTitle on someone else's profile."
+  },
+  "followersEmptyTitle": "No followers yet",
+  "@followersEmptyTitle": {
+    "description": "Title of the empty Followers tab (the user's own profile or someone else's)."
+  },
+  "followingEmptyHint": "People you follow show up here.",
+  "@followingEmptyHint": {
+    "description": "Under followingEmptyTitle on the user's own profile."
+  },
+  "followingEmptyHintOther": "People they follow show up here.",
+  "@followingEmptyHintOther": {
+    "description": "Under followingEmptyTitle on someone else's profile."
+  },
+  "followingEmptyTitle": "Not following anyone yet",
+  "@followingEmptyTitle": {
+    "description": "Title of the empty Following tab (the user's own profile or someone else's)."
+  },
   "friendsAccept": "Accept",
   "@friendsAccept": {
     "description": "Button that accepts a received friend request."
@@ -1216,7 +1256,7 @@
   "@friendsAcceptRequestLabel": {
     "description": "Accessibility label of the add icon on a suggestion when that user already sent a request."
   },
-  "friendsAdd": "Add",
+  "friendsAdd": "Add friend",
   "@friendsAdd": {
     "description": "Main button on the profile of someone who is not a friend yet: sends a friend request."
   },
@@ -1233,7 +1273,24 @@
   "@friendsBlock": {
     "description": "Menu item and confirm button that block a user."
   },
-  "friendsBlockConfirm": "Are you sure you want to block this user?",
+  "friendsBlockConfirmBody": "{name} will not see your profile or capsules and cannot message you. Unblock in Settings, Blocked users.",
+  "@friendsBlockConfirmBody": {
+    "description": "Under the title of the Block card: what blocking does and where to undo it; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsBlockConfirmTitle": "Block {name}?",
+  "@friendsBlockConfirmTitle": {
+    "description": "Title of the card that asks before blocking someone; {name} is their full name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "friendsCount": "{count, plural, =1{1 friend} other{{count} friends}}",
   "@friendsCount": {
     "description": "How many friends the user has, at the end of My friends.",
@@ -1252,6 +1309,10 @@
     "description": "Text button next to the pinned friends label: opens the Pin a friend sheet."
   },
   "friendsEmpty": "No friends added yet",
+  "friendsEmptyHint": "Search by @username or scan a friend's QR code. People your friends know show up here.",
+  "@friendsEmptyHint": {
+    "description": "Under \"No friends added yet\" on My friends: how to find people."
+  },
   "friendsErrorAcceptRequest": "Failed to accept request",
   "friendsErrorBlock": "Failed to block user",
   "friendsErrorCancelRequest": "Failed to cancel request",
@@ -1266,6 +1327,10 @@
   "friendsErrorUnblock": "Failed to unblock user",
   "friendsErrorUnfollow": "Failed to unfollow user",
   "friendsFindByUsernameHint": "Search by @username or scan a friend's QR code. People your friends know show up here.",
+  "friendsFollow": "Follow",
+  "@friendsFollow": {
+    "description": "Follows someone: the pill on their profile and on a row of the Followers / Following lists."
+  },
   "friendsFollowRow": "Notifications about {name}'s capsules",
   "@friendsFollowRow": {
     "description": "Row with a switch in a friend's menu: following the friend (notifications about their capsules). The name is the friend's first name.",
@@ -1348,10 +1413,6 @@
     "description": "Declines a friend request."
   },
   "friendsOpenChat": "Open chat",
-  "friendsPending": "Pending",
-  "@friendsPending": {
-    "description": "Main button on a profile the user already sent a friend request to."
-  },
   "friendsPeopleYouMayKnow": "People you may know",
   "@friendsPeopleYouMayKnow": {
     "description": "Small label above the suggested people (shown in capitals)."
@@ -1384,7 +1445,10 @@
   "@friendsPinnedOnProfile": {
     "description": "Small label above the row of pinned friends on My friends (shown in capitals)."
   },
-  "friendsQrHint": "Point your camera at the QR code to add a friend",
+  "friendsQrHint": "Point at a Later code",
+  "@friendsQrHint": {
+    "description": "Under the scan window of the QR scanner."
+  },
   "friendsQrInvalid": "Invalid QR code. Please scan a Later profile QR code.",
   "friendsQrTitle": "Scan QR Code",
   "friendsReject": "Reject",
@@ -1395,12 +1459,28 @@
   "@friendsRemoveAction": {
     "description": "Confirm button of the remove-friend dialog."
   },
-  "friendsRemoveConfirm": "Are you sure you want to remove user from friends?",
+  "friendsRemoveConfirmBody": "You can add {name} again later.",
+  "@friendsRemoveConfirmBody": {
+    "description": "Under the title of the Remove friend card; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsRemoveConfirmTitle": "Remove {name} from friends?",
+  "@friendsRemoveConfirmTitle": {
+    "description": "Title of the card that asks before removing a friend; {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "friendsRemoveFriend": "Remove friend",
   "@friendsRemoveFriend": {
     "description": "Row in a friend's menu: asks to confirm, then removes the friend."
   },
-  "friendsRemoving": "Removing...",
   "friendsReport": "Report",
   "@friendsReport": {
     "description": "Menu item that reports a user."
@@ -1411,23 +1491,37 @@
     "description": "Toast when the user taps add on someone they already sent a request to."
   },
   "friendsRequestCancelled": "Friend request cancelled",
-  "friendsRequestPendingInfo": "Friend request is pending",
-  "friendsRequestReceivedInfo": "This user sent you a friend request",
   "friendsRequestRejected": "Friend request rejected",
   "friendsRequestSent": "Friend request sent!",
   "friendsRequested": "Requested",
   "@friendsRequested": {
     "description": "Shown instead of + Add when the user already sent a friend request."
   },
-  "friendsRequestsEmptySubtitle": "When someone sends you a friend request,\nit will appear here",
-  "friendsRequestsEmptyTitle": "No friend requests",
-  "friendsRequestsReceivedTab": "Received",
-  "@friendsRequestsReceivedTab": {
-    "description": "Toggle on Friend Requests: requests other people sent to the user."
+  "friendsRequestsEmptySubtitle": "When someone asks to be your friend, it shows up here",
+  "@friendsRequestsEmptySubtitle": {
+    "description": "Under \"No requests yet\"."
   },
-  "friendsRequestsSentTab": "Sent",
-  "@friendsRequestsSentTab": {
-    "description": "Toggle on Friend Requests: requests the user sent."
+  "friendsRequestsEmptyTitle": "No requests yet",
+  "@friendsRequestsEmptyTitle": {
+    "description": "Empty received friend requests."
+  },
+  "friendsRequestsReceivedTabCount": "{count, plural, =0{Received} other{Received ({count})}}",
+  "@friendsRequestsReceivedTabCount": {
+    "description": "Tab of the friend requests page: the requests received, with how many when there are any.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendsRequestsSentTabCount": "{count, plural, =0{Sent} other{Sent ({count})}}",
+  "@friendsRequestsSentTabCount": {
+    "description": "Tab of the friend requests page: the requests sent, with how many when there are any.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "friendsRequestsTab": "{count, plural, =0{Requests} other{Requests ({count})}}",
   "@friendsRequestsTab": {
@@ -2463,6 +2557,10 @@
   "@messagesUnreadDivider": {
     "description": "Line above the first message that was unread when the chat opened."
   },
+  "messagesViewProfile": "View profile",
+  "@messagesViewProfile": {
+    "description": "Menu item of a chat with one person: opens their profile."
+  },
   "messagesVoice": "Voice message",
   "@messagesVoice": {
     "description": "A voice message: chat list preview and quotes (after a microphone sign)."
@@ -2684,6 +2782,10 @@
   "@notificationsEmptyPlaces": {
     "description": "Empty state of the Places filter on the notifications page."
   },
+  "notificationsEmptyTitle": "Nothing new yet",
+  "@notificationsEmptyTitle": {
+    "description": "Title of the empty notifications list (the All filter)."
+  },
   "notificationsFilterCapsules": "Capsules",
   "@notificationsFilterCapsules": {
     "description": "Filter pill on the notifications page: new capsules, reactions, comments, opened capsules. Keep it short."
@@ -2788,13 +2890,23 @@
   "@notificationsNowFriends": {
     "description": "Under a friend request notification once accepted."
   },
-  "notificationsReactionBody": "{name} reacted {emoji} to your capsule",
+  "notificationsReactionBody": "{name} reacted to your capsule",
   "@notificationsReactionBody": {
+    "description": "A notification: someone reacted to one of the user's capsules (no emoji in the text, G-01).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReactionBodyWithTitle": "{name} reacted to your capsule “{title}”",
+  "@notificationsReactionBodyWithTitle": {
+    "description": "The same notification when the capsule's title is known.",
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "emoji": {
+      "title": {
         "type": "String"
       }
     }
@@ -3308,6 +3420,18 @@
     "description": "Option in the profile / background picture menu: opens the camera."
   },
   "profileLinkCopied": "Link copied to clipboard!",
+  "profileMutualFriendsNames": "{count, plural, =1{1 friend in common: {names}} other{{count} friends in common: {names}}}",
+  "@profileMutualFriendsNames": {
+    "description": "Under the buttons on the profile of someone who is not a friend: how many friends the two have in common and their first names, comma-separated.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "profileMyCapsules": "My capsules",
   "@profileMyCapsules": {
     "description": "Section title on the own profile page."
@@ -3482,11 +3606,11 @@
   "@settingsAboutHint": {
     "description": "Example text in the empty \"about me\" field."
   },
-  "settingsAboutLicenses": "Open-source licenses",
-  "settingsAboutMapData": "Map data and licenses",
-  "@settingsAboutMapData": {
-    "description": "About page: opens the map's data sources and their licences."
+  "settingsAboutLater": "About Later",
+  "@settingsAboutLater": {
+    "description": "Settings row (Support section) and the title of the page about the app: version, privacy, terms, map data, licenses."
   },
+  "settingsAboutLicenses": "Open-source licenses",
   "settingsAboutOpenFailed": "Could not open the page.",
   "settingsAboutPrivacy": "Privacy policy",
   "settingsAboutTerms": "Terms of use",
@@ -3686,9 +3810,13 @@
       }
     }
   },
-  "settingsLogOut": "Log Out",
+  "settingsLogOut": "Log out",
   "settingsLogOutConfirm": "Are you sure you want to log out?",
   "settingsMapAndCamera": "Map and camera",
+  "settingsMapData": "Map data and licenses",
+  "@settingsMapData": {
+    "description": "Settings > Support row and the title of the page with the map's data sources and the open-source licenses."
+  },
   "settingsMapLookHybrid": "Satellite with labels",
   "@settingsMapLookHybrid": {
     "description": "Map type: satellite imagery with street and place names."
@@ -3842,6 +3970,10 @@
   "@settingsPlacesNearbyHint": {
     "description": "Under \"Capsules near you\"."
   },
+  "settingsPlacesThisPhoneOnly": "This phone only",
+  "@settingsPlacesThisPhoneOnly": {
+    "description": "Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account."
+  },
   "settingsPrivacy": "Privacy",
   "settingsPrivacyAchievements": "Show my achievements",
   "settingsPrivacyAchievementsHint": "Friends see them on your profile",
@@ -3942,10 +4074,6 @@
   "@settingsSignInMethods": {
     "description": "Account row: how the user can sign in (email, Google)."
   },
-  "settingsSignedInWithGoogle": "Signed in with Google",
-  "@settingsSignedInWithGoogle": {
-    "description": "Under the Password row for accounts that sign in with Google only."
-  },
   "settingsSizeFooter": "Makes everything on screen smaller or larger, text included.",
   "settingsSizeLarge": "Large",
   "settingsSizeSmall": "Small",
@@ -4025,8 +4153,28 @@
     "description": "Explains the Wi-Fi only switch."
   },
   "settingsUsername": "Username",
+  "settingsUsernameAvailable": "{username} is free",
+  "@settingsUsernameAvailable": {
+    "description": "Username page, under the field: the typed username is not taken (a green check next to it).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
   "settingsUsernameDescription": "This is how your friends find and add you on Later",
   "settingsUsernameHint": "Enter new username",
+  "settingsUsernameTaken": "{username} is taken",
+  "@settingsUsernameTaken": {
+    "description": "Username page, under the field: someone else has the typed username (in red).",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "@alice"
+      }
+    }
+  },
   "settingsUsernameUpdated": "Username updated successfully!",
   "settingsVisibilityFriends": "Friends",
   "settingsVisibilityFriendsHint": "Only your friends",

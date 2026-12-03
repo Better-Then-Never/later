@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:later/features/profile/postcard/own_postcard.dart';
 import 'package:later/features/profile/postcard/postcard_scaffold.dart';
-import 'package:later/features/profile/postcard/profile_postcard.dart';
 import 'package:later/features/profile/widgets/profile_capsules_card.dart';
 import 'package:later/features/profile/widgets/profile_friends_card.dart';
 import 'package:later/features/profile/widgets/profile_page_add_friends_button.dart';
@@ -46,18 +45,7 @@ class _ProfilePageState extends State<ProfilePage>
     final l10n = context.l10n;
 
     return PostcardScaffold(
-      postcard: (context, open) => OwnPostcard(open: open),
-      strip: ProfilePhotoStrip(
-        cover: const OwnCover(),
-        stamp: OwnStamp(
-          size: 56,
-          tilt: -4,
-          style: profile?.stamp ?? const ProfileStampStyle(),
-          initial: profile?.initial ?? '',
-        ),
-        name: profile?.name ?? '',
-        username: profile?.username ?? '',
-      ),
+      postcard: (context, open, morph) => OwnPostcard(open: open, morph: morph),
       buttons: const PostcardButtons(),
       bottomPadding: NavbarWidget.coveredHeight(context) + 16,
       // Under the postcard, the Profile v2 body (Figma 7182:4354): a titled

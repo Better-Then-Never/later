@@ -29,7 +29,7 @@
   "notificationsTypeFriendRequest": "Freundschaftsanfrage",
   "notificationsTypeFriendAccepted": "Neuer Freund",
   "notificationsTypeAchievement": "Erfolg",
-  "notificationsReactionBody": "{name} hat mit {emoji} auf deine Kapsel reagiert",
+  "notificationsReactionBody": "{name} hat auf deine Kapsel reagiert",
   "notificationsFriendRequestBody": "{name} möchte mit dir befreundet sein",
   "notificationsFriendAcceptedBody": "{name} hat deine Freundschaftsanfrage angenommen",
   "notificationsAchievementBody": "{name}: Du hast einen neuen Erfolg freigeschaltet",
@@ -74,5 +74,7 @@
   "notificationsFollowBack": "Zurückfolgen",
   "notificationsEmptyFriends": "Neue Follower und Freunde erscheinen hier",
   "notificationsEmptyCapsules": "Reaktionen, Kommentare und geöffnete Kapseln erscheinen hier",
-  "notificationsEmptyPlaces": "Kapseln, die an ihren Orten auf dich warten, erscheinen hier"
+  "notificationsEmptyPlaces": "Kapseln, die an ihren Orten auf dich warten, erscheinen hier",
+  "notificationsEmptyTitle": "Noch nichts Neues",
+  "notificationsReactionBodyWithTitle": "{name} hat auf deine Kapsel „{title}“ reagiert"
 }

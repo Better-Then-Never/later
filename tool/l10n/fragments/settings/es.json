@@ -5,7 +5,6 @@
   "settingsUsername": "Nombre de usuario",
   "settingsEmail": "Correo electrónico",
   "settingsPassword": "Contraseña",
-  "settingsSignedInWithGoogle": "Sesión iniciada con Google",
   "settingsSectionNotificationsPrivacy": "NOTIFICACIONES Y PRIVACIDAD",
   "settingsNotifications": "Notificaciones",
   "settingsNotificationsOn": "Activadas",
@@ -234,7 +233,6 @@
   "settingsUploadsWifiOnlyHint": "Las cápsulas hechas sin Wi-Fi esperan en el teléfono hasta tener Wi-Fi.",
   "settingsNotificationsVibrate": "Vibración",
   "settingsNotificationsVibrateNeedsSound": "Va junto con el sonido",
-  "settingsAboutMapData": "Datos del mapa y licencias",
   "settingsSectionPlaces": "LUGARES",
   "settingsPlacesNearby": "Cápsulas cerca de ti",
   "settingsPlacesNearbyHint": "A menos de 200 m de una que puedes abrir",
@@ -248,5 +246,10 @@
   "settingsSectionStreak": "RACHA",
   "settingsStreakReminderHint": "Cada día a las {time}, salvo si hoy ya cuenta una cápsula",
   "settingsStreakReminderTime": "Hora",
-  "settingsStreakFooter": "Solo este teléfono: el recordatorio llega desde este teléfono, incluso sin conexión, y no desde tus otros dispositivos."
+  "settingsStreakFooter": "Solo este teléfono: el recordatorio llega desde este teléfono, incluso sin conexión, y no desde tus otros dispositivos.",
+  "settingsAboutLater": "Acerca de Later",
+  "settingsUsernameAvailable": "{username} está libre",
+  "settingsUsernameTaken": "{username} está ocupado",
+  "settingsMapData": "Datos del mapa y licencias",
+  "settingsPlacesThisPhoneOnly": "Solo este teléfono"
 }
