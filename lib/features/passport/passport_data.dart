@@ -14,21 +14,37 @@ abstract final class PassportData {
   /// Visas on one page.
   static const visasPerPage = 3;
 
-  /// Every town as a stamp: countries first visited first, in a country the
-  /// town with most capsules first.
+  /// Every town as a stamp, in the order they were stamped: countries first
+  /// visited first, in a country by the town's first visit (towns without
+  /// one after, the one with most capsules first).
   static List<PassportTown> towns(WorldSummary world) => [
     for (final country in world.countries)
-      for (final town in country.towns)
+      for (final town in _byVisit(country))
         PassportTown(
           town: town,
           countryCode: country.code,
           capsules: country.cities[town] ?? 0,
-          // The country's first visit is the town's only when the country
-          // has just this town.
-          first: country.cities.length == 1 ? country.first : null,
+          // Older towns have no date of their own: the country's first
+          // visit is the town's when the country has just this town.
+          first:
+              country.cityFirst[town] ??
+              (country.cities.length == 1 ? country.first : null),
           countryFirst: country.first,
         ),
   ];
+
+  static List<String> _byVisit(CountryVisit country) {
+    final never = DateTime(9999);
+    final towns = country.towns;
+    // A stable sort: towns with the same (or no) date keep [CountryVisit.towns]' order.
+    final order = {for (final (i, t) in towns.indexed) t: i};
+    return towns..sort((a, b) {
+      final byDate = (country.cityFirst[a] ?? never).compareTo(
+        country.cityFirst[b] ?? never,
+      );
+      return byDate != 0 ? byDate : order[a]!.compareTo(order[b]!);
+    });
+  }
 
   /// [items] cut into pages of [perPage] (the last one may be short).
   static List<List<T>> pages<T>(List<T> items, int perPage) => [

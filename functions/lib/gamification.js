@@ -145,8 +145,8 @@ function nextWorld(world, country, city, when) {
   const known = countries[country];
   if (!known && Object.keys(countries).length >= MAX_COUNTRIES) return null;
   const entry = known
-    ? { ...known, cities: { ...(known.cities || {}) } }
-    : { capsules: 0, cities: {}, first: when, last: when };
+    ? { ...known, cities: { ...(known.cities || {}) }, firsts: { ...(known.firsts || {}) } }
+    : { capsules: 0, cities: {}, firsts: {}, first: when, last: when };
   entry.capsules = (entry.capsules || 0) + 1;
   const first = toDate(entry.first);
   const last = toDate(entry.last);
@@ -158,6 +158,11 @@ function nextWorld(world, country, city, when) {
     else if (Object.keys(entry.cities).length < MAX_CITIES_PER_COUNTRY) {
       entry.cities[city] = 1;
       newCity = true;
+    }
+    // The town's first visit, for its stamp's date (owner, 3 Dec).
+    if (typeof entry.cities[city] === 'number') {
+      const firstHere = toDate(entry.firsts[city]);
+      if (!firstHere || when < firstHere) entry.firsts[city] = when;
     }
   }
   countries[country] = entry;

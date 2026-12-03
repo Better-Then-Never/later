@@ -3,7 +3,9 @@
 // counts per country and town (users/{uid}/world/summary) counted every
 // capsule ever left, deleted ones too. This counts the capsules that exist
 // now and writes those numbers. Countries and towns stay, at 0 when their
-// capsules are gone, so the stamps stay like a passport's. Safe to run again.
+// capsules are gone, so the stamps stay like a passport's. It also fills each
+// town's first visit (`firsts`) from its oldest capsule that still exists,
+// keeping an earlier date already saved. Safe to run again.
 // Run backfill-counts.js too: it recounts the profile's capsule total.
 //
 //   node recount-world.js [--dry-run] [--project <id> --production]
@@ -24,6 +26,13 @@ function cityOf(capsule) {
   return clean && !/^__.*__$/.test(clean) ? clean : null;
 }
 
+/** A Firestore Timestamp or Date as a Date, or null. */
+function toDate(value) {
+  if (!value) return null;
+  if (value instanceof Date) return value;
+  return typeof value.toDate === 'function' ? value.toDate() : null;
+}
+
 async function recountWorld(db, { dryRun = false } = {}) {
   const report = { summaries: 0, changed: 0 };
   const summaries = await db.collectionGroup('world').get();
@@ -36,7 +45,7 @@ async function recountWorld(db, { dryRun = false } = {}) {
     for (const [code, entry] of Object.entries(saved.countries || {})) {
       const cities = {};
       for (const city of Object.keys(entry.cities || {})) cities[city] = 0;
-      countries[code] = { ...entry, capsules: 0, cities };
+      countries[code] = { ...entry, capsules: 0, cities, firsts: { ...(entry.firsts || {}) } };
     }
     const capsules = await db.collection('capsules').where('ownerId', '==', uid).get();
     for (const capsule of capsules.docs) {
@@ -45,13 +54,21 @@ async function recountWorld(db, { dryRun = false } = {}) {
       if (!entry) continue;
       entry.capsules++;
       const city = cityOf(data);
-      if (city && city in entry.cities) entry.cities[city]++;
+      if (city && city in entry.cities) {
+        entry.cities[city]++;
+        const when = toDate(data.capturedAt) || toDate(data.createdAt);
+        const known = toDate(entry.firsts[city]);
+        if (when && (!known || when < known)) entry.firsts[city] = when;
+      }
     }
     const same = Object.entries(countries).every(([code, entry]) => {
       const old = saved.countries[code];
       return (
         old.capsules === entry.capsules &&
-        Object.entries(entry.cities).every(([city, n]) => (old.cities || {})[city] === n)
+        Object.entries(entry.cities).every(([city, n]) => (old.cities || {})[city] === n) &&
+        Object.entries(entry.firsts).every(
+          ([city, day]) => toDate((old.firsts || {})[city])?.getTime() === toDate(day).getTime(),
+        )
       );
     });
     if (same) continue;

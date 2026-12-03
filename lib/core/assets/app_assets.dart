@@ -227,3 +227,14 @@ abstract final class AppIcons {
     shareBlack,
   ];
 }
+
+/// The bundled fonts' licenses (SIL Open Font License), as (name, file).
+abstract final class AppFontLicenses {
+  static const all = [
+    ('PT Sans', 'assets/fonts/pt_sans/OFL.txt'),
+    ('Inria Serif', 'assets/fonts/inria_serif/OFL.txt'),
+    ('Courier Prime', 'assets/fonts/courier_prime/OFL.txt'),
+    ('Space Mono', 'assets/fonts/space_mono/OFL.txt'),
+    ('Caveat', 'assets/fonts/caveat/OFL.txt'),
+  ];
+}

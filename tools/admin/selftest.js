@@ -52,12 +52,19 @@ const { sealWaitingCapsules } = require('./seal-waiting-capsules');
     cityCount: 2,
     countries: { PL: { capsules: 9, cities: { Warszawa: 7, 'Kraków': 2 } } },
   });
-  await db.collection('capsules').add({ ownerId: user.uid, countryCode: 'PL', placeName: 'Warszawa' });
+  const { Timestamp: Ts } = require('firebase-admin/firestore');
+  await db.collection('capsules').add({
+    ownerId: user.uid, countryCode: 'PL', placeName: 'Warszawa',
+    capturedAt: Ts.fromDate(new Date('2026-10-18T10:00:00Z')),
+  });
   const worldDry = await recountWorld(db, { dryRun: true });
   assert.deepEqual(worldDry, { summaries: 1, changed: 1 });
   assert.equal((await summary.get()).get('countries').PL.capsules, 9);
   await recountWorld(db);
-  assert.deepEqual((await summary.get()).get('countries').PL, { capsules: 1, cities: { Warszawa: 1, 'Kraków': 0 } });
+  const pl = (await summary.get()).get('countries').PL;
+  assert.deepEqual({ capsules: pl.capsules, cities: pl.cities }, { capsules: 1, cities: { Warszawa: 1, 'Kraków': 0 } });
+  assert.equal(pl.firsts.Warszawa.toDate().toISOString(), '2026-10-18T10:00:00.000Z', 'the town gets its date');
+  assert.equal(pl.firsts['Kraków'], undefined, 'no capsule left there: no date to give');
   assert.equal((await summary.get()).get('cityCount'), 2, 'the stamps stay');
   assert.equal((await recountWorld(db)).changed, 0, 'running again changes nothing');
 

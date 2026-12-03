@@ -171,6 +171,9 @@ describe('world summary (B7)', () => {
     assert.equal(w.countries.DE.capsules, 3);
     assert.deepEqual(w.countries.DE.cities, { Berlin: 2, 'St Pauli Hamburg': 1 });
     assert.equal(w.countries.DE.first.toDate().toISOString(), '2026-10-15T09:00:00.000Z');
+    // Each town's first visit: the earliest capsule there, whatever the order.
+    assert.equal(w.countries.DE.firsts.Berlin.toDate().toISOString(), '2026-10-15T09:00:00.000Z');
+    assert.equal(w.countries.DE.firsts['St Pauli Hamburg'].toDate().toISOString(), '2026-10-16T10:00:00.000Z');
     assert.equal(w.countries.PL.cities['Kraków'], 1);
     const st = await stats('ana');
     assert.equal(st.countries, 2);
