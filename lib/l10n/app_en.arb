@@ -1182,17 +1182,9 @@
   "@editProfileChange": {
     "description": "Value of the cover photo and photo rows on Edit profile."
   },
-  "editProfileChangeCover": "Change cover",
-  "@editProfileChangeCover": {
-    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
-  },
   "editProfileCover": "Cover photo",
   "@editProfileCover": {
     "description": "Row on Edit profile."
-  },
-  "editProfileHint": "Tap the cover or the stamp to change them.",
-  "@editProfileHint": {
-    "description": "Under the live postcard on Edit profile."
   },
   "editProfileHomeTown": "Home town",
   "@editProfileHomeTown": {
@@ -1202,9 +1194,17 @@
   "@editProfileHomeTownFailed": {
     "description": "Error after saving the home town."
   },
+  "editProfileHomeTownHint": "Warsaw",
+  "@editProfileHomeTownHint": {
+    "description": "Placeholder in the empty home town field."
+  },
   "editProfileHomeTownNote": "Shown on your postcard and in your Passport.",
   "@editProfileHomeTownNote": {
     "description": "Under the home town field."
+  },
+  "editProfileHomeTownUpdated": "Home town updated",
+  "@editProfileHomeTownUpdated": {
+    "description": "Toast after the home town was saved on its settings page."
   },
   "editProfilePhoto": "Your photo",
   "@editProfilePhoto": {

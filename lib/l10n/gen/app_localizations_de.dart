@@ -1147,14 +1147,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editProfileChange => 'Ändern';
 
   @override
-  String get editProfileChangeCover => 'Titelbild ändern';
-
-  @override
   String get editProfileCover => 'Titelbild';
-
-  @override
-  String get editProfileHint =>
-      'Tippe auf das Titelbild oder die Briefmarke, um sie zu ändern.';
 
   @override
   String get editProfileHomeTown => 'Heimatort';
@@ -1164,8 +1157,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Heimatort konnte nicht gespeichert werden. Bitte versuche es erneut.';
 
   @override
+  String get editProfileHomeTownHint => 'Warschau';
+
+  @override
   String get editProfileHomeTownNote =>
       'Steht auf deiner Postkarte und in deinem Reisepass.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Heimatstadt aktualisiert';
 
   @override
   String get editProfilePhoto => 'Dein Foto';

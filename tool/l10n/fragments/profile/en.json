@@ -353,10 +353,6 @@
   "@editProfileTitle": {
     "description": "Title of the page where the user edits their postcard and details."
   },
-  "editProfileHint": "Tap the cover or the stamp to change them.",
-  "@editProfileHint": {
-    "description": "Under the live postcard on Edit profile."
-  },
   "editProfileAboutYou": "About you",
   "@editProfileAboutYou": {
     "description": "Small label above name, username, about me and home town on Edit profile."
@@ -499,10 +495,6 @@
       }
     }
   },
-  "editProfileChangeCover": "Change cover",
-  "@editProfileChangeCover": {
-    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
-  },
   "profileViewFull": "View full",
   "@profileViewFull": {
     "description": "Pop-up action on your own cover or profile picture: opens it in the full-photo viewer."
@@ -538,5 +530,13 @@
   "viewerChange": "Change",
   "@viewerChange": {
     "description": "Full-photo viewer button on your own photo: change it."
+  },
+  "editProfileHomeTownUpdated": "Home town updated",
+  "@editProfileHomeTownUpdated": {
+    "description": "Toast after the home town was saved on its settings page."
+  },
+  "editProfileHomeTownHint": "Warsaw",
+  "@editProfileHomeTownHint": {
+    "description": "Placeholder in the empty home town field."
   }
 }

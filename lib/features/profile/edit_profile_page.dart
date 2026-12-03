@@ -4,18 +4,14 @@ import 'package:provider/provider.dart';
 import '../../app/router/app_page_route.dart';
 import '../../app/session/session_controller.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/logging/app_logger.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_text_styles.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/repositories/repositories.dart';
 import '../../data/services/profile_image_cache.dart';
-import '../../shared/widgets/app_sheets.dart';
 import '../../shared/widgets/page_header.dart';
-import '../../shared/widgets/pill_v2.dart';
-import '../../shared/widgets/popup/popup_notification_service.dart';
 import '../../shared/widgets/v2/card_v2.dart';
 import '../settings/pages/about_settings_page.dart';
+import '../settings/pages/home_town_settings_page.dart';
 import '../settings/pages/name_settings_page.dart';
 import '../settings/pages/username_settings_page.dart';
 import 'postcard/own_postcard.dart';
@@ -86,16 +82,9 @@ class EditProfilePage extends StatelessWidget {
                   MediaQuery.paddingOf(context).bottom + 24,
                 ),
                 children: [
-                  const OwnPostcard(open: false, editHints: true),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 10, 24, 0),
-                    child: Text(
-                      l10n.editProfileHint,
-                      style: AppTextStyles.body.copyWith(
-                        fontSize: 13,
-                        color: palette.textSecondary,
-                      ),
-                    ),
+                  // A preview: the rows below change it (owner, 3 Dec).
+                  const IgnorePointer(
+                    child: OwnPostcard(open: false, preview: true),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -127,7 +116,7 @@ class EditProfilePage extends StatelessWidget {
                             RowV2(
                               title: l10n.editProfileHomeTown,
                               value: town.isEmpty ? l10n.editProfileAdd : town,
-                              onTap: () => HomeTownSheet.show(context),
+                              onTap: () => push(const HomeTownSettingsPage()),
                             ),
                           ],
                         ),
@@ -154,7 +143,8 @@ class EditProfilePage extends StatelessWidget {
                                 StampSheet.shapeName(context, stamp.shape),
                                 StampSheet.colourName(context, stamp.color),
                               ),
-                              onTap: () => StampSheet.show(context),
+                              onTap: () =>
+                                  StampSheet.show(context, actions: false),
                             ),
                           ],
                         ),
@@ -165,114 +155,6 @@ class EditProfilePage extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Edits the town on the postcard; empty removes it.
-class HomeTownSheet extends StatefulWidget {
-  const HomeTownSheet({super.key, required this.initial});
-
-  final String initial;
-
-  static Future<void> show(BuildContext context) async {
-    final session = context.read<SessionController>();
-    final uid = session.uid;
-    if (uid == null) return;
-    final users = context.read<UserRepository>();
-    final before = session.profile?.homeTown ?? '';
-    final town = await showEdgeSheet<String>(
-      context,
-      (_) => HomeTownSheet(initial: before),
-    );
-    if (town == null || town == before || !context.mounted) return;
-    try {
-      await users.setHomeTown(uid, town);
-    } catch (e) {
-      AppLogger.warning('Home town not saved', error: e);
-      if (context.mounted) {
-        PopupNotificationService.showError(
-          context: context,
-          message: context.l10n.editProfileHomeTownFailed,
-          duration: const Duration(seconds: 3),
-        );
-      }
-    }
-  }
-
-  @override
-  State<HomeTownSheet> createState() => _HomeTownSheetState();
-}
-
-class _HomeTownSheetState extends State<HomeTownSheet> {
-  late final _field = TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _field.dispose();
-    super.dispose();
-  }
-
-  void _save() => Navigator.pop(context, _field.text.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final l10n = context.l10n;
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            0,
-            20,
-            16 + MediaQuery.viewInsetsOf(context).bottom,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Center(child: SheetHandle.v2()),
-              Text(
-                l10n.editProfileHomeTown,
-                style: AppTextStyles.sectionTitle.copyWith(
-                  color: palette.textPrimary,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _field,
-                autofocus: true,
-                maxLength: UserProfile.maxHomeTown,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _save(),
-                style: AppTextStyles.body.copyWith(
-                  fontSize: 16,
-                  color: palette.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  helperText: l10n.editProfileHomeTownNote,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: PillV2(label: l10n.commonSave, onTap: _save),
-              ),
-            ],
-          ),
         ),
       ),
     );

@@ -1880,23 +1880,11 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get editProfileChange;
 
-  /// Chip on the cover photo in Edit profile: tap to change the cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Change cover'**
-  String get editProfileChangeCover;
-
   /// Row on Edit profile.
   ///
   /// In en, this message translates to:
   /// **'Cover photo'**
   String get editProfileCover;
-
-  /// Under the live postcard on Edit profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the cover or the stamp to change them.'**
-  String get editProfileHint;
 
   /// Row and sheet title: the town shown under the name on the postcard.
   ///
@@ -1910,11 +1898,23 @@ abstract class AppLocalizations {
   /// **'Your home town could not be saved. Please try again.'**
   String get editProfileHomeTownFailed;
 
+  /// Placeholder in the empty home town field.
+  ///
+  /// In en, this message translates to:
+  /// **'Warsaw'**
+  String get editProfileHomeTownHint;
+
   /// Under the home town field.
   ///
   /// In en, this message translates to:
   /// **'Shown on your postcard and in your Passport.'**
   String get editProfileHomeTownNote;
+
+  /// Toast after the home town was saved on its settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Home town updated'**
+  String get editProfileHomeTownUpdated;
 
   /// Row on Edit profile: the profile photo (shown in the stamp).
   ///

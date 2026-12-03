@@ -76,7 +76,6 @@
   "stampSaveFailed": "No se pudo guardar tu sello. Inténtalo de nuevo.",
   "stampDone": "Listo",
   "editProfileTitle": "Editar perfil",
-  "editProfileHint": "Toca la portada o el sello para cambiarlos.",
   "editProfileAboutYou": "Sobre ti",
   "editProfileYourPostcard": "Tu postal",
   "editProfileHomeTown": "Ciudad",
@@ -104,7 +103,6 @@
   "profileAllAchievements": "Todos los logros",
   "profileOpenMap": "Abrir el mapa",
   "profileMutualFriendsNames": "{count, plural, =1{1 amigo en común: {names}} other{{count} amigos en común: {names}}}",
-  "editProfileChangeCover": "Cambiar portada",
   "profileViewFull": "Ver completa",
   "profileViewPhoto": "Ver foto",
   "profileCoverSeenBy": "Lo ve todo el que abre tu perfil",
@@ -113,5 +111,7 @@
   "viewerCoverPhoto": "Foto de portada",
   "viewerStamp": "Sello",
   "viewerSwipeDown": "Desliza hacia abajo para cerrar",
-  "viewerChange": "Cambiar"
+  "viewerChange": "Cambiar",
+  "editProfileHomeTownUpdated": "Ciudad actualizada",
+  "editProfileHomeTownHint": "Varsovia"
 }

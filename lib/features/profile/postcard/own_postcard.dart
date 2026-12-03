@@ -31,7 +31,7 @@ class OwnPostcard extends StatelessWidget {
   const OwnPostcard({
     super.key,
     required this.open,
-    this.editHints = false,
+    this.preview = false,
     this.morph,
   });
 
@@ -41,9 +41,9 @@ class OwnPostcard extends StatelessWidget {
   /// On the profile page: how far it has turned into the strip.
   final PostcardMorph? morph;
 
-  /// "Change cover" on the photo too (Edit profile), not only when there is
-  /// no cover yet.
-  final bool editHints;
+  /// Only to look at (Edit profile, where the rows below change things;
+  /// owner, 3 Dec): nothing on it can be tapped, and no About me prompt.
+  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -67,13 +67,13 @@ class OwnPostcard extends StatelessWidget {
         stripName: profile?.name ?? '',
         stripUsername: username,
         stampTilt: 4,
-        cover: OwnCover(editable: true, changeChip: editHints),
+        cover: OwnCover(editable: !preview),
         stamp: OwnStamp(
           size: ProfilePostcard.stampSize,
           tilt: 4,
           style: profile?.stamp ?? const ProfileStampStyle(),
           initial: profile?.initial ?? '',
-          editable: true,
+          editable: !preview,
         ),
         name: PostcardName(
           name: profile?.name ?? '',
@@ -100,9 +100,9 @@ class OwnPostcard extends StatelessWidget {
           ),
         ),
         about: about.isEmpty
-            ? AboutPrompt(onTap: editAbout)
+            ? (preview ? null : AboutPrompt(onTap: editAbout))
             : StampSpeechBubble(
-                onTap: editAbout,
+                onTap: preview ? null : editAbout,
                 child: Text(about, style: StampSpeechBubble.textStyle(context)),
               ),
         counts: PostcardCounts(profile: profile),
@@ -217,13 +217,11 @@ class AboutPrompt extends StatelessWidget {
 }
 
 /// The signed-in user's cover photo, filling its box. Without one: soft
-/// green and, when [editable], "Add a cover photo" with the camera; with
-/// one and [changeChip], "Change cover" in the corner (Edit profile).
+/// green and, when [editable], "Add a cover photo" with the camera.
 class OwnCover extends StatelessWidget {
-  const OwnCover({super.key, this.editable = false, this.changeChip = false});
+  const OwnCover({super.key, this.editable = false});
 
   final bool editable;
-  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -234,16 +232,15 @@ class OwnCover extends StatelessWidget {
         images: context.read<ImageStorageRepository>(),
         cache: context.read<ProfileImageCache>(),
       ),
-      child: _CoverView(editable: editable, changeChip: changeChip),
+      child: _CoverView(editable: editable),
     );
   }
 }
 
 class _CoverView extends StatelessWidget {
-  const _CoverView({required this.editable, required this.changeChip});
+  const _CoverView({required this.editable});
 
   final bool editable;
-  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -275,21 +272,6 @@ class _CoverView extends StatelessWidget {
       );
     } else if (image != null) {
       child = Image(image: image, fit: BoxFit.cover, gaplessPlayback: true);
-      if (editable && changeChip) {
-        child = Stack(
-          fit: StackFit.expand,
-          children: [
-            child,
-            Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: _AddCoverChip(label: l10n.editProfileChangeCover),
-              ),
-            ),
-          ],
-        );
-      }
     } else if (!resolved) {
       child = ColoredBox(color: palette.skeleton);
     } else {

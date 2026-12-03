@@ -1131,13 +1131,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editProfileChange => 'Cambiar';
 
   @override
-  String get editProfileChangeCover => 'Cambiar portada';
-
-  @override
   String get editProfileCover => 'Foto de portada';
-
-  @override
-  String get editProfileHint => 'Toca la portada o el sello para cambiarlos.';
 
   @override
   String get editProfileHomeTown => 'Ciudad';
@@ -1147,8 +1141,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo guardar tu ciudad. Inténtalo de nuevo.';
 
   @override
+  String get editProfileHomeTownHint => 'Varsovia';
+
+  @override
   String get editProfileHomeTownNote =>
       'Aparece en tu postal y en tu pasaporte.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Ciudad actualizada';
 
   @override
   String get editProfilePhoto => 'Tu foto';

@@ -26,9 +26,13 @@ import 'any_colour_sheet.dart';
 /// colour of your photo's stamp, and a way to change the photo itself.
 /// Saves when closed with Done.
 class StampSheet extends StatefulWidget {
-  const StampSheet({super.key, required this.initial});
+  const StampSheet({super.key, required this.initial, this.actions = true});
 
   final ProfileStampStyle initial;
+
+  /// View full and Change photo; off where the page has them already (Edit
+  /// profile; owner, 3 Dec).
+  final bool actions;
 
   static String shapeName(BuildContext context, StampShape s) {
     final l = context.l10n;
@@ -59,7 +63,7 @@ class StampSheet extends StatefulWidget {
   }
 
   /// Opens the sheet for the signed-in user and saves what they choose.
-  static Future<void> show(BuildContext context) async {
+  static Future<void> show(BuildContext context, {bool actions = true}) async {
     final session = context.read<SessionController>();
     final uid = session.uid;
     if (uid == null) return;
@@ -67,7 +71,7 @@ class StampSheet extends StatefulWidget {
     final initial = session.profile?.stamp ?? const ProfileStampStyle();
     final result = await showEdgeSheet<_StampResult>(
       context,
-      (_) => StampSheet(initial: initial),
+      (_) => StampSheet(initial: initial, actions: actions),
     );
     if (result == null || !context.mounted) return;
     if (result.view) {
@@ -180,16 +184,18 @@ class _StampSheetState extends State<StampSheet> {
         note: l10n.stampSeenWhere,
       ),
       tiles: [
-        ProfileSheetTile(
-          icon: ProfileSheetIcons.view(context),
-          label: l10n.profileViewFull,
-          onTap: () => close(view: true),
-        ),
-        ProfileSheetTile(
-          icon: ProfileSheetIcons.photo(context),
-          label: l10n.stampChangePhoto,
-          onTap: () => close(changePhoto: true),
-        ),
+        if (widget.actions) ...[
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.view(context),
+            label: l10n.profileViewFull,
+            onTap: () => close(view: true),
+          ),
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.photo(context),
+            label: l10n.stampChangePhoto,
+            onTap: () => close(changePhoto: true),
+          ),
+        ],
       ],
       below: [
         ProfileSheetLabel(l10n.stampShapeLabel),

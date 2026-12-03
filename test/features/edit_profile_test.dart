@@ -101,5 +101,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(users.profiles['u1']!.homeTown, 'Kraków');
+    // Its own page now (owner, 3 Dec): the saved toast goes away.
+    await tester.pump(const Duration(seconds: 5));
   });
 }

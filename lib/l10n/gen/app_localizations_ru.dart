@@ -1163,14 +1163,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editProfileChange => 'Изменить';
 
   @override
-  String get editProfileChangeCover => 'Сменить обложку';
-
-  @override
   String get editProfileCover => 'Обложка';
-
-  @override
-  String get editProfileHint =>
-      'Нажми на обложку или марку, чтобы их изменить.';
 
   @override
   String get editProfileHomeTown => 'Родной город';
@@ -1180,7 +1173,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить город. Попробуй ещё раз.';
 
   @override
+  String get editProfileHomeTownHint => 'Варшава';
+
+  @override
   String get editProfileHomeTownNote => 'Видно на открытке и в паспорте.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Родной город обновлён';
 
   @override
   String get editProfilePhoto => 'Твоё фото';

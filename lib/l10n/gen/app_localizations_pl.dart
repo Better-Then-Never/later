@@ -1165,14 +1165,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get editProfileChange => 'Zmień';
 
   @override
-  String get editProfileChangeCover => 'Zmień okładkę';
-
-  @override
   String get editProfileCover => 'Zdjęcie w tle';
-
-  @override
-  String get editProfileHint =>
-      'Dotknij zdjęcia w tle lub znaczka, aby je zmienić.';
 
   @override
   String get editProfileHomeTown => 'Miasto';
@@ -1182,7 +1175,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zapisać miasta. Spróbuj ponownie.';
 
   @override
+  String get editProfileHomeTownHint => 'Warszawa';
+
+  @override
   String get editProfileHomeTownNote => 'Widoczne na pocztówce i w paszporcie.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Miasto zaktualizowane';
 
   @override
   String get editProfilePhoto => 'Twoje zdjęcie';

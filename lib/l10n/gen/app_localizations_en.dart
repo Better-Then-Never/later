@@ -1124,13 +1124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileChange => 'Change';
 
   @override
-  String get editProfileChangeCover => 'Change cover';
-
-  @override
   String get editProfileCover => 'Cover photo';
-
-  @override
-  String get editProfileHint => 'Tap the cover or the stamp to change them.';
 
   @override
   String get editProfileHomeTown => 'Home town';
@@ -1140,8 +1134,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your home town could not be saved. Please try again.';
 
   @override
+  String get editProfileHomeTownHint => 'Warsaw';
+
+  @override
   String get editProfileHomeTownNote =>
       'Shown on your postcard and in your Passport.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Home town updated';
 
   @override
   String get editProfilePhoto => 'Your photo';

@@ -324,6 +324,7 @@ class _MenuRow extends StatelessWidget {
                   style: AppTextStyles.body.copyWith(
                     fontSize: 16,
                     height: 1.25,
+                    fontWeight: danger ? FontWeight.bold : null,
                     color: danger ? AppColors.danger : palette.textPrimary,
                   ),
                 ),

@@ -76,7 +76,6 @@
   "stampSaveFailed": "Не удалось сохранить марку. Попробуй ещё раз.",
   "stampDone": "Готово",
   "editProfileTitle": "Редактировать профиль",
-  "editProfileHint": "Нажми на обложку или марку, чтобы их изменить.",
   "editProfileAboutYou": "О тебе",
   "editProfileYourPostcard": "Твоя открытка",
   "editProfileHomeTown": "Родной город",
@@ -104,7 +103,6 @@
   "profileAllAchievements": "Все достижения",
   "profileOpenMap": "Открыть карту",
   "profileMutualFriendsNames": "{count, plural, one{{count} общий друг: {names}} few{{count} общих друга: {names}} many{{count} общих друзей: {names}} other{{count} общих друга: {names}}}",
-  "editProfileChangeCover": "Сменить обложку",
   "profileViewFull": "Открыть целиком",
   "profileViewPhoto": "Открыть фото",
   "profileCoverSeenBy": "Его видят все, кто открывает ваш профиль",
@@ -113,5 +111,7 @@
   "viewerCoverPhoto": "Обложка",
   "viewerStamp": "Марка",
   "viewerSwipeDown": "Смахните вниз, чтобы закрыть",
-  "viewerChange": "Изменить"
+  "viewerChange": "Изменить",
+  "editProfileHomeTownUpdated": "Родной город обновлён",
+  "editProfileHomeTownHint": "Варшава"
 }

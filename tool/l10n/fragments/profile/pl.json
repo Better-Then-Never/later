@@ -76,7 +76,6 @@
   "stampSaveFailed": "Nie udało się zapisać znaczka. Spróbuj ponownie.",
   "stampDone": "Gotowe",
   "editProfileTitle": "Edytuj profil",
-  "editProfileHint": "Dotknij zdjęcia w tle lub znaczka, aby je zmienić.",
   "editProfileAboutYou": "O Tobie",
   "editProfileYourPostcard": "Twoja pocztówka",
   "editProfileHomeTown": "Miasto",
@@ -104,7 +103,6 @@
   "profileAllAchievements": "Wszystkie osiągnięcia",
   "profileOpenMap": "Otwórz mapę",
   "profileMutualFriendsNames": "{count, plural, one{1 wspólny znajomy: {names}} few{{count} wspólnych znajomych: {names}} many{{count} wspólnych znajomych: {names}} other{{count} wspólnego znajomego: {names}}}",
-  "editProfileChangeCover": "Zmień okładkę",
   "profileViewFull": "Pokaż w całości",
   "profileViewPhoto": "Pokaż zdjęcie",
   "profileCoverSeenBy": "Widzi je każdy, kto otworzy Twój profil",
@@ -113,5 +111,7 @@
   "viewerCoverPhoto": "Zdjęcie w tle",
   "viewerStamp": "Znaczek",
   "viewerSwipeDown": "Przesuń w dół, aby zamknąć",
-  "viewerChange": "Zmień"
+  "viewerChange": "Zmień",
+  "editProfileHomeTownUpdated": "Miasto zaktualizowane",
+  "editProfileHomeTownHint": "Warszawa"
 }

@@ -154,6 +154,10 @@ class RowV2 extends StatelessWidget {
     final titleColor = danger ? AppColors.danger : palette.textPrimary;
     TextStyle row(Color color) =>
         AppTextStyles.body.copyWith(fontSize: 16, height: 1.25, color: color);
+    // Red words are bold too (owner, 3 Dec).
+    final titleStyle = danger
+        ? row(titleColor).copyWith(fontWeight: FontWeight.bold)
+        : row(titleColor);
     final lead =
         leading ??
         (iconPath == null
@@ -179,7 +183,7 @@ class RowV2 extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: row(titleColor)),
+                      Text(title, style: titleStyle),
                       if (subtitle case final line?)
                         Text(
                           line,
