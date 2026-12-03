@@ -12,6 +12,8 @@ import '../../../core/assets/app_assets.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../../shared/widgets/options_menu.dart';
 import '../../../shared/widgets/pin_mark.dart';
+import '../../../data/models/profile_stamp.dart';
+import '../../../shared/widgets/user/profile_stamp.dart';
 import '../../friends/pinned_friends_controller.dart';
 import '../../friends/widgets/friend_stamp.dart';
 import '../../friends/widgets/pin_friends_sheet.dart';
@@ -249,6 +251,32 @@ class _Row extends StatelessWidget {
 /// The pins' turns, one per place: none stuck in quite the same way.
 const _pinTurns = [-14.0, 12.0, -4.0, 20.0, -22.0];
 
+/// The pin picture's size, and where its point is in it (bottom left).
+const _pin = 17.0;
+const _pinPoint = Offset(_pin * 0.12, _pin * 0.95);
+
+/// The top-right corner of the photo in a [FriendStamp] box of [size]
+/// (a round photo: the edge at 45 degrees), turned with the stamp's [tilt]
+/// about its centre; a little inside, where a pin would go in.
+Offset _photoCorner(StampShape shape, double size, double tilt) {
+  final box = Size(size, FriendStamp.heightFor(size));
+  final stamp = Size(size, ProfileStamp.heightFor(shape, size));
+  final top = (box.height - stamp.height) / 2;
+  final window = StampGeometry.window(shape, stamp);
+  final r = window.rect;
+  final corner = window.oval
+      ? r.center + Offset(r.width / 2, -r.height / 2) * math.sqrt1_2
+      : r.topRight + const Offset(-2.5, 2.5);
+  final centre = Offset(stamp.width / 2, stamp.height / 2);
+  final a = tilt * math.pi / 180;
+  final d = corner - centre;
+  final turned = Offset(
+    d.dx * math.cos(a) - d.dy * math.sin(a),
+    d.dx * math.sin(a) + d.dy * math.cos(a),
+  );
+  return centre + turned + Offset(0, top);
+}
+
 class _FriendChip extends StatelessWidget {
   const _FriendChip({
     super.key,
@@ -281,6 +309,10 @@ class _FriendChip extends StatelessWidget {
       (d) => d.profile(uid)?.name ?? '',
     );
     final first = name.trim().split(RegExp(r'\s+')).first;
+    final shape = context.select<UserDirectory, StampShape>(
+      (d) => d.profile(uid)?.stamp.shape ?? StampShape.classic,
+    );
+    final point = _photoCorner(shape, ProfileFriendsCard._stamp, tilt);
     return Semantics(
       button: true,
       label: pinned ? '$name, ${context.l10n.messagesPinned}' : name,
@@ -303,14 +335,19 @@ class _FriendChip extends StatelessWidget {
                     // A coloured push pin stuck in the paper's top corner,
                     // its point in the stamp (owner, 3 Dec).
                     if (pinned)
+                      // Its point in the photo's top-right corner, not the
+                      // paper's edge (owner, 3 Dec).
                       Positioned(
-                        right: -6,
-                        top: -8,
+                        left: point.dx - _pinPoint.dx,
+                        top: point.dy - _pinPoint.dy,
                         child: Transform.rotate(
                           angle: pinTurn * math.pi / 180,
                           // Turned about its point, where it goes in.
-                          alignment: Alignment.bottomLeft,
-                          child: Image.asset(pin, width: 17, height: 17),
+                          alignment: Alignment(
+                            _pinPoint.dx / _pin * 2 - 1,
+                            _pinPoint.dy / _pin * 2 - 1,
+                          ),
+                          child: Image.asset(pin, width: _pin, height: _pin),
                         ),
                       ),
                   ],
