@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -106,6 +108,7 @@ class ProfileFriendsCard extends StatelessWidget {
                       pin:
                           AppIcons.pinnedFriendPins[i %
                               AppIcons.pinnedFriendPins.length],
+                      pinTurn: _pinTurns[i % _pinTurns.length],
                       onTap: () => _quickActions(context, controller, uid),
                       onLongPress: () =>
                           togglePinnedFriend(context, controller, uid),
@@ -243,6 +246,9 @@ class _Row extends StatelessWidget {
   );
 }
 
+/// The pins' turns, one per place: none stuck in quite the same way.
+const _pinTurns = [-14.0, 12.0, -4.0, 20.0, -22.0];
+
 class _FriendChip extends StatelessWidget {
   const _FriendChip({
     super.key,
@@ -250,6 +256,7 @@ class _FriendChip extends StatelessWidget {
     required this.tilt,
     required this.pinned,
     required this.pin,
+    required this.pinTurn,
     required this.onTap,
     required this.onLongPress,
   });
@@ -260,6 +267,10 @@ class _FriendChip extends StatelessWidget {
 
   /// The push pin's picture, when [pinned].
   final String pin;
+
+  /// How the pin is turned (degrees): each one stuck in a little
+  /// differently.
+  final double pinTurn;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -293,9 +304,14 @@ class _FriendChip extends StatelessWidget {
                     // its point in the stamp (owner, 3 Dec).
                     if (pinned)
                       Positioned(
-                        right: -9,
-                        top: -11,
-                        child: Image.asset(pin, width: 24, height: 24),
+                        right: -6,
+                        top: -8,
+                        child: Transform.rotate(
+                          angle: pinTurn * math.pi / 180,
+                          // Turned about its point, where it goes in.
+                          alignment: Alignment.bottomLeft,
+                          child: Image.asset(pin, width: 17, height: 17),
+                        ),
                       ),
                   ],
                 ),
