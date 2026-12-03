@@ -109,6 +109,7 @@ class SettingsPage extends StatelessWidget {
                 if (hasPassword) l10n.settingsSignInEmail,
                 if (auth.hasGoogle) 'Google',
               ].join(' · '),
+              withDivider: false,
             ),
           ],
         ),
