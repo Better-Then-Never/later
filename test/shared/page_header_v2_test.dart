@@ -48,8 +48,10 @@ void main() {
     final tabs = tester.getRect(find.byType(AppSegmentedTabs));
     final card = tester.getRect(header);
     expect(tabs.top, greaterThan(title.bottom));
-    // The card ends 12 dp under the tabs.
-    expect(card.bottom - tabs.bottom, 12);
+    // Compact (owner, 3 Dec): the card ends 6 dp under the tabs, which
+    // start right under the 44 dp title row.
+    expect(card.bottom - tabs.bottom, 6);
+    expect(tabs.top - title.center.dy, lessThan(30));
     // Save on the right, the whole row tall.
     final save = tester.getRect(find.text('Save'));
     expect(save.center.dy, closeTo(title.center.dy, 1));

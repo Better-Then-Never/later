@@ -176,6 +176,9 @@ class PageHeaderV2 extends StatelessWidget {
   /// The title row (Figma: 56 dp, its buttons 44 dp tall in the middle).
   static const rowHeight = 56.0;
 
+  /// The title row's height with something under it (tabs, a search).
+  static const compactRowHeight = 44.0;
+
   /// The buttons' tap targets: 64 dp wide, 44 dp tall (D-24).
   static const buttonWidth = 64.0;
   static const buttonHeight = 44.0;
@@ -195,7 +198,9 @@ class PageHeaderV2 extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.only(
         top: MediaQuery.viewPaddingOf(context).top,
-        bottom: bottom == null ? 10 : 12,
+        // Tabs or a search under the title: a tighter card (owner, 3 Dec:
+        // too much room above and below them).
+        bottom: bottom == null ? 10 : 6,
       ),
       decoration: BoxDecoration(
         color: palette.surface,
@@ -208,7 +213,7 @@ class PageHeaderV2 extends StatelessWidget {
           // around the title.
           SizedBox(
             width: double.infinity,
-            height: rowHeight,
+            height: bottom == null ? rowHeight : compactRowHeight,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -273,7 +278,7 @@ class PageHeaderV2 extends StatelessWidget {
           ),
           if (bottom != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
               child: bottom,
             ),
         ],

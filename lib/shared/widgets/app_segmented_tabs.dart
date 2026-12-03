@@ -105,7 +105,8 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
       children: [
         for (final (i, label) in widget.labels.indexed)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+            // Close together (owner, 3 Dec: the gaps were too big).
+            padding: const EdgeInsets.symmetric(horizontal: 1),
             child: Semantics(
               button: true,
               selected: i == widget.selected,
@@ -119,7 +120,7 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
                   child: Container(
                     key: _pills[i],
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
+                      horizontal: 14,
                       vertical: 8,
                     ),
                     decoration: paintChosen && i == widget.selected
