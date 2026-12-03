@@ -155,6 +155,7 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
   @override
   Widget build(BuildContext context) {
     final current = ValueKey<int>(widget.index);
+    final background = context.palette.background;
     return AnimatedSwitcher(
       duration: AppMotion.of(context, AppMotion.emphasized),
       switchInCurve: AppMotion.emphasizedCurve,
@@ -172,11 +173,26 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
           (incoming ? 1 : -1) * _direction * AppTabSwitcher.travel,
           0,
         );
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(begin: from, end: Offset.zero).animate(animation),
-            child: child,
+        // Fade through the page's colour, cheaply (owner, 3 Dec: switching
+        // lagged): the old tab is covered by the background over the first
+        // half, the new one appears from under it over the second. Covers,
+        // not opacity: no offscreen pass for two whole lists every frame.
+        final cover = animation.drive(Tween(begin: 2.0, end: 0.0));
+        return SlideTransition(
+          position: Tween(begin: from, end: Offset.zero).animate(animation),
+          // The same shape in and out: a tab going out keeps its state.
+          child: AnimatedBuilder(
+            animation: animation,
+            child: CustomPaint(
+              foregroundPainter: TintPainter(cover, background),
+              child: child,
+            ),
+            // 0 or 1: no layer either way. Hidden only while coming in,
+            // under the old tab's cover.
+            builder: (context, child) => Opacity(
+              opacity: incoming && animation.value < 0.5 ? 0 : 1,
+              child: child,
+            ),
           ),
         );
       },
@@ -355,9 +371,13 @@ class _AppEnterState extends State<AppEnter>
 /// ([AppStaggerItem]). Only rows built in the list's first moments animate:
 /// rows that scroll in later, or change, simply appear.
 class AppStaggerScope extends StatefulWidget {
-  const AppStaggerScope({super.key, required this.child});
+  const AppStaggerScope({super.key, required this.child, this.enabled = true});
 
   final Widget child;
+
+  /// False: every row is simply there (a list shown again, a tab switched
+  /// to, where the tab's own slide is enough).
+  final bool enabled;
 
   @override
   State<AppStaggerScope> createState() => _AppStaggerScopeState();
@@ -367,8 +387,9 @@ class _AppStaggerScopeState extends State<AppStaggerScope> {
   final _shownAt = DateTime.now();
 
   @override
-  Widget build(BuildContext context) =>
-      _StaggerStart(shownAt: _shownAt, child: widget.child);
+  Widget build(BuildContext context) => widget.enabled
+      ? _StaggerStart(shownAt: _shownAt, child: widget.child)
+      : widget.child;
 }
 
 class _StaggerStart extends InheritedWidget {

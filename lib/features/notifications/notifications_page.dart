@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:later/core/l10n/l10n.dart';
 import 'package:later/core/theme/app_palette.dart';
@@ -5,6 +7,8 @@ import 'package:later/features/notifications/notifications_selection_controller.
 import 'package:later/shared/widgets/popup/popup_notification_service.dart';
 import 'package:later/core/errors/app_failure.dart';
 import 'package:later/features/notifications/notifications_store.dart';
+import 'package:later/data/models/social.dart';
+import 'package:later/data/repositories/repositories.dart';
 import 'package:later/shared/widgets/confirm_dialog.dart';
 import 'package:later/shared/widgets/page_header.dart';
 import 'package:later/shared/widgets/app_segmented_tabs.dart';
@@ -30,6 +34,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
   late NotificationsSelectionController _controller;
   NotificationFilter _filter = NotificationFilter.all;
 
+  /// Rows stagger in only when the page opens, not on every tab.
+  bool _switched = false;
+
+  /// The team's announcements, listened to once for every tab.
+  final _news = ValueNotifier<List<Announcement>>(const []);
+  StreamSubscription<List<Announcement>>? _newsSub;
+
   /// How far a sideways swipe has gone: the tabs' pill follows it.
   final _swipe = ValueNotifier<double>(0);
 
@@ -37,10 +48,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void initState() {
     super.initState();
     _controller = NotificationsSelectionController();
+    _newsSub = context
+        .read<SocialRepository>()
+        .watchAnnouncements(limit: 10)
+        .listen((news) => _news.value = news, onError: (Object _) {});
   }
 
   @override
   void dispose() {
+    unawaited(_newsSub?.cancel());
+    _news.dispose();
     _swipe.dispose();
     _controller.dispose();
     super.dispose();
@@ -96,9 +113,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             filter.label(l10n),
                         ],
                         selected: _filter.index,
-                        onChanged: (i) => setState(
-                          () => _filter = NotificationFilter.values[i],
-                        ),
+                        onChanged: (i) => setState(() {
+                          _filter = NotificationFilter.values[i];
+                          _switched = true;
+                        }),
                       ),
                     ),
                     Expanded(
@@ -106,9 +124,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         progress: _swipe,
                         index: _filter.index,
                         count: NotificationFilter.values.length,
-                        onChanged: (i) => setState(
-                          () => _filter = NotificationFilter.values[i],
-                        ),
+                        onChanged: (i) => setState(() {
+                          _filter = NotificationFilter.values[i];
+                          _switched = true;
+                        }),
                         child: AppTabSwitcher(
                           index: _filter.index,
                           child: NotificationsList(
@@ -116,6 +135,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             filter: _filter,
                             selection: _controller,
                             bottomInset: selecting ? 80 : 0,
+                            news: _news,
+                            stagger: !_switched,
                           ),
                         ),
                       ),
