@@ -23,6 +23,7 @@ class ProfileStamp extends StatelessWidget {
     this.caption,
     this.tilt = 0,
     this.elevation = 3,
+    this.balanced = false,
   });
 
   final ProfileStampStyle style;
@@ -38,6 +39,18 @@ class ProfileStamp extends StatelessWidget {
   /// Degrees, positive is clockwise (the design tilts stamps 3-5 degrees).
   final double tilt;
   final double elevation;
+
+  /// Drawn at [balance] of its size (the layout keeps [size]), so a round
+  /// or Polaroid stamp looks as big as a square one: the big stamp on a
+  /// postcard (owner, 3 Dec: round looked small, Polaroid too big).
+  final bool balanced;
+
+  /// How much bigger (or smaller) [shape] is drawn when [balanced].
+  static double balance(StampShape shape) => switch (shape) {
+    StampShape.round => 1.12,
+    StampShape.polaroid => 0.86,
+    _ => 1,
+  };
 
   static Color paperColor(StampColor color) {
     final argb = color.argb;
@@ -125,8 +138,12 @@ class ProfileStamp extends StatelessWidget {
         ],
       ),
     );
-    if (tilt == 0) return stamp;
-    return Transform.rotate(angle: tilt * math.pi / 180, child: stamp);
+    final scale = balanced ? balance(style.shape) : 1.0;
+    final scaled = scale == 1
+        ? stamp
+        : Transform.scale(scale: scale, child: stamp);
+    if (tilt == 0) return scaled;
+    return Transform.rotate(angle: tilt * math.pi / 180, child: scaled);
   }
 
   static Color _captionColor(Color paper) => paper.computeLuminance() > 0.4

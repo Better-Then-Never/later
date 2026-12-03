@@ -414,6 +414,8 @@ class _StampView extends StatelessWidget {
       initial: resolved ? initial : '',
       caption: name.split(' ').first.toLowerCase(),
       tilt: tilt,
+      // Only the postcard's big stamp is drawn at that size.
+      balanced: size >= ProfilePostcard.stampSize,
     );
     if (!editable) return stamp;
     return Semantics(

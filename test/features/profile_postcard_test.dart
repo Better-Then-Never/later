@@ -199,7 +199,11 @@ void main() {
   });
 
   group('The postcard turns into the strip (version 1, shared morph)', () {
-    Future<void> pumpPage(WidgetTester tester, {int rows = 12}) async {
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      int rows = 12,
+      bool opens = false,
+    }) async {
       tester.view
         ..physicalSize = const Size(1080, 2400)
         ..devicePixelRatio = 1080 / 411;
@@ -209,7 +213,9 @@ void main() {
           home: PostcardScaffold(
             postcard: (context, open, morph) => ProfilePostcard(
               morph: morph,
-              photoHeight: ProfilePostcard.photoDefault,
+              photoHeight: opens && open
+                  ? ProfilePostcard.photoOpen
+                  : ProfilePostcard.photoDefault,
               stampTilt: 4,
               stripName: 'Alice Walker',
               stripUsername: 'alice',
@@ -351,6 +357,75 @@ void main() {
       expect(stamp.dx, inExclusiveRange(44, 411 - 24 - 58));
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('closing the big photo while scrolling still settles', (
+      tester,
+    ) async {
+      // The photo shrinks after the page has stopped: the card's height
+      // changes under it (owner, 3 Dec: left half folded).
+      await pumpPage(tester, opens: true);
+      final list = find.byType(CustomScrollView);
+      await tester.timedDrag(
+        list,
+        const Offset(0, 200),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(cover(tester).height, ProfilePostcard.photoOpen, reason: 'open');
+      for (final dy in [-60.0, -110.0, -160.0, -220.0]) {
+        await tester.timedDrag(
+          list,
+          Offset(0, dy),
+          const Duration(milliseconds: 400),
+        );
+        await tester.pumpAndSettle();
+        final range =
+            tester.getSize(find.byType(MorphingPostcard)).height -
+            PostcardMorph.stripHeight;
+        final at = scrolled(tester);
+        expect(
+          at <= 0.5 || (at - range).abs() <= 0.5 || at > range,
+          isTrue,
+          reason: 'after $dy: rests at $at of $range',
+        );
+        await tester.timedDrag(
+          list,
+          const Offset(0, 600),
+          const Duration(milliseconds: 400),
+        );
+        await tester.pumpAndSettle();
+        await tester.timedDrag(
+          list,
+          const Offset(0, 200),
+          const Duration(seconds: 1),
+        );
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a fling stopped by a finger still settles when it lifts', (
+      tester,
+    ) async {
+      // A touch that stops the page and lifts without dragging ends no
+      // scroll: it was left half folded (owner, 3 Dec).
+      await pumpPage(tester);
+      final range =
+          tester.getSize(find.byType(MorphingPostcard)).height -
+          PostcardMorph.stripHeight;
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -60),
+        900,
+      );
+      await tester.pump(const Duration(milliseconds: 40));
+      final stop = await tester.startGesture(const Offset(200, 700));
+      await tester.pump(const Duration(milliseconds: 100));
+      final held = scrolled(tester);
+      expect(held, inExclusiveRange(0.5, range - 0.5), reason: 'stopped');
+      await stop.up();
+      await tester.pumpAndSettle();
+      expect(scrolled(tester), anyOf(0, closeTo(range, 0.5)));
     });
 
     testWidgets('never settles under a finger, settles when it lets go', (

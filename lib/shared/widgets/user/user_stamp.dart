@@ -59,6 +59,8 @@ class UserStamp extends StatelessWidget {
         caption: name.split(' ').first.toLowerCase(),
         tilt: tilt,
         elevation: elevation,
+        // The big stamp (a postcard): every shape looks the same size.
+        balanced: !small,
       ),
     );
   }

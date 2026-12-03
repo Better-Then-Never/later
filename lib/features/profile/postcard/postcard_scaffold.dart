@@ -70,6 +70,8 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
       return;
     }
     setState(() => _height = height);
+    // A card that grew or shrank under a resting page (the photo closing).
+    _settleSoon();
   }
 
   void _buttonsMeasured(Size size) {
@@ -85,32 +87,52 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     super.dispose();
   }
 
-  /// Fingers on the page: it never settles under one (letting go ends the
-  /// scroll again and settles it then).
-  int _pointers = 0;
+  /// Fingers on the page: it never settles under one.
+  final _fingers = <int>{};
 
-  /// Let go between the postcard and the strip: on to the nearer end, once.
-  void _settle(double pixels, double range) {
-    if (_pointers > 0) return;
-    // At either end (or the page's own end, short of the strip): done.
-    // A settle cut short by a finger settles again when it lets go.
-    if (pixels <= 0.5 || pixels >= range - 0.5) return;
+  /// How far the page scrolls before the postcard is the strip.
+  double _range = 0;
+
+  /// Whether a settle is already waiting for the next frame.
+  bool _settleQueued = false;
+
+  /// After the page stops, the last finger lifts, or the card changes
+  /// height: if the postcard rests between the card and the strip, on to
+  /// the nearer end. A finger that stops a fling (or a settle) and lifts
+  /// without dragging ends no scroll, so the lift is checked too (owner,
+  /// 3 Dec: it stayed half folded).
+  void _settleSoon() {
+    if (_settleQueued) return;
+    _settleQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients || _pointers > 0) return;
+      _settleQueued = false;
+      if (!mounted || !_scroll.hasClients || _fingers.isNotEmpty) return;
       final position = _scroll.position;
+      // Still moving (a fling): its end checks again.
+      if (position.isScrollingNotifier.value) return;
+      final pixels = position.pixels;
+      if (pixels <= 0.5 || pixels >= _range - 0.5) return;
       // Never past the page's end: a target it cannot reach would end
       // short of it and settle again, every frame.
       final target = math.min(
-        position.pixels < range / 2 ? 0.0 : range,
+        pixels < _range / 2 ? 0.0 : _range,
         position.maxScrollExtent,
       );
-      if ((target - position.pixels).abs() < 0.5) return;
+      if ((target - pixels).abs() < 0.5) return;
       _scroll.animateTo(
         target,
         duration: AppMotion.of(context, AppMotion.slow),
         curve: AppMotion.emphasizedCurve,
       );
     });
+    // A page that has just stopped draws no more frames by itself: without
+    // asking for one the check waited for the next touch (owner, 3 Dec).
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _lifted(PointerEvent event) {
+    _fingers.remove(event.pointer);
+    if (_fingers.isEmpty) _settleSoon();
   }
 
   void _toTop() => _scroll.animateTo(
@@ -124,20 +146,21 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     final top = MediaQuery.paddingOf(context).top;
     final min = top + PostcardMorph.stripHeight;
     final max = math.max(min + 1, _height ?? top + 8 + _guess);
+    _range = max - min;
     final slot = widget.leading == null ? 0.0 : 50.0;
     return Scaffold(
       backgroundColor: context.palette.background,
       body: Stack(
         children: [
           Listener(
-            onPointerDown: (_) => _pointers++,
-            onPointerUp: (_) => _pointers = math.max(0, _pointers - 1),
-            onPointerCancel: (_) => _pointers = math.max(0, _pointers - 1),
+            onPointerDown: (event) => _fingers.add(event.pointer),
+            onPointerUp: _lifted,
+            onPointerCancel: _lifted,
             child: NotificationListener<ScrollNotification>(
               onNotification: (n) {
                 _postcard.onScroll(n);
                 if (n is ScrollEndNotification && n.depth == 0) {
-                  _settle(n.metrics.pixels, max - min);
+                  _settleSoon();
                 }
                 return false;
               },
