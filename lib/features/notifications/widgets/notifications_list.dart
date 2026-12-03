@@ -311,7 +311,8 @@ class _Swipe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
+    // Always the same widget (only its direction changes): taking it away
+    // while selecting rebuilt every row from scratch, stamps and all.
     final l10n = context.l10n;
     Widget side(String text, Color color, Alignment alignment) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -328,7 +329,9 @@ class _Swipe extends StatelessWidget {
     );
     return Dismissible(
       key: ValueKey('swipe-${notification.id}'),
-      direction: notification.isRead
+      direction: !enabled
+          ? DismissDirection.none
+          : notification.isRead
           ? DismissDirection.endToStart
           : DismissDirection.horizontal,
       background: side(

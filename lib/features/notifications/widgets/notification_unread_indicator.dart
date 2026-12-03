@@ -36,31 +36,36 @@ class NotificationSelectCheck extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(left: 10),
-      child: AnimatedContainer(
-        duration: AppMotion.of(context, AppMotion.fast),
-        curve: AppMotion.standardCurve,
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: selected ? AppColors.brandGreen : Colors.transparent,
-          border: Border.all(
-            color: selected ? AppColors.brandGreen : palette.textTertiary,
-            width: 1.5,
-          ),
+    // On the stamp's corner: a white ring keeps it clear of the photo.
+    return AnimatedContainer(
+      duration: AppMotion.of(context, AppMotion.fast),
+      curve: AppMotion.standardCurve,
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: selected ? AppColors.brandGreen : palette.surface,
+        border: Border.all(
+          color: selected ? palette.surface : palette.textTertiary,
+          width: selected ? 2 : 1.5,
         ),
-        child: selected
-            ? Padding(
-                padding: const EdgeInsets.all(5),
-                child: Image.asset(
-                  AppIcons.profileDone,
-                  color: AppColors.onAccent,
-                ),
-              )
-            : null,
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowCard,
+            blurRadius: 4,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
+      child: selected
+          ? Padding(
+              padding: const EdgeInsets.all(5),
+              child: Image.asset(
+                AppIcons.profileDone,
+                color: AppColors.onAccent,
+              ),
+            )
+          : null,
     );
   }
 }

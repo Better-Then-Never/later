@@ -75,12 +75,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           : l10n.notificationsTitle,
                       backLabel: l10n.commonBack,
                       onBack: () => Navigator.maybePop(context),
-                      trailing: selecting
-                          ? PageHeaderTextButton(
-                              label: l10n.commonCancel,
-                              onTap: _controller.clearSelection,
-                            )
-                          : null,
+                      trailing: AppSwap(
+                        alignment: Alignment.centerRight,
+                        child: selecting
+                            ? PageHeaderTextButton(
+                                key: const ValueKey('cancel'),
+                                label: l10n.commonCancel,
+                                onTap: _controller.clearSelection,
+                              )
+                            : const SizedBox.shrink(key: ValueKey('none')),
+                      ),
                       bottom: AppSegmentedTabs(
                         labels: [
                           for (final filter in NotificationFilter.values)

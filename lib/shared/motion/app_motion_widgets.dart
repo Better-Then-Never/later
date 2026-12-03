@@ -65,6 +65,63 @@ class AppFadeSwitcher extends StatelessWidget {
   }
 }
 
+/// [child] growing or shrinking to its new size, from [alignment]; at once
+/// when motion is reduced (AnimatedSize cannot run for no time).
+class AppSize extends StatelessWidget {
+  const AppSize({
+    super.key,
+    required this.child,
+    this.alignment = Alignment.topCenter,
+  });
+
+  final Widget child;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppMotion.of(context, AppMotion.emphasized);
+    if (duration == Duration.zero) return child;
+    return AnimatedSize(
+      duration: duration,
+      curve: AppMotion.emphasizedCurve,
+      alignment: alignment,
+      child: child,
+    );
+  }
+}
+
+/// Cross-fades [child] when its key changes, the new one growing in a
+/// little (a dot becoming a check, a word becoming another).
+class AppSwap extends StatelessWidget {
+  const AppSwap({
+    super.key,
+    required this.child,
+    this.alignment = Alignment.center,
+  });
+
+  final Widget child;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: AppMotion.of(context, AppMotion.emphasized),
+      switchInCurve: AppMotion.emphasizedCurve,
+      switchOutCurve: AppMotion.emphasizedCurve,
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: alignment, children: [...previous, ?current]),
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.85, end: 1.0).animate(animation),
+          child: child,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
 /// The page under [AppSegmentedTabs] (owner, 3 Dec: the same on every page
 /// with those tabs): the new tab's content slides in from the side of the
 /// tab that was chosen and fades in over the old one, which slides and

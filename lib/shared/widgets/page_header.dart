@@ -214,17 +214,22 @@ class PageHeaderV2 extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: titleInset),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontFamily: kAppFontFamily,
-                        fontSize: 26,
-                        height: 1.1,
-                        fontWeight: FontWeight.bold,
-                        color: palette.textPrimary,
+                  // A new title (a count while selecting) cross-fades.
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.of(context, AppMotion.standard),
+                    child: FittedBox(
+                      key: ValueKey(title),
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontFamily: kAppFontFamily,
+                          fontSize: 26,
+                          height: 1.1,
+                          fontWeight: FontWeight.bold,
+                          color: palette.textPrimary,
+                        ),
                       ),
                     ),
                   ),
