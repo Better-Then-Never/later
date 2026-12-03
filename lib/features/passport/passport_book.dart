@@ -362,7 +362,7 @@ class PassportBookState extends State<PassportBook>
               // The page as wide as the screen allows (16 dp each side),
               // never taller than the room.
               final scale = math.min(
-                (box.maxWidth - 32) / size.width,
+                (box.maxWidth - 32) / (size.width + _Edges.depth),
                 (box.maxHeight - 8) / (size.height + _Edges.depth),
               );
               _pageWidth = size.width * scale;
