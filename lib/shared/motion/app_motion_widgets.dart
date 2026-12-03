@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_motion.dart';
@@ -128,10 +129,23 @@ class AppSwap extends StatelessWidget {
 /// fades out the other way. [index] is the chosen tab; the content changes
 /// when it does.
 class AppTabSwitcher extends StatefulWidget {
-  const AppTabSwitcher({super.key, required this.index, required this.child});
+  const AppTabSwitcher({
+    super.key,
+    required this.index,
+    required this.child,
+    this.lean,
+    this.count = 2,
+  });
 
   final int index;
   final Widget child;
+
+  /// A swipe's progress (from `TabSwipe.progress`): the content leans with
+  /// it when the swipe area itself does not.
+  final ValueListenable<double>? lean;
+
+  /// How many tabs (no full lean past the ends).
+  final int count;
 
   /// How far (a share of the width) the content travels.
   static const travel = 0.08;
@@ -156,15 +170,29 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
   Widget build(BuildContext context) {
     final current = ValueKey<int>(widget.index);
     final background = context.palette.background;
-    return AnimatedSwitcher(
+    final switcher = AnimatedSwitcher(
       duration: AppMotion.of(context, AppMotion.emphasized),
       switchInCurve: AppMotion.emphasizedCurve,
       switchOutCurve: AppMotion.emphasizedCurve,
-      // The old tab under the new one, both as big as the place they fill.
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.passthrough,
-        alignment: Alignment.topCenter,
-        children: [...previous, ?current],
+      // The old tab under the new one; only the new one gives the place
+      // its height, so the page never jumps when the old one goes (owner,
+      // 3 Dec: the list shattered while switching).
+      layoutBuilder: (current, previous) => LayoutBuilder(
+        builder: (context, constraints) => Stack(
+          fit: StackFit.passthrough,
+          alignment: Alignment.topCenter,
+          clipBehavior: Clip.none,
+          children: [
+            // A page of fixed height (a list that scrolls by itself) gives
+            // both the same room; in a page that scrolls, the old one floats
+            // and takes none.
+            for (final old in previous)
+              constraints.hasBoundedHeight
+                  ? old
+                  : Positioned(top: 0, left: 0, right: 0, child: old),
+            ?current,
+          ],
+        ),
       ),
       transitionBuilder: (child, animation) {
         final incoming = child.key == current;
@@ -198,8 +226,37 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
       },
       child: KeyedSubtree(key: current, child: widget.child),
     );
+    final lean = widget.lean;
+    return lean == null
+        ? switcher
+        : _leaning(lean, widget.index, widget.count, switcher);
   }
 }
+
+/// Wraps [child] to lean with [progress] (a share of the width).
+Widget _leaning(
+  ValueListenable<double> progress,
+  int index,
+  int count,
+  Widget child,
+) => LayoutBuilder(
+  builder: (context, constraints) => ValueListenableBuilder<double>(
+    valueListenable: progress,
+    child: child,
+    builder: (context, p, child) {
+      final dx = p * constraints.maxWidth;
+      final edge = (dx > 0 && index == 0) || (dx < 0 && index == count - 1);
+      return AnimatedContainer(
+        duration: p == 0
+            ? AppMotion.of(context, AppMotion.standard)
+            : Duration.zero,
+        curve: AppMotion.emphasizedCurve,
+        transform: Matrix4.translationValues(leanFor(dx, edge: edge), 0, 0),
+        child: child,
+      );
+    },
+  ),
+);
 
 /// Switches tabs with a sideways swipe anywhere on [child] (owner, 3 Dec):
 /// the page leans a little with the finger, and a swipe far or fast enough
@@ -214,12 +271,17 @@ class TabSwipe extends StatefulWidget {
     required this.onChanged,
     required this.child,
     this.progress,
+    this.lean = true,
   });
 
   final int index;
   final int count;
   final ValueChanged<int> onChanged;
   final Widget child;
+
+  /// Whether all of [child] leans with the finger; false when only a part
+  /// switches (it leans through `AppTabSwitcher.lean`).
+  final bool lean;
 
   /// Told how far the swipe has gone (a share of the width, negative
   /// towards the next tab; 0 when let go), for the tabs' pill to follow.
@@ -228,6 +290,10 @@ class TabSwipe extends StatefulWidget {
   @override
   State<TabSwipe> createState() => _TabSwipeState();
 }
+
+/// How far a page leans for a swipe of [dx]: less past the first or last
+/// tab ([edge]).
+double leanFor(double dx, {required bool edge}) => dx * (edge ? 0.12 : 0.3);
 
 class _TabSwipeState extends State<TabSwipe> {
   double _dx = 0;
@@ -253,7 +319,7 @@ class _TabSwipeState extends State<TabSwipe> {
     final edge =
         (_dx > 0 && widget.index == 0) ||
         (_dx < 0 && widget.index == widget.count - 1);
-    final lean = _dx * (edge ? 0.12 : 0.3);
+    final lean = widget.lean ? leanFor(_dx, edge: edge) : 0.0;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onHorizontalDragUpdate: (d) {

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -148,15 +149,51 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     final max = math.max(min + 1, _height ?? top + 8 + _guess);
     _range = max - min;
     final slot = widget.leading == null ? 0.0 : 50.0;
+    // The postcard for how far the page has scrolled into it (dp) and its
+    // height now.
+    Widget header(double shrink, double extent) {
+      final range = max - min;
+      final inset = PostcardMorph.buttonInset(shrink);
+      final buttonsTop = top + PostcardMorph.buttonTop(shrink);
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: widget.postcard(
+              context,
+              _postcard.open,
+              PostcardMorph(
+                collapse: range <= 0 ? 1.0 : (shrink / range).clamp(0.0, 1.0),
+                shrink: math.min(shrink, range),
+                range: range,
+                extent: extent,
+                onHeight: _measured,
+                leadingSlot: slot,
+                trailingRoom: 14 + _buttons + 8,
+                onStripTap: _toTop,
+              ),
+            ),
+          ),
+          // The buttons ride in the photo's corner.
+          if (widget.leading != null)
+            Positioned(top: buttonsTop, left: inset, child: widget.leading!),
+          Positioned(
+            top: buttonsTop,
+            right: inset,
+            child: ReportSize(onSize: _buttonsMeasured, child: widget.buttons),
+          ),
+        ],
+      );
+    }
+
     return Scaffold(
       backgroundColor: context.palette.background,
-      body: Stack(
-        children: [
-          Listener(
-            onPointerDown: (event) => _fingers.add(event.pointer),
-            onPointerUp: _lifted,
-            onPointerCancel: _lifted,
-            child: NotificationListener<ScrollNotification>(
+      body: Listener(
+        onPointerDown: (event) => _fingers.add(event.pointer),
+        onPointerUp: _lifted,
+        onPointerCancel: _lifted,
+        child: Stack(
+          children: [
+            NotificationListener<ScrollNotification>(
               onNotification: (n) {
                 _postcard.onScroll(n);
                 if (n is ScrollEndNotification && n.depth == 0) {
@@ -168,56 +205,10 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
                 controller: _scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _PostcardHeader(
-                      min: min,
-                      max: max,
-                      builder: (context, shrink, extent) {
-                        final range = max - min;
-                        final inset = PostcardMorph.buttonInset(shrink);
-                        final buttonsTop =
-                            top + PostcardMorph.buttonTop(shrink);
-                        return Stack(
-                          children: [
-                            Positioned.fill(
-                              child: widget.postcard(
-                                context,
-                                _postcard.open,
-                                PostcardMorph(
-                                  collapse: range <= 0
-                                      ? 1.0
-                                      : (shrink / range).clamp(0.0, 1.0),
-                                  shrink: math.min(shrink, range),
-                                  range: range,
-                                  extent: extent,
-                                  onHeight: _measured,
-                                  leadingSlot: slot,
-                                  trailingRoom: 14 + _buttons + 8,
-                                  onStripTap: _toTop,
-                                ),
-                              ),
-                            ),
-                            // The buttons ride in the photo's corner.
-                            if (widget.leading != null)
-                              Positioned(
-                                top: buttonsTop,
-                                left: inset,
-                                child: widget.leading!,
-                              ),
-                            Positioned(
-                              top: buttonsTop,
-                              right: inset,
-                              child: ReportSize(
-                                onSize: _buttonsMeasured,
-                                child: widget.buttons,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
+                  // The postcard's room; the postcard itself is drawn
+                  // above the page (below), so the page's overscroll
+                  // stretch never stretches it (owner, 3 Dec).
+                  SliverToBoxAdapter(child: SizedBox(height: max)),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(
                       16,
@@ -243,47 +234,67 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
                 ],
               ),
             ),
-          ),
-        ],
+            // The postcard: the whole card at rest, the strip once the page
+            // has scrolled by the difference; pinned on top.
+            AnimatedBuilder(
+              animation: _scroll,
+              builder: (context, _) {
+                // The newest position (a rebuild can briefly attach two).
+                final pixels = _scroll.positions.isEmpty
+                    ? 0.0
+                    : _scroll.positions.last.pixels;
+                final shrink = math.max(0.0, pixels);
+                final extent = (max - shrink).clamp(min, max);
+                return Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: extent,
+                  child: _DragThrough(
+                    controller: _scroll,
+                    child: header(shrink, extent),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// The pinned header: the whole postcard at rest, the strip once scrolled
-/// by the difference.
-class _PostcardHeader extends SliverPersistentHeaderDelegate {
-  _PostcardHeader({
-    required this.min,
-    required this.max,
-    required this.builder,
-  });
+/// Drags that start on the postcard scroll the page under it, as when the
+/// postcard was part of the page.
+class _DragThrough extends StatefulWidget {
+  const _DragThrough({required this.controller, required this.child});
 
-  final double min;
-  final double max;
-
-  /// Builds the header for how far the page has scrolled into it (dp)
-  /// and its height now.
-  final Widget Function(BuildContext context, double shrink, double extent)
-  builder;
+  final ScrollController controller;
+  final Widget child;
 
   @override
-  double get minExtent => min;
+  State<_DragThrough> createState() => _DragThroughState();
+}
+
+class _DragThroughState extends State<_DragThrough> {
+  ScrollHoldController? _hold;
+  Drag? _drag;
+
+  ScrollPosition? get _position => widget.controller.positions.isEmpty
+      ? null
+      : widget.controller.positions.last;
 
   @override
-  double get maxExtent => max;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    final extent = (max - shrinkOffset).clamp(min, max);
-    return builder(context, math.max(0, shrinkOffset), extent);
-  }
-
-  // The builder reads the page's state: always build again.
-  @override
-  bool shouldRebuild(_PostcardHeader oldDelegate) => true;
+  Widget build(BuildContext context) => GestureDetector(
+    onVerticalDragDown: (_) => _hold = _position?.hold(() => _hold = null),
+    onVerticalDragStart: (details) =>
+        _drag = _position?.drag(details, () => _drag = null),
+    onVerticalDragUpdate: (details) => _drag?.update(details),
+    onVerticalDragEnd: (details) => _drag?.end(details),
+    onVerticalDragCancel: () {
+      _hold?.cancel();
+      _drag?.cancel();
+    },
+    child: widget.child,
+  );
 }

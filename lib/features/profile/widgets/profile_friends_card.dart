@@ -103,6 +103,10 @@ class ProfileFriendsCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
               child: _Row(
+                pins: [
+                  for (final (i, uid) in shown.indexed)
+                    if (controller.isPinned(uid)) (i, uid),
+                ],
                 children: [
                   for (final (i, uid) in shown.indexed)
                     _FriendChip(
@@ -110,10 +114,6 @@ class ProfileFriendsCard extends StatelessWidget {
                       uid: uid,
                       tilt: FriendStamp.tiltAt(i),
                       pinned: controller.isPinned(uid),
-                      pin:
-                          AppIcons.pinnedFriendPins[i %
-                              AppIcons.pinnedFriendPins.length],
-                      pinTurn: _pinTurns[i % _pinTurns.length],
                       onTap: () => _quickActions(context, controller, uid),
                       onLongPress: () =>
                           togglePinnedFriend(context, controller, uid),
@@ -231,28 +231,99 @@ class _DashedSquare extends CustomPainter {
 enum _Quick { message, capsule, profile, pin }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.children});
+  const _Row({required this.children, this.pins = const []});
 
   final List<Widget> children;
+
+  /// (place, friend) of the pinned ones: their pins are drawn over all the
+  /// stamps, so a neighbour's stamp never covers one (owner, 3 Dec).
+  final List<(int, String)> pins;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 2),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final child in children) Expanded(child: child),
-        // Fewer than five: they keep their size, on the left.
-        for (var i = children.length; i < PinnedFriendsController.maxShown; i++)
-          const Expanded(child: SizedBox.shrink()),
-      ],
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final slot = constraints.maxWidth / PinnedFriendsController.maxShown;
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final child in children) Expanded(child: child),
+                // Fewer than five: they keep their size, on the left.
+                for (
+                  var i = children.length;
+                  i < PinnedFriendsController.maxShown;
+                  i++
+                )
+                  const Expanded(child: SizedBox.shrink()),
+              ],
+            ),
+            for (final (i, uid) in pins)
+              _StuckPin(
+                uid: uid,
+                left: i * slot + (slot - ProfileFriendsCard._stamp) / 2,
+                tilt: FriendStamp.tiltAt(i),
+                pin: AppIcons
+                    .pinnedFriendPins[i % AppIcons.pinnedFriendPins.length],
+                turn: _pinTurns[i % _pinTurns.length],
+              ),
+          ],
+        );
+      },
     ),
   );
 }
 
-/// The pins' turns, one per place: none stuck in quite the same way.
-const _pinTurns = [-14.0, 12.0, -4.0, 20.0, -22.0];
+/// A coloured push pin stuck into a friend's photo, its point in the
+/// photo's top-right corner (not the paper's edge), turned [turn] degrees.
+class _StuckPin extends StatelessWidget {
+  const _StuckPin({
+    required this.uid,
+    required this.left,
+    required this.tilt,
+    required this.pin,
+    required this.turn,
+  });
+
+  final String uid;
+
+  /// Where the friend's stamp box starts in the row.
+  final double left;
+  final double tilt;
+  final String pin;
+  final double turn;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = context.select<UserDirectory, StampShape>(
+      (d) => d.profile(uid)?.stamp.shape ?? StampShape.classic,
+    );
+    final point = _photoCorner(shape, ProfileFriendsCard._stamp, tilt);
+    return Positioned(
+      left: left + point.dx - _pinPoint.dx,
+      top: point.dy - _pinPoint.dy,
+      child: IgnorePointer(
+        child: Transform.rotate(
+          angle: turn * math.pi / 180,
+          // Turned about its point, where it goes in.
+          alignment: Alignment(
+            _pinPoint.dx / _pin * 2 - 1,
+            _pinPoint.dy / _pin * 2 - 1,
+          ),
+          child: Image.asset(pin, width: _pin, height: _pin),
+        ),
+      ),
+    );
+  }
+}
+
+/// The pins' turns, one per place: each a little different, none far
+/// (owner, 3 Dec: some were turned too much).
+const _pinTurns = [-8.0, 6.0, -3.0, 9.0, -6.0];
 
 /// The pin picture's size, and where its point is in it (bottom left).
 const _pin = 17.0;
@@ -286,8 +357,6 @@ class _FriendChip extends StatelessWidget {
     required this.uid,
     required this.tilt,
     required this.pinned,
-    required this.pin,
-    required this.pinTurn,
     required this.onTap,
     required this.onLongPress,
   });
@@ -295,13 +364,6 @@ class _FriendChip extends StatelessWidget {
   final String uid;
   final double tilt;
   final bool pinned;
-
-  /// The push pin's picture, when [pinned].
-  final String pin;
-
-  /// How the pin is turned (degrees): each one stuck in a little
-  /// differently.
-  final double pinTurn;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -312,10 +374,6 @@ class _FriendChip extends StatelessWidget {
       (d) => d.profile(uid)?.name ?? '',
     );
     final first = name.trim().split(RegExp(r'\s+')).first;
-    final shape = context.select<UserDirectory, StampShape>(
-      (d) => d.profile(uid)?.stamp.shape ?? StampShape.classic,
-    );
-    final point = _photoCorner(shape, ProfileFriendsCard._stamp, tilt);
     return Semantics(
       button: true,
       label: pinned ? '$name, ${context.l10n.messagesPinned}' : name,
@@ -335,24 +393,6 @@ class _FriendChip extends StatelessWidget {
                       size: ProfileFriendsCard._stamp,
                       tilt: tilt,
                     ),
-                    // A coloured push pin stuck in the paper's top corner,
-                    // its point in the stamp (owner, 3 Dec).
-                    if (pinned)
-                      // Its point in the photo's top-right corner, not the
-                      // paper's edge (owner, 3 Dec).
-                      Positioned(
-                        left: point.dx - _pinPoint.dx,
-                        top: point.dy - _pinPoint.dy,
-                        child: Transform.rotate(
-                          angle: pinTurn * math.pi / 180,
-                          // Turned about its point, where it goes in.
-                          alignment: Alignment(
-                            _pinPoint.dx / _pin * 2 - 1,
-                            _pinPoint.dy / _pin * 2 - 1,
-                          ),
-                          child: Image.asset(pin, width: _pin, height: _pin),
-                        ),
-                      ),
                   ],
                 ),
                 const SizedBox(height: 6),

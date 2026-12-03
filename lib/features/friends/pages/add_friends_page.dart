@@ -129,9 +129,11 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                     ),
             ),
             // The search drops in where the tabs were (owner, 3 Dec).
-            bottom: _resizing(
-              context,
-              AnimatedSwitcher(
+            // One height for the tabs and the search: opening it moves
+            // nothing (owner, 3 Dec).
+            bottom: SizedBox(
+              height: 44,
+              child: AnimatedSwitcher(
                 duration: AppMotion.of(context, AppMotion.emphasized),
                 switchInCurve: AppMotion.emphasizedCurve,
                 switchOutCurve: AppMotion.emphasizedCurve,
@@ -152,6 +154,8 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                 child: _searchOpen
                     ? DefaultSearchBar(
                         key: const ValueKey('search'),
+                        // As tall as the tabs: the header keeps its height.
+                        bottomGap: 0,
                         controller: _searchController,
                         searchFocusNode: _searchFocus,
                         hintText: l10n.friendsSearchPeopleHint,
@@ -174,6 +178,8 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             // searching).
             child: TabSwipe(
               progress: _swipe,
+              // Only the tab's content leans; the tiles above stay.
+              lean: false,
               index: tab,
               count: _searching ? 1 : 2,
               onChanged: (i) => setState(() => _tab = i),
@@ -201,6 +207,8 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                               const SizedBox(height: 8),
                               AppTabSwitcher(
                                 index: tab,
+                                lean: _swipe,
+                                count: 2,
                                 child: tab == 0
                                     ? _Requests(actions: actions)
                                     : Column(
@@ -231,19 +239,6 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   }
 }
 
-/// [child] growing or shrinking to its new height; at once when motion is
-/// reduced (AnimatedSize cannot run for no time).
-Widget _resizing(BuildContext context, Widget child) {
-  final duration = AppMotion.of(context, AppMotion.emphasized);
-  if (duration == Duration.zero) return child;
-  return AnimatedSize(
-    duration: duration,
-    curve: AppMotion.emphasizedCurve,
-    alignment: Alignment.topCenter,
-    child: child,
-  );
-}
-
 /// Share your Later card, Scan a friend's code.
 class _Tiles extends StatelessWidget {
   const _Tiles();
@@ -268,10 +263,7 @@ class _Tiles extends StatelessWidget {
             child: _Tile(
               label: l10n.friendsScanTile,
               onTap: () => AppRoutes.scanProfileQr(context),
-              picture: Align(
-                alignment: Alignment.centerLeft,
-                child: Image.asset(AppIcons.friendsQrScan, width: 48),
-              ),
+              picture: Image.asset(AppIcons.friendsQrScan, width: 30),
             ),
           ),
         ],
@@ -300,20 +292,29 @@ class _Tile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ExcludeSemantics(
+            // Compact (owner, 3 Dec: the tiles were mostly empty): the
+            // picture on the left, the words beside it.
             child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+              child: Row(
                 children: [
-                  SizedBox(height: 62, child: picture),
-                  const SizedBox(height: 10),
-                  Text(
-                    label,
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 14,
-                      height: 1.25,
-                      fontWeight: FontWeight.bold,
-                      color: context.palette.textPrimary,
+                  SizedBox(
+                    width: 44,
+                    height: 40,
+                    child: Center(child: picture),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.body.copyWith(
+                        fontSize: 13,
+                        height: 1.2,
+                        fontWeight: FontWeight.bold,
+                        color: context.palette.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -334,24 +335,25 @@ class _CardPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 96,
+    width: 44,
+    height: 36,
     child: Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
           left: 0,
           top: 0,
-          width: 80,
-          height: 54,
+          width: 38,
+          height: 28,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             child: UserBackgroundImage(userId: uid),
           ),
         ),
         Positioned(
           right: 0,
           bottom: 0,
-          child: UserStamp(userId: uid, size: 30, tilt: 4),
+          child: UserStamp(userId: uid, size: 18, tilt: 4),
         ),
       ],
     ),
