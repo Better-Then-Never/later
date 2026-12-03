@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
@@ -110,9 +111,8 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
 
   static final _still = ValueNotifier<double>(0);
 
-  /// The pill while the page is swiped by [swipe]: its front edge goes
-  /// ahead towards the next tab, its back edge follows more slowly, so it
-  /// stretches, then reaches it.
+  /// The pill while the page is swiped by [swipe]: it stretches towards
+  /// the next tab without reaching it.
   Rect _stretched(List<Rect> rects, double swipe) {
     final here = rects[widget.selected];
     if (swipe == 0) return here;
@@ -120,10 +120,13 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
     final there = widget.selected + step;
     if (there < 0 || there >= rects.length) return here;
     final to = rects[there];
-    // A swipe of a third of the page reaches the next tab.
-    final t = (swipe.abs() / 0.33).clamp(0.0, 1.0);
-    final front = Curves.easeOut.transform(t);
-    final back = Curves.easeIn.transform(t);
+    // It reaches for the next tab and never gets there under the finger
+    // (owner, 3 Dec): the front edge stretches at most 40 % of the way,
+    // harder the further the swipe goes; the back edge hardly moves. It
+    // arrives only when the swipe is let go.
+    final pull = 1 - math.exp(-swipe.abs() / 0.18);
+    final front = 0.4 * pull;
+    final back = 0.06 * pull;
     return step > 0
         ? Rect.fromLTRB(
             lerpDouble(here.left, to.left, back)!,

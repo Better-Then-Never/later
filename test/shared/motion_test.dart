@@ -284,6 +284,12 @@ void main() {
     // Its front edge goes ahead, its back edge lags: it stretches.
     expect(pulled.right, greaterThan(rest.right));
     expect(pulled.width, greaterThan(rest.width));
+    // Even a long swipe only reaches for the next tab, never covers it.
+    swipe.value = -0.9;
+    await tester.pump();
+    final next = tester.getRect(find.text('Suggested'));
+    expect(pill().right, lessThan(next.center.dx));
+    expect(pill().left, lessThan(rest.left + 10));
     swipe.value = 0;
     await tester.pumpAndSettle();
     expect(pill(), rest);
