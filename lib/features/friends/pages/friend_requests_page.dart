@@ -105,7 +105,12 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             ),
           ),
           Expanded(
-            child: AppTabSwitcher(index: _showReceived ? 0 : 1, child: list),
+            child: TabSwipe(
+              index: _showReceived ? 0 : 1,
+              count: 2,
+              onChanged: (i) => setState(() => _showReceived = i == 0),
+              child: AppTabSwitcher(index: _showReceived ? 0 : 1, child: list),
+            ),
           ),
         ],
       ),

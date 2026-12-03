@@ -216,4 +216,39 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  testWidgets('a sideways swipe switches tabs, not past the ends', (
+    tester,
+  ) async {
+    var index = 0;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) => SizedBox(
+            width: 400,
+            height: 400,
+            child: TabSwipe(
+              index: index,
+              count: 2,
+              onChanged: (i) => setState(() => index = i),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.fling(find.byType(TabSwipe), const Offset(-200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(index, 1);
+    await tester.fling(find.byType(TabSwipe), const Offset(-200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(index, 1, reason: 'no tab after the last');
+    await tester.fling(find.byType(TabSwipe), const Offset(200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(index, 0);
+    // A short, slow drag is not a swipe.
+    await tester.drag(find.byType(TabSwipe), const Offset(-30, 0));
+    await tester.pumpAndSettle();
+    expect(index, 0);
+  });
 }

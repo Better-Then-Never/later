@@ -97,13 +97,20 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       ),
                     ),
                     Expanded(
-                      child: AppTabSwitcher(
+                      child: TabSwipe(
                         index: _filter.index,
-                        child: NotificationsList(
-                          key: ValueKey(_filter),
-                          filter: _filter,
-                          selection: _controller,
-                          bottomInset: selecting ? 80 : 0,
+                        count: NotificationFilter.values.length,
+                        onChanged: (i) => setState(
+                          () => _filter = NotificationFilter.values[i],
+                        ),
+                        child: AppTabSwitcher(
+                          index: _filter.index,
+                          child: NotificationsList(
+                            key: ValueKey(_filter),
+                            filter: _filter,
+                            selection: _controller,
+                            bottomInset: selecting ? 80 : 0,
+                          ),
                         ),
                       ),
                     ),

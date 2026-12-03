@@ -185,6 +185,70 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
   }
 }
 
+/// Switches tabs with a sideways swipe anywhere on [child] (owner, 3 Dec):
+/// the page leans a little with the finger, and a swipe far or fast enough
+/// asks for the next tab ([index] + 1 when swiping left) through
+/// [onChanged]. Rows that swipe on their own (a notification) keep their
+/// swipes: the gesture is only theirs where they are.
+class TabSwipe extends StatefulWidget {
+  const TabSwipe({
+    super.key,
+    required this.index,
+    required this.count,
+    required this.onChanged,
+    required this.child,
+  });
+
+  final int index;
+  final int count;
+  final ValueChanged<int> onChanged;
+  final Widget child;
+
+  @override
+  State<TabSwipe> createState() => _TabSwipeState();
+}
+
+class _TabSwipeState extends State<TabSwipe> {
+  double _dx = 0;
+
+  void _end(DragEndDetails details) {
+    final v = details.primaryVelocity ?? 0;
+    final dx = _dx;
+    setState(() => _dx = 0);
+    final width = context.size?.width ?? 400;
+    final far = dx.abs() > width * 0.18;
+    final fast = v.abs() > 450;
+    if (!far && !fast) return;
+    // Left (negative) goes to the next tab.
+    final step = (fast ? v : dx) < 0 ? 1 : -1;
+    final next = widget.index + step;
+    if (next >= 0 && next < widget.count) widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Past the first or last tab it leans less: nothing is there.
+    final edge =
+        (_dx > 0 && widget.index == 0) ||
+        (_dx < 0 && widget.index == widget.count - 1);
+    final lean = _dx * (edge ? 0.12 : 0.3);
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragUpdate: (d) => setState(() => _dx += d.delta.dx),
+      onHorizontalDragEnd: _end,
+      onHorizontalDragCancel: () => setState(() => _dx = 0),
+      child: AnimatedContainer(
+        duration: _dx == 0
+            ? AppMotion.of(context, AppMotion.standard)
+            : Duration.zero,
+        curve: AppMotion.emphasizedCurve,
+        transform: Matrix4.translationValues(lean, 0, 0),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 /// Fades and lifts a widget in the first time it is built (a message that
 /// just arrived, an item added to a list). Set [animate] to false for items
 /// that were already there.

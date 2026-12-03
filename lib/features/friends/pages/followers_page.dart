@@ -223,16 +223,21 @@ class _FollowersPageState extends State<FollowersPage> {
             ),
           ),
           Expanded(
-            child: AppTabSwitcher(
+            child: TabSwipe(
               index: _showFollowing ? 1 : 0,
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  12,
-                  16,
-                  24 + MediaQuery.viewPaddingOf(context).bottom,
+              count: 2,
+              onChanged: (i) => setState(() => _showFollowing = i == 1),
+              child: AppTabSwitcher(
+                index: _showFollowing ? 1 : 0,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    12,
+                    16,
+                    24 + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                  children: [body],
                 ),
-                children: [body],
               ),
             ),
           ),

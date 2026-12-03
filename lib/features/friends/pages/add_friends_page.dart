@@ -165,51 +165,58 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                24 + MediaQuery.viewPaddingOf(context).bottom,
-              ),
-              children: [
-                AppFadeSwitcher(
-                  child: _searching
-                      ? SuggestedFriendsList(
-                          key: const ValueKey('results'),
-                          controller: _suggestions,
-                          actions: actions,
-                          label: l10n.friendsSearchResults,
-                        )
-                      : Column(
-                          key: const ValueKey('tabs'),
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const _Tiles(),
-                            const SizedBox(height: 8),
-                            AppTabSwitcher(
-                              index: tab,
-                              child: tab == 0
-                                  ? _Requests(actions: actions)
-                                  : Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        if (FeatureFlags.contactSuggestions &&
-                                            ContactsService.isSupported)
-                                          const FromContactsButton(),
-                                        SuggestedFriendsList(
-                                          controller: _suggestions,
-                                          actions: actions,
-                                          label: l10n.friendsPeopleYouMayKnow,
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          ],
-                        ),
+            // A sideways swipe switches Requests and Suggested (not while
+            // searching).
+            child: TabSwipe(
+              index: tab,
+              count: _searching ? 1 : 2,
+              onChanged: (i) => setState(() => _tab = i),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  24 + MediaQuery.viewPaddingOf(context).bottom,
                 ),
-              ],
+                children: [
+                  AppFadeSwitcher(
+                    child: _searching
+                        ? SuggestedFriendsList(
+                            key: const ValueKey('results'),
+                            controller: _suggestions,
+                            actions: actions,
+                            label: l10n.friendsSearchResults,
+                          )
+                        : Column(
+                            key: const ValueKey('tabs'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _Tiles(),
+                              const SizedBox(height: 8),
+                              AppTabSwitcher(
+                                index: tab,
+                                child: tab == 0
+                                    ? _Requests(actions: actions)
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (FeatureFlags.contactSuggestions &&
+                                              ContactsService.isSupported)
+                                            const FromContactsButton(),
+                                          SuggestedFriendsList(
+                                            controller: _suggestions,
+                                            actions: actions,
+                                            label: l10n.friendsPeopleYouMayKnow,
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
