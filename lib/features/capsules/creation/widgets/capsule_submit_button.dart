@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:later/shared/loading/later_loading.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
@@ -77,14 +78,10 @@ class _CapsuleSubmitButtonState extends State<CapsuleSubmitButton> {
                           child: CustomPaint(painter: _CheckPainter()),
                         )
                       : widget.saving
-                      ? const SizedBox(
+                      ? const LoaderDots(
                           key: ValueKey('saving'),
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            color: AppColors.onAccent,
-                            strokeWidth: 2,
-                          ),
+                          color: AppColors.onAccent,
+                          dot: 7,
                         )
                       : Padding(
                           key: const ValueKey('label'),

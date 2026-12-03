@@ -7,6 +7,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
@@ -92,8 +93,10 @@ class ProfileFriendsCard extends StatelessWidget {
           if (controller.isLoading)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-              child: _Row(
-                children: [for (var i = 0; i < 4; i++) const _Skeleton()],
+              child: SkeletonShimmer(
+                child: _Row(
+                  children: [for (var i = 0; i < 4; i++) const _Skeleton()],
+                ),
               ),
             )
           else if (count > 0) ...[

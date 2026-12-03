@@ -9,7 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
-import '../../../shared/widgets/later_loading_bar.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/widgets/options/options_section.dart';
 import '../widgets/settings_scaffold.dart';
 
@@ -133,9 +133,10 @@ class _PermissionsSettingsPageState extends State<PermissionsSettingsPage>
       description: l10n.settingsPermissionsDescription,
       children: [
         if (_isLoading)
+          // Rows of a known shape: skeleton rows (Figma "Loading states").
           const Padding(
-            padding: EdgeInsets.only(top: 40),
-            child: LaterLoadingBar(width: 100, height: 100),
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SkeletonRowsCard(rows: 4),
           )
         else
           OptionsSection(

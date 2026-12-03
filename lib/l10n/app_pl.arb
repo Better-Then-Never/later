@@ -284,6 +284,8 @@
   "commonSizeGigabytes": "{size} GB",
   "commonSizeKilobytes": "{size} KB",
   "commonSizeMegabytes": "{size} MB",
+  "commonSlowLoading": "Wciąż się ładuje. Połączenie wydaje się wolne.",
+  "commonTapToRetry": "Dotknij, aby ponowić",
   "commonUndo": "Cofnij",
   "commonUnknownUser": "Nieznany użytkownik",
   "commonUnknownUsername": "nieznany",

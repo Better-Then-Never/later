@@ -1,3 +1,4 @@
+import '../../shared/loading/later_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -203,7 +204,8 @@ class _HistoryPageState extends State<HistoryPage> {
     );
 
     if (!store.isLoaded) {
-      return const Center(child: CircularProgressIndicator());
+      // Capsule cards in their shape (Figma "Loading states", rule 2).
+      return const CapsuleListSkeleton();
     }
     final l10n = context.l10n;
     final error = store.error;

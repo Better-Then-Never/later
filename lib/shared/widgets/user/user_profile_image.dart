@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/app_image_cache.dart';
 import '../../../data/services/profile_image_cache.dart';
+import '../../loading/later_loading.dart';
 import 'user_placeholder.dart';
 
 /// A user's profile picture, or their [UserPlaceholder] (their gradient
@@ -65,9 +67,24 @@ class NetworkPicture extends StatelessWidget {
           image: AppImageCache.provider(url, width: width),
           fit: BoxFit.cover,
           gaplessPlayback: true,
-          frameBuilder: (context, child, frame, sync) => sync || frame != null
-              ? child
-              : ColoredBox(color: context.palette.skeleton),
+          // A shimmering grey place, then the picture fading in (Figma
+          // "Loading states").
+          frameBuilder: (context, child, frame, sync) {
+            if (sync) return child;
+            return Stack(
+              fit: StackFit.passthrough,
+              children: [
+                if (frame == null)
+                  const Positioned.fill(child: PhotoWaiting(camera: false)),
+                AnimatedOpacity(
+                  opacity: frame == null ? 0 : 1,
+                  duration: AppMotion.of(context, AppMotion.fast),
+                  curve: AppMotion.enter,
+                  child: child,
+                ),
+              ],
+            );
+          },
           errorBuilder: (_, _, _) => fallback,
         );
       },

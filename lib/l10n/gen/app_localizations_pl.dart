@@ -1127,6 +1127,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get commonSlowLoading =>
+      'Wciąż się ładuje. Połączenie wydaje się wolne.';
+
+  @override
+  String get commonTapToRetry => 'Dotknij, aby ponowić';
+
+  @override
   String get commonUndo => 'Cofnij';
 
   @override

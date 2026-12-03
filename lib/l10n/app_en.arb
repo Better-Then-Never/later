@@ -1146,6 +1146,14 @@
       }
     }
   },
+  "commonSlowLoading": "Still loading. The connection looks slow.",
+  "@commonSlowLoading": {
+    "description": "Under the loader after 8 seconds of waiting, above a Try again button."
+  },
+  "commonTapToRetry": "Tap to retry",
+  "@commonTapToRetry": {
+    "description": "On a photo that failed to load: a tap loads it again."
+  },
   "commonUndo": "Undo",
   "@commonUndo": {
     "description": "A toast's button that takes back what was just done (a deleted notification comes back)."

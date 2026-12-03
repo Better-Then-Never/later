@@ -284,6 +284,8 @@
   "commonSizeGigabytes": "{size} ГБ",
   "commonSizeKilobytes": "{size} КБ",
   "commonSizeMegabytes": "{size} МБ",
+  "commonSlowLoading": "Всё ещё загружается. Похоже, соединение медленное.",
+  "commonTapToRetry": "Нажмите, чтобы повторить",
   "commonUndo": "Отменить",
   "commonUnknownUser": "Неизвестный пользователь",
   "commonUnknownUsername": "неизвестно",

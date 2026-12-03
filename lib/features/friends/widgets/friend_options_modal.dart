@@ -1,3 +1,4 @@
+import '../../../shared/loading/later_loading.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -217,13 +218,7 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
                 title: l10n.friendsFollowRow(first),
                 onTap: _isLoading ? null : _toggleFollow,
                 trailing: _isLoading
-                    ? SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(
-                          color: palette.icon,
-                          strokeWidth: 2,
-                        ),
-                      )
+                    ? const LoaderDots(dot: 5)
                     : AppSwitch(
                         value: _isFollowing,
                         compact: true,

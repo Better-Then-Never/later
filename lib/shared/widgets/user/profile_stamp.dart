@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/profile_stamp.dart';
 
@@ -100,6 +101,23 @@ class ProfileStamp extends StatelessWidget {
                       image: photo!,
                       fit: BoxFit.cover,
                       gaplessPlayback: true,
+                      // The window waits in the paper's grey and the photo
+                      // fades in (Figma "Loading states", rule 6).
+                      frameBuilder: (context, child, frame, sync) {
+                        if (sync) return child;
+                        return ColoredBox(
+                          color: Color.alphaBlend(
+                            AppColors.mediaBlack.withValues(alpha: 0.06),
+                            paper,
+                          ),
+                          child: AnimatedOpacity(
+                            opacity: frame == null ? 0 : 1,
+                            duration: AppMotion.of(context, AppMotion.fast),
+                            curve: AppMotion.enter,
+                            child: child,
+                          ),
+                        );
+                      },
                     )
                   : ColoredBox(
                       color: Color.alphaBlend(

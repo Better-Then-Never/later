@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/shared/motion/app_motion_widgets.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -34,7 +35,7 @@ class AuthSubmitButton extends StatelessWidget {
             ),
           ),
           child: isLoading
-              ? const CircularProgressIndicator(color: AppColors.onAccent)
+              ? const LoaderDots(color: AppColors.onAccent, dot: 8)
               // Longer translations shrink to stay on one line.
               : FittedBox(
                   fit: BoxFit.scaleDown,

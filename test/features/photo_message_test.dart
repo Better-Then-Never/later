@@ -2,6 +2,7 @@
 // caption, and opens the photo when tapped.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/data/models/chat.dart';
 import 'package:later/features/messages/widgets/message_bubble.dart';
 import 'package:later/features/messages/widgets/photo_message.dart';
@@ -94,10 +95,10 @@ void main() {
     await pump(tester, _photo(), onTap: () => taps++);
     await tester.tap(find.byType(PhotoMessage));
     expect(taps, 1);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(LoaderDots), findsNothing);
 
     await pump(tester, _photo(delivery: MessageDelivery.sending));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LoaderDots), findsOneWidget);
   });
 
   testWidgets('the send card fits between the status bar and the keyboard', (

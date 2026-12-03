@@ -1109,6 +1109,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get commonSlowLoading =>
+      'Lädt noch. Die Verbindung scheint langsam zu sein.';
+
+  @override
+  String get commonTapToRetry => 'Zum Wiederholen tippen';
+
+  @override
   String get commonUndo => 'Rückgängig';
 
   @override

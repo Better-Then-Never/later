@@ -1125,6 +1125,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get commonSlowLoading =>
+      'Всё ещё загружается. Похоже, соединение медленное.';
+
+  @override
+  String get commonTapToRetry => 'Нажмите, чтобы повторить';
+
+  @override
   String get commonUndo => 'Отменить';
 
   @override

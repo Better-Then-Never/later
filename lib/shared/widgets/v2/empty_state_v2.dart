@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../motion/idle_float.dart';
+import '../../loading/later_loading.dart';
 import '../user/user_row_skeleton.dart';
 import 'card_v2.dart';
 
@@ -66,10 +67,14 @@ class SkeletonCardV2 extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    // One shimmer over all the rows, inside the card.
     return ExcludeSemantics(
       child: CardV2Rows(
         children: [
-          for (var i = 0; i < rows; i++) UserRowSkeleton(screenWidth: width),
+          for (var i = 0; i < rows; i++)
+            SkeletonShimmer(
+              child: UserRowSkeleton(screenWidth: width, shimmer: false),
+            ),
         ],
       ),
     );

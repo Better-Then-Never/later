@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../shared/loading/later_loading.dart';
+
 import '../../core/theme/app_palette.dart';
 
 /// The Passport while its summary loads: the closed booklet's outline where
@@ -12,7 +14,7 @@ class PassportSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final skeleton = context.palette.skeleton;
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
-    return ExcludeSemantics(
+    return SkeletonShimmer(
       child: Column(
         children: [
           Expanded(

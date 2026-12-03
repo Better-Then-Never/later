@@ -1808,6 +1808,18 @@ abstract class AppLocalizations {
   /// **'{size} MB'**
   String commonSizeMegabytes(String size);
 
+  /// Under the loader after 8 seconds of waiting, above a Try again button.
+  ///
+  /// In en, this message translates to:
+  /// **'Still loading. The connection looks slow.'**
+  String get commonSlowLoading;
+
+  /// On a photo that failed to load: a tap loads it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get commonTapToRetry;
+
   /// A toast's button that takes back what was just done (a deleted notification comes back).
   ///
   /// In en, this message translates to:

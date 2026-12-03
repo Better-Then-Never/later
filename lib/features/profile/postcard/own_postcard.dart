@@ -12,7 +12,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/profile_image_cache.dart';
-import '../../../shared/widgets/later_loading_bar.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/widgets/user/profile_stamp.dart';
 import '../../notifications/widgets/unread_notification_badge.dart';
 import '../../settings/pages/about_settings_page.dart';
@@ -252,11 +252,19 @@ class _CoverView extends StatelessWidget {
       child = ColoredBox(
         color: palette.emptyBackground,
         child: Center(
-          child: LaterLoadingBar(
-            width: 40,
-            height: 40,
-            message: l10n.profileUpdating,
-            messageSpacing: 5,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const LaterLoader(size: LaterLoaderSize.section),
+              const SizedBox(height: 6),
+              Text(
+                l10n.profileUpdating,
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 14,
+                  color: palette.textSecondary,
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -430,7 +438,9 @@ class _StampView extends StatelessWidget {
             stamp,
             if (editor.isBusy)
               const Positioned.fill(
-                child: Center(child: LaterLoadingBar(width: 32, height: 32)),
+                child: Center(
+                  child: LaterLoader(size: LaterLoaderSize.section),
+                ),
               ),
             if (image == null && resolved && !editor.isBusy)
               Positioned(

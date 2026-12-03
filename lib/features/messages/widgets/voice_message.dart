@@ -1,3 +1,4 @@
+import '../../../shared/loading/later_loading.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -83,10 +84,9 @@ class VoiceMessageView extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: loading
-                    ? Padding(
-                        padding: const EdgeInsets.all(11),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
+                    ? Center(
+                        child: LoaderDots(
+                          dot: 4,
                           color: onGreen
                               ? AppColors.brandGreen
                               : AppColors.onAccent,

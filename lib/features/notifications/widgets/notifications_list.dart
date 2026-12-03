@@ -22,6 +22,7 @@ import '../notification_router.dart';
 import '../notifications_selection_controller.dart';
 import '../notifications_store.dart';
 import 'friend_requests_card.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import 'notification_item.dart';
 import 'notification_leading.dart';
@@ -128,8 +129,8 @@ class _NotificationsListState extends State<NotificationsList> {
 
     // The list is live; pulling listens again from scratch (a fresh read,
     // and the way out of a failed stream).
-    Widget refreshable(Widget child) => RefreshIndicator(
-      color: context.palette.icon,
+    // The Later loader in a white disc (Figma "Loading states", rule 5).
+    Widget refreshable(Widget child) => LaterRefresh(
       onRefresh: () => context.read<NotificationsStore>().refresh(),
       child: child,
     );

@@ -17,6 +17,7 @@ import '../../../data/models/geo_position.dart';
 import '../../../data/services/app_image_cache.dart';
 import '../../../data/services/geocoding_service.dart';
 import '../../map/current_location.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/styles/box_decorations.dart';
 import '../../../shared/widgets/default_text.dart';
 import '../../../shared/widgets/profile_page_divider.dart';
@@ -375,7 +376,8 @@ class _Thumbnail extends StatelessWidget {
         errorBuilder: (_, _, _) => placeholder,
       );
     }
-    return Image(
+    // Loading and failing as every photo (Figma "Loading states").
+    return LaterPhoto(
       image: AppImageCache.provider(
         url,
         width: AppImageCache.decodeWidth(
@@ -385,11 +387,6 @@ class _Thumbnail extends StatelessWidget {
       ),
       width: width,
       height: height,
-      fit: BoxFit.cover,
-      gaplessPlayback: true,
-      frameBuilder: (context, child, frame, sync) =>
-          sync || frame != null ? child : placeholder,
-      errorBuilder: (_, _, _) => placeholder,
     );
   }
 }

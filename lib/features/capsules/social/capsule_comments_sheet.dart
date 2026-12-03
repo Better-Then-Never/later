@@ -1,3 +1,4 @@
+import '../../../shared/loading/later_loading.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -219,7 +220,8 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
                 listenable: _c,
                 builder: (context, _) {
                   if (!_c.commentsLoaded) {
-                    return const Center(child: CircularProgressIndicator());
+                    // Comment rows in their shape (Figma "Loading states").
+                    return const CommentsSkeleton();
                   }
                   final thread = _c.thread;
                   if (thread.isEmpty) {
@@ -242,11 +244,8 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
                             child: _c.isLoadingMoreComments
                                 ? const Padding(
                                     padding: EdgeInsets.all(12),
-                                    child: SizedBox.square(
-                                      dimension: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
+                                    child: LaterLoader(
+                                      size: LaterLoaderSize.refresh,
                                     ),
                                   )
                                 : TextButton(

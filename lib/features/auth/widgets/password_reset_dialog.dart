@@ -1,3 +1,4 @@
+import '../../../shared/loading/later_loading.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/errors/app_failure.dart';
@@ -128,16 +129,7 @@ class _PasswordResetDialogState extends State<PasswordResetDialog> {
                       }
                     },
               child: _submitting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.onAccent,
-                        ),
-                      ),
-                    )
+                  ? const LoaderDots(color: AppColors.onAccent)
                   : Text(
                       l10n.authResetSend,
                       style: const TextStyle(

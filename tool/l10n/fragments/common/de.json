@@ -32,5 +32,7 @@
   "navProfile": "Profil",
   "commonNewCount": "{count, plural, one{{count} neu} other{{count} neu}}",
   "commonCharCounter": "{count} / {max}",
-  "commonUndo": "Rückgängig"
+  "commonUndo": "Rückgängig",
+  "commonTapToRetry": "Zum Wiederholen tippen",
+  "commonSlowLoading": "Lädt noch. Die Verbindung scheint langsam zu sein."
 }

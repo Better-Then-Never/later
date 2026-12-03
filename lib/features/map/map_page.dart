@@ -32,7 +32,7 @@ import '../../data/services/preferences_store.dart';
 import '../../shared/motion/app_motion_widgets.dart';
 import '../../shared/motion/tint_painter.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
-import '../../shared/widgets/later_loading_bar.dart';
+import '../../shared/loading/later_loading.dart';
 import '../settings/device_settings_store.dart';
 import 'current_location.dart';
 import 'map_clusters.dart';
@@ -1010,7 +1010,8 @@ class _MapViewState extends State<_MapView> {
       ..pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final look = context.select<DeviceSettingsStore, MapLook>((s) => s.mapLook);
     if (map.state == MapLoadState.loading) {
-      return const Center(child: LaterLoadingBar(width: 150, height: 150));
+      // Unknown shape: the Later loader, centred (Figma "Loading states").
+      return const LaterPageLoader();
     }
     _reportLocationProblem(map);
 

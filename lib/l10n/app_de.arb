@@ -284,6 +284,8 @@
   "commonSizeGigabytes": "{size} GB",
   "commonSizeKilobytes": "{size} KB",
   "commonSizeMegabytes": "{size} MB",
+  "commonSlowLoading": "Lädt noch. Die Verbindung scheint langsam zu sein.",
+  "commonTapToRetry": "Zum Wiederholen tippen",
   "commonUndo": "Rückgängig",
   "commonUnknownUser": "Unbekannter Nutzer",
   "commonUnknownUsername": "unbekannt",

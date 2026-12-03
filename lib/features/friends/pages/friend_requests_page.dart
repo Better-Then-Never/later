@@ -5,6 +5,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../shared/widgets/user/user_row_skeleton.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../../shared/widgets/page_header.dart';
@@ -76,7 +77,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
               for (final uid in uids)
                 if (directory.profile(uid) == null &&
                     !directory.isResolved(uid))
-                  const SizedBox(height: 70)
+                  UserRowSkeleton(screenWidth: MediaQuery.sizeOf(context).width)
                 else
                   _row(context, store, directory, actions, uid),
             ],
