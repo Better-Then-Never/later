@@ -50,7 +50,9 @@ class ProfilePostcard extends StatelessWidget {
   final Widget stamp;
   final Widget name;
   final Widget subtitle;
-  final Widget about;
+
+  /// Null when there is none: its room goes too.
+  final Widget? about;
   final Widget counts;
   final VoidCallback? onCoverTap;
   final PostcardMorph? morph;
@@ -146,8 +148,7 @@ class ProfilePostcard extends StatelessWidget {
               children: [name, const SizedBox(height: 4), subtitle],
             ),
           ),
-          const SizedBox(height: 18),
-          about,
+          if (about case final about?) ...[const SizedBox(height: 18), about],
           const SizedBox(height: 12),
           Divider(height: 1, thickness: 1, color: palette.divider),
           Padding(

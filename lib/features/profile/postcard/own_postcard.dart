@@ -576,9 +576,11 @@ class MiniOwnPostcard extends StatelessWidget {
                         child: const OwnCover(),
                       ),
                     ),
+                    // On the middle of the photo's right edge (owner,
+                    // 3 Dec), not its bottom corner.
                     Positioned(
                       right: 6,
-                      bottom: -2,
+                      top: (100 - 56) / 2,
                       child: OwnStamp(
                         size: 56,
                         tilt: 4,

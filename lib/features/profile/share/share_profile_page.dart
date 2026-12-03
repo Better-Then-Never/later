@@ -315,7 +315,7 @@ class LaterCardFront extends StatelessWidget {
         ),
       ),
       about: about.isEmpty
-          ? const SizedBox.shrink()
+          ? null
           : StampSpeechBubble(
               child: Text(about, style: StampSpeechBubble.textStyle(context)),
             ),

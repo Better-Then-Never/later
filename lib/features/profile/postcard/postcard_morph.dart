@@ -111,7 +111,10 @@ class MorphingPostcard extends StatelessWidget {
   final double stampTilt;
   final Widget name;
   final Widget subtitle;
-  final Widget about;
+
+  /// Null when there is none: its room goes too (owner, 3 Dec: an empty
+  /// About me left a white gap on a friend's postcard).
+  final Widget? about;
   final Widget counts;
   final String stripName;
   final String stripUsername;
@@ -225,8 +228,10 @@ class MorphingPostcard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 18),
-                  about,
+                  if (about case final about?) ...[
+                    const SizedBox(height: 18),
+                    about,
+                  ],
                   const SizedBox(height: 12),
                   Divider(height: 1, thickness: 1, color: palette.divider),
                   Padding(

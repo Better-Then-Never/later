@@ -68,6 +68,9 @@ class AchievementSheet extends StatelessWidget {
       color: palette.textSecondary,
     );
     return Container(
+      // The screen's width always (owner, 3 Dec: an achievement already
+      // earned, with no progress bar, shrank to its words).
+      width: double.infinity,
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
