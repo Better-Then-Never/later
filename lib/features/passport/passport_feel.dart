@@ -97,10 +97,8 @@ class PassportSounds {
             usageType: AndroidUsageType.assistanceSonification,
             audioFocus: AndroidAudioFocus.none,
           ),
-          iOS: AudioContextIOS(
-            category: AVAudioSessionCategory.ambient,
-            options: const {AVAudioSessionOptions.mixWithOthers},
-          ),
+          // Ambient: follows the silent switch and mixes with other audio.
+          iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
         ),
       );
       await player.setReleaseMode(ReleaseMode.stop);

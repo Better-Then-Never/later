@@ -23,6 +23,7 @@ import '../users/user_directory.dart';
 import 'passport_cover.dart';
 import 'passport_data.dart';
 import 'passport_feel.dart';
+import 'passport_paper.dart';
 import 'passport_photo_page.dart';
 import 'passport_sheets.dart';
 import 'passport_stamps_page.dart';
@@ -351,6 +352,10 @@ class PassportBookState extends State<PassportBook>
     Widget leaf(int i) {
       final leaf = leaves[i];
       return switch (leaf.kind) {
+        // Opening at a new stamp's page: a bare page until it loads, not
+        // the cover (it would flash before the page).
+        PassportLeafKind.cover when world == null && _landing != null =>
+          const PassportPaper(child: SizedBox.expand()),
         PassportLeafKind.cover => _PressableCover(
           press: _press,
           label: '${l10n.passportCoverTitle}. $name',
@@ -421,10 +426,13 @@ class PassportBookState extends State<PassportBook>
           child: SizedBox.fromSize(size: PassportBook.pageSize, child: leaf(i)),
         ),
     ];
-    final coverFirst = leaves.first.kind == PassportLeafKind.cover;
+    final coverFirst =
+        leaves.first.kind == PassportLeafKind.cover &&
+        !(world == null && _landing != null);
 
     final kind = leaves[_open.clamp(0, _count - 1)].kind;
     final hint = switch (kind) {
+      PassportLeafKind.cover when world == null => '',
       PassportLeafKind.cover => l10n.passportTapToOpen,
       PassportLeafKind.together when firstName.isNotEmpty =>
         l10n.passportFriendHint(firstName),
@@ -682,7 +690,7 @@ class _Spread extends StatelessWidget {
                                   // The cover turns from the light: its
                                   // foil goes dull.
                                   color: AppColors.mediaBlack.withValues(
-                                    alpha: (isCover ? 0.42 : 0.14) * rise,
+                                    alpha: (isCover ? 0.42 : 0.08) * rise,
                                   ),
                                 ),
                               ),
@@ -972,14 +980,23 @@ class _Flight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const size = PassportBook.pageSize;
+    // In the navigator's overlay there is no page around it: its words
+    // need a Material to take their style from.
+    return Material(type: MaterialType.transparency, child: _flight(size));
+  }
+
+  Widget _flight(Size size) {
     return FadeTransition(
       // It appears out of the row in the first third of the way.
       opacity: CurvedAnimation(
         parent: animation,
         curve: const Interval(0, 0.3, curve: Curves.easeOut),
       ),
+      // Never squashed: out of a wide row it shows as much of itself as
+      // the row's shape holds.
       child: FittedBox(
-        fit: BoxFit.fill,
+        fit: BoxFit.cover,
+        clipBehavior: Clip.hardEdge,
         child: SizedBox(
           width: size.width + PassportBook.edges,
           height: size.height + PassportBook.edges,
