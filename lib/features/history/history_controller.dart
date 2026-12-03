@@ -141,7 +141,10 @@ class HistoryController extends ChangeNotifier {
     GeoPosition? from,
   }) {
     final result = capsules.where((c) {
-      if (_query.isNotEmpty && !c.title.toLowerCase().contains(_query)) {
+      // The title, or the place (a town's capsules from the Passport).
+      if (_query.isNotEmpty &&
+          !c.title.toLowerCase().contains(_query) &&
+          !(c.placeName?.toLowerCase().contains(_query) ?? false)) {
         return false;
       }
       if (_colorFilter != null && c.color != _colorFilter) return false;

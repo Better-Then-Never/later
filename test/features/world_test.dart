@@ -15,8 +15,10 @@ import 'package:later/data/services/profile_image_cache.dart';
 import 'package:later/data/services/location_service.dart';
 import 'package:later/features/capsules/creation/capsule_creation_controller.dart';
 import 'package:later/features/map/current_location.dart';
+import 'package:later/features/passport/passport_book.dart';
 import 'package:later/features/passport/passport_cover.dart';
 import 'package:later/features/passport/passport_data.dart';
+import 'package:later/features/passport/passport_stamp.dart';
 import 'package:later/features/passport/passport_stamps_page.dart';
 import 'package:later/features/users/user_directory.dart';
 import 'package:later/features/world/world_page.dart';
@@ -145,31 +147,27 @@ void main() {
         ],
       ),
     );
-    expect(find.text('Passport'), findsOneWidget);
-    expect(
-      find.text('2 countries · 3 towns · stamps since 1 May 2026'),
-      findsOneWidget,
-    );
+    expect(find.text('2 COUNTRIES · 3 TOWNS'), findsOneWidget);
     await tester.tap(find.byType(PassportCover));
     await tester.pumpAndSettle();
     expect(find.text('ANN'), findsOneWidget);
     // Photo, stamps, visas.
     for (var i = 0; i < 2; i++) {
-      await tester.drag(find.byType(PageView), const Offset(-400, 0));
+      await tester.drag(find.byType(PassportBook), const Offset(-300, 0));
       await tester.pumpAndSettle();
     }
     // Off Android the name is the code.
-    expect(find.text('VISA · PL'), findsOneWidget);
-    expect(find.text('3 towns · 3 capsules'), findsOneWidget);
+    // The band and the code line (off Android the name is the code).
+    expect(find.text('VISA · PL'), findsWidgets);
     expect(find.text('1 MAY 2026'), findsOneWidget);
-    expect(find.text('VISA · DE'), findsOneWidget);
+    expect(find.text('VISA · DE'), findsWidgets);
   });
 
   testWidgets('an empty passport says how to get a stamp', (tester) async {
     await pumpPage(tester, WorldSummary.empty);
     await tester.tap(find.byType(PassportCover));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(PageView), const Offset(-400, 0));
+    await tester.drag(find.byType(PassportBook), const Offset(-300, 0));
     await tester.pumpAndSettle();
     expect(find.textContaining('its town is stamped here'), findsOneWidget);
     expect(
@@ -183,20 +181,20 @@ void main() {
   ) async {
     await tester.pumpWidget(
       testApp(
-        home: const MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
+        home: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
           child: Center(
             child: SizedBox(
               width: 120,
               height: 120,
               child: FittedBox(
                 child: PassportTownStamp(
-                  town: PassportTown(
+                  town: const PassportTown(
                     town: 'Gorzów Wielkopolski',
                     countryCode: 'US',
                     capsules: 12,
                   ),
-                  index: 0,
+                  style: PassportStampStyle.at(0),
                   countryName: 'Соединенные Штаты Америки',
                 ),
               ),

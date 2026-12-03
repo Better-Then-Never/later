@@ -4460,11 +4460,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} unread notification} other{{count} unread notifications}}'**
   String notificationsUnreadBadge(int count);
 
-  /// Small caps label on the You and a friend page above the towns both people have.
+  /// Passport, You and a friend: a handwritten note before a town you were both in (followed by the town).
   ///
   /// In en, this message translates to:
-  /// **'BOTH'**
-  String get passportBothLabel;
+  /// **'both:'**
+  String get passportBothNote;
 
   /// Small caps label under a number on a Passport page: capsules.
   ///
@@ -4472,11 +4472,23 @@ abstract class AppLocalizations {
   /// **'CAPSULES'**
   String get passportCapsulesLabel;
 
+  /// In a town's stamp pop-up: how many of the holder's capsules are in that town now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No capsules there now} =1{1 capsule there now} other{{count} capsules there now}}'**
+  String passportCapsulesThereNow(int count);
+
   /// Small caps label under a number on a Passport page: countries.
   ///
   /// In en, this message translates to:
   /// **'COUNTRIES'**
   String get passportCountriesLabel;
+
+  /// Passport year page: the column header of the countries (singular).
+  ///
+  /// In en, this message translates to:
+  /// **'COUNTRY'**
+  String get passportCountryLabel;
 
   /// The app's name in foil letters on the Passport's cover (the brand, the same in every language).
   ///
@@ -4484,23 +4496,17 @@ abstract class AppLocalizations {
   /// **'LATER'**
   String get passportCoverBrand;
 
-  /// The line on the cover of a friend's Passport; name is their first name.
-  ///
-  /// In en, this message translates to:
-  /// **'Places where {name} left a capsule'**
-  String passportCoverFriend(String name);
-
-  /// The line on the cover of your own Passport.
-  ///
-  /// In en, this message translates to:
-  /// **'Places where you left a capsule'**
-  String get passportCoverOwn;
-
   /// The word printed in foil under the globe on the Passport's cover.
   ///
   /// In en, this message translates to:
   /// **'PASSPORT'**
   String get passportCoverTitle;
+
+  /// Passport year page: the column header of the visit dates.
+  ///
+  /// In en, this message translates to:
+  /// **'DATE'**
+  String get passportDateLabel;
 
   /// Text of an empty Passport's stamps page.
   ///
@@ -4526,6 +4532,18 @@ abstract class AppLocalizations {
   /// **'FIRST ENTRY'**
   String get passportFirstEntry;
 
+  /// Passport data page, a field: the day of the holder's first stamp.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST STAMP'**
+  String get passportFirstStamp;
+
+  /// In a town's stamp pop-up, after the country: when the first capsule was left in the town.
+  ///
+  /// In en, this message translates to:
+  /// **'first visit {date}'**
+  String passportFirstVisitOn(String date);
+
   /// Hint under the You and a friend page; name is the friend's first name.
   ///
   /// In en, this message translates to:
@@ -4544,17 +4562,23 @@ abstract class AppLocalizations {
   /// **'HOME TOWN'**
   String get passportHomeTown;
 
-  /// On a visa: label above the country's towns and capsules in the app.
+  /// On a country's visa in the Passport: the day of the latest capsule there.
   ///
   /// In en, this message translates to:
-  /// **'IN LATER'**
-  String get passportInLater;
+  /// **'LAST VISIT'**
+  String get passportLastVisit;
 
   /// Button on an empty Passport: opens the camera.
   ///
   /// In en, this message translates to:
   /// **'Make a capsule'**
   String get passportMakeCapsule;
+
+  /// Passport year page: the label over the town with the most capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST CAPSULES IN ONE TOWN'**
+  String get passportMostInOneTown;
 
   /// Field label on the Passport's photo page when the person's name is one word.
   ///
@@ -4567,12 +4591,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'NEW'**
   String get passportNewLabel;
-
-  /// Label on the Your year page above the countries first entered this year.
-  ///
-  /// In en, this message translates to:
-  /// **'NEW THIS YEAR'**
-  String get passportNewThisYear;
 
   /// On the You and a friend page under ONLY YOU or ONLY <name> when the list is empty.
   ///
@@ -4598,11 +4616,23 @@ abstract class AppLocalizations {
   /// **'ONLY YOU'**
   String get passportOnlyYou;
 
+  /// In a town's stamp pop-up: a tile that opens My capsules filtered to that town.
+  ///
+  /// In en, this message translates to:
+  /// **'Open capsules'**
+  String get passportOpenCapsules;
+
   /// Printed at the top of the Passport's photo page in the app's five languages, as on a real passport (the same in every language).
   ///
   /// In en, this message translates to:
   /// **'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ'**
   String get passportPhotoLabel;
+
+  /// In a town's stamp pop-up: a tile that shows the town's capsule on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'See on map'**
+  String get passportSeeOnMap;
 
   /// The share button in the Passport's header (screen readers): sends the open page as a picture.
   ///
@@ -4616,11 +4646,11 @@ abstract class AppLocalizations {
   /// **'A page from a Later passport'**
   String get passportShareText;
 
-  /// In a town's stamp sheet: the day of the first capsule in that town.
+  /// Passport data page: the label over the holder's handwritten signature.
   ///
   /// In en, this message translates to:
-  /// **'First capsule here on {date}'**
-  String passportStampFirstHere(String date);
+  /// **'HOLDER\'S SIGNATURE'**
+  String get passportSignature;
 
   /// In a town's stamp sheet or a visa's sheet: the day of the first capsule in the country (the app does not know the day per town).
   ///
@@ -4633,12 +4663,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap a stamp to see more'**
   String get passportStampsHint;
-
-  /// Under the Passport's cover after the countries and towns: the day of the first stamp ("12 Mar 2025").
-  ///
-  /// In en, this message translates to:
-  /// **'stamps since {date}'**
-  String passportStampsSince(String date);
 
   /// Field label on the Passport's photo page: the last word of the person's name.
   ///
@@ -4700,17 +4724,23 @@ abstract class AppLocalizations {
   /// **'VISAS'**
   String get passportVisasLabel;
 
+  /// Passport year page: the line under the big year number.
+  ///
+  /// In en, this message translates to:
+  /// **'A YEAR IN LATER'**
+  String get passportYearInLater;
+
   /// Printed at the top of the Passport's last page: the current year in places.
   ///
   /// In en, this message translates to:
   /// **'YOUR YEAR'**
   String get passportYearLabel;
 
-  /// Note under the month line on the Your year page.
+  /// Passport, You and a friend: the header over your column.
   ///
   /// In en, this message translates to:
-  /// **'Each country at its latest visit this year'**
-  String get passportYearMonthsNote;
+  /// **'YOU'**
+  String get passportYou;
 
   /// Place pill on a capsule when the phone has no location yet.
   ///

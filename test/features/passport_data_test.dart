@@ -104,7 +104,7 @@ void main() {
       expect(PassportData.pages(<int>[], 7), isEmpty);
     });
 
-    test('the book: cover, photo, stamps by seven, visas by three', () {
+    test('the book: cover, photo, stamps by seven, visas by two', () {
       final book = PassportData.book(_towns(16));
       expect(book, const [
         PassportLeaf(PassportLeafKind.cover),
@@ -121,9 +121,10 @@ void main() {
         PassportLeafKind.photo,
         PassportLeafKind.stamps,
         PassportLeafKind.visas,
+        PassportLeafKind.visas,
         PassportLeafKind.year,
       ]);
-      expect(full.last.number, 4);
+      expect(full.last.number, 5);
     });
 
     test('an empty book has the empty stamps page', () {

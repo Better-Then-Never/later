@@ -38,6 +38,30 @@ abstract final class AppColors {
   static const passportText = Color(0xFF000000);
   static const passportShadow = Color(0x2E000000);
 
+  // The Passport's light paper (Figma page 19, P2, owner 3 Dec): near-white
+  // paper, its page edges and hairlines, the print, and the foil.
+  static const passportPaperLight = Color(0xFFFBFAF6);
+  static const passportEdge = Color(0xFFEEEBE3);
+  static const passportHairline = Color(0xFFDAD4C4);
+  static const passportPrint = Color(0xFF342E21);
+  static const passportFoil = Color(0xFFC9A44C);
+  static const passportFoilDark = Color(0xFF96732D);
+  static const passportFoilLight = Color(0xFFF0D896);
+  static const passportSignature = Color(0xFF203C8C);
+
+  /// The laminate's rainbow sheen.
+  static const holoPink = Color(0xFFFFAAD2);
+  static const holoBlue = Color(0xFF96E6FF);
+  static const holoYellow = Color(0xFFFFF096);
+
+  /// The stamps' inks, one per country: deeper than the capsule colours,
+  /// like ink on paper.
+  static const stampGreen = Color(0xFF2F8A16);
+  static const stampRed = Color(0xFFD0342C);
+  static const stampOrange = Color(0xFFDE780A);
+  static const stampBlue = Color(0xFF1E68C4);
+  static const stampPurple = Color(0xFF8A35B8);
+
   // Content on colour and on photos: the same in light and dark.
   /// Text and icons on brand green, danger red, info blue.
   static const onAccent = Color(0xFFFFFFFF);

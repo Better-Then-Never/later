@@ -1,4 +1,5 @@
 import '../../data/models/world.dart';
+import 'passport_stamp.dart';
 
 /// The Passport's data, shaped from the world summary the functions keep
 /// (`users/{uid}/world/summary`): towns with their country, the pages they
@@ -12,7 +13,7 @@ abstract final class PassportData {
   static const stampsPerPage = 7;
 
   /// Visas on one page.
-  static const visasPerPage = 3;
+  static const visasPerPage = 2;
 
   /// Every town as a stamp, in the order they were stamped: countries first
   /// visited first, in a country by the town's first visit (towns without
@@ -101,6 +102,7 @@ abstract final class PassportData {
     List<PassportLeaf> leaves,
     List<PassportTown> towns, {
     String? focusTown,
+    bool together = true,
   }) {
     if (focusTown != null) {
       final at = towns.indexWhere((t) => t.town == focusTown);
@@ -114,10 +116,16 @@ abstract final class PassportData {
       }
       if (last >= 0) return last;
     }
-    final together = leaves.indexWhere(
-      (l) => l.kind == PassportLeafKind.together,
-    );
-    return together >= 0 ? together : 0;
+    if (!together) return 0;
+    final at = leaves.indexWhere((l) => l.kind == PassportLeafKind.together);
+    return at >= 0 ? at : 0;
+  }
+
+  /// How [code] stamps in [world]: one outline and ink per country, in the
+  /// order the countries were first visited (owner, 3 Dec).
+  static PassportStampStyle styleOf(WorldSummary world, String code) {
+    final i = world.countries.indexWhere((c) => c.code == code);
+    return PassportStampStyle.at(i < 0 ? world.countries.length : i);
   }
 
   /// The first stamp's day: the earliest first visit of any country.
@@ -175,7 +183,9 @@ abstract final class PassportData {
             town: town,
             countryCode: country.code,
             capsules: theirCount,
-            first: other.cities.length == 1 ? other.first : null,
+            first:
+                other.cityFirst[town] ??
+                (other.cities.length == 1 ? other.first : null),
             countryFirst: other.first,
           ),
         );

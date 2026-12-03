@@ -2847,27 +2847,39 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get passportBothLabel => 'OBOJE';
+  String get passportBothNote => 'oboje:';
 
   @override
   String get passportCapsulesLabel => 'KAPSUŁY';
 
   @override
+  String passportCapsulesThereNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Teraz jest tam $count kapsuły',
+      many: 'Teraz jest tam $count kapsuł',
+      few: 'Teraz są tam $count kapsuły',
+      one: 'Teraz jest tam 1 kapsuła',
+      zero: 'Teraz nie ma tam kapsuł',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get passportCountriesLabel => 'KRAJE';
+
+  @override
+  String get passportCountryLabel => 'KRAJ';
 
   @override
   String get passportCoverBrand => 'LATER';
 
   @override
-  String passportCoverFriend(String name) {
-    return 'Miejsca, w których $name zostawia kapsuły';
-  }
-
-  @override
-  String get passportCoverOwn => 'Miejsca, w których zostawiasz kapsuły';
-
-  @override
   String get passportCoverTitle => 'PASZPORT';
+
+  @override
+  String get passportDateLabel => 'DATA';
 
   @override
   String get passportEmptyBody =>
@@ -2885,6 +2897,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportFirstEntry => 'PIERWSZY WJAZD';
 
   @override
+  String get passportFirstStamp => 'PIERWSZA PIECZĄTKA';
+
+  @override
+  String passportFirstVisitOn(String date) {
+    return 'pierwsza wizyta $date';
+  }
+
+  @override
   String passportFriendHint(String name) {
     return 'Przesuń do stron, które ma $name';
   }
@@ -2896,19 +2916,19 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportHomeTown => 'MIASTO RODZINNE';
 
   @override
-  String get passportInLater => 'W LATER';
+  String get passportLastVisit => 'OSTATNIA WIZYTA';
 
   @override
   String get passportMakeCapsule => 'Utwórz kapsułę';
+
+  @override
+  String get passportMostInOneTown => 'NAJWIĘCEJ KAPSUŁ W JEDNYM MIEŚCIE';
 
   @override
   String get passportName => 'IMIĘ';
 
   @override
   String get passportNewLabel => 'NOWE';
-
-  @override
-  String get passportNewThisYear => 'NOWE W TYM ROKU';
 
   @override
   String get passportNone => 'Jeszcze brak';
@@ -2925,8 +2945,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportOnlyYou => 'TYLKO TY';
 
   @override
+  String get passportOpenCapsules => 'Otwórz kapsuły';
+
+  @override
   String get passportPhotoLabel =>
       'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+
+  @override
+  String get passportSeeOnMap => 'Na mapie';
 
   @override
   String get passportShare => 'Udostępnij tę stronę';
@@ -2935,9 +2961,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportShareText => 'Strona z paszportu Later';
 
   @override
-  String passportStampFirstHere(String date) {
-    return 'Pierwsza kapsuła tutaj: $date';
-  }
+  String get passportSignature => 'PODPIS POSIADACZA';
 
   @override
   String passportStampFirstIn(String country, String date) {
@@ -2946,11 +2970,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get passportStampsHint => 'Dotknij pieczęci, aby zobaczyć więcej';
-
-  @override
-  String passportStampsSince(String date) {
-    return 'pieczęcie od $date';
-  }
 
   @override
   String get passportSurname => 'NAZWISKO';
@@ -2987,11 +3006,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportVisasLabel => 'WIZY';
 
   @override
+  String get passportYearInLater => 'ROK W LATER';
+
+  @override
   String get passportYearLabel => 'TWÓJ ROK';
 
   @override
-  String get passportYearMonthsNote =>
-      'Każdy kraj przy ostatniej wizycie w tym roku';
+  String get passportYou => 'TY';
 
   @override
   String get placeNoLocation => 'Brak lokalizacji';

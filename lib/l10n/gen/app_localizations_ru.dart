@@ -2841,27 +2841,39 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passportBothLabel => 'ОБА';
+  String get passportBothNote => 'оба:';
 
   @override
   String get passportCapsulesLabel => 'КАПСУЛЫ';
 
   @override
+  String passportCapsulesThereNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сейчас там $count капсулы',
+      many: 'Сейчас там $count капсул',
+      few: 'Сейчас там $count капсулы',
+      one: 'Сейчас там $count капсула',
+      zero: 'Сейчас там нет капсул',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get passportCountriesLabel => 'СТРАНЫ';
+
+  @override
+  String get passportCountryLabel => 'СТРАНА';
 
   @override
   String get passportCoverBrand => 'LATER';
 
   @override
-  String passportCoverFriend(String name) {
-    return 'Места, где $name оставляет капсулы';
-  }
-
-  @override
-  String get passportCoverOwn => 'Места, где ты оставляешь капсулы';
-
-  @override
   String get passportCoverTitle => 'ПАСПОРТ';
+
+  @override
+  String get passportDateLabel => 'ДАТА';
 
   @override
   String get passportEmptyBody =>
@@ -2879,6 +2891,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportFirstEntry => 'ПЕРВЫЙ ВЪЕЗД';
 
   @override
+  String get passportFirstStamp => 'ПЕРВЫЙ ШТАМП';
+
+  @override
+  String passportFirstVisitOn(String date) {
+    return 'впервые $date';
+  }
+
+  @override
   String passportFriendHint(String name) {
     return 'Листай к страницам, где только $name';
   }
@@ -2890,19 +2910,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportHomeTown => 'РОДНОЙ ГОРОД';
 
   @override
-  String get passportInLater => 'В LATER';
+  String get passportLastVisit => 'ПОСЛЕДНИЙ ВИЗИТ';
 
   @override
   String get passportMakeCapsule => 'Создать капсулу';
+
+  @override
+  String get passportMostInOneTown => 'БОЛЬШЕ ВСЕГО КАПСУЛ В ОДНОМ ГОРОДЕ';
 
   @override
   String get passportName => 'ИМЯ';
 
   @override
   String get passportNewLabel => 'НОВЫЕ';
-
-  @override
-  String get passportNewThisYear => 'НОВЫЕ В ЭТОМ ГОДУ';
 
   @override
   String get passportNone => 'Пока нет';
@@ -2919,8 +2939,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportOnlyYou => 'ТОЛЬКО ТЫ';
 
   @override
+  String get passportOpenCapsules => 'Открыть капсулы';
+
+  @override
   String get passportPhotoLabel =>
       'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+
+  @override
+  String get passportSeeOnMap => 'На карте';
 
   @override
   String get passportShare => 'Поделиться страницей';
@@ -2929,9 +2955,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportShareText => 'Страница из паспорта Later';
 
   @override
-  String passportStampFirstHere(String date) {
-    return 'Первая капсула здесь: $date';
-  }
+  String get passportSignature => 'ПОДПИСЬ ВЛАДЕЛЬЦА';
 
   @override
   String passportStampFirstIn(String country, String date) {
@@ -2940,11 +2964,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get passportStampsHint => 'Нажми на штамп, чтобы узнать больше';
-
-  @override
-  String passportStampsSince(String date) {
-    return 'штампы с $date';
-  }
 
   @override
   String get passportSurname => 'ФАМИЛИЯ';
@@ -2981,11 +3000,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportVisasLabel => 'ВИЗЫ';
 
   @override
+  String get passportYearInLater => 'ГОД В LATER';
+
+  @override
   String get passportYearLabel => 'ТВОЙ ГОД';
 
   @override
-  String get passportYearMonthsNote =>
-      'Каждая страна в месяце последнего визита в этом году';
+  String get passportYou => 'ВЫ';
 
   @override
   String get placeNoLocation => 'Нет геопозиции';
