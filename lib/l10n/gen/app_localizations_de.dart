@@ -1109,6 +1109,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get commonUndo => 'Rückgängig';
+
+  @override
   String get commonUnknownUser => 'Unbekannter Nutzer';
 
   @override

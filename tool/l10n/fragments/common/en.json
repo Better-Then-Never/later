@@ -94,5 +94,9 @@
         "type": "int"
       }
     }
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "A toast's button that takes back what was just done (a deleted notification comes back)."
   }
 }

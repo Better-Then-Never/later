@@ -15,6 +15,10 @@ class PopupNotification extends StatefulWidget {
   final bool enableExitAnimation;
   final VoidCallback onDismiss;
 
+  /// A button on the toast's right ("Undo").
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
   const PopupNotification({
     super.key,
     required this.message,
@@ -24,6 +28,8 @@ class PopupNotification extends StatefulWidget {
     this.icon,
     required this.enableExitAnimation,
     required this.onDismiss,
+    this.actionLabel,
+    this.onAction,
   });
 
   /// Under the status bar.
@@ -158,6 +164,26 @@ class PopupNotificationState extends State<PopupNotification>
                 ),
               ),
             ),
+            if (widget.actionLabel case final label?)
+              Semantics(
+                button: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onAction,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontFamily: kAppFontFamily,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.brandGreen,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

@@ -155,7 +155,39 @@ void main() {
       const Offset(-500, 0),
     );
     await tester.pumpAndSettle();
+    // Gone from the list at once, with Undo; deleted once the toast went.
+    expect(
+      find.textContaining('zoe started', findRichText: true),
+      findsNothing,
+    );
+    expect(find.text('1 notification deleted'), findsOneWidget);
+    expect(notes.calls, isNot(contains('delete:b')));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     expect(notes.calls, contains('delete:b'));
+  });
+
+  testWidgets('Undo brings a swiped notification back', (tester) async {
+    notes.put('me', [_n('b', DateTime.now(), from: 'zoe')]);
+    await pump(tester);
+    await tester.drag(
+      find.textContaining('zoe started', findRichText: true),
+      const Offset(-500, 0),
+    );
+    // Not pumpAndSettle: the empty state's icon floats for seconds, longer
+    // than the toast stays.
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('Undo'));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(
+      find.textContaining('zoe started', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(notes.calls, isNot(contains('delete:b')));
   });
 
   testWidgets('a friend request is accepted in place', (tester) async {

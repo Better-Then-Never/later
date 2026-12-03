@@ -284,6 +284,7 @@
   "commonSizeGigabytes": "{size} ГБ",
   "commonSizeKilobytes": "{size} КБ",
   "commonSizeMegabytes": "{size} МБ",
+  "commonUndo": "Отменить",
   "commonUnknownUser": "Неизвестный пользователь",
   "commonUnknownUsername": "неизвестно",
   "commonUntitled": "Без названия",

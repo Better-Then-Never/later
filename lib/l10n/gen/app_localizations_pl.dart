@@ -1127,6 +1127,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get commonUndo => 'Cofnij';
+
+  @override
   String get commonUnknownUser => 'Nieznany użytkownik';
 
   @override

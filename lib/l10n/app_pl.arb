@@ -284,6 +284,7 @@
   "commonSizeGigabytes": "{size} GB",
   "commonSizeKilobytes": "{size} KB",
   "commonSizeMegabytes": "{size} MB",
+  "commonUndo": "Cofnij",
   "commonUnknownUser": "Nieznany użytkownik",
   "commonUnknownUsername": "nieznany",
   "commonUntitled": "Bez tytułu",

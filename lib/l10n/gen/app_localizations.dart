@@ -1808,6 +1808,12 @@ abstract class AppLocalizations {
   /// **'{size} MB'**
   String commonSizeMegabytes(String size);
 
+  /// A toast's button that takes back what was just done (a deleted notification comes back).
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
   /// No description provided for @commonUnknownUser.
   ///
   /// In en, this message translates to:

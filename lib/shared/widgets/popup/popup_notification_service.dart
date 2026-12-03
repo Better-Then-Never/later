@@ -27,6 +27,8 @@ class PopupNotificationService {
     IconData? icon,
     Duration duration = defaultDuration,
     bool enableExitAnimation = true,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     if (!context.mounted) return;
 
@@ -49,6 +51,13 @@ class PopupNotificationService {
         icon: icon,
         enableExitAnimation: enableExitAnimation,
         onDismiss: hide,
+        actionLabel: actionLabel,
+        onAction: onAction == null
+            ? null
+            : () {
+                onAction();
+                dismiss();
+              },
       ),
     );
 
@@ -111,6 +120,26 @@ class PopupNotificationService {
       enableExitAnimation: enableExitAnimation,
     );
   }
+
+  /// A neutral toast with a button on its right ("Undo"), up for
+  /// [undoDuration].
+  static void showUndo({
+    required BuildContext context,
+    required String message,
+    required String actionLabel,
+    required VoidCallback onAction,
+  }) {
+    show(
+      context: context,
+      message: message,
+      duration: undoDuration,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
+
+  /// How long a toast with Undo stays: time to change one's mind.
+  static const undoDuration = Duration(seconds: 4);
 
   /// Lets the toast leave the way it came (the time is up, a swipe, a tap).
   static void dismiss() {

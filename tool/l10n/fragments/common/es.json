@@ -31,5 +31,6 @@
   "navMessages": "Mensajes",
   "navProfile": "Perfil",
   "commonNewCount": "{count, plural, one{{count} nuevo} other{{count} nuevos}}",
-  "commonCharCounter": "{count} / {max}"
+  "commonCharCounter": "{count} / {max}",
+  "commonUndo": "Deshacer"
 }

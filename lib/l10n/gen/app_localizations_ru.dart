@@ -1125,6 +1125,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get commonUndo => 'Отменить';
+
+  @override
   String get commonUnknownUser => 'Неизвестный пользователь';
 
   @override

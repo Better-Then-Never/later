@@ -284,6 +284,7 @@
   "commonSizeGigabytes": "{size} GB",
   "commonSizeKilobytes": "{size} KB",
   "commonSizeMegabytes": "{size} MB",
+  "commonUndo": "Rückgängig",
   "commonUnknownUser": "Unbekannter Nutzer",
   "commonUnknownUsername": "unbekannt",
   "commonUntitled": "Ohne Titel",

@@ -22,6 +22,7 @@ import '../notification_router.dart';
 import '../notifications_selection_controller.dart';
 import '../notifications_store.dart';
 import 'friend_requests_card.dart';
+import '../../../shared/widgets/popup/popup_notification_service.dart';
 import 'notification_item.dart';
 import 'notification_leading.dart';
 import 'notification_timestamp.dart';
@@ -349,8 +350,24 @@ class _Swipe extends StatelessWidget {
         }
         return true;
       },
-      onDismissed: (_) =>
-          context.read<NotificationsStore>().delete([notification.id]),
+      // Gone at once, deleted only once the Undo toast has gone (owner,
+      // 3 Dec: a swipe deleted with no way back).
+      onDismissed: (_) {
+        final store = context.read<NotificationsStore>();
+        final id = notification.id;
+        store.deleteLater(
+          [id],
+          delay:
+              PopupNotificationService.undoDuration +
+              const Duration(milliseconds: 500),
+        );
+        PopupNotificationService.showUndo(
+          context: context,
+          message: context.l10n.notificationsDeleted(1),
+          actionLabel: context.l10n.commonUndo,
+          onAction: () => store.undoDelete([id]),
+        );
+      },
       child: child,
     );
   }

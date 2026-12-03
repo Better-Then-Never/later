@@ -1094,6 +1094,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get commonUndo => 'Deshacer';
+
+  @override
   String get commonUnknownUser => 'Usuario desconocido';
 
   @override

@@ -1087,6 +1087,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get commonUndo => 'Undo';
+
+  @override
   String get commonUnknownUser => 'Unknown user';
 
   @override
