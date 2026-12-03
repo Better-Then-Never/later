@@ -258,9 +258,14 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
             child: Transform.translate(
               offset: Offset(incoming ? 0 : _carry, 0),
               child: CustomPaint(
-                // Wider than the tab: the cards' shadows go with them
-                // (owner, 3 Dec: shadows stayed while the cards faded).
-                foregroundPainter: TintPainter(cover, background, inflate: 40),
+                // Wider and longer than the tab, so the cards' shadows go
+                // with them (owner, 3 Dec), but never above it: that is
+                // the header's tabs (owner, 3 Dec: they flickered).
+                foregroundPainter: TintPainter(
+                  cover,
+                  background,
+                  outset: const EdgeInsets.fromLTRB(40, 0, 40, 40),
+                ),
                 child: child,
               ),
             ),
