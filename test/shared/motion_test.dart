@@ -251,4 +251,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(index, 0);
   });
+
+  testWidgets('the pill stretches towards the next tab with the swipe', (
+    tester,
+  ) async {
+    final swipe = ValueNotifier<double>(0);
+    addTearDown(swipe.dispose);
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 400,
+          child: AppSegmentedTabs(
+            labels: const ['Requests', 'Suggested'],
+            selected: 0,
+            onChanged: (_) {},
+            swipe: swipe,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Rect pill() => tester.getRect(
+      find.descendant(
+        of: find.byType(AnimatedPositioned),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final rest = pill();
+    swipe.value = -0.12;
+    await tester.pump();
+    final pulled = pill();
+    // Its front edge goes ahead, its back edge lags: it stretches.
+    expect(pulled.right, greaterThan(rest.right));
+    expect(pulled.width, greaterThan(rest.width));
+    swipe.value = 0;
+    await tester.pumpAndSettle();
+    expect(pill(), rest);
+  });
 }

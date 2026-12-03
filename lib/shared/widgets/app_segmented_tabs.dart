@@ -1,3 +1,6 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -16,11 +19,17 @@ class AppSegmentedTabs extends StatefulWidget {
     required this.labels,
     required this.selected,
     required this.onChanged,
+    this.swipe,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
+
+  /// How far a sideways swipe of the page has gone (a share of its width,
+  /// negative towards the next tab; see `TabSwipe`): the green pill
+  /// stretches towards that tab with the finger (owner, 3 Dec).
+  final ValueListenable<double>? swipe;
 
   @override
   State<AppSegmentedTabs> createState() => _AppSegmentedTabsState();
@@ -80,11 +89,15 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
               key: _row,
               children: [
                 if (sliding)
-                  AnimatedPositioned.fromRect(
-                    rect: rects[widget.selected],
-                    duration: duration,
-                    curve: AppMotion.emphasizedCurve,
-                    child: const _GreenPill(),
+                  ValueListenableBuilder<double>(
+                    valueListenable: widget.swipe ?? _still,
+                    builder: (context, swipe, _) => AnimatedPositioned.fromRect(
+                      rect: _stretched(rects, swipe),
+                      // Under the finger at once; animated otherwise.
+                      duration: swipe == 0 ? duration : Duration.zero,
+                      curve: AppMotion.emphasizedCurve,
+                      child: const _GreenPill(),
+                    ),
                   ),
                 _pillsRow(palette, duration, paintChosen: !sliding),
               ],
@@ -93,6 +106,37 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
         ),
       ),
     );
+  }
+
+  static final _still = ValueNotifier<double>(0);
+
+  /// The pill while the page is swiped by [swipe]: its front edge goes
+  /// ahead towards the next tab, its back edge follows more slowly, so it
+  /// stretches, then reaches it.
+  Rect _stretched(List<Rect> rects, double swipe) {
+    final here = rects[widget.selected];
+    if (swipe == 0) return here;
+    final step = swipe < 0 ? 1 : -1;
+    final there = widget.selected + step;
+    if (there < 0 || there >= rects.length) return here;
+    final to = rects[there];
+    // A swipe of a third of the page reaches the next tab.
+    final t = (swipe.abs() / 0.33).clamp(0.0, 1.0);
+    final front = Curves.easeOut.transform(t);
+    final back = Curves.easeIn.transform(t);
+    return step > 0
+        ? Rect.fromLTRB(
+            lerpDouble(here.left, to.left, back)!,
+            here.top,
+            lerpDouble(here.right, to.right, front)!,
+            here.bottom,
+          )
+        : Rect.fromLTRB(
+            lerpDouble(here.left, to.left, front)!,
+            here.top,
+            lerpDouble(here.right, to.right, back)!,
+            here.bottom,
+          );
   }
 
   Widget _pillsRow(

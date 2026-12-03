@@ -66,6 +66,9 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   /// once there are any (and it stays there while they are answered).
   int? _tab;
 
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   @override
   void initState() {
     super.initState();
@@ -84,6 +87,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
 
   @override
   void dispose() {
+    _swipe.dispose();
     PopupNotificationService.hide();
     _searchController.dispose();
     _searchFocus.dispose();
@@ -153,6 +157,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                         hintText: l10n.friendsSearchPeopleHint,
                       )
                     : AppSegmentedTabs(
+                        swipe: _swipe,
                         key: const ValueKey('tabs'),
                         labels: [
                           l10n.friendsRequestsTab(store.incomingCount),
@@ -168,6 +173,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             // A sideways swipe switches Requests and Suggested (not while
             // searching).
             child: TabSwipe(
+              progress: _swipe,
               index: tab,
               count: _searching ? 1 : 2,
               onChanged: (i) => setState(() => _tab = i),

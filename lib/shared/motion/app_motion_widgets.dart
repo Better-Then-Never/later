@@ -197,12 +197,17 @@ class TabSwipe extends StatefulWidget {
     required this.count,
     required this.onChanged,
     required this.child,
+    this.progress,
   });
 
   final int index;
   final int count;
   final ValueChanged<int> onChanged;
   final Widget child;
+
+  /// Told how far the swipe has gone (a share of the width, negative
+  /// towards the next tab; 0 when let go), for the tabs' pill to follow.
+  final ValueNotifier<double>? progress;
 
   @override
   State<TabSwipe> createState() => _TabSwipeState();
@@ -215,6 +220,7 @@ class _TabSwipeState extends State<TabSwipe> {
     final v = details.primaryVelocity ?? 0;
     final dx = _dx;
     setState(() => _dx = 0);
+    widget.progress?.value = 0;
     final width = context.size?.width ?? 400;
     final far = dx.abs() > width * 0.18;
     final fast = v.abs() > 450;
@@ -234,9 +240,16 @@ class _TabSwipeState extends State<TabSwipe> {
     final lean = _dx * (edge ? 0.12 : 0.3);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onHorizontalDragUpdate: (d) => setState(() => _dx += d.delta.dx),
+      onHorizontalDragUpdate: (d) {
+        setState(() => _dx += d.delta.dx);
+        final width = context.size?.width ?? 400;
+        widget.progress?.value = _dx / width;
+      },
       onHorizontalDragEnd: _end,
-      onHorizontalDragCancel: () => setState(() => _dx = 0),
+      onHorizontalDragCancel: () {
+        setState(() => _dx = 0);
+        widget.progress?.value = 0;
+      },
       child: AnimatedContainer(
         duration: _dx == 0
             ? AppMotion.of(context, AppMotion.standard)

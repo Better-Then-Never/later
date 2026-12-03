@@ -32,8 +32,12 @@ class FriendRequestsPage extends StatefulWidget {
 class _FriendRequestsPageState extends State<FriendRequestsPage> {
   bool _showReceived = true;
 
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   @override
   void dispose() {
+    _swipe.dispose();
     PopupNotificationService.hide();
     super.dispose();
   }
@@ -96,6 +100,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             backLabel: l10n.commonBack,
             // The switch inside the header card (owner, 2 Nov).
             bottom: AppSegmentedTabs(
+              swipe: _swipe,
               labels: [
                 l10n.friendsRequestsReceivedTabCount(store.incomingCount),
                 l10n.friendsRequestsSentTabCount(store.sentTo.length),
@@ -106,6 +111,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
           ),
           Expanded(
             child: TabSwipe(
+              progress: _swipe,
               index: _showReceived ? 0 : 1,
               count: 2,
               onChanged: (i) => setState(() => _showReceived = i == 0),

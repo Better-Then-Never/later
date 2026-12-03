@@ -42,6 +42,10 @@ class FollowersPage extends StatefulWidget {
 
 class _FollowersPageState extends State<FollowersPage> {
   late bool _showFollowing = widget.following;
+
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   final List<StreamSubscription<Object?>> _subs = [];
 
   /// Null until the list arrives.
@@ -95,6 +99,7 @@ class _FollowersPageState extends State<FollowersPage> {
 
   @override
   void dispose() {
+    _swipe.dispose();
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
@@ -206,6 +211,7 @@ class _FollowersPageState extends State<FollowersPage> {
             backLabel: l10n.commonBack,
             // The lists' own counts once they are in, the profile's before.
             bottom: AppSegmentedTabs(
+              swipe: _swipe,
               labels: [
                 l10n.profileFollowers(
                   (_followersFailed ? null : _followers?.length) ??
@@ -224,6 +230,7 @@ class _FollowersPageState extends State<FollowersPage> {
           ),
           Expanded(
             child: TabSwipe(
+              progress: _swipe,
               index: _showFollowing ? 1 : 0,
               count: 2,
               onChanged: (i) => setState(() => _showFollowing = i == 1),

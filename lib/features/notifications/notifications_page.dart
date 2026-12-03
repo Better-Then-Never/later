@@ -30,6 +30,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
   late NotificationsSelectionController _controller;
   NotificationFilter _filter = NotificationFilter.all;
 
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +41,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   void dispose() {
+    _swipe.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -86,6 +90,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             : const SizedBox.shrink(key: ValueKey('none')),
                       ),
                       bottom: AppSegmentedTabs(
+                        swipe: _swipe,
                         labels: [
                           for (final filter in NotificationFilter.values)
                             filter.label(l10n),
@@ -98,6 +103,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     ),
                     Expanded(
                       child: TabSwipe(
+                        progress: _swipe,
                         index: _filter.index,
                         count: NotificationFilter.values.length,
                         onChanged: (i) => setState(
