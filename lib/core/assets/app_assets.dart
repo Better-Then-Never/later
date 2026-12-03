@@ -30,7 +30,10 @@ abstract final class AppMapStyles {
 abstract final class AppAnimations {
   static const laterLogoLoading = 'assets/animations/later_logo_loading.gif';
 
-  static const all = [laterLogoLoading];
+  /// The loader's first frame, still (pull to refresh before letting go).
+  static const laterLogoStill = 'assets/animations/later_logo_still.png';
+
+  static const all = [laterLogoLoading, laterLogoStill];
 }
 
 abstract final class AppIcons {

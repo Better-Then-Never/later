@@ -723,9 +723,6 @@ class _LaterRefreshState extends State<LaterRefresh>
                                 child: _RefreshDisc(
                                   phase: _phase,
                                   done: _done,
-                                  turn: _phase == _RefreshPhase.pulling
-                                      ? offset / LaterRefresh.maxPull
-                                      : 0,
                                   palette: palette,
                                 ),
                               ),
@@ -750,15 +747,11 @@ class _RefreshDisc extends StatelessWidget {
   const _RefreshDisc({
     required this.phase,
     required this.done,
-    required this.turn,
     required this.palette,
   });
 
   final _RefreshPhase phase;
   final Animation<double> done;
-
-  /// How far the loader is turned by the pull (half turns).
-  final double turn;
   final AppPalette palette;
 
   @override
@@ -797,16 +790,21 @@ class _RefreshDisc extends StatelessWidget {
                   ),
                 ),
               )
+            // Still while pulling (owner, 3 Dec: nothing turns); the clock
+            // goes round only once it is loading.
             : Padding(
-                key: const ValueKey('loader'),
+                key: ValueKey(phase == _RefreshPhase.loading),
                 padding: const EdgeInsets.all(8),
-                child: Transform.rotate(
-                  angle: turn * math.pi,
-                  child: const LaterLoader(
-                    size: LaterLoaderSize.refresh,
-                    delay: Duration.zero,
-                  ),
-                ),
+                child: phase == _RefreshPhase.loading
+                    ? const LaterLoader(
+                        size: LaterLoaderSize.refresh,
+                        delay: Duration.zero,
+                      )
+                    : Image.asset(
+                        AppAnimations.laterLogoStill,
+                        width: LaterLoaderSize.refresh.dp,
+                        height: LaterLoaderSize.refresh.dp,
+                      ),
               ),
       ),
     );
