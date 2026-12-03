@@ -122,3 +122,18 @@ At the owner's request ("do 1"): `firebase deploy --only firestore:rules --proje
 readable by any signed-in user (the Followers / Following lists, visible to everyone, owner 2 Nov). Additive for
 reading; the released app (v0.0.38) asks for names up to 100, so a name over 40 is now refused on save. Rollback:
 `git show 7fd05ff:firestore.rules`.
+
+## 3 Dec 2026: deleted capsules leave the counts
+
+At the owner's request ("yes go"; the Passport said 16 capsules, Poland 9, the profile 8). From
+`fix/profile-feedback` (b911f32, functions otherwise equal to main):
+- `uncountDeletedCapsule` (capsules/{id} deleted) first-created with gcloud in `europe-west1`, `eur3` trigger,
+  `later-functions` as run and build account (✓ 20:19 UTC), then `firebase deploy --only
+  functions:uncountDeletedCapsule` (✓). It takes one off `stats.capsules` / `publicCapsules` and off the country and
+  town in `users/{uid}/world/summary`; towns and countries stay (the stamps stay).
+- `tools/admin/recount-world.js` (new) and `backfill-counts.js` with `--project later-da778 --production`, dry run
+  first: world summaries 4 read, 1 changed; users 36 read, 2 changed; a second dry run changes nothing (✓).
+  ADC from `%APPDATA%\gcloud\legacy_credentials\<account>\adc.json`.
+- On the phone: the Passport's photo page says 8 capsules (was 16); Poland 4 (the other 4 capsules have no country:
+  made before the app saved one, or the geocoder gave none).
+Rollback: `gcloud functions delete uncountDeletedCapsule --region europe-west1`.
