@@ -139,11 +139,17 @@ void main() {
       reason: 'resting below the loader while it loads',
     );
 
+    // The load is done at once: the list stays at its gap (no jump), the
+    // check comes once the clock has shown for a moment.
     done.complete();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    expect(find.byType(ScaleTransition), findsWidgets, reason: 'the check');
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      tester.getTopLeft(find.text('first')).dy,
+      closeTo(rest + LaterRefresh.rest, 1),
+    );
+    for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(tester.getTopLeft(find.text('first')).dy, rest);

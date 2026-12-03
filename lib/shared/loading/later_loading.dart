@@ -653,28 +653,29 @@ class _LaterRefreshState extends State<LaterRefresh>
       return;
     }
     setState(() => _phase = _RefreshPhase.loading);
-    unawaited(
-      _offset.animateTo(
-        LaterRefresh.rest,
-        duration: _d(AppMotion.emphasized),
-        curve: AppMotion.emphasizedCurve,
-      ),
+    // One thing at a time (owner, 3 Dec: after a long pull the list jumped
+    // up as the check came): the list glides to its resting gap while the
+    // clock goes round, for at least a moment, whatever the load takes.
+    final settled = _offset.animateTo(
+      LaterRefresh.rest,
+      duration: _d(AppMotion.reveal),
+      curve: Curves.easeOutCubic,
     );
+    final shown = Future<void>.delayed(_d(const Duration(milliseconds: 700)));
     try {
       await widget.onRefresh();
     } catch (_) {
       // The page says what went wrong; the disc just goes.
     }
+    await settled.orCancel.catchError((_) {});
+    await shown;
     if (!mounted) return;
-    // Done: the check pops in, stays a moment, then all goes back up.
+    // Done: the clock gives way to a green check that draws itself.
     setState(() => _phase = _RefreshPhase.done);
-    await _done.animateTo(
-      1,
-      duration: _d(AppMotion.slow),
-      curve: Curves.easeOutBack,
-    );
-    await Future<void>.delayed(_d(const Duration(milliseconds: 600)));
+    await _done.animateTo(1, duration: _d(const Duration(milliseconds: 650)));
+    await Future<void>.delayed(_d(const Duration(milliseconds: 450)));
     if (!mounted) return;
+    // Then the disc shrinks away as the list goes back up.
     await _offset.animateTo(
       0,
       duration: _d(AppMotion.reveal),
@@ -751,12 +752,26 @@ class _RefreshDisc extends StatelessWidget {
   });
 
   final _RefreshPhase phase;
+
+  /// 0 to 1 over the change to the check (linear; the parts ease on their
+  /// own).
   final Animation<double> done;
   final AppPalette palette;
 
   @override
   Widget build(BuildContext context) {
-    final finished = phase == _RefreshPhase.done;
+    // Still while pulling (owner, 3 Dec: nothing turns); the clock goes
+    // round only once it is loading.
+    final globe = phase == _RefreshPhase.pulling || phase == _RefreshPhase.idle
+        ? Image.asset(
+            AppAnimations.laterLogoStill,
+            width: LaterLoaderSize.refresh.dp,
+            height: LaterLoaderSize.refresh.dp,
+          )
+        : const LaterLoader(
+            size: LaterLoaderSize.refresh,
+            delay: Duration.zero,
+          );
     return Container(
       width: 44,
       height: 44,
@@ -771,44 +786,73 @@ class _RefreshDisc extends StatelessWidget {
           ),
         ],
       ),
-      child: AnimatedSwitcher(
-        duration: AppMotion.of(context, AppMotion.fast),
-        child: finished
-            ? ScaleTransition(
-                key: const ValueKey('done'),
-                scale: done,
-                child: Container(
-                  margin: const EdgeInsets.all(8),
-                  padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: AppColors.brandGreen,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Image.asset(
-                    AppIcons.profileDone,
-                    color: AppColors.onAccent,
+      padding: const EdgeInsets.all(8),
+      child: AnimatedBuilder(
+        animation: done,
+        builder: (context, _) {
+          final t = done.value;
+          // The globe shrinks away, the green disc grows in with a little
+          // overshoot, then the tick draws itself.
+          final out = Curves.easeIn.transform(_part(t, 0, 0.35));
+          final grow = Curves.easeOutBack.transform(_part(t, 0.2, 0.7));
+          final tick = Curves.easeOut.transform(_part(t, 0.5, 1));
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              if (out < 1)
+                Opacity(
+                  opacity: 1 - out,
+                  child: Transform.scale(scale: 1 - 0.6 * out, child: globe),
+                ),
+              if (t > 0.2)
+                Transform.scale(
+                  scale: grow,
+                  child: CustomPaint(
+                    size: Size.square(LaterLoaderSize.refresh.dp),
+                    painter: _CheckPainter(tick),
                   ),
                 ),
-              )
-            // Still while pulling (owner, 3 Dec: nothing turns); the clock
-            // goes round only once it is loading.
-            : Padding(
-                key: ValueKey(phase == _RefreshPhase.loading),
-                padding: const EdgeInsets.all(8),
-                child: phase == _RefreshPhase.loading
-                    ? const LaterLoader(
-                        size: LaterLoaderSize.refresh,
-                        delay: Duration.zero,
-                      )
-                    : Image.asset(
-                        AppAnimations.laterLogoStill,
-                        width: LaterLoaderSize.refresh.dp,
-                        height: LaterLoaderSize.refresh.dp,
-                      ),
-              ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  static double _part(double t, double from, double to) =>
+      ((t - from) / (to - from)).clamp(0.0, 1.0);
+}
+
+/// A green disc with a white tick drawn up to [progress] (0 to 1).
+class _CheckPainter extends CustomPainter {
+  const _CheckPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.shortestSide / 2;
+    final c = size.center(Offset.zero);
+    canvas.drawCircle(c, r, Paint()..color = AppColors.brandGreen);
+    if (progress <= 0) return;
+    final w = size.width;
+    final tick = Path()
+      ..moveTo(w * 0.28, w * 0.52)
+      ..lineTo(w * 0.44, w * 0.67)
+      ..lineTo(w * 0.73, w * 0.36);
+    final paint = Paint()
+      ..color = AppColors.onAccent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.11
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final metric in tick.computeMetrics()) {
+      canvas.drawPath(metric.extractPath(0, metric.length * progress), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_CheckPainter old) => old.progress != progress;
 }
 
 /// Clamping scroll everywhere under a [LaterRefresh]: the pull moves the
