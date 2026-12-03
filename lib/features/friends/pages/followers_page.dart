@@ -12,6 +12,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
@@ -222,14 +223,17 @@ class _FollowersPageState extends State<FollowersPage> {
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                24 + MediaQuery.viewPaddingOf(context).bottom,
+            child: AppTabSwitcher(
+              index: _showFollowing ? 1 : 0,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  24 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
+                children: [body],
               ),
-              children: [body],
             ),
           ),
         ],

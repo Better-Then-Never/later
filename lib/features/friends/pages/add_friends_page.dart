@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/contacts_service.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/default_search_bar.dart';
 import '../../../shared/widgets/page_header.dart';
@@ -108,30 +109,60 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
             // The search behind an icon; open, it takes the tabs' place.
-            trailing: _searchOpen
-                ? PageHeaderTextButton(
-                    label: l10n.commonCancel,
-                    onTap: _closeSearch,
-                  )
-                : PageHeaderIconButton(
-                    assetPath: AppIcons.friendsLookFor,
-                    label: l10n.friendsSearchPeopleHint,
-                    onTap: _openSearch,
+            trailing: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.standard),
+              child: _searchOpen
+                  ? PageHeaderTextButton(
+                      key: const ValueKey('cancel'),
+                      label: l10n.commonCancel,
+                      onTap: _closeSearch,
+                    )
+                  : PageHeaderIconButton(
+                      key: const ValueKey('search'),
+                      assetPath: AppIcons.friendsLookFor,
+                      label: l10n.friendsSearchPeopleHint,
+                      onTap: _openSearch,
+                    ),
+            ),
+            // The search drops in where the tabs were (owner, 3 Dec).
+            bottom: _resizing(
+              context,
+              AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.emphasized),
+                switchInCurve: AppMotion.emphasizedCurve,
+                switchOutCurve: AppMotion.emphasizedCurve,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, ?current],
+                ),
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, -0.25),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
                   ),
-            bottom: _searchOpen
-                ? DefaultSearchBar(
-                    controller: _searchController,
-                    searchFocusNode: _searchFocus,
-                    hintText: l10n.friendsSearchPeopleHint,
-                  )
-                : AppSegmentedTabs(
-                    labels: [
-                      l10n.friendsRequestsTab(store.incomingCount),
-                      l10n.friendsSuggestedTab,
-                    ],
-                    selected: tab,
-                    onChanged: (i) => setState(() => _tab = i),
-                  ),
+                ),
+                child: _searchOpen
+                    ? DefaultSearchBar(
+                        key: const ValueKey('search'),
+                        controller: _searchController,
+                        searchFocusNode: _searchFocus,
+                        hintText: l10n.friendsSearchPeopleHint,
+                      )
+                    : AppSegmentedTabs(
+                        key: const ValueKey('tabs'),
+                        labels: [
+                          l10n.friendsRequestsTab(store.incomingCount),
+                          l10n.friendsSuggestedTab,
+                        ],
+                        selected: tab,
+                        onChanged: (i) => setState(() => _tab = i),
+                      ),
+              ),
+            ),
           ),
           Expanded(
             child: ListView(
@@ -142,28 +173,42 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                 24 + MediaQuery.viewPaddingOf(context).bottom,
               ),
               children: [
-                if (_searching)
-                  SuggestedFriendsList(
-                    controller: _suggestions,
-                    actions: actions,
-                    label: l10n.friendsSearchResults,
-                  )
-                else ...[
-                  const _Tiles(),
-                  const SizedBox(height: 8),
-                  if (tab == 0)
-                    _Requests(actions: actions)
-                  else ...[
-                    if (FeatureFlags.contactSuggestions &&
-                        ContactsService.isSupported)
-                      const FromContactsButton(),
-                    SuggestedFriendsList(
-                      controller: _suggestions,
-                      actions: actions,
-                      label: l10n.friendsPeopleYouMayKnow,
-                    ),
-                  ],
-                ],
+                AppFadeSwitcher(
+                  child: _searching
+                      ? SuggestedFriendsList(
+                          key: const ValueKey('results'),
+                          controller: _suggestions,
+                          actions: actions,
+                          label: l10n.friendsSearchResults,
+                        )
+                      : Column(
+                          key: const ValueKey('tabs'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const _Tiles(),
+                            const SizedBox(height: 8),
+                            AppTabSwitcher(
+                              index: tab,
+                              child: tab == 0
+                                  ? _Requests(actions: actions)
+                                  : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        if (FeatureFlags.contactSuggestions &&
+                                            ContactsService.isSupported)
+                                          const FromContactsButton(),
+                                        SuggestedFriendsList(
+                                          controller: _suggestions,
+                                          actions: actions,
+                                          label: l10n.friendsPeopleYouMayKnow,
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ],
+                        ),
+                ),
               ],
             ),
           ),
@@ -171,6 +216,19 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
       ),
     );
   }
+}
+
+/// [child] growing or shrinking to its new height; at once when motion is
+/// reduced (AnimatedSize cannot run for no time).
+Widget _resizing(BuildContext context, Widget child) {
+  final duration = AppMotion.of(context, AppMotion.emphasized);
+  if (duration == Duration.zero) return child;
+  return AnimatedSize(
+    duration: duration,
+    curve: AppMotion.emphasizedCurve,
+    alignment: Alignment.topCenter,
+    child: child,
+  );
 }
 
 /// Share your Later card, Scan a friend's code.

@@ -13,6 +13,7 @@ import 'package:later/features/notifications/widgets/notifications_list.dart';
 import 'package:provider/provider.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
+import 'package:later/shared/motion/app_motion_widgets.dart';
 
 /// The notifications (Profile v4, reached from the bell): the v2 header with
 /// the filter tabs inside its card (All / Friends / Capsules / Places, the
@@ -92,10 +93,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
               },
             ),
             Expanded(
-              child: NotificationsList(
-                key: ValueKey(_filter),
-                filter: _filter,
-                selection: _controller,
+              child: AppTabSwitcher(
+                index: _filter.index,
+                child: NotificationsList(
+                  key: ValueKey(_filter),
+                  filter: _filter,
+                  selection: _controller,
+                ),
               ),
             ),
           ],

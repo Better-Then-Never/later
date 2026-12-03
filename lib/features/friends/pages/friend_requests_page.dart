@@ -8,6 +8,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../users/user_directory.dart';
@@ -102,7 +103,9 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
               onChanged: (i) => setState(() => _showReceived = i == 0),
             ),
           ),
-          Expanded(child: list),
+          Expanded(
+            child: AppTabSwitcher(index: _showReceived ? 0 : 1, child: list),
+          ),
         ],
       ),
     );

@@ -65,6 +65,69 @@ class AppFadeSwitcher extends StatelessWidget {
   }
 }
 
+/// The page under [AppSegmentedTabs] (owner, 3 Dec: the same on every page
+/// with those tabs): the new tab's content slides in from the side of the
+/// tab that was chosen and fades in over the old one, which slides and
+/// fades out the other way. [index] is the chosen tab; the content changes
+/// when it does.
+class AppTabSwitcher extends StatefulWidget {
+  const AppTabSwitcher({super.key, required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  /// How far (a share of the width) the content travels.
+  static const travel = 0.08;
+
+  @override
+  State<AppTabSwitcher> createState() => _AppTabSwitcherState();
+}
+
+class _AppTabSwitcherState extends State<AppTabSwitcher> {
+  /// 1: a tab to the right was chosen (the content comes from the right).
+  double _direction = 1;
+
+  @override
+  void didUpdateWidget(AppTabSwitcher old) {
+    super.didUpdateWidget(old);
+    if (widget.index != old.index) {
+      _direction = widget.index > old.index ? 1 : -1;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = ValueKey<int>(widget.index);
+    return AnimatedSwitcher(
+      duration: AppMotion.of(context, AppMotion.emphasized),
+      switchInCurve: AppMotion.emphasizedCurve,
+      switchOutCurve: AppMotion.emphasizedCurve,
+      // The old tab under the new one, both as big as the place they fill.
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.passthrough,
+        alignment: Alignment.topCenter,
+        children: [...previous, ?current],
+      ),
+      transitionBuilder: (child, animation) {
+        final incoming = child.key == current;
+        // Out: the animation runs backwards, so it starts at the far side.
+        final from = Offset(
+          (incoming ? 1 : -1) * _direction * AppTabSwitcher.travel,
+          0,
+        );
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween(begin: from, end: Offset.zero).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(key: current, child: widget.child),
+    );
+  }
+}
+
 /// Fades and lifts a widget in the first time it is built (a message that
 /// just arrived, an item added to a list). Set [animate] to false for items
 /// that were already there.

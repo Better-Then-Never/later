@@ -7,8 +7,10 @@ import '../../core/theme/app_text_styles.dart';
 
 /// A small choice between a few views, in the look of the notifications tabs
 /// (F-41: the requests page had its own outlined pills): the chosen one is a
-/// green pill with white bold text, the others plain text.
-class AppSegmentedTabs extends StatelessWidget {
+/// green pill with white bold text, the others plain text. The green pill
+/// slides from the old choice to the new one (owner, 3 Dec: the same on
+/// every page with these tabs; the page under them uses `AppTabSwitcher`).
+class AppSegmentedTabs extends StatefulWidget {
   const AppSegmentedTabs({
     super.key,
     required this.labels,
@@ -21,9 +23,51 @@ class AppSegmentedTabs extends StatelessWidget {
   final ValueChanged<int> onChanged;
 
   @override
+  State<AppSegmentedTabs> createState() => _AppSegmentedTabsState();
+}
+
+class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
+  final _row = GlobalKey();
+  final _pills = <GlobalKey>[];
+
+  /// Each pill's place in the row, once laid out: the green one slides
+  /// between them. Until then the chosen pill paints its own green.
+  List<Rect>? _rects;
+
+  void _measure() {
+    if (!mounted) return;
+    final row = _row.currentContext?.findRenderObject() as RenderBox?;
+    if (row == null || !row.hasSize) return;
+    final rects = <Rect>[];
+    for (final key in _pills) {
+      final box = key.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) return;
+      rects.add(box.localToGlobal(Offset.zero, ancestor: row) & box.size);
+    }
+    final old = _rects;
+    final same =
+        old != null &&
+        old.length == rects.length &&
+        [
+          for (var i = 0; i < rects.length; i++)
+            (old[i].topLeft - rects[i].topLeft).distance < 0.5 &&
+                (old[i].width - rects[i].width).abs() < 0.5,
+        ].every((v) => v);
+    if (!same) setState(() => _rects = rects);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final duration = AppMotion.of(context, AppMotion.standard);
+    final duration = AppMotion.of(context, AppMotion.emphasized);
+    while (_pills.length < widget.labels.length) {
+      _pills.add(GlobalKey());
+    }
+    _pills.length = widget.labels.length;
+    // Words change width (counts, the chosen one in bold): measure again.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
+    final rects = _rects;
+    final sliding = rects != null && rects.length == widget.labels.length;
     // Centred while the pills fit; scrolls sideways when a language's words
     // are too long for them to (four filters in Spanish, a narrow phone).
     return LayoutBuilder(
@@ -31,64 +75,92 @@ class AppSegmentedTabs extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: ConstrainedBox(
           constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Center(child: _pills(palette, duration)),
+          child: Center(
+            child: Stack(
+              key: _row,
+              children: [
+                if (sliding)
+                  AnimatedPositioned.fromRect(
+                    rect: rects[widget.selected],
+                    duration: duration,
+                    curve: AppMotion.emphasizedCurve,
+                    child: const _GreenPill(),
+                  ),
+                _pillsRow(palette, duration, paintChosen: !sliding),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _pills(AppPalette palette, Duration duration) {
-    return Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, label) in labels.indexed)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-              child: Semantics(
-                button: true,
-                selected: i == selected,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(i),
-                  // Taps land 6 dp above and below the 32 dp pill too: a
-                  // 44 dp target in the same 48 dp row (D-24).
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: AnimatedContainer(
+  Widget _pillsRow(
+    AppPalette palette,
+    Duration duration, {
+    required bool paintChosen,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final (i, label) in widget.labels.indexed)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+            child: Semantics(
+              button: true,
+              selected: i == widget.selected,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => widget.onChanged(i),
+                // Taps land 6 dp above and below the 32 dp pill too: a
+                // 44 dp target in the same 48 dp row (D-24).
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Container(
+                    key: _pills[i],
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: paintChosen && i == widget.selected
+                        ? const BoxDecoration(
+                            color: AppColors.brandGreen,
+                            borderRadius: BorderRadius.all(Radius.circular(25)),
+                          )
+                        : null,
+                    child: AnimatedDefaultTextStyle(
                       duration: duration,
-                      curve: AppMotion.standardCurve,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+                      curve: AppMotion.emphasizedCurve,
+                      style: TextStyle(
+                        fontFamily: kAppFontFamily,
+                        fontSize: 14,
+                        fontWeight: i == widget.selected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: i == widget.selected
+                            ? AppColors.onAccent
+                            : palette.textPrimary,
                       ),
-                      decoration: BoxDecoration(
-                        color: i == selected
-                            ? AppColors.brandGreen
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      child: AnimatedDefaultTextStyle(
-                        duration: duration,
-                        style: TextStyle(
-                          fontFamily: kAppFontFamily,
-                          fontSize: 14,
-                          fontWeight: i == selected
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                          color: i == selected
-                              ? AppColors.onAccent
-                              : palette.textPrimary,
-                        ),
-                        child: Text(label, maxLines: 1),
-                      ),
+                      child: Text(label, maxLines: 1),
                     ),
                   ),
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
+}
+
+class _GreenPill extends StatelessWidget {
+  const _GreenPill();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+    decoration: BoxDecoration(
+      color: AppColors.brandGreen,
+      borderRadius: BorderRadius.all(Radius.circular(25)),
+    ),
+  );
 }
