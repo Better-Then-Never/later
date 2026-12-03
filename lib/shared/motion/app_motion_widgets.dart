@@ -135,10 +135,17 @@ class AppTabSwitcher extends StatefulWidget {
     required this.child,
     this.lean,
     this.count = 2,
+    this.opacityFade = false,
   });
 
   final int index;
   final Widget child;
+
+  /// Fade with opacity instead of covers: for short content inside a page
+  /// that scrolls (Add friends), where a cover can miss part of a taller
+  /// old tab (owner, 3 Dec: its cards' shadows were cut). Long lists keep
+  /// the covers (cheap).
+  final bool opacityFade;
 
   /// A swipe's progress (from `TabSwipe.progress`): the content leans with
   /// it when the swipe area itself does not.
@@ -250,6 +257,22 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
         // half, the new one appears from under it over the second. Covers,
         // not opacity: no offscreen pass for two whole lists every frame.
         final cover = animation.drive(Tween(begin: 2.0, end: 0.0));
+        if (widget.opacityFade) {
+          // Through nothing: the old one fades out over the first half,
+          // the new one in over the second.
+          return SlideTransition(
+            position: Tween(begin: from, end: Offset.zero).animate(animation),
+            child: FadeTransition(
+              opacity: animation.drive(
+                CurveTween(curve: const Interval(0.5, 1)),
+              ),
+              child: Transform.translate(
+                offset: Offset(incoming ? 0 : _carry, 0),
+                child: child,
+              ),
+            ),
+          );
+        }
         return SlideTransition(
           position: Tween(begin: from, end: Offset.zero).animate(animation),
           // The same shape in and out: a tab going out keeps its state.

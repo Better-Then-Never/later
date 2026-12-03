@@ -209,6 +209,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                                 index: tab,
                                 lean: _swipe,
                                 count: 2,
+                                opacityFade: true,
                                 child: tab == 0
                                     ? _Requests(actions: actions)
                                     : Column(
