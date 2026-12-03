@@ -60,6 +60,8 @@ dependencies:
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.5
   maplibre_gl: 0.27.1
+  sensors_plus: ^7.1.1
+  audioplayers: ^6.7.1
 
 dev_dependencies:
   flutter_test:
@@ -86,6 +88,8 @@ flutter:
   # Typed accessors: lib/core/assets/app_assets.dart
   assets:
     - assets/images/
+    # The Passport's stamp (tool/make_stamp_sound.py).
+    - assets/sounds/
     # The fonts' licenses (lib/app/font_licenses.dart).
     - assets/fonts/pt_sans/OFL.txt
     - assets/fonts/inria_serif/OFL.txt

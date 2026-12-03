@@ -1,6 +1,8 @@
 // The Passport booklet (Figma page 19, direction A, P2 light paper): the
 // cover, the data page, the stamps and their pop-up, the visas, the year,
 // an empty passport, and You and a friend; pages turned by a drag.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/data/models/user_profile.dart';
@@ -120,7 +122,7 @@ void main() {
     expect(find.text('PASSPORT'), findsOneWidget);
     expect(find.text('ALICE WALKER'), findsOneWidget);
     expect(find.text('2 COUNTRIES · 4 TOWNS'), findsOneWidget);
-    expect(find.text('Tap to open'), findsOneWidget);
+    expect(find.text('Tap or swipe to open'), findsOneWidget);
     expect(find.bySemanticsLabel('Share this page'), findsOneWidget);
     expect(find.bySemanticsLabel('Back'), findsOneWidget);
   });
@@ -147,7 +149,10 @@ void main() {
     expect(find.text("HOLDER'S SIGNATURE"), findsOneWidget);
     expect(find.text('Alice W.'), findsOneWidget);
     expect(find.textContaining('P<LTRWALKER<<ALICE<'), findsOneWidget);
-    expect(find.text('Swipe to turn the page'), findsOneWidget);
+    expect(
+      find.text('Tilt: the laminate shines · swipe to turn'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a one-word name is just NAME; no home town', (tester) async {
@@ -168,7 +173,7 @@ void main() {
     await turn(tester);
     expect(find.text('SURNAME'), findsOneWidget);
     await turn(tester);
-    expect(find.text('STAMPS · PIECZĘCIE'), findsOneWidget);
+    expect(find.text('STAMPS'), findsOneWidget);
     await turn(tester, back: true);
     expect(find.text('SURNAME'), findsOneWidget);
     await turn(tester, back: true);
@@ -176,7 +181,7 @@ void main() {
     // A short drag springs back.
     await tester.drag(find.byType(PassportBook), const Offset(-40, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Tap to open'), findsOneWidget);
+    expect(find.text('Tap or swipe to open'), findsOneWidget);
   });
 
   testWidgets('a new stamp opens its page; a stamp opens its pop-up', (
@@ -184,9 +189,11 @@ void main() {
   ) async {
     social.worlds['me'] = _world;
     await pumpPassport(tester, focusTown: 'Kraków');
-    expect(find.text('STAMPS · PIECZĘCIE'), findsOneWidget);
+    expect(find.text('STAMPS'), findsOneWidget);
     expect(find.bySemanticsLabel('Kraków. PL. 2 capsules'), findsOneWidget);
-    expect(find.text('Tap a stamp to see more'), findsOneWidget);
+    expect(find.text('Tap a stamp · swipe to turn'), findsOneWidget);
+    // Pressed just now: "new!" is written beside it.
+    expect(find.text('new!'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(RegExp('^Kraków')));
     await tester.pumpAndSettle();
     expect(find.byType(PassportStampSheet), findsOneWidget);
@@ -209,12 +216,15 @@ void main() {
 
   testWidgets('the empty passport: the first stamp to come', (tester) async {
     await pumpPassport(tester, focusTown: 'Gdańsk');
-    expect(find.text('Your first stamp'), findsOneWidget);
+    expect(find.text('YOUR FIRST STAMP'), findsOneWidget);
     expect(
-      find.text('Leave a capsule somewhere and its town is stamped here.'),
+      find.text(
+        'Leave a capsule in a town and its stamp is pressed right here.',
+      ),
       findsOneWidget,
     );
-    expect(find.text('Make a capsule'), findsOneWidget);
+    expect(find.text('Leave a capsule'), findsOneWidget);
+    expect(find.text('Your passport grows a page at a time'), findsOneWidget);
   });
 
   testWidgets('the empty cover counts nothing', (tester) async {
@@ -238,8 +248,8 @@ void main() {
     expect(find.text('BOB STONE'), findsOneWidget, reason: 'his cover');
     await tester.tap(find.byType(PassportCover));
     await tester.pumpAndSettle();
-    expect(find.text('YOU AND BOB'), findsOneWidget);
-    expect(find.text('BOTH OF YOU: 1 COUNTRY, 1 TOWN'), findsOneWidget);
+    expect(find.text('YOU & BOB'), findsOneWidget);
+    expect(find.text('1 COUNTRY IN COMMON'), findsOneWidget);
     expect(find.text('YOU'), findsOneWidget);
     expect(find.text('BOB'), findsOneWidget);
     expect(find.text('both: Warszawa'), findsOneWidget);
@@ -256,6 +266,7 @@ void main() {
     await pumpPassport(tester, uid: 'bob', viewer: 'me');
     await tester.tap(find.byType(PassportCover));
     await tester.pumpAndSettle();
+    expect(find.text('NO COUNTRIES IN COMMON YET'), findsOneWidget);
     expect(find.text('No towns in common yet'), findsOneWidget);
   });
 
@@ -305,6 +316,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('VISAS'), findsOneWidget);
     expect(find.text('VISA · PL'), findsOneWidget);
+    expect(find.text('VISA · POLAND'), findsOneWidget, reason: 'the band');
     expect(find.text('POLAND'), findsOneWidget);
     expect(find.text('GERMANY'), findsOneWidget);
     expect(find.text('FIRST ENTRY'), findsNWidgets(2));
@@ -356,7 +368,10 @@ void main() {
     expect(find.text('2026'), findsNWidgets(2), reason: 'title and stamp');
     expect(find.text('A YEAR IN LATER'), findsOneWidget);
     expect(find.text('NORWAY'), findsOneWidget);
+    expect(find.text('FIRST VISIT'), findsOneWidget);
     expect(find.text('14 JUN'), findsOneWidget, reason: 'new: first visit');
+    expect(find.text('1 COUNTRY · 2 TOWNS'), findsOneWidget);
+    expect(find.text('6 CAPSULES LEFT'), findsOneWidget);
     expect(find.text('NEW: NORWAY'), findsOneWidget);
     expect(find.text('STAVANGER · 4'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -383,5 +398,76 @@ void main() {
       await turn(tester);
     }
     expect(find.text('YOUR YEAR'), findsOneWidget);
+    // The year is made to be shown: a pill under it sends the page.
+    expect(find.text('Share this page'), findsOneWidget);
+  });
+
+  testWidgets('while it loads the book is its closed cover', (tester) async {
+    final late = StreamController<WorldSummary>();
+    addTearDown(late.close);
+    social.worldStreams['me'] = late.stream;
+    await pumpPassport(tester);
+    expect(find.byType(PassportCover), findsOneWidget);
+    expect(find.text('ALICE WALKER'), findsOneWidget);
+    // Nothing to open yet.
+    await tester.tap(find.byType(PassportCover));
+    await tester.pumpAndSettle();
+    expect(find.text('SURNAME'), findsNothing);
+    late.add(_world);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PassportCover));
+    await tester.pumpAndSettle();
+    expect(find.text('SURNAME'), findsOneWidget);
+  });
+
+  testWidgets('back closes the book before the page leaves', (tester) async {
+    social.worlds['me'] = _world;
+    await pumpPassport(tester);
+    await turn(tester);
+    await turn(tester);
+    expect(find.text('STAMPS'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump(const Duration(milliseconds: 200));
+    // Still here, closing.
+    expect(find.byType(WorldPage), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(WorldPage), findsNothing);
+  });
+
+  testWidgets('it grows out of what opened it and flies back', (tester) async {
+    social.worlds['me'] = _world;
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      providers(
+        testApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: GestureDetector(
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(WorldPage.route(uid: 'me', heroTag: 'row')),
+                  child: const PassportSource(tag: 'row', child: Text('Row')),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Row'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    // Mid-flight: the row stays where it is while the passport grows.
+    expect(find.text('Row'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle();
+    expect(find.text('ALICE WALKER'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WorldPage), findsNothing);
+    expect(find.text('Row'), findsOneWidget);
   });
 }

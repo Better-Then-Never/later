@@ -2844,7 +2844,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportBothNote => 'оба:';
 
   @override
+  String get passportCapsShort => 'КАПС.';
+
+  @override
   String get passportCapsulesLabel => 'КАПСУЛЫ';
+
+  @override
+  String passportCapsulesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'оставлено $count капсулы',
+      many: 'оставлено $count капсул',
+      few: 'оставлено $count капсулы',
+      one: 'оставлена $count капсула',
+    );
+    return '$_temp0';
+  }
 
   @override
   String passportCapsulesThereNow(int count) {
@@ -2856,6 +2872,20 @@ class AppLocalizationsRu extends AppLocalizations {
       few: 'Сейчас там $count капсулы',
       one: 'Сейчас там $count капсула',
       zero: 'Сейчас там нет капсул',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passportCountriesInCommon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count общие страны',
+      many: '$count общих стран',
+      few: '$count общие страны',
+      one: '$count общая страна',
+      zero: 'Пока нет общих стран',
     );
     return '$_temp0';
   }
@@ -2873,16 +2903,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportCoverTitle => 'ПАСПОРТ';
 
   @override
-  String get passportDateLabel => 'ДАТА';
-
-  @override
   String get passportEmptyBody =>
-      'Оставь где-нибудь капсулу, и её город появится здесь штампом.';
+      'Оставьте капсулу в городе — и его штамп появится прямо здесь.';
 
   @override
   String passportEmptyFriend(String name) {
     return '$name: пока нет штампов.';
   }
+
+  @override
+  String get passportEmptyHint => 'Паспорт растёт страница за страницей';
+
+  @override
+  String get passportEmptySub =>
+      'У каждого города свой штамп. У каждой страны — виза.';
 
   @override
   String get passportEmptyTitle => 'Твой первый штамп';
@@ -2892,6 +2926,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get passportFirstStamp => 'ПЕРВЫЙ ШТАМП';
+
+  @override
+  String get passportFirstVisitLabel => 'ПЕРВЫЙ ВИЗИТ';
 
   @override
   String passportFirstVisitOn(String date) {
@@ -2913,7 +2950,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportLastVisit => 'ПОСЛЕДНИЙ ВИЗИТ';
 
   @override
-  String get passportMakeCapsule => 'Создать капсулу';
+  String get passportMakeCapsule => 'Оставить капсулу';
 
   @override
   String get passportMostInOneTown => 'БОЛЬШЕ ВСЕГО КАПСУЛ В ОДНОМ ГОРОДЕ';
@@ -2925,25 +2962,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportNewLabel => 'НОВЫЕ';
 
   @override
-  String get passportNone => 'Пока нет';
+  String get passportNewStamp => 'новый!';
 
   @override
   String get passportNothingShared => 'Пока нет общих городов';
 
   @override
-  String passportOnlyThem(String name) {
-    return 'ТОЛЬКО $name';
-  }
-
-  @override
-  String get passportOnlyYou => 'ТОЛЬКО ТЫ';
-
-  @override
   String get passportOpenCapsules => 'Открыть капсулы';
 
   @override
-  String get passportPhotoLabel =>
-      'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+  String get passportPhotoLabel => 'PASSPORT · ПАСПОРТ';
 
   @override
   String get passportSeeOnMap => 'На карте';
@@ -2963,7 +2991,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passportStampsHint => 'Нажми на штамп, чтобы узнать больше';
+  String get passportStampsHint => 'Нажмите на штамп · смахните, чтобы листать';
 
   @override
   String get passportSurname => 'ФАМИЛИЯ';
@@ -2972,16 +3000,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportSwipeHint => 'Листай, чтобы перевернуть страницу';
 
   @override
-  String get passportTapToOpen => 'Нажми, чтобы открыть';
+  String get passportTapToOpen => 'Нажмите или смахните, чтобы открыть';
 
   @override
-  String passportTogetherBoth(String countries, String towns) {
-    return 'Вы оба: $countries, $towns';
-  }
+  String get passportTiltHint =>
+      'Наклоните: ламинат блестит · смахните, чтобы листать';
 
   @override
   String passportTogetherLabel(String name) {
-    return 'ТЫ И $name';
+    return 'ВЫ И $name';
   }
 
   @override
@@ -4278,7 +4305,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stampsOpenPassport => 'Открыть паспорт';
 
   @override
-  String get stampsPageLabel => 'STAMPS · PIECZĘCIE';
+  String get stampsPageLabel => 'ШТАМПЫ';
 
   @override
   String stampsTownNumber(String town, String ordinal) {
@@ -4411,10 +4438,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get worldNote =>
-      'Штампы получают капсулы, созданные после этого обновления.';
 
   @override
   String get worldTitle => 'Паспорт';

@@ -53,6 +53,7 @@ abstract final class AppColors {
   static const holoPink = Color(0xFFFFAAD2);
   static const holoBlue = Color(0xFF96E6FF);
   static const holoYellow = Color(0xFFFFF096);
+  static const holoViolet = Color(0xFFBEA0FF);
 
   /// The stamps' inks, one per country: deeper than the capsule colours,
   /// like ink on paper.

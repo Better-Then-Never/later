@@ -41,7 +41,6 @@
   "profileNewCapsule": "Nueva cápsula",
   "worldTitle": "Pasaporte",
   "worldCapsules": "{count, plural, =1{1 cápsula} other{{count} cápsulas}}",
-  "worldNote": "Los sellos son para las cápsulas creadas desde esta actualización.",
   "profileAddCover": "Añadir foto de portada",
   "profileCountries": "{count, plural, =1{1 país} other{{count} países}}",
   "profileStampLabel": "Sello de {name}",

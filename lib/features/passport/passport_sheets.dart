@@ -1,12 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/router/app_routes.dart';
 import '../../app/shell/selected_page.dart';
-import '../../core/assets/app_assets.dart';
 import '../../core/l10n/app_dates.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/world.dart';
 import '../../shared/widgets/v2/card_v2.dart';
@@ -19,9 +21,9 @@ import 'passport_data.dart';
 import 'passport_stamp.dart';
 import 'passport_stamps_page.dart';
 
-/// A town's stamp opened (Figma page 19, "Tap a stamp"), in the profile's
-/// pop-up style: the stamp, the town, its country and first visit, its
-/// capsules now; in your own Passport, See on map and Open capsules.
+/// A town's stamp opened (Figma 7306:245), in the profile's pop-up style:
+/// the stamp, the town, its country and first visit, its capsules now; in
+/// your own Passport, See on map and Open capsules.
 class PassportStampSheet extends StatelessWidget {
   const PassportStampSheet({
     super.key,
@@ -68,6 +70,7 @@ class PassportStampSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final palette = context.palette;
     final first = town.first;
     final owner = ownerId;
     final here = owner == null
@@ -78,35 +81,93 @@ class PassportStampSheet extends StatelessWidget {
             town.town,
           );
     final onMap = here.where((c) => c.location != null).firstOrNull;
+    final stamp = PassportStamp.sizeOf(style.shape);
     return ProfileSheet(
-      preview: ProfileSheetPreview(
-        leading: SizedBox(
-          width: 96,
-          height: 96,
-          child: FittedBox(
-            child: PassportTownStamp(
-              town: town,
-              style: style,
-              countryName: countryName,
-            ),
-          ),
+      preview: Container(
+        constraints: const BoxConstraints(minHeight: 136),
+        padding: const EdgeInsets.fromLTRB(8, 14, 12, 14),
+        decoration: BoxDecoration(
+          color: palette.surfaceMuted.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(20),
         ),
-        title: town.town,
-        lines: [
-          [
-            countryName,
-            if (first != null)
-              l10n.passportFirstVisitOn(
-                AppDates.medium(first, l10n.localeName),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 120,
+              height: 108,
+              child: Center(
+                child: Transform.rotate(
+                  angle: 6 * math.pi / 180,
+                  child: SizedBox(
+                    width: 108 * math.min(1, stamp.width / stamp.height),
+                    height: 108 * math.min(1, stamp.height / stamp.width),
+                    child: FittedBox(
+                      child: PassportTownStamp(
+                        town: town,
+                        style: style,
+                        countryName: countryName,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-          ].join(' · '),
-          l10n.passportCapsulesThereNow(town.capsules),
-        ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    town.town,
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 22,
+                      height: 1.2,
+                      fontWeight: FontWeight.bold,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    [
+                      countryName,
+                      if (first != null)
+                        l10n.passportFirstVisitOn(
+                          AppDates.medium(first, l10n.localeName),
+                        ),
+                    ].join(' · '),
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 14,
+                      height: 1.2,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.passportCapsulesThereNow(town.capsules),
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 14,
+                      height: 1.2,
+                      fontWeight: FontWeight.bold,
+                      color: palette.accentText,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       tiles: [
         if (onMap != null)
           ProfileSheetTile(
-            icon: ProfileSheetIcons.pin(context),
+            icon: Align(
+              alignment: Alignment.centerLeft,
+              child: CustomPaint(
+                size: const Size(22, 32),
+                painter: _PinIcon(palette.icon),
+              ),
+            ),
             label: l10n.passportSeeOnMap,
             onTap: () {
               AppRoutes.backToRoot();
@@ -118,11 +179,9 @@ class PassportStampSheet extends StatelessWidget {
           ProfileSheetTile(
             icon: Align(
               alignment: Alignment.centerLeft,
-              child: Image.asset(
-                AppIcons.navbarHistory,
-                width: 28,
-                height: 28,
-                color: context.palette.icon,
+              child: CustomPaint(
+                size: const Size(28, 32),
+                painter: _CardsIcon(palette.icon),
               ),
             ),
             label: l10n.passportOpenCapsules,
@@ -137,8 +196,70 @@ class PassportStampSheet extends StatelessWidget {
   }
 }
 
-/// A visa opened: the country, its first entry, and its towns with their
-/// capsules.
+/// The map pin of "See on map" (22 x 32), a hole in its head.
+class _PinIcon extends CustomPainter {
+  const _PinIcon(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final r = w / 2;
+    final pin = Path()
+      ..fillType = PathFillType.evenOdd
+      ..moveTo(r, size.height)
+      ..cubicTo(r * 0.2, size.height * 0.62, 0, r * 1.7, 0, r)
+      ..arcToPoint(Offset(w, r), radius: Radius.circular(r))
+      ..cubicTo(w, r * 1.7, w - r * 0.2, size.height * 0.62, r, size.height)
+      ..close()
+      ..addOval(Rect.fromCircle(center: Offset(r, r), radius: r * 0.36));
+    canvas.drawPath(pin, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PinIcon old) => old.color != color;
+}
+
+/// The stacked cards of "Open capsules": two outlined cards, one over the
+/// other.
+class _CardsIcon extends CustomPainter {
+  const _CardsIcon(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2;
+    RRect card(double x, double y) => RRect.fromRectAndRadius(
+      Rect.fromLTWH(x + 1.1, y + 1.1, 19.8, 23.8),
+      const Radius.circular(4),
+    );
+    final front = card(0, 0);
+    canvas
+      ..save()
+      // The back card shows only where the front one is not.
+      ..clipPath(
+        Path.combine(
+          PathOperation.difference,
+          Path()..addRect(Offset.zero & size),
+          Path()..addRRect(front.inflate(1.1)),
+        ),
+      )
+      ..drawRRect(card(6, 6), line)
+      ..restore()
+      ..drawRRect(front, line);
+  }
+
+  @override
+  bool shouldRepaint(_CardsIcon old) => old.color != color;
+}
+
+/// A visa opened: the country in its ink, its first entry, its towns with
+/// their capsules.
 class PassportVisaSheet extends StatelessWidget {
   const PassportVisaSheet({
     super.key,
@@ -168,14 +289,7 @@ class PassportVisaSheet extends StatelessWidget {
     final towns = country.towns;
     return ProfileSheet(
       preview: ProfileSheetPreview(
-        leading: Container(
-          width: 12,
-          height: 56,
-          decoration: BoxDecoration(
-            color: style.ink,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
+        leading: PassportCountryMark(style: style, size: 44),
         title: name,
         lines: [
           if (first != null)
@@ -201,14 +315,7 @@ class PassportVisaSheet extends StatelessWidget {
                 children: [
                   for (final town in towns)
                     RowV2(
-                      leading: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: style.ink,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
+                      leading: PassportCountryMark(style: style, size: 16),
                       title: town,
                       value: l10n.worldCapsules(country.cities[town]!),
                       arrow: false,

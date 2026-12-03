@@ -2850,7 +2850,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportBothNote => 'oboje:';
 
   @override
+  String get passportCapsShort => 'KAPS.';
+
+  @override
   String get passportCapsulesLabel => 'KAPSUŁY';
+
+  @override
+  String passportCapsulesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'zostawione $count kapsuły',
+      many: 'zostawionych $count kapsuł',
+      few: 'zostawione $count kapsuły',
+      one: 'zostawiona 1 kapsuła',
+    );
+    return '$_temp0';
+  }
 
   @override
   String passportCapsulesThereNow(int count) {
@@ -2862,6 +2878,20 @@ class AppLocalizationsPl extends AppLocalizations {
       few: 'Teraz są tam $count kapsuły',
       one: 'Teraz jest tam 1 kapsuła',
       zero: 'Teraz nie ma tam kapsuł',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passportCountriesInCommon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wspólnego kraju',
+      many: '$count wspólnych krajów',
+      few: '$count wspólne kraje',
+      one: '1 wspólny kraj',
+      zero: 'Nie ma jeszcze wspólnych krajów',
     );
     return '$_temp0';
   }
@@ -2879,16 +2909,20 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportCoverTitle => 'PASZPORT';
 
   @override
-  String get passportDateLabel => 'DATA';
-
-  @override
   String get passportEmptyBody =>
-      'Zostaw gdzieś kapsułę, a jej miasto zostanie tu podstemplowane.';
+      'Zostaw kapsułę w mieście, a jego pieczątka trafi właśnie tutaj.';
 
   @override
   String passportEmptyFriend(String name) {
     return '$name nie ma jeszcze pieczęci.';
   }
+
+  @override
+  String get passportEmptyHint => 'Paszport rośnie strona po stronie';
+
+  @override
+  String get passportEmptySub =>
+      'Każde miasto ma swoją pieczątkę. Każdy kraj ma wizę.';
 
   @override
   String get passportEmptyTitle => 'Twoja pierwsza pieczęć';
@@ -2898,6 +2932,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get passportFirstStamp => 'PIERWSZA PIECZĄTKA';
+
+  @override
+  String get passportFirstVisitLabel => 'PIERWSZA WIZYTA';
 
   @override
   String passportFirstVisitOn(String date) {
@@ -2919,7 +2956,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportLastVisit => 'OSTATNIA WIZYTA';
 
   @override
-  String get passportMakeCapsule => 'Utwórz kapsułę';
+  String get passportMakeCapsule => 'Zostaw kapsułę';
 
   @override
   String get passportMostInOneTown => 'NAJWIĘCEJ KAPSUŁ W JEDNYM MIEŚCIE';
@@ -2931,25 +2968,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportNewLabel => 'NOWE';
 
   @override
-  String get passportNone => 'Jeszcze brak';
+  String get passportNewStamp => 'nowa!';
 
   @override
   String get passportNothingShared => 'Jeszcze brak wspólnych miast';
 
   @override
-  String passportOnlyThem(String name) {
-    return 'TYLKO $name';
-  }
-
-  @override
-  String get passportOnlyYou => 'TYLKO TY';
-
-  @override
   String get passportOpenCapsules => 'Otwórz kapsuły';
 
   @override
-  String get passportPhotoLabel =>
-      'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+  String get passportPhotoLabel => 'PASSPORT · PASZPORT';
 
   @override
   String get passportSeeOnMap => 'Na mapie';
@@ -2969,7 +2997,8 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get passportStampsHint => 'Dotknij pieczęci, aby zobaczyć więcej';
+  String get passportStampsHint =>
+      'Dotknij pieczątki · przesuń, aby przewrócić';
 
   @override
   String get passportSurname => 'NAZWISKO';
@@ -2978,12 +3007,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get passportSwipeHint => 'Przesuń, aby przewrócić stronę';
 
   @override
-  String get passportTapToOpen => 'Dotknij, aby otworzyć';
+  String get passportTapToOpen => 'Dotknij lub przesuń, aby otworzyć';
 
   @override
-  String passportTogetherBoth(String countries, String towns) {
-    return 'Wy oboje: $countries, $towns';
-  }
+  String get passportTiltHint =>
+      'Przechyl: laminat lśni · przesuń, aby przewrócić';
 
   @override
   String passportTogetherLabel(String name) {
@@ -4286,7 +4314,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get stampsOpenPassport => 'Otwórz paszport';
 
   @override
-  String get stampsPageLabel => 'STAMPS · PIECZĘCIE';
+  String get stampsPageLabel => 'PIECZĄTKI';
 
   @override
   String stampsTownNumber(String town, String ordinal) {
@@ -4420,10 +4448,6 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get worldNote =>
-      'Pieczątki dostają kapsuły utworzone po tej aktualizacji.';
 
   @override
   String get worldTitle => 'Paszport';

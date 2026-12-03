@@ -1,3 +1,4 @@
+import '../../passport/passport_book.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -129,14 +130,18 @@ class PostcardCounts extends StatelessWidget {
       fontSize: 13,
       color: context.palette.textSecondary,
     );
-    final parts = <(String, VoidCallback?)>[
+    // The Passport grows out of the countries (docs/passport/SPEC.md).
+    final passport = 'passport-counts-${p.uid}';
+    final parts = <(String, VoidCallback?, Object?)>[
       (
         l10n.profileFollowers(p.followerCount),
         () => AppRoutes.toFollowers(context, p.uid),
+        null,
       ),
       (
         l10n.profileFollowing(p.followingCount),
         () => AppRoutes.toFollowers(context, p.uid, following: true),
+        null,
       ),
       // Opens that person's Passport (owner, 3 Dec); a friend's at "You
       // and" them.
@@ -146,17 +151,20 @@ class PostcardCounts extends StatelessWidget {
           () {
             final me = context.read<SessionController>().uid;
             Navigator.of(context).push(
-              appRoute<void>(
-                WorldPage(uid: p.uid, viewerUid: me == p.uid ? null : me),
+              WorldPage.route(
+                uid: p.uid,
+                viewerUid: me == p.uid ? null : me,
+                heroTag: passport,
               ),
             );
           },
+          passport,
         ),
     ];
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final (i, (words, onTap)) in parts.indexed)
+        for (final (i, (words, onTap, source)) in parts.indexed)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -168,7 +176,12 @@ class PostcardCounts extends StatelessWidget {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: onTap,
-                    child: Text(words, style: style),
+                    child: source == null
+                        ? Text(words, style: style)
+                        : PassportSource(
+                            tag: source,
+                            child: Text(words, style: style),
+                          ),
                   ),
                 ),
               if (i < parts.length - 1) Text('  ·  ', style: style),

@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../data/models/world.dart';
 import 'passport_stamp.dart';
 
@@ -46,6 +48,11 @@ abstract final class PassportData {
       return byDate != 0 ? byDate : order[a]!.compareTo(order[b]!);
     });
   }
+
+  /// [day] as a passport prints it: "02 MAY 2026" (two digits, the month's
+  /// short name in the app's language).
+  static String day(DateTime day, String locale) =>
+      DateFormat('dd MMM yyyy', locale).format(day).toUpperCase();
 
   /// [items] cut into pages of [perPage] (the last one may be short).
   static List<List<T>> pages<T>(List<T> items, int perPage) => [

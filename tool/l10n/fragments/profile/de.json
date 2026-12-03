@@ -41,7 +41,6 @@
   "profileNewCapsule": "Neue Kapsel",
   "worldTitle": "Reisepass",
   "worldCapsules": "{count, plural, =1{1 Kapsel} other{{count} Kapseln}}",
-  "worldNote": "Stempel gibt es für Kapseln ab diesem Update.",
   "profileAddCover": "Titelbild hinzufügen",
   "profileCountries": "{count, plural, =1{1 Land} other{{count} Länder}}",
   "profileStampLabel": "Briefmarke von {name}",

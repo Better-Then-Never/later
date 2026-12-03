@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -47,15 +45,15 @@ class PassportPaper extends StatelessWidget {
             const Positioned(
               left: 18,
               right: 18,
-              top: 7,
-              height: 10,
+              top: 7.2,
+              height: 9.6,
               child: CustomPaint(painter: PassportMicroLines()),
             ),
             const Positioned(
               left: 18,
               right: 18,
-              bottom: 7,
-              height: 10,
+              bottom: 7.2,
+              height: 9.6,
               child: CustomPaint(painter: PassportMicroLines()),
             ),
             // The binding's shade.
@@ -108,33 +106,69 @@ class PassportPaper extends StatelessWidget {
   }
 }
 
-/// The security print along a page's edge: three fine waves crossing.
+/// The security print (Figma "Micro-lines"): rows of fine scallops, every
+/// other row turned over. Along a page's edge three rows 4 apart with 7 dp
+/// scallops; as a band behind a title, taller rows with wider scallops.
 class PassportMicroLines extends CustomPainter {
-  const PassportMicroLines({this.color = AppColors.passportHairline});
+  const PassportMicroLines({
+    this.color = AppColors.passportHairline,
+    this.rowGap = 4,
+    this.scallop = 7,
+    this.rise = 1.0667,
+  });
+
+  /// The band behind the year: rows 6.6 apart, 10 dp scallops.
+  const PassportMicroLines.band({this.color = AppColors.passportHairline})
+    : rowGap = 6.6,
+      scallop = 10,
+      rise = 2;
+
+  /// On a visa: rows 5.2 apart, 11 dp scallops.
+  const PassportMicroLines.visa({required this.color})
+    : rowGap = 5.2,
+      scallop = 11,
+      rise = 2;
 
   final Color color;
+  final double rowGap;
+  final double scallop;
+
+  /// How far a scallop's control points stand off its row.
+  final double rise;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color
+      ..color = color.withValues(alpha: color.a * 0.9)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6;
-    final mid = size.height / 2;
-    for (final (phase, amplitude) in [(0.0, 0.42), (2.1, 0.30), (4.2, 0.22)]) {
-      final path = Path()..moveTo(0, mid);
-      for (var x = 0.0; x <= size.width; x += 2) {
-        path.lineTo(
-          x,
-          mid + math.sin(x / 5.5 + phase) * size.height * amplitude,
-        );
+      ..strokeWidth = 0.5
+      ..strokeCap = StrokeCap.round;
+    final third = scallop / 3;
+    final first = rise * 0.75 + 0.25;
+    var up = true;
+    for (var y = first; y <= size.height - 0.4; y += rowGap) {
+      final path = Path()..moveTo(0, y);
+      var bump = up;
+      for (var x = 0.0; x < size.width - 0.01; x += scallop) {
+        final c = y + (bump ? -rise : rise);
+        path.cubicTo(x + third, c, x + 2 * third, c, x + scallop, y);
+        bump = !bump;
       }
-      canvas.drawPath(path, paint);
+      canvas
+        ..save()
+        ..clipRect(Offset.zero & size)
+        ..drawPath(path, paint)
+        ..restore();
+      up = !up;
     }
   }
 
   @override
-  bool shouldRepaint(PassportMicroLines old) => old.color != color;
+  bool shouldRepaint(PassportMicroLines old) =>
+      old.color != color ||
+      old.rowGap != rowGap ||
+      old.scallop != scallop ||
+      old.rise != rise;
 }
 
 /// A page number punched through the paper, two digits of small holes, as
@@ -144,8 +178,8 @@ class PassportPerforation extends CustomPainter {
 
   final int number;
 
-  static const _pitch = 2.7;
-  static const _hole = 0.95;
+  static const _pitch = 2.73;
+  static const _hole = 1.04;
 
   /// Holes of each digit, five rows of three.
   static const _digits = [
@@ -303,18 +337,30 @@ class PassportField extends StatelessWidget {
   final String value;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 6),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => SizedBox(
+    // 28 from one field's name to the next; the value 9 under its name.
+    height: 28,
+    child: Stack(
+      clipBehavior: Clip.none,
       children: [
-        Text(name.toUpperCase(), style: PassportStyles.field),
-        const SizedBox(height: 1),
-        Text(
-          value,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: PassportStyles.value,
+        Positioned(
+          left: 0,
+          top: 0,
+          child: Text(
+            name.toUpperCase(),
+            maxLines: 1,
+            style: PassportStyles.field,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 9,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, maxLines: 1, style: PassportStyles.value),
+          ),
         ),
       ],
     ),

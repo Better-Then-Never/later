@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/l10n/app_dates.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/user_profile.dart';
@@ -10,6 +9,7 @@ import '../../data/repositories/repositories.dart';
 import '../../data/services/app_image_cache.dart';
 import '../../data/services/profile_image_cache.dart';
 import 'passport_data.dart';
+import 'passport_feel.dart';
 import 'passport_paper.dart';
 import 'passport_stamp.dart';
 
@@ -25,16 +25,12 @@ class PassportPhotoPage extends StatelessWidget {
     required this.profile,
     required this.world,
     required this.countryName,
-    this.sheen = 0.5,
   });
 
   final String uid;
   final UserProfile? profile;
   final WorldSummary world;
   final String Function(String code) countryName;
-
-  /// Where the laminate catches the light (0..1).
-  final double sheen;
 
   @override
   Widget build(BuildContext context) {
@@ -60,10 +56,7 @@ class PassportPhotoPage extends StatelessWidget {
       if (username.isNotEmpty) (l10n.passportUsername, '@$username'),
       if (homeTown.isNotEmpty) (l10n.passportHomeTown, homeTown.toUpperCase()),
       if (since != null)
-        (
-          l10n.passportFirstStamp,
-          AppDates.medium(since, l10n.localeName).toUpperCase(),
-        ),
+        (l10n.passportFirstStamp, PassportData.day(since, l10n.localeName)),
     ];
     return PassportPaper(
       number: 1,
@@ -96,12 +89,12 @@ class PassportPhotoPage extends StatelessWidget {
             ),
           ),
           // The laminate over the holder's details.
-          Positioned(
+          const Positioned(
             left: 12,
             top: 46,
             width: 304,
             height: 330,
-            child: _Laminate(sheen: sheen),
+            child: _Laminate(),
           ),
           Positioned(
             left: 26,
@@ -201,7 +194,7 @@ class PassportPhotoPage extends StatelessWidget {
                 child: PassportStamp(
                   style: PassportData.styleOf(world, first.code),
                   town: countryName(first.code),
-                  date: AppDates.medium(firstDay, l10n.localeName),
+                  date: PassportData.day(firstDay, l10n.localeName),
                   count: l10n.passportFirstEntry,
                   small: true,
                 ),
@@ -275,16 +268,14 @@ class _HolderPhoto extends StatelessWidget {
   }
 }
 
-/// The laminate: a clear sheet with a rainbow sheen that moves with
-/// [sheen].
+/// The laminate: a clear sheet with a rainbow sheen that slides as the
+/// phone tilts ([PassportSheen]).
 class _Laminate extends StatelessWidget {
-  const _Laminate({required this.sheen});
-
-  final double sheen;
+  const _Laminate();
 
   @override
   Widget build(BuildContext context) {
-    final shift = (sheen - 0.5) * 1.6;
+    final shift = (PassportSheen.of(context) - 0.5) * 1.6;
     return IgnorePointer(
       child: Container(
         clipBehavior: Clip.antiAlias,

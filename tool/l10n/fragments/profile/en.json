@@ -180,10 +180,6 @@
       }
     }
   },
-  "worldNote": "Stamps come from capsules made since this update.",
-  "@worldNote": {
-    "description": "Footnote: older capsules have no country, so they are not in the passport."
-  },
   "profileAddCover": "Add a cover photo",
   "@profileAddCover": {
     "description": "On a profile postcard without a cover photo; opens the photo picker."

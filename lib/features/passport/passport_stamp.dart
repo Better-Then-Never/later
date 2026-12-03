@@ -53,6 +53,7 @@ class PassportStamp extends StatelessWidget {
     required this.date,
     required this.count,
     this.small = false,
+    this.compact = false,
   });
 
   final PassportStampStyle style;
@@ -62,6 +63,10 @@ class PassportStamp extends StatelessWidget {
 
   /// The smaller of the round sizes (stamps next to a bigger one).
   final bool small;
+
+  /// Shown much smaller than drawn (a list, You and a friend): heavier
+  /// lines and bigger words, no capsule count.
+  final bool compact;
 
   /// Ink is never quite solid.
   static const opacity = 0.86;
@@ -87,7 +92,8 @@ class PassportStamp extends StatelessWidget {
             style: style,
             town: town.toUpperCase(),
             date: date.toUpperCase(),
-            count: count.toUpperCase(),
+            count: compact ? '' : count.toUpperCase(),
+            compact: compact,
           ),
         ),
       ),
@@ -101,12 +107,14 @@ class _StampPainter extends CustomPainter {
     required this.town,
     required this.date,
     required this.count,
+    required this.compact,
   });
 
   final PassportStampStyle style;
   final String town;
   final String date;
   final String count;
+  final bool compact;
 
   TextStyle _text(double size, {double spacing = 0}) => TextStyle(
     fontFamily: kAppFontFamily,
@@ -123,11 +131,11 @@ class _StampPainter extends CustomPainter {
     final thick = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
+      ..strokeWidth = compact ? 5 : 3;
     final thin = Paint()
       ..color = ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+      ..strokeWidth = compact ? 1.8 : 1;
     final box = Offset.zero & size;
     final s = size.width / 122;
     switch (style.shape) {
@@ -136,17 +144,32 @@ class _StampPainter extends CustomPainter {
         final c = box.center;
         final r = size.width / 2;
         canvas
-          ..drawCircle(c, r - 1.5, thick)
-          ..drawCircle(c, r - 7.5, thin);
+          ..drawCircle(c, r - thick.strokeWidth / 2, thick)
+          ..drawCircle(c, r - (compact ? 12 : 7.5), thin);
         if (style.shape == PassportStampShape.doubleRing) {
-          canvas.drawCircle(c, r - 11.5, thin);
+          canvas.drawCircle(c, r - (compact ? 19 : 11.5), thin);
         }
         // The town along the top, the count along the bottom.
         final textR =
-            r - (style.shape == PassportStampShape.doubleRing ? 21 : 17);
-        _arc(canvas, town, c, textR, _text(11 * s, spacing: 1.6), top: true);
-        _arc(canvas, count, c, textR, _text(7.5 * s, spacing: 1), top: false);
-        _centred(canvas, date, c, size.width * 0.8, _text(13.4 * s));
+            r -
+            (style.shape == PassportStampShape.doubleRing ? 22 : 18) -
+            (compact ? 9 : 0);
+        _arc(
+          canvas,
+          town,
+          c,
+          textR,
+          _text((compact ? 15 : 12.4) * s, spacing: compact ? 1 : 1.9),
+          top: true,
+        );
+        _arc(canvas, count, c, textR, _text(8.8 * s, spacing: 0.9), top: false);
+        _centred(
+          canvas,
+          date,
+          c,
+          size.width * (compact ? 0.62 : 0.8),
+          _text((compact ? 15 : 13.4) * s),
+        );
       case PassportStampShape.oval:
         canvas
           ..drawOval(box.deflate(1.5), thick)
@@ -159,7 +182,7 @@ class _StampPainter extends CustomPainter {
       case PassportStampShape.octagon:
         canvas
           ..drawPath(_octagon(box.deflate(1.5)), thick)
-          ..drawPath(_octagon(box.deflate(9)), thin);
+          ..drawPath(_octagon(box.deflate(8.5)), thin);
         _lines(canvas, size, [
           (town, _text(13.9, spacing: 0.56)),
           (date, _text(8.7, spacing: 0.52)),
@@ -312,8 +335,84 @@ class _StampPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StampPainter old) =>
+      old.compact != compact ||
       old.style != style ||
       old.town != town ||
       old.date != date ||
       old.count != count;
+}
+
+/// A country's small mark (Figma "Country mark"): its stamp's outline in
+/// its ink, beside its name in a list.
+class PassportCountryMark extends StatelessWidget {
+  const PassportCountryMark({super.key, required this.style, this.size = 16});
+
+  final PassportStampStyle style;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Opacity(
+      opacity: PassportStamp.opacity,
+      child: CustomPaint(size: Size.square(size), painter: _MarkPainter(style)),
+    ),
+  );
+}
+
+class _MarkPainter extends CustomPainter {
+  const _MarkPainter(this.style);
+
+  final PassportStampStyle style;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Drawn on 16 x 16.
+    canvas.scale(size.width / 16);
+    final line = Paint()
+      ..color = style.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    const c = Offset(8, 8);
+    switch (style.shape) {
+      case PassportStampShape.ring:
+        canvas.drawCircle(c, 7, line);
+      case PassportStampShape.doubleRing:
+        canvas
+          ..drawCircle(c, 7, line)
+          ..drawCircle(c, 4.5, line..strokeWidth = 1);
+      case PassportStampShape.oval:
+        canvas.drawOval(
+          Rect.fromCenter(center: c, width: 14, height: 8.24),
+          line,
+        );
+      case PassportStampShape.octagon:
+        final path = Path();
+        for (var i = 0; i < 8; i++) {
+          final a = -math.pi / 2 + i * math.pi / 4;
+          final p = c + Offset(math.cos(a), math.sin(a)) * 7;
+          if (i == 0) {
+            path.moveTo(p.dx, p.dy);
+          } else {
+            path.lineTo(p.dx, p.dy);
+          }
+        }
+        canvas.drawPath(path..close(), line);
+      case PassportStampShape.ticket:
+        final path = Path()
+          ..addRRect(
+            RRect.fromRectAndRadius(
+              const Rect.fromLTWH(1, 4.2, 14, 7.6),
+              const Radius.circular(4),
+            ),
+          );
+        for (final metric in path.computeMetrics()) {
+          for (var d = 0.0; d < metric.length; d += 4.4) {
+            canvas.drawPath(metric.extractPath(d, d + 2.6), line);
+          }
+        }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.style != style;
 }

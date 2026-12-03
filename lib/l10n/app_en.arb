@@ -3045,13 +3045,35 @@
   "@passportBothNote": {
     "description": "Passport, You and a friend: a handwritten note before a town you were both in (followed by the town)."
   },
+  "passportCapsShort": "CAPS",
+  "@passportCapsShort": {
+    "description": "Passport year page: a narrow column header, short for capsules."
+  },
   "passportCapsulesLabel": "CAPSULES",
   "@passportCapsulesLabel": {
     "description": "Small caps label under a number on a Passport page: capsules."
   },
+  "passportCapsulesLeft": "{count, plural, =1{1 capsule left} other{{count} capsules left}}",
+  "@passportCapsulesLeft": {
+    "description": "On the year's exit stamp in the Passport: capsules left that year.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "passportCapsulesThereNow": "{count, plural, =0{No capsules there now} =1{1 capsule there now} other{{count} capsules there now}}",
   "@passportCapsulesThereNow": {
     "description": "In a town's stamp pop-up: how many of the holder's capsules are in that town now.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passportCountriesInCommon": "{count, plural, =0{No countries in common yet} =1{1 country in common} other{{count} countries in common}}",
+  "@passportCountriesInCommon": {
+    "description": "You and a friend page: how many countries both passports have.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -3074,13 +3096,9 @@
   "@passportCoverTitle": {
     "description": "The word printed in foil under the globe on the Passport's cover."
   },
-  "passportDateLabel": "DATE",
-  "@passportDateLabel": {
-    "description": "Passport year page: the column header of the visit dates."
-  },
-  "passportEmptyBody": "Leave a capsule somewhere and its town is stamped here.",
+  "passportEmptyBody": "Leave a capsule in a town and its stamp is pressed right here.",
   "@passportEmptyBody": {
-    "description": "Text of an empty Passport's stamps page."
+    "description": "On an empty Passport's stamps page: how to earn the first stamp."
   },
   "passportEmptyFriend": "{name} has no stamps yet.",
   "@passportEmptyFriend": {
@@ -3090,6 +3108,14 @@
         "type": "String"
       }
     }
+  },
+  "passportEmptyHint": "Your passport grows a page at a time",
+  "@passportEmptyHint": {
+    "description": "Under an empty Passport's first stamps page."
+  },
+  "passportEmptySub": "Every town gets its own stamp. Every country gets a visa.",
+  "@passportEmptySub": {
+    "description": "On an empty Passport's stamps page, under the main line."
   },
   "passportEmptyTitle": "Your first stamp",
   "@passportEmptyTitle": {
@@ -3102,6 +3128,10 @@
   "passportFirstStamp": "FIRST STAMP",
   "@passportFirstStamp": {
     "description": "Passport data page, a field: the day of the holder's first stamp."
+  },
+  "passportFirstVisitLabel": "FIRST VISIT",
+  "@passportFirstVisitLabel": {
+    "description": "Passport year page: the column header of each country's first visit."
   },
   "passportFirstVisitOn": "first visit {date}",
   "@passportFirstVisitOn": {
@@ -3133,9 +3163,9 @@
   "@passportLastVisit": {
     "description": "On a country's visa in the Passport: the day of the latest capsule there."
   },
-  "passportMakeCapsule": "Make a capsule",
+  "passportMakeCapsule": "Leave a capsule",
   "@passportMakeCapsule": {
-    "description": "Button on an empty Passport: opens the camera."
+    "description": "Button on an empty Passport's stamps page: opens the camera to leave a capsule."
   },
   "passportMostInOneTown": "MOST CAPSULES IN ONE TOWN",
   "@passportMostInOneTown": {
@@ -3149,34 +3179,21 @@
   "@passportNewLabel": {
     "description": "Small caps label under a number on the Your year page: countries first entered this year."
   },
-  "passportNone": "None yet",
-  "@passportNone": {
-    "description": "On the You and a friend page under ONLY YOU or ONLY <name> when the list is empty."
+  "passportNewStamp": "new!",
+  "@passportNewStamp": {
+    "description": "Handwritten beside a stamp that was just pressed into the Passport."
   },
   "passportNothingShared": "No towns in common yet",
   "@passportNothingShared": {
     "description": "On the You and a friend page when the two have no town in common."
   },
-  "passportOnlyThem": "ONLY {name}",
-  "@passportOnlyThem": {
-    "description": "Small caps label on the You and a friend page above the countries only the friend has; name is their first name in capitals.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "passportOnlyYou": "ONLY YOU",
-  "@passportOnlyYou": {
-    "description": "Small caps label on the You and a friend page above the countries only you have."
-  },
   "passportOpenCapsules": "Open capsules",
   "@passportOpenCapsules": {
     "description": "In a town's stamp pop-up: a tile that opens My capsules filtered to that town."
   },
-  "passportPhotoLabel": "PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ",
+  "passportPhotoLabel": "PASSPORT · PASZPORT",
   "@passportPhotoLabel": {
-    "description": "Printed at the top of the Passport's photo page in the app's five languages, as on a real passport (the same in every language)."
+    "description": "Printed along the top of the Passport's data page, beside LATER."
   },
   "passportSeeOnMap": "See on map",
   "@passportSeeOnMap": {
@@ -3206,9 +3223,9 @@
       }
     }
   },
-  "passportStampsHint": "Tap a stamp to see more",
+  "passportStampsHint": "Tap a stamp · swipe to turn",
   "@passportStampsHint": {
-    "description": "Hint under a Passport page of town stamps."
+    "description": "Under a Passport page of stamps."
   },
   "passportSurname": "SURNAME",
   "@passportSurname": {
@@ -3218,25 +3235,17 @@
   "@passportSwipeHint": {
     "description": "Hint under a Passport page."
   },
-  "passportTapToOpen": "Tap to open",
+  "passportTapToOpen": "Tap or swipe to open",
   "@passportTapToOpen": {
-    "description": "Hint under the Passport's closed cover."
+    "description": "Under the Passport's closed cover: how to open it."
   },
-  "passportTogetherBoth": "Both of you: {countries}, {towns}",
-  "@passportTogetherBoth": {
-    "description": "On the You and a friend page: the countries (\"2 countries\") and towns (\"3 towns\") both people have a stamp in.",
-    "placeholders": {
-      "countries": {
-        "type": "String"
-      },
-      "towns": {
-        "type": "String"
-      }
-    }
+  "passportTiltHint": "Tilt: the laminate shines · swipe to turn",
+  "@passportTiltHint": {
+    "description": "Under the Passport's data page: tilting the phone moves the shine; swiping turns the page."
   },
-  "passportTogetherLabel": "YOU AND {name}",
+  "passportTogetherLabel": "YOU & {name}",
   "@passportTogetherLabel": {
-    "description": "Printed at the top of the You and a friend page of a friend's Passport; name is their first name in capitals.",
+    "description": "The printed label of the You and a friend page in a friend's Passport; name is the friend's first name in capitals.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -4329,7 +4338,7 @@
   "@stampsOpenPassport": {
     "description": "Button on the new stamp: the passport (for now the countries and towns view)."
   },
-  "stampsPageLabel": "STAMPS · PIECZĘCIE",
+  "stampsPageLabel": "STAMPS",
   "@stampsPageLabel": {
     "description": "Printed at the top of a passport page, as on a real passport (the same in every language)."
   },
@@ -4466,10 +4475,6 @@
         "type": "int"
       }
     }
-  },
-  "worldNote": "Stamps come from capsules made since this update.",
-  "@worldNote": {
-    "description": "Footnote: older capsules have no country, so they are not in the passport."
   },
   "worldTitle": "Passport",
   "@worldTitle": {

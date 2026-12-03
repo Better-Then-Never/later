@@ -238,3 +238,9 @@ abstract final class AppFontLicenses {
     ('Caveat', 'assets/fonts/caveat/OFL.txt'),
   ];
 }
+
+/// Sounds (played with audioplayers, whose paths start under assets/).
+abstract final class AppSounds {
+  /// A rubber stamp pressed on paper (tool/make_stamp_sound.py).
+  static const stampThud = 'sounds/stamp_thud.wav';
+}

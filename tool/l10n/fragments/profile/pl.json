@@ -41,7 +41,6 @@
   "profileNewCapsule": "Nowa kapsuła",
   "worldTitle": "Paszport",
   "worldCapsules": "{count, plural, one{{count} kapsuła} few{{count} kapsuły} many{{count} kapsuł} other{{count} kapsuły}}",
-  "worldNote": "Pieczątki dostają kapsuły utworzone po tej aktualizacji.",
   "profileAddCover": "Dodaj zdjęcie w tle",
   "profileCountries": "{count, plural, one{{count} kraj} few{{count} kraje} many{{count} krajów} other{{count} kraju}}",
   "profileStampLabel": "Znaczek: {name}",

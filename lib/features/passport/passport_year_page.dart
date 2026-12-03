@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -9,11 +11,11 @@ import 'passport_data.dart';
 import 'passport_paper.dart';
 import 'passport_stamp.dart';
 
-/// The Passport's last page, your year (Figma page 19, Year): the year in
-/// print, the countries of the year as a dated log, each in its own ink,
-/// closed by one big exit stamp; the town with most capsules. The summary
-/// keeps no towns or capsules per year, so a country's towns and capsules
-/// are all of them.
+/// The Passport's last page, your year (Figma 7306:283): the year in
+/// print over a band of fine lines, the year's countries as a dated log,
+/// each with its own mark and ink, closed by one big exit stamp; the town
+/// with most capsules. The summary keeps no towns or capsules per year,
+/// so a country's towns and capsules are all of them.
 class PassportYearPage extends StatelessWidget {
   const PassportYearPage({
     super.key,
@@ -28,278 +30,257 @@ class PassportYearPage extends StatelessWidget {
   final int number;
   final String Function(String code) countryName;
 
-  static const _rows = 6;
+  /// Rows the log has room for.
+  static const rows = 5;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final day = DateFormat('dd MMM', l10n.localeName);
     final countries = {for (final c in world.countries) c.code: c};
+    // In the order of the days shown: a new country's first visit, an
+    // old one's latest.
+    DateTime shown(PassportYearVisit v, CountryVisit c) =>
+        (v.isNew ? c.first : c.last) ?? DateTime(year.year, v.month);
     final visits = [
       for (final v in year.visits)
         if (countries[v.code] case final c?) (v, c),
-    ];
+    ]..sort((a, b) => shown(a.$1, a.$2).compareTo(shown(b.$1, b.$2)));
     final towns = visits.fold(0, (n, v) => n + v.$2.cities.length);
     final capsules = visits.fold(0, (n, v) => n + v.$2.capsules);
     // The town with most capsules among the year's countries.
     (String, int)? most;
     for (final (_, c) in visits) {
       for (final MapEntry(key: town, value: n) in c.cities.entries) {
-        if (most == null || n > most.$2) most = (town, n);
+        if (n > 0 && (most == null || n > most.$2)) most = (town, n);
       }
     }
-    TextStyle cell({Color color = AppColors.passportPrint}) =>
-        PassportStyles.value.copyWith(fontSize: 11, color: color);
-    Widget header(String text, {TextAlign align = TextAlign.left}) =>
-        Text(text.toUpperCase(), textAlign: align, style: PassportStyles.field);
+    final header = PassportStyles.field;
+    final cell = PassportStyles.value.copyWith(fontSize: 12.5, height: 1.2);
     return PassportPaper(
       label: l10n.passportYearLabel,
       number: number,
       padding: EdgeInsets.zero,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           const Positioned(
-            left: 26,
-            width: 54,
-            top: 82,
-            height: 12,
-            child: CustomPaint(painter: PassportMicroLines()),
-          ),
-          const Positioned(
-            right: 18,
-            width: 54,
-            top: 82,
-            height: 12,
-            child: CustomPaint(painter: PassportMicroLines()),
+            left: 30,
+            top: 56.5,
+            width: 268,
+            height: 49,
+            child: CustomPaint(painter: PassportMicroLines.band()),
           ),
           Positioned(
             left: 0,
             right: 0,
-            top: 46,
+            top: 34,
             child: Text(
               '${year.year}',
               textAlign: TextAlign.center,
-              style: PassportStyles.title.copyWith(fontSize: 64, height: 1.1),
+              style: PassportStyles.title.copyWith(fontSize: 72, height: 1.2),
             ),
           ),
           Positioned(
             left: 0,
             right: 0,
-            top: 128,
+            top: 122,
             child: Text(
               l10n.passportYearInLater.toUpperCase(),
               textAlign: TextAlign.center,
-              style: PassportStyles.field.copyWith(letterSpacing: 2.4),
-            ),
-          ),
-          Positioned(
-            left: 26,
-            right: 22,
-            top: 160,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const SizedBox(width: 18),
-                    SizedBox(width: 62, child: header(l10n.passportDateLabel)),
-                    Expanded(child: header(l10n.passportCountryLabel)),
-                    SizedBox(
-                      width: 44,
-                      child: header(
-                        l10n.passportTownsLabel,
-                        align: TextAlign.right,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 56,
-                      child: header(
-                        l10n.passportCapsulesLabel,
-                        align: TextAlign.right,
-                      ),
-                    ),
-                  ],
-                ),
-                const PassportRule(margin: 4),
-                for (final (v, c) in visits.take(_rows)) ...[
-                  SizedBox(
-                    height: 22,
-                    child: Row(
-                      children: [
-                        _Mark(style: PassportData.styleOf(world, c.code)),
-                        const SizedBox(width: 8),
-                        SizedBox(
-                          width: 62,
-                          child: Text(switch (v.isNew ? c.first : c.last) {
-                            final d? => day.format(d).toUpperCase(),
-                            null => '—',
-                          }, style: cell()),
-                        ),
-                        Expanded(
-                          child: Text(
-                            countryName(c.code).toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: cell(
-                              color: PassportData.styleOf(world, c.code).ink,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 44,
-                          child: Text(
-                            '${c.cities.length}',
-                            textAlign: TextAlign.right,
-                            style: cell(),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 56,
-                          child: Text(
-                            '${c.capsules}',
-                            textAlign: TextAlign.right,
-                            style: cell(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PassportRule(margin: 0),
-                ],
-              ],
-            ),
-          ),
-          // The year's exit stamp.
-          Positioned(
-            left: 40,
-            right: 36,
-            top: 362,
-            height: 112,
-            child: Transform.rotate(
-              angle: 0.05,
-              child: _ExitStamp(
-                year: '${year.year}',
-                line: [
-                  l10n.profileCountries(visits.length),
-                  l10n.profileTowns(towns),
-                ].join(' · '),
-                capsules: l10n.worldCapsules(capsules),
-                fresh: year.entered.isEmpty
-                    ? null
-                    : '${l10n.passportNewLabel}: '
-                          '${year.entered.map(countryName).join(' · ')}',
+              style: const TextStyle(
+                fontFamily: kAppFontFamily,
+                fontSize: 9,
+                height: 1.2,
+                letterSpacing: 3.6,
+                fontWeight: FontWeight.bold,
+                color: AppColors.passportInk,
               ),
             ),
           ),
-          if (most != null)
+          Positioned(
+            left: 46,
+            top: 158,
+            child: Text(l10n.passportFirstVisitLabel, style: header),
+          ),
+          Positioned(
+            left: 118,
+            top: 158,
+            child: Text(l10n.passportCountryLabel, style: header),
+          ),
+          Positioned(
+            right: 328 - 250,
+            top: 158,
+            child: Text(l10n.passportTownsLabel, style: header),
+          ),
+          Positioned(
+            right: 328 - 300,
+            top: 158,
+            child: Text(l10n.passportCapsShort, style: header),
+          ),
+          for (final (i, (v, c)) in visits.take(rows).indexed) ...[
+            Positioned(
+              left: 22,
+              top: 176.0 + i * 30,
+              child: PassportCountryMark(
+                style: PassportData.styleOf(world, c.code),
+                size: 16,
+              ),
+            ),
+            Positioned(
+              left: 46,
+              top: 176.0 + i * 30,
+              child: Text(switch (v.isNew ? c.first : c.last) {
+                final d? => day.format(d).toUpperCase(),
+                null => '—',
+              }, style: cell),
+            ),
+            Positioned(
+              left: 118,
+              top: 176.0 + i * 30,
+              width: 100,
+              child: Text(
+                countryName(c.code).toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                style: cell.copyWith(
+                  color: PassportData.styleOf(world, c.code).ink,
+                ),
+              ),
+            ),
+            Positioned(
+              left: 222,
+              width: 28,
+              top: 176.0 + i * 30,
+              child: Text(
+                '${c.cities.length}',
+                textAlign: TextAlign.center,
+                style: cell,
+              ),
+            ),
+            Positioned(
+              left: 270,
+              width: 28,
+              top: 176.0 + i * 30,
+              child: Text(
+                '${c.capsules}',
+                textAlign: TextAlign.center,
+                style: cell,
+              ),
+            ),
+            Positioned(
+              left: 22,
+              top: 198.0 + i * 30,
+              width: 282,
+              height: 0.8,
+              child: const ColoredBox(color: AppColors.passportHairline),
+            ),
+          ],
+          // The year's exit stamp.
+          Positioned(
+            left: 39,
+            top: 364,
+            width: 236,
+            height: 124,
+            child: Transform.rotate(
+              angle: 6 * math.pi / 180,
+              child: _ExitStamp(
+                year: '${year.year}',
+                lines: [
+                  [
+                    l10n.profileCountries(visits.length),
+                    l10n.profileTowns(towns),
+                  ].join(' · '),
+                  l10n.passportCapsulesLeft(capsules),
+                  if (year.entered.isNotEmpty)
+                    '${l10n.passportNewLabel}: '
+                        '${year.entered.map(countryName).join(' · ')}',
+                ],
+              ),
+            ),
+          ),
+          if (most != null) ...[
+            Positioned(
+              left: 26,
+              top: 512,
+              child: Text(l10n.passportMostInOneTown, style: header),
+            ),
             Positioned(
               left: 26,
               right: 22,
-              top: 500,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.passportMostInOneTown.toUpperCase(),
-                    style: PassportStyles.field,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${most.$1.toUpperCase()} · ${most.$2}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PassportStyles.value.copyWith(fontSize: 13),
-                  ),
-                ],
+              top: 522,
+              child: Text(
+                '${most.$1.toUpperCase()} · ${most.$2}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PassportStyles.value.copyWith(fontSize: 13),
               ),
             ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// A country's mark in the log: a small ring in its ink (a square for the
-/// rectangular stamps).
-class _Mark extends StatelessWidget {
-  const _Mark({required this.style});
-
-  final PassportStampStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final square = style.shape == PassportStampShape.ticket;
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        shape: square ? BoxShape.rectangle : BoxShape.circle,
-        borderRadius: square ? BorderRadius.circular(2) : null,
-        border: Border.all(
-          color: style.ink,
-          width: style.shape == PassportStampShape.doubleRing ? 2.5 : 1.6,
-        ),
-      ),
-    );
-  }
-}
-
-/// The year's closing stamp: a big green frame, the year in print, what
-/// the year held.
+/// The year's closing stamp (236 x 124): a green frame, a thin one inside
+/// it, the year in print, what the year held.
 class _ExitStamp extends StatelessWidget {
-  const _ExitStamp({
-    required this.year,
-    required this.line,
-    required this.capsules,
-    this.fresh,
-  });
+  const _ExitStamp({required this.year, required this.lines});
 
   final String year;
-  final String line;
-  final String capsules;
-  final String? fresh;
+  final List<String> lines;
 
   @override
   Widget build(BuildContext context) {
     const ink = AppColors.stampGreen;
-    TextStyle small() => const TextStyle(
-      fontFamily: kAppFontFamily,
-      fontSize: 9,
-      height: 1.3,
-      letterSpacing: 0.8,
-      fontWeight: FontWeight.bold,
-      color: ink,
-    );
-    return Opacity(
-      opacity: PassportStamp.opacity,
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: ink, width: 3),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        padding: const EdgeInsets.all(4),
+    return MediaQuery.withNoTextScaling(
+      child: Opacity(
+        opacity: PassportStamp.opacity,
         child: Container(
           decoration: BoxDecoration(
-            border: Border.all(color: ink),
-            borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: ink, width: 3),
+            borderRadius: BorderRadius.circular(6),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
+          padding: const EdgeInsets.all(2),
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: ink),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            padding: const EdgeInsets.fromLTRB(8, 3, 8, 0),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   year,
                   style: PassportStyles.title.copyWith(
-                    fontSize: 30,
-                    height: 1.1,
+                    fontSize: 32,
+                    height: 1.2,
+                    letterSpacing: 1.28,
                     color: ink,
                   ),
                 ),
-                Text(line.toUpperCase(), style: small()),
-                Text(capsules.toUpperCase(), style: small()),
-                if (fresh case final fresh?)
-                  Text(fresh.toUpperCase(), style: small()),
+                const SizedBox(height: 1),
+                for (final line in lines)
+                  SizedBox(
+                    height: 12.8,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        line.toUpperCase(),
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontFamily: kAppFontFamily,
+                          fontSize: 9.5,
+                          height: 1.2,
+                          letterSpacing: 0.76,
+                          fontWeight: FontWeight.bold,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

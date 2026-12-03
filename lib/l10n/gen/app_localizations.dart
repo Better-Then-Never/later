@@ -4466,17 +4466,35 @@ abstract class AppLocalizations {
   /// **'both:'**
   String get passportBothNote;
 
+  /// Passport year page: a narrow column header, short for capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'CAPS'**
+  String get passportCapsShort;
+
   /// Small caps label under a number on a Passport page: capsules.
   ///
   /// In en, this message translates to:
   /// **'CAPSULES'**
   String get passportCapsulesLabel;
 
+  /// On the year's exit stamp in the Passport: capsules left that year.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 capsule left} other{{count} capsules left}}'**
+  String passportCapsulesLeft(int count);
+
   /// In a town's stamp pop-up: how many of the holder's capsules are in that town now.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =0{No capsules there now} =1{1 capsule there now} other{{count} capsules there now}}'**
   String passportCapsulesThereNow(int count);
+
+  /// You and a friend page: how many countries both passports have.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No countries in common yet} =1{1 country in common} other{{count} countries in common}}'**
+  String passportCountriesInCommon(int count);
 
   /// Small caps label under a number on a Passport page: countries.
   ///
@@ -4502,16 +4520,10 @@ abstract class AppLocalizations {
   /// **'PASSPORT'**
   String get passportCoverTitle;
 
-  /// Passport year page: the column header of the visit dates.
+  /// On an empty Passport's stamps page: how to earn the first stamp.
   ///
   /// In en, this message translates to:
-  /// **'DATE'**
-  String get passportDateLabel;
-
-  /// Text of an empty Passport's stamps page.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave a capsule somewhere and its town is stamped here.'**
+  /// **'Leave a capsule in a town and its stamp is pressed right here.'**
   String get passportEmptyBody;
 
   /// Text of a friend's empty Passport; name is their first name.
@@ -4519,6 +4531,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} has no stamps yet.'**
   String passportEmptyFriend(String name);
+
+  /// Under an empty Passport's first stamps page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passport grows a page at a time'**
+  String get passportEmptyHint;
+
+  /// On an empty Passport's stamps page, under the main line.
+  ///
+  /// In en, this message translates to:
+  /// **'Every town gets its own stamp. Every country gets a visa.'**
+  String get passportEmptySub;
 
   /// Title of an empty Passport's stamps page.
   ///
@@ -4537,6 +4561,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FIRST STAMP'**
   String get passportFirstStamp;
+
+  /// Passport year page: the column header of each country's first visit.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST VISIT'**
+  String get passportFirstVisitLabel;
 
   /// In a town's stamp pop-up, after the country: when the first capsule was left in the town.
   ///
@@ -4568,10 +4598,10 @@ abstract class AppLocalizations {
   /// **'LAST VISIT'**
   String get passportLastVisit;
 
-  /// Button on an empty Passport: opens the camera.
+  /// Button on an empty Passport's stamps page: opens the camera to leave a capsule.
   ///
   /// In en, this message translates to:
-  /// **'Make a capsule'**
+  /// **'Leave a capsule'**
   String get passportMakeCapsule;
 
   /// Passport year page: the label over the town with the most capsules.
@@ -4592,11 +4622,11 @@ abstract class AppLocalizations {
   /// **'NEW'**
   String get passportNewLabel;
 
-  /// On the You and a friend page under ONLY YOU or ONLY <name> when the list is empty.
+  /// Handwritten beside a stamp that was just pressed into the Passport.
   ///
   /// In en, this message translates to:
-  /// **'None yet'**
-  String get passportNone;
+  /// **'new!'**
+  String get passportNewStamp;
 
   /// On the You and a friend page when the two have no town in common.
   ///
@@ -4604,28 +4634,16 @@ abstract class AppLocalizations {
   /// **'No towns in common yet'**
   String get passportNothingShared;
 
-  /// Small caps label on the You and a friend page above the countries only the friend has; name is their first name in capitals.
-  ///
-  /// In en, this message translates to:
-  /// **'ONLY {name}'**
-  String passportOnlyThem(String name);
-
-  /// Small caps label on the You and a friend page above the countries only you have.
-  ///
-  /// In en, this message translates to:
-  /// **'ONLY YOU'**
-  String get passportOnlyYou;
-
   /// In a town's stamp pop-up: a tile that opens My capsules filtered to that town.
   ///
   /// In en, this message translates to:
   /// **'Open capsules'**
   String get passportOpenCapsules;
 
-  /// Printed at the top of the Passport's photo page in the app's five languages, as on a real passport (the same in every language).
+  /// Printed along the top of the Passport's data page, beside LATER.
   ///
   /// In en, this message translates to:
-  /// **'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ'**
+  /// **'PASSPORT · PASZPORT'**
   String get passportPhotoLabel;
 
   /// In a town's stamp pop-up: a tile that shows the town's capsule on the map.
@@ -4658,10 +4676,10 @@ abstract class AppLocalizations {
   /// **'First capsule in {country} on {date}'**
   String passportStampFirstIn(String country, String date);
 
-  /// Hint under a Passport page of town stamps.
+  /// Under a Passport page of stamps.
   ///
   /// In en, this message translates to:
-  /// **'Tap a stamp to see more'**
+  /// **'Tap a stamp · swipe to turn'**
   String get passportStampsHint;
 
   /// Field label on the Passport's photo page: the last word of the person's name.
@@ -4676,22 +4694,22 @@ abstract class AppLocalizations {
   /// **'Swipe to turn the page'**
   String get passportSwipeHint;
 
-  /// Hint under the Passport's closed cover.
+  /// Under the Passport's closed cover: how to open it.
   ///
   /// In en, this message translates to:
-  /// **'Tap to open'**
+  /// **'Tap or swipe to open'**
   String get passportTapToOpen;
 
-  /// On the You and a friend page: the countries ("2 countries") and towns ("3 towns") both people have a stamp in.
+  /// Under the Passport's data page: tilting the phone moves the shine; swiping turns the page.
   ///
   /// In en, this message translates to:
-  /// **'Both of you: {countries}, {towns}'**
-  String passportTogetherBoth(String countries, String towns);
+  /// **'Tilt: the laminate shines · swipe to turn'**
+  String get passportTiltHint;
 
-  /// Printed at the top of the You and a friend page of a friend's Passport; name is their first name in capitals.
+  /// The printed label of the You and a friend page in a friend's Passport; name is the friend's first name in capitals.
   ///
   /// In en, this message translates to:
-  /// **'YOU AND {name}'**
+  /// **'YOU & {name}'**
   String passportTogetherLabel(String name);
 
   /// Small caps label under a number on a Passport page: towns.
@@ -6845,7 +6863,7 @@ abstract class AppLocalizations {
   /// Printed at the top of a passport page, as on a real passport (the same in every language).
   ///
   /// In en, this message translates to:
-  /// **'STAMPS · PIECZĘCIE'**
+  /// **'STAMPS'**
   String get stampsPageLabel;
 
   /// Under "New stamp": the town and how many towns the user has now. {ordinal} is the number as an ordinal in the language ("22nd", "22.", "22-й").
@@ -6991,12 +7009,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 capsule} other{{count} capsules}}'**
   String worldCapsules(int count);
-
-  /// Footnote: older capsules have no country, so they are not in the passport.
-  ///
-  /// In en, this message translates to:
-  /// **'Stamps come from capsules made since this update.'**
-  String get worldNote;
 
   /// The world view (B7): a passport of the countries where the user left capsules.
   ///

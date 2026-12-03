@@ -158,7 +158,7 @@
   "capsulesCreationLeftTodayOpensHere": "Zostawiona dziś · otwiera się {date}, tutaj",
   "capsulesApproxOffForHere": "Wyłączone: otwieranie tylko tutaj wymaga dokładnego miejsca",
   "capsulesErrorHereUnavailable": "Otwieranie tylko tutaj nie jest jeszcze dostępne. Wybierz Wszędzie i spróbuj ponownie.",
-  "stampsPageLabel": "STAMPS · PIECZĘCIE",
+  "stampsPageLabel": "PIECZĄTKI",
   "stampsNew": "Nowa pieczątka",
   "stampsTownNumber": "{town}, Twoje {ordinal} miasto",
   "stampsOpenPassport": "Otwórz paszport",

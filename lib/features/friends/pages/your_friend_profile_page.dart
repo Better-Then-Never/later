@@ -1,5 +1,5 @@
+import '../../passport/passport_book.dart';
 import 'package:flutter/material.dart';
-import 'package:later/app/router/app_page_route.dart';
 import 'package:later/app/router/app_routes.dart';
 import 'package:later/app/session/session_controller.dart';
 import 'package:later/core/assets/app_assets.dart';
@@ -91,29 +91,32 @@ class YourFriendProfilePage extends StatelessWidget {
         ),
         FriendCapsulesStrip(friendUid: friendUid),
         SectionTitleV2(l10n.profilePlacesSection),
-        CardV2(
-          child: RowV2(
-            leading: Image.asset(
-              AppIcons.capsuleLocation,
-              width: 28,
-              height: 28,
-              color: AppColors.brandGreen,
-            ),
-            title: first.isEmpty
-                ? l10n.worldTitle
-                : l10n.profileFriendPassport(first),
-            subtitle: stats == null
-                ? null
-                : l10n.profileCountriesTowns(
-                    l10n.profileCountries(stats.countries),
-                    l10n.profileTowns(stats.cities),
-                  ),
-            onTap: () => Navigator.of(context).push(
-              appRoute<void>(
-                // Opens at You and <friend>.
-                WorldPage(
+        PassportSource(
+          tag: 'passport-row-$friendUid',
+          child: CardV2(
+            child: RowV2(
+              leading: Image.asset(
+                AppIcons.capsuleLocation,
+                width: 28,
+                height: 28,
+                color: AppColors.brandGreen,
+              ),
+              title: first.isEmpty
+                  ? l10n.worldTitle
+                  : l10n.profileFriendPassport(first),
+              subtitle: stats == null
+                  ? null
+                  : l10n.profileCountriesTowns(
+                      l10n.profileCountries(stats.countries),
+                      l10n.profileTowns(stats.cities),
+                    ),
+              // Their closed passport grows out of the row; its cover
+              // opens at You and <friend>.
+              onTap: () => Navigator.of(context).push(
+                WorldPage.route(
                   uid: friendUid,
                   viewerUid: context.read<SessionController>().uid,
+                  heroTag: 'passport-row-$friendUid',
                 ),
               ),
             ),

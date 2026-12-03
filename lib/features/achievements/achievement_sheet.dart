@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../app/router/app_page_route.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
@@ -155,7 +154,7 @@ class AchievementSheet extends StatelessWidget {
                     onTap: () {
                       final navigator = Navigator.of(context);
                       navigator.pop();
-                      navigator.push(appRoute<void>(WorldPage(uid: passport)));
+                      navigator.push(WorldPage.route(uid: passport));
                     },
                   ),
                 ),

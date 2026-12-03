@@ -677,7 +677,7 @@
   "@capsulesErrorHereUnavailable": {
     "description": "Create fails: the server does not take place capsules yet."
   },
-  "stampsPageLabel": "STAMPS · PIECZĘCIE",
+  "stampsPageLabel": "STAMPS",
   "@stampsPageLabel": {
     "description": "Printed at the top of a passport page, as on a real passport (the same in every language)."
   },

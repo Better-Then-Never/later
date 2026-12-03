@@ -1,7 +1,7 @@
+import '../../passport/passport_book.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/router/app_page_route.dart';
 import '../../../app/session/session_controller.dart';
 import '../../../app/shell/selected_page.dart';
 import '../../../core/assets/app_assets.dart';
@@ -31,43 +31,50 @@ class ProfilePlacesCard extends StatelessWidget {
     final colours = context.select<OwnCapsulesStore, List<String>>(
       (s) => [for (final c in s.capsules.take(maxPins)) c.color.name],
     );
-    return CardV2(
-      child: Column(
-        children: [
-          Semantics(
-            button: true,
-            label: l10n.profileOpenMap,
-            child: GestureDetector(
-              onTap: () => selectedPageNotifier.value = AppTabs.map,
-              child: SizedBox(
-                height: 104,
-                width: double.infinity,
-                child: _MiniMap(colours: colours),
+    // The Passport grows out of this card (docs/passport/SPEC.md).
+    const passport = 'passport-places';
+    return PassportSource(
+      tag: passport,
+      child: CardV2(
+        child: Column(
+          children: [
+            Semantics(
+              button: true,
+              label: l10n.profileOpenMap,
+              child: GestureDetector(
+                onTap: () => selectedPageNotifier.value = AppTabs.map,
+                child: SizedBox(
+                  height: 104,
+                  width: double.infinity,
+                  child: _MiniMap(colours: colours),
+                ),
               ),
             ),
-          ),
-          RowV2(
-            // Green like the other rows' icons (owner, 3 Dec).
-            leading: Image.asset(
-              AppIcons.capsuleLocation,
-              width: 28,
-              height: 28,
-              color: AppColors.brandGreen,
+            RowV2(
+              // Green like the other rows' icons (owner, 3 Dec).
+              leading: Image.asset(
+                AppIcons.capsuleLocation,
+                width: 28,
+                height: 28,
+                color: AppColors.brandGreen,
+              ),
+              title: l10n.worldTitle,
+              subtitle: countries == 0
+                  ? l10n.profileStampsHint
+                  : l10n.profileCountriesTowns(
+                      l10n.profileCountries(countries),
+                      l10n.profileTowns(towns),
+                    ),
+              onTap: () {
+                final uid = session.uid;
+                if (uid == null) return;
+                Navigator.of(
+                  context,
+                ).push(WorldPage.route(uid: uid, heroTag: passport));
+              },
             ),
-            title: l10n.worldTitle,
-            subtitle: countries == 0
-                ? l10n.profileStampsHint
-                : l10n.profileCountriesTowns(
-                    l10n.profileCountries(countries),
-                    l10n.profileTowns(towns),
-                  ),
-            onTap: () {
-              final uid = session.uid;
-              if (uid == null) return;
-              Navigator.of(context).push(appRoute<void>(WorldPage(uid: uid)));
-            },
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

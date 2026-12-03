@@ -1329,8 +1329,12 @@ class FakeSocialRepository implements SocialRepository {
 
   final Map<String, WorldSummary> worlds = {};
 
+  /// A stream of a test's own for a user (a summary that arrives late).
+  final Map<String, Stream<WorldSummary>> worldStreams = {};
+
   @override
   Stream<WorldSummary> watchWorld(String uid) =>
+      worldStreams[uid] ??
       seeded(() => worlds[uid] ?? WorldSummary.empty, _changes.stream);
 
   /// "uid/capsuleId" of every marker written.

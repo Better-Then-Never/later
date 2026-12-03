@@ -2757,7 +2757,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passportBothNote => 'both:';
 
   @override
+  String get passportCapsShort => 'CAPS';
+
+  @override
   String get passportCapsulesLabel => 'CAPSULES';
+
+  @override
+  String passportCapsulesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count capsules left',
+      one: '1 capsule left',
+    );
+    return '$_temp0';
+  }
 
   @override
   String passportCapsulesThereNow(int count) {
@@ -2767,6 +2781,18 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count capsules there now',
       one: '1 capsule there now',
       zero: 'No capsules there now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passportCountriesInCommon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count countries in common',
+      one: '1 country in common',
+      zero: 'No countries in common yet',
     );
     return '$_temp0';
   }
@@ -2784,16 +2810,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passportCoverTitle => 'PASSPORT';
 
   @override
-  String get passportDateLabel => 'DATE';
-
-  @override
   String get passportEmptyBody =>
-      'Leave a capsule somewhere and its town is stamped here.';
+      'Leave a capsule in a town and its stamp is pressed right here.';
 
   @override
   String passportEmptyFriend(String name) {
     return '$name has no stamps yet.';
   }
+
+  @override
+  String get passportEmptyHint => 'Your passport grows a page at a time';
+
+  @override
+  String get passportEmptySub =>
+      'Every town gets its own stamp. Every country gets a visa.';
 
   @override
   String get passportEmptyTitle => 'Your first stamp';
@@ -2803,6 +2833,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passportFirstStamp => 'FIRST STAMP';
+
+  @override
+  String get passportFirstVisitLabel => 'FIRST VISIT';
 
   @override
   String passportFirstVisitOn(String date) {
@@ -2824,7 +2857,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passportLastVisit => 'LAST VISIT';
 
   @override
-  String get passportMakeCapsule => 'Make a capsule';
+  String get passportMakeCapsule => 'Leave a capsule';
 
   @override
   String get passportMostInOneTown => 'MOST CAPSULES IN ONE TOWN';
@@ -2836,25 +2869,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passportNewLabel => 'NEW';
 
   @override
-  String get passportNone => 'None yet';
+  String get passportNewStamp => 'new!';
 
   @override
   String get passportNothingShared => 'No towns in common yet';
 
   @override
-  String passportOnlyThem(String name) {
-    return 'ONLY $name';
-  }
-
-  @override
-  String get passportOnlyYou => 'ONLY YOU';
-
-  @override
   String get passportOpenCapsules => 'Open capsules';
 
   @override
-  String get passportPhotoLabel =>
-      'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+  String get passportPhotoLabel => 'PASSPORT · PASZPORT';
 
   @override
   String get passportSeeOnMap => 'See on map';
@@ -2874,7 +2898,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get passportStampsHint => 'Tap a stamp to see more';
+  String get passportStampsHint => 'Tap a stamp · swipe to turn';
 
   @override
   String get passportSurname => 'SURNAME';
@@ -2883,16 +2907,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passportSwipeHint => 'Swipe to turn the page';
 
   @override
-  String get passportTapToOpen => 'Tap to open';
+  String get passportTapToOpen => 'Tap or swipe to open';
 
   @override
-  String passportTogetherBoth(String countries, String towns) {
-    return 'Both of you: $countries, $towns';
-  }
+  String get passportTiltHint => 'Tilt: the laminate shines · swipe to turn';
 
   @override
   String passportTogetherLabel(String name) {
-    return 'YOU AND $name';
+    return 'YOU & $name';
   }
 
   @override
@@ -4164,7 +4186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stampsOpenPassport => 'Open passport';
 
   @override
-  String get stampsPageLabel => 'STAMPS · PIECZĘCIE';
+  String get stampsPageLabel => 'STAMPS';
 
   @override
   String stampsTownNumber(String town, String ordinal) {
@@ -4284,9 +4306,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get worldNote => 'Stamps come from capsules made since this update.';
 
   @override
   String get worldTitle => 'Passport';

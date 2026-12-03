@@ -159,7 +159,7 @@ void main() {
     // Off Android the name is the code.
     // The band and the code line (off Android the name is the code).
     expect(find.text('VISA · PL'), findsWidgets);
-    expect(find.text('1 MAY 2026'), findsOneWidget);
+    expect(find.text('01 MAY 2026'), findsOneWidget);
     expect(find.text('VISA · DE'), findsWidgets);
   });
 
@@ -169,9 +169,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(PassportBook), const Offset(-300, 0));
     await tester.pumpAndSettle();
-    expect(find.textContaining('its town is stamped here'), findsOneWidget);
     expect(
-      find.text('Stamps come from capsules made since this update.'),
+      find.textContaining('its stamp is pressed right here'),
       findsOneWidget,
     );
   });

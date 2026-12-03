@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/core/assets/app_assets.dart';
 import 'package:later/features/achievements/streak_flame.dart';
-import 'package:later/features/passport/passport_skeleton.dart';
 import 'package:later/shared/widgets/user/user_row_skeleton.dart';
 import 'package:later/shared/widgets/v2/empty_state_v2.dart';
 
@@ -45,15 +44,6 @@ void main() {
     expect(find.byType(UserRowSkeleton), findsNWidgets(4));
     // Nothing for a screen reader to read out.
     expect(find.bySemanticsLabel(RegExp('.+')), findsNothing);
-  });
-
-  testWidgets('the Passport skeleton lays out', (tester) async {
-    await tester.pumpWidget(
-      testApp(home: const Scaffold(body: PassportSkeleton())),
-    );
-    await tester.pump();
-    expect(tester.takeException(), isNull);
-    expect(find.byType(PassportSkeleton), findsOneWidget);
   });
 
   testWidgets('the streak flame is a glyph, not an emoji (G-01)', (
