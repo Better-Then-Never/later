@@ -166,10 +166,12 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Container(
                     key: _pills[i],
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
+                    // Exactly 32 dp (44 with the taps' margin), the words
+                    // centred: nothing is cut in a 44 dp header slot
+                    // (owner, 3 Dec: "Suggested" lost its descenders).
+                    height: 32,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: paintChosen && i == widget.selected
                         ? const BoxDecoration(
                             color: AppColors.brandGreen,
