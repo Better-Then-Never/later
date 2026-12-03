@@ -122,7 +122,6 @@ class MorphingPostcard extends StatelessWidget {
   /// Ease in and out (cubic): slow away, quick through the middle, settled.
   static double _eio(double t) =>
       t < 0.5 ? 4 * t * t * t : 1 - math.pow(-2 * t + 2, 3) / 2;
-  static double _eo(double t) => 1 - math.pow(1 - t, 3).toDouble();
 
   @override
   Widget build(BuildContext context) {
@@ -167,15 +166,16 @@ class MorphingPostcard extends StatelessWidget {
       bottom: Radius.circular(lerpDouble(20, 24, ec)!),
     );
 
-    // The stamp lifts first (up, over the photo), then slides into the
-    // strip's corner, turning, with a little swing on the way.
+    // The stamp flies into the strip's corner over the whole fold, landing
+    // as the strip forms (owner, 3 Dec: over the first 150 dp it was too
+    // fast), turning, with a little swing on the way.
     final from = Offset(width - 24 - stamp / 2, top + 16 + photo);
     final to = Offset(
       16 + slot + PostcardMorph.stripStamp / 2,
       top + 14 + (strip - 22) / 2,
     );
-    final ts = _clamp(s / math.min(150, morph.range));
-    final rise = _eo(ts);
+    final ts = _clamp(s / morph.range);
+    final rise = _eio(ts);
     final slide = _eio(ts);
     final centre = Offset(
       lerpDouble(from.dx, to.dx, slide)!,
