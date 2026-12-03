@@ -401,9 +401,10 @@ void main() {
       expect(find.text('@bobstone'), findsOneWidget);
       expect(find.byType(UserStamp), findsOneWidget);
       expect(find.textContaining('Friends since'), findsNothing);
+      // The pop-up style (owner, 3 Dec): tiles, then switches, then red.
       final rows = [
-        'Pin to my profile',
         "Share Bob's card",
+        'Pin to my profile',
         "Notifications about Bob's capsules",
         'Remove friend',
         'Block',
@@ -438,8 +439,9 @@ void main() {
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text('Unpin from my profile'), findsOneWidget);
-      await tester.tap(find.text('Unpin from my profile'));
+      // The same row, its switch on: tapping it unpins.
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+      await tester.tap(find.text('Pin to my profile'));
       await tester.pumpAndSettle();
       expect(settingsRepo.docs['me']!.pinnedFriends, isEmpty);
       await drainToasts(tester);
@@ -449,7 +451,8 @@ void main() {
       await pump(tester, opener());
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(Switch));
+      // The second switch: notifications (the first is the pin).
+      await tester.tap(find.byType(Switch).last);
       await tester.pumpAndSettle();
       expect(friendsRepo.following, {'me>bob'});
       await drainToasts(tester);

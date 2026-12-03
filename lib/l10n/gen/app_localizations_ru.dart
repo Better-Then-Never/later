@@ -1572,9 +1572,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get friendsUnfollowed => 'Вы отписались';
 
   @override
-  String get friendsUnpinFromProfile => 'Открепить от профиля';
-
-  @override
   String get friendsViewProfile => 'Открыть профиль';
 
   @override

@@ -121,6 +121,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     ),
                     Expanded(
                       child: TabSwipe(
+                        lean: false,
                         progress: _swipe,
                         index: _filter.index,
                         count: NotificationFilter.values.length,
@@ -129,6 +130,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           _switched = true;
                         }),
                         child: AppTabSwitcher(
+                          lean: _swipe,
+                          count: NotificationFilter.values.length,
                           index: _filter.index,
                           child: NotificationsList(
                             key: ValueKey(_filter),

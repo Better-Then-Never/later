@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -126,9 +125,23 @@ class _ProfilePhotoViewerState extends State<ProfilePhotoViewer> {
     final cache = context.watch<ProfileImageCache>();
     final url = cache.url(widget.uid, _kind, small: false);
     final stampUrl = cache.url(widget.uid, ProfileImageKind.profile);
-    final image = url == null ? null : AppImageCache.provider(url);
-    final style = profile?.stamp ?? const ProfileStampStyle();
     final size = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    // Decoded at the size it is shown, not the photo's own (owner, 3 Dec:
+    // the first opening stuttered).
+    final shown = widget.photo == ViewerPhoto.cover
+        ? size.width - 32
+        : math.min(size.width * 0.62, 260.0);
+    final image = url == null
+        ? null
+        : AppImageCache.provider(
+            url,
+            width: AppImageCache.decodeWidth(shown, dpr),
+          );
+    // The room: a tiny copy stretched over the screen is already soft, with
+    // no blur to compute every frame.
+    final room = url == null ? null : AppImageCache.provider(url, width: 24);
+    final style = profile?.stamp ?? const ProfileStampStyle();
     final what = widget.photo == ViewerPhoto.cover
         ? l10n.viewerCoverPhoto
         : '${l10n.viewerStamp} · ${StampSheet.shapeName(context, style.shape)}, '
@@ -179,12 +192,14 @@ class _ProfilePhotoViewerState extends State<ProfilePhotoViewer> {
           fit: StackFit.expand,
           children: [
             // The picture itself, blurred and darkened, as the room.
-            if (image != null)
+            if (room != null)
               Opacity(
                 opacity: 1 - pulled,
-                child: ImageFiltered(
-                  imageFilter: ui.ImageFilter.blur(sigmaX: 36, sigmaY: 36),
-                  child: Image(image: image, fit: BoxFit.cover),
+                child: Image(
+                  image: room,
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.high,
+                  gaplessPlayback: true,
                 ),
               ),
             ColoredBox(color: AppColors.mediaBlack.withValues(alpha: 0.42)),

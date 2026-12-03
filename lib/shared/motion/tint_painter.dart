@@ -8,17 +8,21 @@ import 'package:flutter/widgets.dart';
 ///
 /// Use as a `CustomPaint.foregroundPainter`; it repaints with [amount].
 class TintPainter extends CustomPainter {
-  TintPainter(this.amount, this.color) : super(repaint: amount);
+  TintPainter(this.amount, this.color, {this.inflate = 0})
+    : super(repaint: amount);
 
   final Animation<double> amount;
   final Color color;
+
+  /// Covers this much beyond the widget too (its shadow).
+  final double inflate;
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = amount.value;
     if (t <= 0) return;
     canvas.drawRect(
-      Offset.zero & size,
+      (Offset.zero & size).inflate(inflate),
       Paint()..color = color.withValues(alpha: color.a * t.clamp(0, 1)),
     );
   }

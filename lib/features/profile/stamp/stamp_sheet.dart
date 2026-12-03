@@ -213,34 +213,39 @@ class _StampSheetState extends State<StampSheet> {
           ],
         ),
         ProfileSheetLabel(l10n.stampColour),
-        Wrap(
-          spacing: 4,
-          runSpacing: 6,
-          children: [
-            for (final name in StampColor.names)
-              _Swatch(
-                key: ValueKey('stamp-colour-$name'),
-                color: ProfileStamp.paperColor(StampColor.named(name)),
-                label: StampSheet.colourName(context, StampColor.named(name)),
-                selected: _style.color.value == name,
-                onTap: () => setState(
-                  () => _style = _style.copyWith(color: StampColor.named(name)),
+        // One row that scrolls sideways (owner, 3 Dec: a second line with
+        // two colours on it looked off).
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            children: [
+              for (final name in StampColor.names)
+                _Swatch(
+                  key: ValueKey('stamp-colour-$name'),
+                  color: ProfileStamp.paperColor(StampColor.named(name)),
+                  label: StampSheet.colourName(context, StampColor.named(name)),
+                  selected: _style.color.value == name,
+                  onTap: () => setState(
+                    () =>
+                        _style = _style.copyWith(color: StampColor.named(name)),
+                  ),
                 ),
-              ),
-            if (custom != null)
+              if (custom != null)
+                _Swatch(
+                  color: ProfileStamp.paperColor(custom),
+                  label: custom.value,
+                  selected: true,
+                  onTap: _anyColour,
+                ),
               _Swatch(
-                color: ProfileStamp.paperColor(custom),
-                label: custom.value,
-                selected: true,
+                label: l10n.stampColourAny,
+                selected: false,
+                rainbow: true,
                 onTap: _anyColour,
               ),
-            _Swatch(
-              label: l10n.stampColourAny,
-              selected: false,
-              rainbow: true,
-              onTap: _anyColour,
-            ),
-          ],
+            ],
+          ),
         ),
         const SizedBox(height: 18),
         PillV2(label: l10n.stampDone, onTap: close),
@@ -322,8 +327,9 @@ class _Swatch extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 34,
-          height: 34,
+          width: 40,
+          height: 40,
+          margin: const EdgeInsets.only(right: 6),
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             shape: BoxShape.circle,

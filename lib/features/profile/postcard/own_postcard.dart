@@ -75,15 +75,19 @@ class OwnPostcard extends StatelessWidget {
           initial: profile?.initial ?? '',
           editable: true,
         ),
-        name: Text(
-          profile?.name ?? '',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        name: PostcardName(
+          name: profile?.name ?? '',
           style: AppTextStyles.body.copyWith(
             fontSize: 26,
             height: 1.15,
             fontWeight: FontWeight.bold,
             color: palette.textPrimary,
+          ),
+          builder: (context, style, lines) => Text(
+            profile?.name ?? '',
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
           ),
         ),
         subtitle: Text(
@@ -587,7 +591,10 @@ class MiniOwnPostcard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
+                // In the middle beside the picture, not at its bottom
+                // (owner, 3 Dec).
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(

@@ -239,10 +239,6 @@
   "@friendsPinToProfile": {
     "description": "Row in a friend's menu: pins the friend at the top of the user's profile friends."
   },
-  "friendsUnpinFromProfile": "Unpin from my profile",
-  "@friendsUnpinFromProfile": {
-    "description": "Row in a friend's menu when the friend is pinned."
-  },
   "friendsShareTheirCard": "Share {name}'s card",
   "@friendsShareTheirCard": {
     "description": "Row in a friend's menu: shares the friend's profile link. The name is the friend's first name.",

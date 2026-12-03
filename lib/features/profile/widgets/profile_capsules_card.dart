@@ -58,7 +58,7 @@ class ProfileCapsulesCard extends StatelessWidget {
       (s) => [
         for (final c in s.capsules)
           if (c.ownerId == uid) c,
-      ].take(3).toList(),
+      ].take(4).toList(),
     );
     // "102 capsules": the number big, the word beside it, in the
     // language's own order.
@@ -138,11 +138,13 @@ class ProfileCapsulesCard extends StatelessWidget {
                     Semantics(
                       label: l10n.profileNewCapsule,
                       excludeSemantics: true,
-                      child: PillV2(
-                        label: '+  ${l10n.profileNewCapsule}',
-                        kind: own == 0 ? PillV2Kind.solid : PillV2Kind.soft,
-                        size: PillV2Size.small,
-                        onTap: () => AppRoutes.toCamera(context),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: PillV2(
+                          label: '+  ${l10n.profileNewCapsule}',
+                          kind: own == 0 ? PillV2Kind.solid : PillV2Kind.soft,
+                          onTap: () => AppRoutes.toCamera(context),
+                        ),
                       ),
                     ),
                   ],
@@ -156,44 +158,48 @@ class ProfileCapsulesCard extends StatelessWidget {
   }
 }
 
-/// The newest capsules as a small fanned stack of postcards: their photos
-/// where they can be seen, their colour where they are still closed.
+/// The newest capsules as a small fanned stack of upright cards (capsules
+/// are portrait; owner, 3 Dec): their photos where they can be seen, their
+/// colour where they are still closed.
 class _PostcardStack extends StatelessWidget {
   const _PostcardStack({required this.capsules});
 
   final List<Capsule> capsules;
 
-  static const _width = 104.0;
-  static const _height = 92.0;
+  static const _width = 112.0;
+  static const _height = 124.0;
 
   /// Back to front: where each card sits and how it is turned.
   static const _places = [
-    (Offset(0, 14), -10.0),
-    (Offset(14, 6), 5.0),
-    (Offset(8, 18), -2.0),
+    (Offset(4, 18), -16.0),
+    (Offset(34, 10), 12.0),
+    (Offset(14, 6), -6.0),
+    (Offset(22, 16), 4.0),
   ];
 
   @override
   Widget build(BuildContext context) {
     final cards = capsules.reversed.toList();
+    final n = _places.length;
     return SizedBox(
       width: _width,
       height: _height,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          for (var i = 0; i < 3; i++)
+          for (var i = 0; i < n; i++)
             Positioned(
               left: _places[i].$1.dx,
               top: _places[i].$1.dy,
               child: Transform.rotate(
                 angle: _places[i].$2 * math.pi / 180,
                 child: _Card(
-                  capsule: i < 3 - cards.length
+                  capsule: i < n - cards.length
                       ? null
-                      : cards[i - (3 - cards.length)],
-                  // Without capsules: three soft colours.
+                      : cards[i - (n - cards.length)],
+                  // Without capsules: soft colours.
                   fallback: const [
+                    CapsuleColor.orange,
                     CapsuleColor.yellow,
                     CapsuleColor.green,
                     CapsuleColor.blue,
@@ -223,8 +229,8 @@ class _Card extends StatelessWidget {
       context.palette.surface,
     );
     return Container(
-      width: 82,
-      height: 60,
+      width: 66,
+      height: 92,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: context.palette.surface,

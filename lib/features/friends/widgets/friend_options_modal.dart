@@ -1,4 +1,3 @@
-import '../../../shared/loading/later_loading.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -10,23 +9,23 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_sheets.dart';
-import '../../../shared/widgets/options/options_section.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
-import '../../../shared/widgets/user/verified_name.dart';
 import '../../profile/share/sharing_service.dart';
+import '../../profile/sheets/profile_sheet.dart';
+import '../../profile/viewer/profile_photo_viewer.dart';
+import '../../../shared/widgets/user/user_stamp.dart';
 import '../../settings/settings_store.dart';
 import '../../users/user_directory.dart';
 import '../friends_store.dart';
 import '../pinned_friends_controller.dart';
 import 'block_user.dart';
-import 'friend_stamp.dart';
 import 'pin_friends_sheet.dart';
 import 'remove_friend.dart';
 import 'report_user.dart';
 
 /// What a row of the friend's menu asks for; done after the sheet closed,
 /// with the page's context.
-enum _FriendMenu { pin, share, remove, block, report }
+enum _FriendMenu { pin, share, photo, remove, block, report }
 
 /// A friend's menu (Figma page 14, `7189:1113`): their stamp and name, then
 /// Pin to my profile, Share their card, notifications about their capsules
@@ -64,6 +63,12 @@ class FriendOptionsModal extends StatefulWidget {
         await SharingService.shareUserProfile(
           context: context,
           userId: friendUid,
+        );
+      case _FriendMenu.photo:
+        await ProfilePhotoViewer.show(
+          context,
+          uid: friendUid,
+          photo: ViewerPhoto.stamp,
         );
       case _FriendMenu.remove:
         await confirmRemoveFriend(context, friendUid, leavePage: leavePage);
@@ -146,85 +151,57 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
     final pinned = context.select<SettingsStore, bool>(
       (s) => s.pinnedFriends.contains(uid),
     );
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+    // The profile's pop-up style (Figma page 18, 2A; owner, 3 Dec): the
+    // friend on top, Share and View photo as tiles, the pin and the
+    // notifications as switches, the endings in red together.
+    return ProfileSheet(
+      preview: ProfileSheetPreview(
+        leading: UserStamp(userId: uid, size: 72, tilt: -4, small: false),
+        title: profile.name,
+        lines: ['@${profile.user}'],
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+      tiles: [
+        ProfileSheetTile(
+          icon: Align(
+            alignment: Alignment.centerLeft,
+            child: Image.asset(
+              AppIcons.shareBlack,
+              width: 26,
+              height: 26,
+              color: palette.icon,
+            ),
+          ),
+          label: l10n.friendsShareTheirCard(first),
+          onTap: () => _close(_FriendMenu.share),
+        ),
+        ProfileSheetTile(
+          icon: ProfileSheetIcons.view(context),
+          label: l10n.profileViewPhoto,
+          onTap: () => _close(_FriendMenu.photo),
+        ),
+      ],
+      below: [
+        ProfileSheetSwitch(
+          icon: ProfileSheetIcons.pin(context),
+          label: l10n.friendsPinToProfile,
+          value: pinned,
+          onChanged: (_) => _close(_FriendMenu.pin),
+        ),
+        ProfileSheetSwitch(
+          icon: Center(child: _Bell(ringing: _isFollowing)),
+          label: l10n.friendsFollowRow(first),
+          value: _isFollowing,
+          onChanged: _isLoading ? null : (_) => _toggleFollow(),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: palette.surfaceMuted.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(child: SheetHandle.v2()),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                child: Row(
-                  children: [
-                    FriendStamp(userId: uid, size: 44),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          VerifiedName(
-                            uid: uid,
-                            name: profile.name,
-                            style: AppTextStyles.body.copyWith(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: palette.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            '@${profile.user}',
-                            style: AppTextStyles.body.copyWith(
-                              fontSize: 13,
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _MenuRow(
-                leading: Image.asset(
-                  AppIcons.capsulePinColor,
-                  width: 26,
-                  height: 26,
-                ),
-                title: pinned
-                    ? l10n.friendsUnpinFromProfile
-                    : l10n.friendsPinToProfile,
-                onTap: () => _close(_FriendMenu.pin),
-              ),
-              _MenuRow(
-                leading: Image.asset(
-                  AppIcons.shareBlack,
-                  width: 24,
-                  height: 24,
-                  color: palette.icon,
-                ),
-                title: l10n.friendsShareTheirCard(first),
-                onTap: () => _close(_FriendMenu.share),
-              ),
-              _MenuRow(
-                leading: _Bell(ringing: _isFollowing),
-                title: l10n.friendsFollowRow(first),
-                onTap: _isLoading ? null : _toggleFollow,
-                trailing: _isLoading
-                    ? const LoaderDots(dot: 5)
-                    : AppSwitch(
-                        value: _isFollowing,
-                        compact: true,
-                        onChanged: (_) => _toggleFollow(),
-                      ),
-              ),
               _MenuRow(
                 leading: Image.asset(
                   AppIcons.profileMyFriendsBlack,
@@ -250,7 +227,7 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -311,7 +288,6 @@ class _MenuRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.leading,
-    this.trailing,
     this.danger = false,
     this.last = false,
   });
@@ -319,7 +295,6 @@ class _MenuRow extends StatelessWidget {
   final String title;
   final VoidCallback? onTap;
   final Widget? leading;
-  final Widget? trailing;
   final bool danger;
   final bool last;
 
@@ -353,7 +328,6 @@ class _MenuRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (trailing != null) ...[const SizedBox(width: 10), trailing!],
             ],
           ),
         ),

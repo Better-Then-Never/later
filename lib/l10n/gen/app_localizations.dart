@@ -2540,12 +2540,6 @@ abstract class AppLocalizations {
   /// **'Unfollowed successfully'**
   String get friendsUnfollowed;
 
-  /// Row in a friend's menu when the friend is pinned.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpin from my profile'**
-  String get friendsUnpinFromProfile;
-
   /// Main button on the profile of someone who is already a friend: opens their friend profile.
   ///
   /// In en, this message translates to:

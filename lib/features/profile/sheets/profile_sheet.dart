@@ -4,6 +4,7 @@ import '../../../core/assets/app_assets.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/options/options_section.dart';
@@ -52,12 +53,12 @@ class ProfileSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(child: tiles[i]),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: i + 1 < tiles.length
-                            ? tiles[i + 1]
-                            : const SizedBox.shrink(),
-                      ),
+                      // An odd last tile takes the whole row (owner, 3 Dec:
+                      // no empty place beside Delete).
+                      if (i + 1 < tiles.length) ...[
+                        const SizedBox(width: 8),
+                        Expanded(child: tiles[i + 1]),
+                      ],
                     ],
                   ),
                 ),
@@ -229,11 +230,14 @@ class ProfileSheetSwitch extends StatelessWidget {
   final Widget icon;
   final String label;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null while it cannot change (busy).
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final changed = onChanged;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Material(
@@ -241,7 +245,7 @@ class ProfileSheetSwitch extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
-          onTap: () => onChanged(!value),
+          onTap: changed == null ? null : () => changed(!value),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
             child: Row(
@@ -258,7 +262,10 @@ class ProfileSheetSwitch extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppSwitch(value: value, compact: true, onChanged: onChanged),
+                if (changed == null)
+                  const LoaderDots(dot: 5)
+                else
+                  AppSwitch(value: value, compact: true, onChanged: changed),
               ],
             ),
           ),

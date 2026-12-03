@@ -294,4 +294,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(pill(), rest);
   });
+
+  testWidgets('a swipe that switches leaves the old tab where it was', (
+    tester,
+  ) async {
+    final swipe = ValueNotifier<double>(0);
+    addTearDown(swipe.dispose);
+    Widget page(int index) => _app(
+      SizedBox(
+        width: 400,
+        height: 300,
+        child: AppTabSwitcher(
+          index: index,
+          lean: swipe,
+          count: 2,
+          child: Text('tab $index'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(0));
+    swipe.value = -0.2; // 80 dp to the left
+    await tester.pump();
+    final leaned = tester.getTopLeft(find.text('tab 0')).dx;
+    // Let go: the tab switches; the lean is not animated back.
+    swipe.value = 0;
+    await tester.pumpWidget(page(1));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(
+      tester.getTopLeft(find.text('tab 0')).dx,
+      lessThanOrEqualTo(leaned + 1),
+      reason: 'the old tab goes on from where the finger left it',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('tab 0'), findsNothing);
+  });
 }

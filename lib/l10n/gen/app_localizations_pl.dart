@@ -1577,9 +1577,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get friendsUnfollowed => 'Już nie obserwujesz tej osoby';
 
   @override
-  String get friendsUnpinFromProfile => 'Odepnij od mojego profilu';
-
-  @override
   String get friendsViewProfile => 'Zobacz profil';
 
   @override

@@ -230,11 +230,14 @@ class _FollowersPageState extends State<FollowersPage> {
           ),
           Expanded(
             child: TabSwipe(
+              lean: false,
               progress: _swipe,
               index: _showFollowing ? 1 : 0,
               count: 2,
               onChanged: (i) => setState(() => _showFollowing = i == 1),
               child: AppTabSwitcher(
+                lean: _swipe,
+                count: 2,
                 index: _showFollowing ? 1 : 0,
                 child: ListView(
                   padding: EdgeInsets.fromLTRB(

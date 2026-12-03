@@ -259,3 +259,55 @@ class PostcardIconButton extends StatelessWidget {
     ),
   );
 }
+
+/// A name on a postcard, 26 pt, on one line: a longer name is drawn smaller
+/// (down to 20 pt) so that it still fits, and only a name too long even
+/// then takes two lines (owner, 3 Dec: "Mikita Kutsenka" wrapped and left
+/// a gap under the stamp). [builder] draws it with the chosen style and
+/// line count.
+class PostcardName extends StatelessWidget {
+  const PostcardName({
+    super.key,
+    required this.name,
+    required this.style,
+    required this.builder,
+    this.extra = 0,
+  });
+
+  final String name;
+
+  /// At full size (26 pt).
+  final TextStyle style;
+
+  /// Room the name shares its line with (a verified badge).
+  final double extra;
+  final Widget Function(BuildContext context, TextStyle style, int lines)
+  builder;
+
+  static const _min = 20.0;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final full = style.fontSize ?? 26;
+      final room = constraints.maxWidth - extra;
+      if (!constraints.hasBoundedWidth || name.isEmpty) {
+        return builder(context, style, 2);
+      }
+      final painter = TextPainter(
+        text: TextSpan(text: name, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      if (width <= room) return builder(context, style, 1);
+      final size = full * room / width;
+      if (size >= _min) {
+        return builder(context, style.copyWith(fontSize: size - 0.2), 1);
+      }
+      return builder(context, style.copyWith(fontSize: 22), 2);
+    },
+  );
+}

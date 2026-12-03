@@ -1593,10 +1593,6 @@
   "friendsSuggestionRemoved": "Suggested friend removed from the list!",
   "friendsThisIsYou": "This is your account",
   "friendsUnfollowed": "Unfollowed successfully",
-  "friendsUnpinFromProfile": "Unpin from my profile",
-  "@friendsUnpinFromProfile": {
-    "description": "Row in a friend's menu when the friend is pinned."
-  },
   "friendsViewProfile": "View Profile",
   "@friendsViewProfile": {
     "description": "Main button on the profile of someone who is already a friend: opens their friend profile."

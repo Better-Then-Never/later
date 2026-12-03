@@ -158,13 +158,57 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
   /// 1: a tab to the right was chosen (the content comes from the right).
   double _direction = 1;
 
+  /// How far the content leans under the finger now (dp).
+  double _lean = 0;
+
+  /// Where the finger left the old tab when a swipe switched: it fades out
+  /// from there instead of sliding back first (owner, 3 Dec: the list went
+  /// back to the right while the new one came, and flickered).
+  double _carry = 0;
+
+  /// A swipe just switched: the lean drops at once (the old tab keeps it).
+  bool _switchedBySwipe = false;
+
   @override
   void didUpdateWidget(AppTabSwitcher old) {
     super.didUpdateWidget(old);
     if (widget.index != old.index) {
       _direction = widget.index > old.index ? 1 : -1;
+      _carry = _lean;
+      _switchedBySwipe = _lean != 0;
+      _lean = 0;
     }
   }
+
+  Widget _leaning(ValueListenable<double> progress, Widget child) =>
+      LayoutBuilder(
+        builder: (context, constraints) => ValueListenableBuilder<double>(
+          valueListenable: progress,
+          child: child,
+          builder: (context, p, child) {
+            final dx = p * constraints.maxWidth;
+            final edge =
+                (dx > 0 && widget.index == 0) ||
+                (dx < 0 && widget.index == widget.count - 1);
+            if (p != 0) {
+              _switchedBySwipe = false;
+              _lean = leanFor(dx, edge: edge);
+            } else if (!_switchedBySwipe) {
+              _lean = 0;
+            }
+            return AnimatedContainer(
+              // Under the finger at once; a cancelled swipe eases back; a
+              // swipe that switched drops the lean at once.
+              duration: p == 0 && !_switchedBySwipe
+                  ? AppMotion.of(context, AppMotion.standard)
+                  : Duration.zero,
+              curve: AppMotion.emphasizedCurve,
+              transform: Matrix4.translationValues(p == 0 ? 0 : _lean, 0, 0),
+              child: child,
+            );
+          },
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -211,9 +255,14 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
           // The same shape in and out: a tab going out keeps its state.
           child: AnimatedBuilder(
             animation: animation,
-            child: CustomPaint(
-              foregroundPainter: TintPainter(cover, background),
-              child: child,
+            child: Transform.translate(
+              offset: Offset(incoming ? 0 : _carry, 0),
+              child: CustomPaint(
+                // Wider than the tab: the cards' shadows go with them
+                // (owner, 3 Dec: shadows stayed while the cards faded).
+                foregroundPainter: TintPainter(cover, background, inflate: 40),
+                child: child,
+              ),
             ),
             // 0 or 1: no layer either way. Hidden only while coming in,
             // under the old tab's cover.
@@ -227,36 +276,9 @@ class _AppTabSwitcherState extends State<AppTabSwitcher> {
       child: KeyedSubtree(key: current, child: widget.child),
     );
     final lean = widget.lean;
-    return lean == null
-        ? switcher
-        : _leaning(lean, widget.index, widget.count, switcher);
+    return lean == null ? switcher : _leaning(lean, switcher);
   }
 }
-
-/// Wraps [child] to lean with [progress] (a share of the width).
-Widget _leaning(
-  ValueListenable<double> progress,
-  int index,
-  int count,
-  Widget child,
-) => LayoutBuilder(
-  builder: (context, constraints) => ValueListenableBuilder<double>(
-    valueListenable: progress,
-    child: child,
-    builder: (context, p, child) {
-      final dx = p * constraints.maxWidth;
-      final edge = (dx > 0 && index == 0) || (dx < 0 && index == count - 1);
-      return AnimatedContainer(
-        duration: p == 0
-            ? AppMotion.of(context, AppMotion.standard)
-            : Duration.zero,
-        curve: AppMotion.emphasizedCurve,
-        transform: Matrix4.translationValues(leanFor(dx, edge: edge), 0, 0),
-        child: child,
-      );
-    },
-  ),
-);
 
 /// Switches tabs with a sideways swipe anywhere on [child] (owner, 3 Dec):
 /// the page leans a little with the finger, and a swipe far or fast enough

@@ -1529,9 +1529,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsUnfollowed => 'Unfollowed successfully';
 
   @override
-  String get friendsUnpinFromProfile => 'Unpin from my profile';
-
-  @override
   String get friendsViewProfile => 'View Profile';
 
   @override

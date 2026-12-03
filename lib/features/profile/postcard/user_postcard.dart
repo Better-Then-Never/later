@@ -68,15 +68,21 @@ class UserPostcard extends StatelessWidget {
           elevation: 3,
         ),
       ),
-      name: VerifiedName(
-        uid: userId,
+      name: PostcardName(
         name: profile?.name ?? '',
-        maxLines: 2,
+        // Room for the verified badge beside it.
+        extra: 28,
         style: AppTextStyles.body.copyWith(
           fontSize: 26,
           height: 1.15,
           fontWeight: FontWeight.bold,
           color: palette.textPrimary,
+        ),
+        builder: (context, style, lines) => VerifiedName(
+          uid: userId,
+          name: profile?.name ?? '',
+          maxLines: lines,
+          style: style,
         ),
       ),
       subtitle: Text(
