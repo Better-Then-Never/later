@@ -6398,6 +6398,12 @@ abstract class AppLocalizations {
   /// **'Standard'**
   String get settingsSizeStandard;
 
+  /// Settings > Appearance: an option that is not available yet (the dark theme, Same as phone).
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get settingsSoon;
+
   /// No description provided for @settingsStorageCache.
   ///
   /// In en, this message translates to:

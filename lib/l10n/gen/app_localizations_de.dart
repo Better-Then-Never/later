@@ -3982,6 +3982,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSizeStandard => 'Standard';
 
   @override
+  String get settingsSoon => 'Bald';
+
+  @override
   String get settingsStorageCache => 'Cache';
 
   @override

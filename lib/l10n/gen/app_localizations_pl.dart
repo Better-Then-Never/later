@@ -4038,6 +4038,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsSizeStandard => 'Standardowy';
 
   @override
+  String get settingsSoon => 'Wkrótce';
+
+  @override
   String get settingsStorageCache => 'Pamięć podręczna';
 
   @override

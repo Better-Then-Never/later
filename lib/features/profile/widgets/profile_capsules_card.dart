@@ -10,7 +10,6 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../history/own_capsules_store.dart';
 import '../../../core/assets/app_assets.dart';
-import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 
 /// What the user's capsules add up to: how many, in how many places, how
@@ -50,96 +49,98 @@ class ProfileCapsulesCard extends StatelessWidget {
         .select<OwnCapsulesStore, (int, int, int)>(
           (s) => countsFor(s.capsules, uid),
         );
-    // Profile v4 (Figma 7182:4354): the History icon, "102 capsules" with an
-    // arrow to My capsules, where and with whom, and two new-capsule pills.
+    // Owner, 3 Dec: the capsules as a row like the others (a tap opens My
+    // capsules), and under a hairline the two new capsules, each half of
+    // the card wide so the whole half is the button.
     return CardV2(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Image.asset(AppIcons.navbarHistory, width: 28, height: 28),
+          RowV2(
+            iconPath: AppIcons.navbarHistory,
+            title: own == 0
+                ? l10n.profileNoCapsules
+                : l10n.profileCapsulesCount(own),
+            subtitle: own == 0
+                ? l10n.profileNoCapsulesHint
+                : l10n.profileCapsulesLine(places, together),
+            onTap: own == 0
+                ? null
+                : () => selectedPageNotifier.value = AppTabs.history,
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Divider(height: 1, thickness: 1, color: palette.divider),
+          IntrinsicHeight(
+            child: Row(
               children: [
-                Semantics(
-                  button: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => selectedPageNotifier.value = AppTabs.history,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            own == 0
-                                ? l10n.profileNoCapsules
-                                : l10n.profileCapsulesCount(own),
-                            style: AppTextStyles.body.copyWith(
-                              fontSize: 16,
-                              height: 1.25,
-                              color: palette.textPrimary,
-                            ),
-                          ),
-                        ),
-                        if (own > 0) Image.asset(AppIcons.goHere, width: 20),
-                      ],
+                Expanded(
+                  child: _NewCapsule(
+                    label: l10n.profileNewForFriends,
+                    semantics:
+                        '${l10n.profileNewCapsule}: ${l10n.profileNewForFriends}',
+                    onTap: () => AppRoutes.toCamera(
+                      context,
+                      privacy: CapsulePrivacy.friends,
                     ),
                   ),
                 ),
-                const SizedBox(height: 1),
-                Text(
-                  own == 0
-                      ? l10n.profileNoCapsulesHint
-                      : l10n.profileCapsulesLine(places, together),
-                  style: AppTextStyles.body.copyWith(
-                    fontSize: 13,
-                    height: 1.25,
-                    color: palette.textSecondary,
+                VerticalDivider(width: 1, thickness: 1, color: palette.divider),
+                Expanded(
+                  child: _NewCapsule(
+                    label: l10n.profileNewForEveryone,
+                    semantics:
+                        '${l10n.profileNewCapsule}: ${l10n.profileNewForEveryone}',
+                    onTap: () => AppRoutes.toCamera(
+                      context,
+                      privacy: CapsulePrivacy.public,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    Semantics(
-                      label:
-                          '${l10n.profileNewCapsule}: ${l10n.profileNewForFriends}',
-                      excludeSemantics: true,
-                      child: PillV2(
-                        label: '+  ${l10n.profileNewForFriends}',
-                        kind: own == 0 ? PillV2Kind.solid : PillV2Kind.soft,
-                        size: PillV2Size.small,
-                        onTap: () => AppRoutes.toCamera(
-                          context,
-                          privacy: CapsulePrivacy.friends,
-                        ),
-                      ),
-                    ),
-                    Semantics(
-                      label:
-                          '${l10n.profileNewCapsule}: ${l10n.profileNewForEveryone}',
-                      excludeSemantics: true,
-                      child: PillV2(
-                        label: '+  ${l10n.profileNewForEveryone}',
-                        kind: own == 0 ? PillV2Kind.solid : PillV2Kind.soft,
-                        size: PillV2Size.small,
-                        onTap: () => AppRoutes.toCamera(
-                          context,
-                          privacy: CapsulePrivacy.public,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One half of the card's bottom: "+ For friends", green, all of it a button.
+class _NewCapsule extends StatelessWidget {
+  const _NewCapsule({
+    required this.label,
+    required this.semantics,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semantics;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppTextStyles.body.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.bold,
+      color: context.palette.accentText,
+    );
+    return Semantics(
+      button: true,
+      label: semantics,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 46),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Center(
+              child: Text(
+                '+  $label',
+                textAlign: TextAlign.center,
+                style: style,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -17,6 +17,8 @@ import 'profile_postcard.dart';
 class PostcardMorph {
   const PostcardMorph({
     required this.collapse,
+    required this.shrink,
+    required this.range,
     required this.extent,
     required this.onHeight,
     this.leadingSlot = 0,
@@ -27,11 +29,34 @@ class PostcardMorph {
   /// The strip's height under the status bar.
   static const stripHeight = 80.0;
 
+  /// The buttons' inset from the top and the side: inside the photo's
+  /// corner on the card (owner, 3 Dec: room around them), at the strip's
+  /// edge once it is the strip.
+  static double buttonInset(double shrink) => lerpDouble(
+    24,
+    14,
+    Curves.easeInOut.transform((shrink / 120).clamp(0.0, 1.0)),
+  )!;
+
+  /// The buttons' top under the status bar.
+  static double buttonTop(double shrink) => lerpDouble(
+    24,
+    20,
+    Curves.easeInOut.transform((shrink / 120).clamp(0.0, 1.0)),
+  )!;
+
   /// The stamp's size in the strip.
   static const stripStamp = 56.0;
 
   /// 0: the whole postcard; 1: the strip. Follows the scroll exactly.
   final double collapse;
+
+  /// How far the page has scrolled into the postcard (dp, up to the
+  /// difference between the card and the strip).
+  final double shrink;
+
+  /// How far the page scrolls before the postcard is the strip.
+  final double range;
 
   /// The header's height now (status bar included).
   final double extent;
@@ -51,12 +76,13 @@ class PostcardMorph {
   final VoidCallback? onStripTap;
 }
 
-/// The postcard laid out for [PostcardMorph.collapse]: every part travels
-/// from its place on the card to its place in the strip. The card shrinks
-/// with the scroll; the photo grows to the screen's edges; the stamp flies
-/// along a curve into the strip's corner, turning; the name and username
-/// slide over, shrink and turn white as they reach the photo; the words
-/// below (About me, the numbers) fade first.
+/// The postcard laid out for [PostcardMorph.shrink]: everything on the card
+/// moves with the page, as if it were simply scrolling, and docks in the
+/// strip when it gets there (owner, 3 Dec: no white left waiting). The photo
+/// rides up and widens to the screen's edges as it becomes the strip; the
+/// name and username slide into the strip, shrink and turn white as they
+/// reach the photo; the words below go under the strip with the page; the
+/// stamp lifts off first and flies into the strip's corner, turning.
 class MorphingPostcard extends StatelessWidget {
   const MorphingPostcard({
     super.key,
@@ -92,7 +118,6 @@ class MorphingPostcard extends StatelessWidget {
   final VoidCallback? onCoverTap;
 
   static double _clamp(double x) => x.clamp(0.0, 1.0);
-  static double _seg(double p, double a, double b) => _clamp((p - a) / (b - a));
 
   /// Ease in and out (cubic): slow away, quick through the middle, settled.
   static double _eio(double t) =>
@@ -116,58 +141,65 @@ class MorphingPostcard extends StatelessWidget {
     final palette = context.palette;
     final top = MediaQuery.paddingOf(context).top;
     final p = _clamp(morph.collapse);
+    final s = math.max(0.0, morph.shrink);
     const stamp = ProfilePostcard.stampSize;
+    const strip = PostcardMorph.stripHeight;
     final slot = morph.leadingSlot;
 
-    // The card: from inset and rounded to the strip, its bottom with the
-    // page (the header's height).
-    final cardL = 8 * (1 - p);
-    final cardT = (top + 8) * (1 - p);
-    final card = Rect.fromLTRB(cardL, cardT, width - cardL, morph.extent);
-    final cardRadius = BorderRadius.vertical(
-      top: Radius.circular(20 * (1 - p)),
-      bottom: Radius.circular(lerpDouble(20, 24, p)!),
+    // The photo: its top goes up with the page until the screen's top, its
+    // bottom until the strip's; meanwhile it widens to the edges.
+    final docked = photo + 16 - strip;
+    final tc = _clamp(s / docked);
+    final ec = _eio(tc);
+    final cover = Rect.fromLTRB(
+      16 * (1 - ec),
+      math.max(0, top + 16 - s),
+      width - 16 * (1 - ec),
+      math.max(top + strip, top + 16 + photo - s),
     );
 
-    // The photo grows to the edges and the strip's height.
-    final ec = _eio(p);
-    final cover = Rect.lerp(
-      Rect.fromLTWH(16, top + 16, width - 32, photo),
-      Rect.fromLTWH(0, 0, width, top + PostcardMorph.stripHeight),
-      ec,
-    )!;
+    // The card around it, its bottom with the page (the header's height).
+    final cardL = 8 * (1 - ec);
+    final cardT = math.max(0.0, top + 8 - s);
+    final card = Rect.fromLTRB(cardL, cardT, width - cardL, morph.extent);
+    final cardRadius = BorderRadius.vertical(
+      top: Radius.circular(20 * (1 - tc)),
+      bottom: Radius.circular(lerpDouble(20, 24, ec)!),
+    );
 
-    // The stamp flies along a curve, with a little swing on the way.
-    final es = _eio(_seg(p, 0.05, 1));
+    // The stamp lifts first (up, over the photo), then slides into the
+    // strip's corner, turning, with a little swing on the way.
     final from = Offset(width - 24 - stamp / 2, top + 16 + photo);
     final to = Offset(
       16 + slot + PostcardMorph.stripStamp / 2,
-      top + 10 + (PostcardMorph.stripHeight - 22) / 2,
+      top + 14 + (strip - 22) / 2,
     );
-    final via = Offset(
-      to.dx + 0.8 * (from.dx - to.dx),
-      to.dy + 0.08 * (from.dy - to.dy),
+    final ts = _clamp(s / math.min(150, morph.range));
+    final rise = _eo(ts);
+    final slide = _eio(ts);
+    final centre = Offset(
+      lerpDouble(from.dx, to.dx, slide)!,
+      lerpDouble(from.dy, to.dy, rise)!,
     );
-    Offset bezier(double t) =>
-        from * ((1 - t) * (1 - t)) + via * (2 * (1 - t) * t) + to * (t * t);
-    final centre = bezier(es);
     final turn =
-        ((-4 - stampTilt) * es + 7 * math.sin(math.pi * es)) * math.pi / 180;
-    final stampScale = lerpDouble(1, PostcardMorph.stripStamp / stamp, es)!;
+        ((-4 - stampTilt) * slide + 7 * math.sin(math.pi * ts)) * math.pi / 180;
+    final stampScale = lerpDouble(1, PostcardMorph.stripStamp / stamp, slide)!;
 
-    // The name and username: the card's words move and shrink into the
-    // strip's, crossing over to them on the way.
+    // The name and username go up with the page, slide over and shrink,
+    // and dock in the strip; they turn white as they reach the photo.
     final big = Offset(26, top + 16 + photo + 14);
     final smallLeft = 16 + slot + PostcardMorph.stripStamp + 12;
     final small = Offset(smallLeft, top + 19);
-    final en = _eio(_seg(p, 0.15, 1));
-    final anchor = Offset.lerp(big, small, en)!;
-    final cross = _eio(_seg(p, 0.25, 0.55));
+    final tn = _clamp(s / math.min(big.dy - small.dy, morph.range));
+    final en = _eio(tn);
+    final anchor = Offset(
+      lerpDouble(big.dx, small.dx, en)!,
+      lerpDouble(big.dy, small.dy, tn)!,
+    );
+    // From a little before the name meets the strip's edge.
+    final reach = big.dy - (top + strip) - 10;
+    final cross = _eio(_clamp((s - reach) / 50));
     const ratio = 19 / 26;
-
-    // The words below go first.
-    final fade = _eo(_seg(p, 0, 0.3));
-    final lift = -14 * _eo(_seg(p, 0, 0.35));
 
     final natural = ReportSize(
       onSize: (size) => morph.onHeight(top + 8 + size.height),
@@ -189,25 +221,19 @@ class MorphingPostcard extends StatelessWidget {
               ),
             ),
             IgnorePointer(
-              ignoring: p > 0.05,
-              child: Transform.translate(
-                offset: Offset(0, lift),
-                child: Opacity(
-                  opacity: 1 - fade,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: 18),
-                      about,
-                      const SizedBox(height: 12),
-                      Divider(height: 1, thickness: 1, color: palette.divider),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-                        child: counts,
-                      ),
-                    ],
+              ignoring: s > 2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 18),
+                  about,
+                  const SizedBox(height: 12),
+                  Divider(height: 1, thickness: 1, color: palette.divider),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                    child: counts,
                   ),
-                ),
+                ],
               ),
             ),
           ],
@@ -229,8 +255,8 @@ class MorphingPostcard extends StatelessWidget {
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.passportShadow,
-                    blurRadius: lerpDouble(24, 14, p)!,
-                    offset: Offset(0, lerpDouble(8, 4, p)!),
+                    blurRadius: lerpDouble(24, 14, ec)!,
+                    offset: Offset(0, lerpDouble(8, 4, ec)!),
                   ),
                 ],
               ),
@@ -239,11 +265,11 @@ class MorphingPostcard extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    // The card's words stay where they are on the page;
-                    // the shrinking card cuts them off.
+                    // The card's words go up with the page and under the
+                    // strip.
                     Positioned(
                       left: -cardL,
-                      top: top + 8 - cardT,
+                      top: top + 8 - s - cardT,
                       width: width,
                       child: natural,
                     ),
@@ -255,7 +281,7 @@ class MorphingPostcard extends StatelessWidget {
           Positioned.fromRect(
             rect: cover,
             child: GestureDetector(
-              onTap: p < 0.05 ? onCoverTap : null,
+              onTap: s < 2 ? onCoverTap : null,
               child: ClipRRect(
                 borderRadius: BorderRadius.vertical(
                   top: Radius.circular(14 * (1 - ec)),
@@ -287,7 +313,7 @@ class MorphingPostcard extends StatelessWidget {
                     ),
                     IgnorePointer(
                       child: Opacity(
-                        opacity: _eio(_seg(p, 0.1, 0.55)),
+                        opacity: _eio(_clamp((s - 40) / (docked + 20))),
                         child: const ColoredBox(color: AppColors.mediaScrim),
                       ),
                     ),
@@ -306,7 +332,7 @@ class MorphingPostcard extends StatelessWidget {
                 onTap: morph.onStripTap,
               ),
             ),
-          if (p > 0 && cross < 1)
+          if (s > 0 && cross < 1)
             Positioned(
               left: anchor.dx,
               top: anchor.dy,
@@ -358,7 +384,16 @@ class MorphingPostcard extends StatelessWidget {
               angle: turn,
               child: Transform.scale(
                 scale: stampScale,
-                child: SizedBox.square(dimension: stamp, child: this.stamp),
+                // A polaroid is taller than wide: it rises above the square
+                // (its bottom stays, as on the still card).
+                child: SizedBox.square(
+                  dimension: stamp,
+                  child: OverflowBox(
+                    maxHeight: double.infinity,
+                    alignment: Alignment.bottomCenter,
+                    child: this.stamp,
+                  ),
+                ),
               ),
             ),
           ),

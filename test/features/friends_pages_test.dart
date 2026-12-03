@@ -368,6 +368,10 @@ void main() {
       tester,
     ) async {
       await pump(tester, const AddFriendsPage());
+      // The search sits behind the header's icon.
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Name or @username'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'fra');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
@@ -414,9 +418,12 @@ void main() {
           );
         }
       }
+      // Remove friend ends the friendship: red like Block (owner, 3 Dec).
       final block = tester.widget<Text>(find.text('Block'));
       final remove = tester.widget<Text>(find.text('Remove friend'));
-      expect(block.style!.color, isNot(remove.style!.color));
+      final share = tester.widget<Text>(find.text("Share Bob's card"));
+      expect(remove.style!.color, block.style!.color);
+      expect(share.style!.color, isNot(block.style!.color));
     });
 
     testWidgets('pins and unpins the friend', (tester) async {

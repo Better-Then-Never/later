@@ -590,5 +590,9 @@
   "settingsPlacesThisPhoneOnly": "This phone only",
   "@settingsPlacesThisPhoneOnly": {
     "description": "Notification settings: on the right of the Places and Streak group labels, these settings live on this phone, not in the account."
+  },
+  "settingsSoon": "Soon",
+  "@settingsSoon": {
+    "description": "Settings > Appearance: an option that is not available yet (the dark theme, Same as phone)."
   }
 }

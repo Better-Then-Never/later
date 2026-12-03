@@ -45,6 +45,22 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   late final FriendSuggestionsController _suggestions;
   late bool _searching = widget.query.trim().isNotEmpty;
 
+  /// The search field is shown (instead of the tabs) — the header stays
+  /// one row and the tabs otherwise (owner, 3 Dec: it was huge).
+  late bool _searchOpen = widget.query.isNotEmpty;
+  final _searchFocus = FocusNode();
+
+  void _openSearch() {
+    setState(() => _searchOpen = true);
+    _searchFocus.requestFocus();
+  }
+
+  void _closeSearch() {
+    _searchController.clear();
+    _searchFocus.unfocus();
+    setState(() => _searchOpen = false);
+  }
+
   /// The chosen tab; until the user picks one, Suggested, or Requests
   /// once there are any (and it stays there while they are answered).
   int? _tab;
@@ -69,6 +85,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   void dispose() {
     PopupNotificationService.hide();
     _searchController.dispose();
+    _searchFocus.dispose();
     _suggestions.dispose();
     super.dispose();
   }
@@ -90,12 +107,24 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             title: l10n.friendsAddTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
-            // The switch and the search inside the header card (owner,
-            // 2 and 6 Nov); a search hides the switch.
-            bottom: Column(
-              children: [
-                if (!_searching) ...[
-                  AppSegmentedTabs(
+            // The search behind an icon; open, it takes the tabs' place.
+            trailing: _searchOpen
+                ? PageHeaderTextButton(
+                    label: l10n.commonCancel,
+                    onTap: _closeSearch,
+                  )
+                : PageHeaderIconButton(
+                    assetPath: AppIcons.friendsLookFor,
+                    label: l10n.friendsSearchPeopleHint,
+                    onTap: _openSearch,
+                  ),
+            bottom: _searchOpen
+                ? DefaultSearchBar(
+                    controller: _searchController,
+                    searchFocusNode: _searchFocus,
+                    hintText: l10n.friendsSearchPeopleHint,
+                  )
+                : AppSegmentedTabs(
                     labels: [
                       l10n.friendsRequestsTab(store.incomingCount),
                       l10n.friendsSuggestedTab,
@@ -103,14 +132,6 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                     selected: tab,
                     onChanged: (i) => setState(() => _tab = i),
                   ),
-                  const SizedBox(height: 6),
-                ],
-                DefaultSearchBar(
-                  controller: _searchController,
-                  hintText: l10n.friendsSearchPeopleHint,
-                ),
-              ],
-            ),
           ),
           Expanded(
             child: ListView(

@@ -251,5 +251,6 @@
   "settingsUsernameAvailable": "{username} ist frei",
   "settingsUsernameTaken": "{username} ist vergeben",
   "settingsMapData": "Kartendaten und Lizenzen",
-  "settingsPlacesThisPhoneOnly": "Nur dieses Telefon"
+  "settingsPlacesThisPhoneOnly": "Nur dieses Telefon",
+  "settingsSoon": "Bald"
 }

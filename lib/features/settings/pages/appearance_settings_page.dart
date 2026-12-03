@@ -28,7 +28,10 @@ class AppearanceSettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final appearance = context.watch<AppearanceController>();
     final l10n = context.l10n;
-    const modes = [ThemeMode.system, ThemeMode.light, ThemeMode.dark];
+    // Light first while it is the only one (FeatureFlags.darkTheme).
+    final modes = appearance.darkTheme
+        ? const [ThemeMode.system, ThemeMode.light, ThemeMode.dark]
+        : const [ThemeMode.light, ThemeMode.dark, ThemeMode.system];
     return SettingsScaffold(
       title: l10n.settingsAppearance,
       description: l10n.settingsAppearanceDescription,
@@ -41,6 +44,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                 title: themeName(l10n, mode),
                 selected: appearance.themeMode == mode,
                 withDivider: mode != modes.last,
+                soon: !appearance.darkTheme && mode != ThemeMode.light,
                 onTap: () => appearance.setThemeMode(mode),
               ),
           ],

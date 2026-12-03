@@ -4031,6 +4031,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSizeStandard => 'Обычный';
 
   @override
+  String get settingsSoon => 'Скоро';
+
+  @override
   String get settingsStorageCache => 'Кэш';
 
   @override

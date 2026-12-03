@@ -118,6 +118,8 @@ abstract final class AppIcons {
   static const profileFriendSearch = 'assets/icons/profile/friend_search.png';
   static const profileMyCapsules = 'assets/icons/profile/my_capsules.png';
   static const profileMyFriends = 'assets/icons/profile/my_friends.png';
+  static const profileMyFriendsBlack =
+      'assets/icons/profile/my_friends_black.png';
   static const profileNoPhoto = 'assets/icons/profile/no_photo.png';
   static const goBack = 'assets/icons/profile/go_back.png';
   static const goBackCircle = 'assets/icons/profile/go_back_circle.png';
@@ -189,6 +191,7 @@ abstract final class AppIcons {
     profileFriendSearch,
     profileMyCapsules,
     profileMyFriends,
+    profileMyFriendsBlack,
     profileNoPhoto,
     goBack,
     goBackCircle,

@@ -251,5 +251,6 @@
   "settingsUsernameAvailable": "{username} свободен",
   "settingsUsernameTaken": "{username} занят",
   "settingsMapData": "Данные карты и лицензии",
-  "settingsPlacesThisPhoneOnly": "Только этот телефон"
+  "settingsPlacesThisPhoneOnly": "Только этот телефон",
+  "settingsSoon": "Скоро"
 }

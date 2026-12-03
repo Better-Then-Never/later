@@ -4078,6 +4078,10 @@
   "settingsSizeLarge": "Large",
   "settingsSizeSmall": "Small",
   "settingsSizeStandard": "Standard",
+  "settingsSoon": "Soon",
+  "@settingsSoon": {
+    "description": "Settings > Appearance: an option that is not available yet (the dark theme, Same as phone)."
+  },
   "settingsStorageCache": "Cache",
   "settingsStorageClear": "Clear",
   "settingsStorageClearCache": "Clear cache",

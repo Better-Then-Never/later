@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/config/feature_flags.dart';
 import '../../data/services/preferences_store.dart';
 
 /// How big the whole interface is drawn (Settings > Appearance).
@@ -23,9 +24,13 @@ enum UiSize {
 /// Theme, language and interface size of this device. Loaded before the first
 /// frame (no flash of the wrong theme or language), saved on change.
 class AppearanceController extends ChangeNotifier {
-  AppearanceController(this._prefs);
+  AppearanceController(this._prefs, {this.darkTheme = FeatureFlags.darkTheme});
 
   final PreferencesStore _prefs;
+
+  /// Whether the dark theme and "Same as phone" can be chosen; when not,
+  /// the app is light whatever was saved.
+  final bool darkTheme;
 
   static const supportedLanguages = ['en', 'ru', 'pl', 'de', 'es'];
 
@@ -46,7 +51,7 @@ class AppearanceController extends ChangeNotifier {
   String? _language;
   UiSize _uiSize = UiSize.standard;
 
-  ThemeMode get themeMode => _themeMode;
+  ThemeMode get themeMode => darkTheme ? _themeMode : ThemeMode.light;
 
   /// The chosen language code, or null to follow the phone.
   String? get language => _language;
@@ -71,7 +76,7 @@ class AppearanceController extends ChangeNotifier {
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    if (mode == _themeMode) return;
+    if (mode == _themeMode || (!darkTheme && mode != ThemeMode.light)) return;
     willChange?.call();
     _themeMode = mode;
     notifyListeners();
@@ -83,7 +88,7 @@ class AppearanceController extends ChangeNotifier {
   /// app's: Android 12+ is told the app's choice, so a start in a theme
   /// other than the phone's never flashes the other colour.
   void _tellLaunchScreen() => unawaited(
-    _launch.invokeMethod<void>('nightMode', _themeMode.name).catchError((
+    _launch.invokeMethod<void>('nightMode', themeMode.name).catchError((
       Object _,
     ) {
       // Tests, iOS, older Android: nothing to tell.

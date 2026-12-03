@@ -16,6 +16,7 @@ import '../../../shared/widgets/later_loading_bar.dart';
 import '../../../shared/widgets/user/profile_stamp.dart';
 import '../../notifications/widgets/unread_notification_badge.dart';
 import '../../settings/pages/about_settings_page.dart';
+import '../../world/world_page.dart';
 import '../profile_image_editor.dart';
 import '../stamp/stamp_sheet.dart';
 import '../widgets/edit_profile_image.dart';
@@ -94,10 +95,7 @@ class OwnPostcard extends StatelessWidget {
           ),
         ),
         about: about.isEmpty
-            ? Align(
-                alignment: Alignment.centerLeft,
-                child: AboutPrompt(onTap: editAbout),
-              )
+            ? AboutPrompt(onTap: editAbout)
             : StampSpeechBubble(
                 onTap: editAbout,
                 child: Text(about, style: StampSpeechBubble.textStyle(context)),
@@ -135,8 +133,20 @@ class PostcardCounts extends StatelessWidget {
         l10n.profileFollowing(p.followingCount),
         () => AppRoutes.toFollowers(context, p.uid, following: true),
       ),
+      // Opens that person's Passport (owner, 3 Dec); a friend's at "You
+      // and" them.
       if (p.stats.countries > 0)
-        (l10n.profileCountries(p.stats.countries), null),
+        (
+          l10n.profileCountries(p.stats.countries),
+          () {
+            final me = context.read<SessionController>().uid;
+            Navigator.of(context).push(
+              appRoute<void>(
+                WorldPage(uid: p.uid, viewerUid: me == p.uid ? null : me),
+              ),
+            );
+          },
+        ),
     ];
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -164,7 +174,9 @@ class PostcardCounts extends StatelessWidget {
   }
 }
 
-/// "Add a few words about you" in a dashed bubble, when there is no About me.
+/// "Add a few words about you" when there is no About me (owner, 3 Dec):
+/// the same bubble as the About me, rising to the stamp, in soft green
+/// with a pencil, so it reads as something to fill in.
 class AboutPrompt extends StatelessWidget {
   const AboutPrompt({super.key, required this.onTap});
 
@@ -175,53 +187,28 @@ class AboutPrompt extends StatelessWidget {
     final palette = context.palette;
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: StampSpeechBubble(
         onTap: onTap,
-        child: CustomPaint(
-          painter: _DashedRRect(palette.textTertiary),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Text(
-              context.l10n.profileAboutPrompt,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 14,
-                color: palette.textSecondary,
+        color: AppColors.brandGreen.withValues(alpha: 0.14),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.edit_rounded, size: 16, color: palette.accentText),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                context.l10n.profileAboutPrompt,
+                style: StampSpeechBubble.textStyle(context).copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: palette.accentText,
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-}
-
-class _DashedRRect extends CustomPainter {
-  _DashedRRect(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(0.6),
-          const Radius.circular(18),
-        ),
-      );
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 9) {
-        canvas.drawPath(metric.extractPath(d, d + 5), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRRect old) => old.color != color;
 }
 
 /// The signed-in user's cover photo, filling its box. Without one: soft

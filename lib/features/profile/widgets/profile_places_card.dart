@@ -47,7 +47,13 @@ class ProfilePlacesCard extends StatelessWidget {
             ),
           ),
           RowV2(
-            iconPath: AppIcons.capsuleLocation,
+            // Green like the other rows' icons (owner, 3 Dec).
+            leading: Image.asset(
+              AppIcons.capsuleLocation,
+              width: 28,
+              height: 28,
+              color: AppColors.brandGreen,
+            ),
             title: l10n.worldTitle,
             subtitle: countries == 0
                 ? l10n.profileStampsHint

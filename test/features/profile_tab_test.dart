@@ -7,6 +7,7 @@ import 'package:later/data/models/capsule.dart';
 import 'package:later/data/models/geo_position.dart';
 import 'package:later/data/models/user_profile.dart';
 import 'package:later/data/models/user_settings.dart';
+import 'package:later/features/history/own_capsules_store.dart';
 import 'package:later/features/profile/widgets/profile_capsules_card.dart';
 import 'package:later/features/settings/account_settings.dart';
 import 'package:later/features/settings/settings_store.dart';
@@ -74,6 +75,40 @@ void main() {
       await AccountSettings.saveAbout(users, 'me', 'x' * 101),
       isA<ValidationFailure>(),
     );
+  });
+
+  testWidgets('a new capsule: each half of the card is its button', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository()..emit('me');
+    final users = FakeUserRepository();
+    final session = SessionController(auth: auth, users: users)..start();
+    final store = OwnCapsulesStore(FakeCapsuleRepository())..attach('me');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SessionController>.value(value: session),
+          ChangeNotifierProvider<OwnCapsulesStore>.value(value: store),
+        ],
+        child: testApp(
+          home: const Scaffold(
+            body: SizedBox(width: 400, child: ProfileCapsulesCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final label in ['For friends', 'For everyone']) {
+      final button = find.ancestor(
+        of: find.textContaining(label),
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(button.first).width, closeTo(200, 1));
+    }
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('others see the "about me" line; nothing when there is none', (

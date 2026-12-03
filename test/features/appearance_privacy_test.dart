@@ -22,7 +22,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = PreferencesStore();
     await prefs.init();
-    appearance = AppearanceController(prefs);
+    appearance = AppearanceController(prefs, darkTheme: true);
     await appearance.load();
   });
 
@@ -31,6 +31,46 @@ void main() {
         value: appearance,
         child: testApp(home: home, theme: AppTheme.light),
       );
+
+  group('Light only (FeatureFlags.darkTheme off, owner 3 Dec)', () {
+    late AppearanceController light;
+
+    setUp(() async {
+      final prefs = PreferencesStore();
+      await prefs.init();
+      await prefs.setDeviceString('theme_mode', 'dark');
+      light = AppearanceController(prefs);
+      await light.load();
+    });
+
+    test('the app is light whatever was saved, and stays light', () async {
+      expect(light.themeMode, ThemeMode.light);
+      await light.setThemeMode(ThemeMode.dark);
+      expect(light.themeMode, ThemeMode.light);
+    });
+
+    testWidgets('Dark and Same as phone say Soon and do nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AppearanceController>.value(
+          value: light,
+          child: testApp(
+            home: const AppearanceSettingsPage(),
+            theme: AppTheme.light,
+          ),
+        ),
+      );
+      expect(find.text('Soon'), findsNWidgets(2));
+      expect(
+        tester.getTopLeft(find.text('Light')).dy,
+        lessThan(tester.getTopLeft(find.text('Dark')).dy),
+      );
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+      expect(light.themeMode, ThemeMode.light);
+    });
+  });
 
   group('AppearanceSettingsPage', () {
     testWidgets('theme and size apply and are remembered', (tester) async {
@@ -49,7 +89,7 @@ void main() {
       await tester.runAsync(() async {
         final prefs = PreferencesStore();
         await prefs.init();
-        final again = AppearanceController(prefs);
+        final again = AppearanceController(prefs, darkTheme: true);
         await again.load();
         expect(again.themeMode, ThemeMode.dark);
         expect(again.uiSize, UiSize.large);

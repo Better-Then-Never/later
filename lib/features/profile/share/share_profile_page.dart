@@ -243,13 +243,27 @@ class _Flip extends StatelessWidget {
           transform: Matrix4.identity()
             ..setEntry(3, 2, 0.0012)
             ..rotateY(angle),
-          child: showBack
-              ? Transform(
-                  alignment: Alignment.center,
-                  transform: Matrix4.identity()..rotateY(math.pi),
-                  child: backSide,
-                )
-              : front,
+          // The front always sizes the card, so turning it never changes
+          // its size (owner, 3 Dec); the back fills the same card.
+          child: Stack(
+            children: [
+              Visibility(
+                visible: !showBack,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: front,
+              ),
+              if (showBack)
+                Positioned.fill(
+                  child: Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()..rotateY(math.pi),
+                    child: backSide,
+                  ),
+                ),
+            ],
+          ),
         );
       },
     );
@@ -367,7 +381,6 @@ class LaterCardBack extends StatelessWidget {
       label: l10n.laterCardBack,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 8),
-        height: 430,
         padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
         decoration: BoxDecoration(
           color: palette.surface,

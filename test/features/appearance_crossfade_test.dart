@@ -17,7 +17,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = PreferencesStore();
     await prefs.init();
-    appearance = AppearanceController(prefs);
+    appearance = AppearanceController(prefs, darkTheme: true);
     await appearance.load();
   });
 

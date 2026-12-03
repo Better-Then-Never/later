@@ -3919,6 +3919,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSizeStandard => 'Standard';
 
   @override
+  String get settingsSoon => 'Soon';
+
+  @override
   String get settingsStorageCache => 'Cache';
 
   @override

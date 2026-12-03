@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +10,6 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/options/options_section.dart';
-import '../../../shared/widgets/pin_mark.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/verified_name.dart';
 import '../../profile/share/sharing_service.dart';
@@ -191,7 +192,11 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
                 ),
               ),
               _MenuRow(
-                leading: PinMark(color: palette.icon, size: 22),
+                leading: Image.asset(
+                  AppIcons.capsulePinColor,
+                  width: 26,
+                  height: 26,
+                ),
                 title: pinned
                     ? l10n.friendsUnpinFromProfile
                     : l10n.friendsPinToProfile,
@@ -208,13 +213,7 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
                 onTap: () => _close(_FriendMenu.share),
               ),
               _MenuRow(
-                leading: Icon(
-                  _isFollowing
-                      ? Icons.notifications_active
-                      : Icons.notifications_outlined,
-                  size: 24,
-                  color: palette.icon,
-                ),
+                leading: _Bell(ringing: _isFollowing),
                 title: l10n.friendsFollowRow(first),
                 onTap: _isLoading ? null : _toggleFollow,
                 trailing: _isLoading
@@ -233,11 +232,13 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
               ),
               _MenuRow(
                 leading: Image.asset(
-                  AppIcons.profileMyFriends,
+                  AppIcons.profileMyFriendsBlack,
                   width: 26,
                   height: 26,
                 ),
                 title: l10n.friendsRemoveFriend,
+                // It ends the friendship: red, like Block (owner, 3 Dec).
+                danger: true,
                 onTap: () => _close(_FriendMenu.remove),
               ),
               _MenuRow(
@@ -257,6 +258,55 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
       ),
     );
   }
+}
+
+/// The follow row's bell: the outline while off; filled and ringing (a
+/// short curved stroke on each side, owner 3 Dec) while on.
+class _Bell extends StatelessWidget {
+  const _Bell({required this.ringing});
+
+  final bool ringing;
+
+  @override
+  Widget build(BuildContext context) {
+    final bell = Image.asset(
+      ringing ? AppIcons.notificationsBlackFull : AppIcons.notificationsBlack,
+      width: 20,
+      height: 23,
+    );
+    if (!ringing) return bell;
+    return CustomPaint(
+      foregroundPainter: _Ringing(context.palette.icon),
+      child: bell,
+    );
+  }
+}
+
+/// A curved stroke beside each of the bell's shoulders, as if it rings.
+class _Ringing extends CustomPainter {
+  const _Ringing(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    final ring = Rect.fromCircle(
+      center: Offset(size.width / 2, size.height * 0.55),
+      radius: size.width / 2 + 3.5,
+    );
+    const sweep = 0.7;
+    canvas
+      ..drawArc(ring, math.pi + 0.12, sweep, false, paint)
+      ..drawArc(ring, 2 * math.pi - 0.12 - sweep, sweep, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(_Ringing old) => old.color != color;
 }
 
 /// One row of the menu: an icon in a 28 dp slot (empty for the red rows,

@@ -3941,6 +3941,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSizeStandard => 'Estándar';
 
   @override
+  String get settingsSoon => 'Pronto';
+
+  @override
   String get settingsStorageCache => 'Caché';
 
   @override
