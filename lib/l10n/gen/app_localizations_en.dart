@@ -2998,6 +2998,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Everyone who opens your profile sees it';
+
+  @override
   String get profileErrorCopyLink => 'Failed to copy link';
 
   @override
@@ -3074,12 +3077,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNewCapsule => 'New capsule';
-
-  @override
-  String get profileNewForEveryone => 'For everyone';
-
-  @override
-  String get profileNewForFriends => 'For friends';
 
   @override
   String get profileNoCapsules => 'No capsules yet';
@@ -3166,9 +3163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Unpin';
-
-  @override
   String profileUnpinned(String name) {
     return '$name unpinned';
   }
@@ -3178,6 +3172,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileVerified => 'Verified account';
+
+  @override
+  String get profileViewFull => 'View full';
+
+  @override
+  String get profileViewPhoto => 'View photo';
 
   @override
   String get profileViewProfile => 'View profile page';
@@ -4111,7 +4111,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your stamp could not be saved. Please try again.';
 
   @override
+  String get stampSeenWhere =>
+      'Friends see it on your postcard and in their Friends card';
+
+  @override
   String get stampShapeClassic => 'Classic';
+
+  @override
+  String get stampShapeLabel => 'Shape';
 
   @override
   String get stampShapePolaroid => 'Polaroid';
@@ -4127,9 +4134,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stampShapeTicket => 'Ticket';
-
-  @override
-  String get stampSubtitle => 'How your photo sits on your postcard.';
 
   @override
   String get stampTitle => 'Your stamp';
@@ -4241,6 +4245,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streakThisWeek => 'This week';
+
+  @override
+  String get viewerChange => 'Change';
+
+  @override
+  String get viewerCoverPhoto => 'Cover photo';
+
+  @override
+  String get viewerStamp => 'Stamp';
+
+  @override
+  String get viewerSwipeDown => 'Swipe down to close';
 
   @override
   String worldCapsules(int count) {

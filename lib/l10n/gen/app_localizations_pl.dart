@@ -3097,6 +3097,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Widzi je każdy, kto otworzy Twój profil';
+
+  @override
   String get profileErrorCopyLink => 'Nie udało się skopiować linku';
 
   @override
@@ -3179,12 +3182,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profileNewCapsule => 'Nowa kapsuła';
-
-  @override
-  String get profileNewForEveryone => 'Dla wszystkich';
-
-  @override
-  String get profileNewForFriends => 'Dla znajomych';
 
   @override
   String get profileNoCapsules => 'Jeszcze brak kapsuł';
@@ -3274,9 +3271,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Odepnij';
-
-  @override
   String profileUnpinned(String name) {
     return 'Odpięto: $name';
   }
@@ -3286,6 +3280,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get profileVerified => 'Zweryfikowane konto';
+
+  @override
+  String get profileViewFull => 'Pokaż w całości';
+
+  @override
+  String get profileViewPhoto => 'Pokaż zdjęcie';
 
   @override
   String get profileViewProfile => 'Zobacz profil';
@@ -4232,7 +4232,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się zapisać znaczka. Spróbuj ponownie.';
 
   @override
+  String get stampSeenWhere =>
+      'Znajomi widzą go na Twojej pocztówce i w swojej karcie znajomych';
+
+  @override
   String get stampShapeClassic => 'Klasyczny';
+
+  @override
+  String get stampShapeLabel => 'Kształt';
 
   @override
   String get stampShapePolaroid => 'Polaroid';
@@ -4248,9 +4255,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stampShapeTicket => 'Bilet';
-
-  @override
-  String get stampSubtitle => 'Tak wygląda Twoje zdjęcie na pocztówce.';
 
   @override
   String get stampTitle => 'Twój znaczek';
@@ -4374,6 +4378,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get streakThisWeek => 'Ten tydzień';
+
+  @override
+  String get viewerChange => 'Zmień';
+
+  @override
+  String get viewerCoverPhoto => 'Zdjęcie w tle';
+
+  @override
+  String get viewerStamp => 'Znaczek';
+
+  @override
+  String get viewerSwipeDown => 'Przesuń w dół, aby zamknąć';
 
   @override
   String worldCapsules(int count) {

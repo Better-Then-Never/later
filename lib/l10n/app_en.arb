@@ -3379,6 +3379,10 @@
       }
     }
   },
+  "profileCoverSeenBy": "Everyone who opens your profile sees it",
+  "@profileCoverSeenBy": {
+    "description": "Under 'Background picture' in its pop-up: who sees it."
+  },
   "profileErrorCopyLink": "Failed to copy link",
   "profileErrorDeleteBackground": "Failed to delete background picture",
   "profileErrorDeletePicture": "Failed to delete profile picture",
@@ -3455,14 +3459,6 @@
   "profileNewCapsule": "New capsule",
   "@profileNewCapsule": {
     "description": "Screen reader start of the new-capsule buttons on the profile (\"New capsule: For friends\")."
-  },
-  "profileNewForEveryone": "For everyone",
-  "@profileNewForEveryone": {
-    "description": "Profile button: a new capsule for everyone."
-  },
-  "profileNewForFriends": "For friends",
-  "@profileNewForFriends": {
-    "description": "Profile button: a new capsule for friends."
   },
   "profileNoCapsules": "No capsules yet",
   "@profileNoCapsules": {
@@ -3583,10 +3579,6 @@
       }
     }
   },
-  "profileUnpin": "Unpin",
-  "@profileUnpin": {
-    "description": "Quick action: unpin the friend."
-  },
   "profileUnpinned": "{name} unpinned",
   "@profileUnpinned": {
     "description": "Toast after unpinning a friend.",
@@ -3602,6 +3594,14 @@
     "description": "Shown on the profile or background picture while it uploads or is deleted."
   },
   "profileVerified": "Verified account",
+  "profileViewFull": "View full",
+  "@profileViewFull": {
+    "description": "Pop-up action on your own cover or profile picture: opens it in the full-photo viewer."
+  },
+  "profileViewPhoto": "View photo",
+  "@profileViewPhoto": {
+    "description": "Pop-up action on a friend: opens their profile picture in the full-photo viewer."
+  },
   "profileViewProfile": "View profile page",
   "@profileViewProfile": {
     "description": "Option in the menu of a pinned friend: opens that friend's profile."
@@ -4270,9 +4270,17 @@
   "@stampSaveFailed": {
     "description": "Error after choosing a stamp shape or colour."
   },
+  "stampSeenWhere": "Friends see it on your postcard and in their Friends card",
+  "@stampSeenWhere": {
+    "description": "In the 'Your stamp' pop-up: where the stamp shows."
+  },
   "stampShapeClassic": "Classic",
   "@stampShapeClassic": {
     "description": "Stamp shape: perforated, square corners."
+  },
+  "stampShapeLabel": "Shape",
+  "@stampShapeLabel": {
+    "description": "Small caps label over the stamp shape choices."
   },
   "stampShapePolaroid": "Polaroid",
   "@stampShapePolaroid": {
@@ -4293,10 +4301,6 @@
   "stampShapeTicket": "Ticket",
   "@stampShapeTicket": {
     "description": "Stamp shape: two notches on the sides, like a pass."
-  },
-  "stampSubtitle": "How your photo sits on your postcard.",
-  "@stampSubtitle": {
-    "description": "Under \"Your stamp\"."
   },
   "stampTitle": "Your stamp",
   "@stampTitle": {
@@ -4426,6 +4430,22 @@
   "streakThisWeek": "This week",
   "@streakThisWeek": {
     "description": "Streak page: label above the week's days (shown in capitals)."
+  },
+  "viewerChange": "Change",
+  "@viewerChange": {
+    "description": "Full-photo viewer button on your own photo: change it."
+  },
+  "viewerCoverPhoto": "Cover photo",
+  "@viewerCoverPhoto": {
+    "description": "Full-photo viewer: what is shown (a cover photo)."
+  },
+  "viewerStamp": "Stamp",
+  "@viewerStamp": {
+    "description": "Full-photo viewer: what is shown (the profile picture as a stamp), before its shape and paper."
+  },
+  "viewerSwipeDown": "Swipe down to close",
+  "@viewerSwipeDown": {
+    "description": "Hint at the bottom of the full-photo viewer."
   },
   "worldCapsules": "{count, plural, =1{1 capsule} other{{count} capsules}}",
   "@worldCapsules": {

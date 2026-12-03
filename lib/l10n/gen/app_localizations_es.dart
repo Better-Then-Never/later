@@ -3010,6 +3010,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Lo ve todo el que abre tu perfil';
+
+  @override
   String get profileErrorCopyLink => 'No se pudo copiar el enlace';
 
   @override
@@ -3087,12 +3090,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileNewCapsule => 'Nueva cápsula';
-
-  @override
-  String get profileNewForEveryone => 'Para todos';
-
-  @override
-  String get profileNewForFriends => 'Para amigos';
 
   @override
   String get profileNoCapsules => 'Aún no hay cápsulas';
@@ -3180,9 +3177,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Desfijar';
-
-  @override
   String profileUnpinned(String name) {
     return 'Desfijado: $name';
   }
@@ -3192,6 +3186,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileVerified => 'Cuenta verificada';
+
+  @override
+  String get profileViewFull => 'Ver completa';
+
+  @override
+  String get profileViewPhoto => 'Ver foto';
 
   @override
   String get profileViewProfile => 'Ver perfil';
@@ -4134,7 +4134,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo guardar tu sello. Inténtalo de nuevo.';
 
   @override
+  String get stampSeenWhere =>
+      'Tus amigos lo ven en tu postal y en su tarjeta de amigos';
+
+  @override
   String get stampShapeClassic => 'Clásico';
+
+  @override
+  String get stampShapeLabel => 'Forma';
 
   @override
   String get stampShapePolaroid => 'Polaroid';
@@ -4150,9 +4157,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stampShapeTicket => 'Billete';
-
-  @override
-  String get stampSubtitle => 'Cómo queda tu foto en tu postal.';
 
   @override
   String get stampTitle => 'Tu sello';
@@ -4266,6 +4270,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get streakThisWeek => 'Esta semana';
+
+  @override
+  String get viewerChange => 'Cambiar';
+
+  @override
+  String get viewerCoverPhoto => 'Foto de portada';
+
+  @override
+  String get viewerStamp => 'Sello';
+
+  @override
+  String get viewerSwipeDown => 'Desliza hacia abajo para cerrar';
 
   @override
   String worldCapsules(int count) {

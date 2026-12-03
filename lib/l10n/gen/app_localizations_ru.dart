@@ -3090,6 +3090,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Его видят все, кто открывает ваш профиль';
+
+  @override
   String get profileErrorCopyLink => 'Не удалось скопировать ссылку';
 
   @override
@@ -3178,12 +3181,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileNewCapsule => 'Новая капсула';
 
   @override
-  String get profileNewForEveryone => 'Для всех';
-
-  @override
-  String get profileNewForFriends => 'Для друзей';
-
-  @override
   String get profileNoCapsules => 'Пока нет капсул';
 
   @override
@@ -3270,9 +3267,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Открепить';
-
-  @override
   String profileUnpinned(String name) {
     return '$name: откреплено';
   }
@@ -3282,6 +3276,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileVerified => 'Подтверждённый аккаунт';
+
+  @override
+  String get profileViewFull => 'Открыть целиком';
+
+  @override
+  String get profileViewPhoto => 'Открыть фото';
 
   @override
   String get profileViewProfile => 'Открыть профиль';
@@ -4224,7 +4224,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stampSaveFailed => 'Не удалось сохранить марку. Попробуй ещё раз.';
 
   @override
+  String get stampSeenWhere =>
+      'Друзья видят её на вашей открытке и в карточке друзей';
+
+  @override
   String get stampShapeClassic => 'Классика';
+
+  @override
+  String get stampShapeLabel => 'Форма';
 
   @override
   String get stampShapePolaroid => 'Полароид';
@@ -4240,9 +4247,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get stampShapeTicket => 'Билет';
-
-  @override
-  String get stampSubtitle => 'Как твоё фото выглядит на открытке.';
 
   @override
   String get stampTitle => 'Твоя марка';
@@ -4365,6 +4369,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get streakThisWeek => 'Эта неделя';
+
+  @override
+  String get viewerChange => 'Изменить';
+
+  @override
+  String get viewerCoverPhoto => 'Обложка';
+
+  @override
+  String get viewerStamp => 'Марка';
+
+  @override
+  String get viewerSwipeDown => 'Смахните вниз, чтобы закрыть';
 
   @override
   String worldCapsules(int count) {

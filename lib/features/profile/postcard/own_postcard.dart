@@ -20,6 +20,7 @@ import '../../world/world_page.dart';
 import '../profile_image_editor.dart';
 import '../stamp/stamp_sheet.dart';
 import '../widgets/edit_profile_image.dart';
+import '../viewer/profile_photo_viewer.dart';
 import 'postcard_morph.dart';
 import 'profile_postcard.dart';
 
@@ -305,17 +306,28 @@ class _CoverView extends StatelessWidget {
       );
     }
     if (!editable) return child;
+    Future<void> edit() => editProfileImage(
+      context,
+      editor,
+      title: l10n.profileBackgroundTitle,
+      deleteLabel: l10n.profileBackgroundDelete,
+      successMessage: l10n.profileBackgroundUpdated,
+      preview: image == null
+          ? null
+          : Image(image: image, fit: BoxFit.cover, gaplessPlayback: true),
+      note: l10n.profileCoverSeenBy,
+      onView: image == null
+          ? null
+          : () => ProfilePhotoViewer.show(
+              context,
+              uid: editor.uid,
+              photo: ViewerPhoto.cover,
+              onChange: edit,
+            ),
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: editor.isBusy
-          ? null
-          : () => editProfileImage(
-              context,
-              editor,
-              title: l10n.profileBackgroundTitle,
-              deleteLabel: l10n.profileBackgroundDelete,
-              successMessage: l10n.profileBackgroundUpdated,
-            ),
+      onTap: editor.isBusy ? null : edit,
       child: child,
     );
   }

@@ -4838,6 +4838,12 @@ abstract class AppLocalizations {
   /// **'{countries} · {towns}'**
   String profileCountriesTowns(String countries, String towns);
 
+  /// Under 'Background picture' in its pop-up: who sees it.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who opens your profile sees it'**
+  String get profileCoverSeenBy;
+
   /// No description provided for @profileErrorCopyLink.
   ///
   /// In en, this message translates to:
@@ -4945,18 +4951,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New capsule'**
   String get profileNewCapsule;
-
-  /// Profile button: a new capsule for everyone.
-  ///
-  /// In en, this message translates to:
-  /// **'For everyone'**
-  String get profileNewForEveryone;
-
-  /// Profile button: a new capsule for friends.
-  ///
-  /// In en, this message translates to:
-  /// **'For friends'**
-  String get profileNewForFriends;
 
   /// My capsules card on the profile of a new user.
   ///
@@ -5090,12 +5084,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 town} other{{count} towns}}'**
   String profileTowns(int count);
 
-  /// Quick action: unpin the friend.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpin'**
-  String get profileUnpin;
-
   /// Toast after unpinning a friend.
   ///
   /// In en, this message translates to:
@@ -5113,6 +5101,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified account'**
   String get profileVerified;
+
+  /// Pop-up action on your own cover or profile picture: opens it in the full-photo viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'View full'**
+  String get profileViewFull;
+
+  /// Pop-up action on a friend: opens their profile picture in the full-photo viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get profileViewPhoto;
 
   /// Option in the menu of a pinned friend: opens that friend's profile.
   ///
@@ -6746,11 +6746,23 @@ abstract class AppLocalizations {
   /// **'Your stamp could not be saved. Please try again.'**
   String get stampSaveFailed;
 
+  /// In the 'Your stamp' pop-up: where the stamp shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends see it on your postcard and in their Friends card'**
+  String get stampSeenWhere;
+
   /// Stamp shape: perforated, square corners.
   ///
   /// In en, this message translates to:
   /// **'Classic'**
   String get stampShapeClassic;
+
+  /// Small caps label over the stamp shape choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get stampShapeLabel;
 
   /// Stamp shape: an instant print with your name under the photo.
   ///
@@ -6781,12 +6793,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ticket'**
   String get stampShapeTicket;
-
-  /// Under "Your stamp".
-  ///
-  /// In en, this message translates to:
-  /// **'How your photo sits on your postcard.'**
-  String get stampSubtitle;
 
   /// Title of the sheet where you choose your stamp's shape and colour (your photo as a postage stamp on your postcard).
   ///
@@ -6931,6 +6937,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This week'**
   String get streakThisWeek;
+
+  /// Full-photo viewer button on your own photo: change it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get viewerChange;
+
+  /// Full-photo viewer: what is shown (a cover photo).
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get viewerCoverPhoto;
+
+  /// Full-photo viewer: what is shown (the profile picture as a stamp), before its shape and paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get viewerStamp;
+
+  /// Hint at the bottom of the full-photo viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe down to close'**
+  String get viewerSwipeDown;
 
   /// On a country stamp: capsules left there.
   ///

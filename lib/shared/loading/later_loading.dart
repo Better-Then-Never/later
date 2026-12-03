@@ -440,7 +440,10 @@ class _LaterPhotoState extends State<LaterPhoto> {
           fit: StackFit.passthrough,
           children: [
             if (frame == null)
-              widget.placeholder ?? PhotoWaiting(camera: widget.camera),
+              Positioned.fill(
+                child:
+                    widget.placeholder ?? PhotoWaiting(camera: widget.camera),
+              ),
             AnimatedOpacity(
               opacity: frame == null ? 0 : 1,
               duration: AppMotion.of(context, AppMotion.fast),
@@ -474,16 +477,14 @@ class PhotoWaiting extends StatelessWidget {
   final bool camera;
 
   @override
-  Widget build(BuildContext context) => Positioned.fill(
-    child: SkeletonShimmer(
-      delay: Duration.zero,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ColoredBox(color: context.palette.surfaceMuted),
-          if (camera) const _RoomyCamera(),
-        ],
-      ),
+  Widget build(BuildContext context) => SkeletonShimmer(
+    delay: Duration.zero,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        ColoredBox(color: context.palette.surfaceMuted),
+        if (camera) const _RoomyCamera(),
+      ],
     ),
   );
 }

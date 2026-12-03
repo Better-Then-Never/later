@@ -11,7 +11,7 @@ import '../../../shared/loading/later_loading.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
-import '../../../shared/widgets/options_menu.dart';
+import '../../../shared/widgets/user/user_stamp.dart';
 import '../../../shared/widgets/pin_mark.dart';
 import '../../../data/models/profile_stamp.dart';
 import '../../../shared/widgets/user/profile_stamp.dart';
@@ -19,6 +19,8 @@ import '../../friends/pinned_friends_controller.dart';
 import '../../friends/widgets/friend_stamp.dart';
 import '../../friends/widgets/pin_friends_sheet.dart';
 import '../../users/user_directory.dart';
+import '../sheets/profile_sheet.dart';
+import '../viewer/profile_photo_viewer.dart';
 
 /// The profile's friends: pinned ones first, then the ones the user chatted
 /// with lately (F-56). A tap opens quick actions (write, send a capsule,
@@ -36,32 +38,53 @@ class ProfileFriendsCard extends StatelessWidget {
     String uid,
   ) async {
     final l10n = context.l10n;
-    final name = context.read<UserDirectory>().profile(uid)?.name;
+    final profile = context.read<UserDirectory>().profile(uid);
+    final name = profile?.name;
     final pinned = controller.isPinned(uid);
-    final choice = await showCenteredSheet<_Quick>(
+    final town = profile?.homeTown.trim() ?? '';
+    // Figma page 18, option 2A (owner, 3 Dec): the friend on top, four
+    // tiles, the pin as a switch.
+    final choice = await ProfileSheet.show<_Quick>(
       context,
-      OptionsMenu(
-        children: [
-          OptionsMenuTitle(name ?? l10n.commonUnknownUser),
-          OptionsMenuItem(
-            text: l10n.profileQuickMessage,
-            onPressed: () => Navigator.of(context).pop(_Quick.message),
+      (sheet) => ProfileSheet(
+        preview: ProfileSheetPreview(
+          leading: UserStamp(userId: uid, size: 72, tilt: -4, small: false),
+          title: name ?? l10n.commonUnknownUser,
+          lines: [
+            if (profile != null)
+              town.isEmpty
+                  ? '@${profile.username}'
+                  : '@${profile.username} · $town',
+          ],
+        ),
+        tiles: [
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.message(sheet),
+            label: l10n.profileQuickMessage,
+            onTap: () => Navigator.of(sheet).pop(_Quick.message),
           ),
-          const OptionsMenuDivider(),
-          OptionsMenuItem(
-            text: l10n.profileQuickCapsule,
-            onPressed: () => Navigator.of(context).pop(_Quick.capsule),
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.capsule(sheet),
+            label: l10n.profileQuickCapsule,
+            onTap: () => Navigator.of(sheet).pop(_Quick.capsule),
           ),
-          const OptionsMenuDivider(),
-          OptionsMenuItem(
-            text: l10n.profileViewProfile,
-            onPressed: () => Navigator.of(context).pop(_Quick.profile),
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.view(sheet),
+            label: l10n.profileViewPhoto,
+            onTap: () => Navigator.of(sheet).pop(_Quick.photo),
           ),
-          const OptionsMenuDivider(),
-          OptionsMenuItem(
-            text: pinned ? l10n.profileUnpin : l10n.profilePin,
-            isLast: true,
-            onPressed: () => Navigator.of(context).pop(_Quick.pin),
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.profile(sheet),
+            label: l10n.profileViewProfile,
+            onTap: () => Navigator.of(sheet).pop(_Quick.profile),
+          ),
+        ],
+        below: [
+          ProfileSheetSwitch(
+            icon: ProfileSheetIcons.pin(sheet),
+            label: l10n.friendsPinToProfile,
+            value: pinned,
+            onChanged: (_) => Navigator.of(sheet).pop(_Quick.pin),
           ),
         ],
       ),
@@ -74,6 +97,12 @@ class ProfileFriendsCard extends StatelessWidget {
         await AppRoutes.toCamera(context, recipientId: uid);
       case _Quick.profile:
         await AppRoutes.toFriendProfile(context, uid);
+      case _Quick.photo:
+        await ProfilePhotoViewer.show(
+          context,
+          uid: uid,
+          photo: ViewerPhoto.stamp,
+        );
       case _Quick.pin:
         await togglePinnedFriend(context, controller, uid);
     }
@@ -228,7 +257,7 @@ class _DashedSquare extends CustomPainter {
   bool shouldRepaint(_DashedSquare old) => old.color != color;
 }
 
-enum _Quick { message, capsule, profile, pin }
+enum _Quick { message, capsule, profile, photo, pin }
 
 class _Row extends StatelessWidget {
   const _Row({required this.children, this.pins = const []});

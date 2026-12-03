@@ -3044,6 +3044,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Alle, die dein Profil öffnen, sehen es';
+
+  @override
   String get profileErrorCopyLink => 'Link konnte nicht kopiert werden';
 
   @override
@@ -3122,12 +3125,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileNewCapsule => 'Neue Kapsel';
-
-  @override
-  String get profileNewForEveryone => 'Für alle';
-
-  @override
-  String get profileNewForFriends => 'Für Freunde';
 
   @override
   String get profileNoCapsules => 'Noch keine Kapseln';
@@ -3215,9 +3212,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Lösen';
-
-  @override
   String profileUnpinned(String name) {
     return '$name gelöst';
   }
@@ -3227,6 +3221,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileVerified => 'Verifiziertes Konto';
+
+  @override
+  String get profileViewFull => 'Ganz ansehen';
+
+  @override
+  String get profileViewPhoto => 'Foto ansehen';
 
   @override
   String get profileViewProfile => 'Profil ansehen';
@@ -4176,7 +4176,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Briefmarke konnte nicht gespeichert werden. Bitte versuche es erneut.';
 
   @override
+  String get stampSeenWhere =>
+      'Freunde sehen sie auf deiner Postkarte und in ihrer Freunde-Karte';
+
+  @override
   String get stampShapeClassic => 'Klassisch';
+
+  @override
+  String get stampShapeLabel => 'Form';
 
   @override
   String get stampShapePolaroid => 'Polaroid';
@@ -4192,9 +4199,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stampShapeTicket => 'Ticket';
-
-  @override
-  String get stampSubtitle => 'So sitzt dein Foto auf deiner Postkarte.';
 
   @override
   String get stampTitle => 'Deine Briefmarke';
@@ -4308,6 +4312,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get streakThisWeek => 'Diese Woche';
+
+  @override
+  String get viewerChange => 'Ändern';
+
+  @override
+  String get viewerCoverPhoto => 'Titelbild';
+
+  @override
+  String get viewerStamp => 'Briefmarke';
+
+  @override
+  String get viewerSwipeDown => 'Zum Schließen nach unten wischen';
 
   @override
   String worldCapsules(int count) {

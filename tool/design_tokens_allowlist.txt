@@ -54,3 +54,5 @@ material-icon lib/features/messages/widgets/message_bubble.dart Icons.lock_clock
 
 # Profile design (6 Nov): the streak flame is the Material fire glyph until the owner draws one (G-01, no emoji).
 material-icon lib/features/achievements/streak_flame.dart Icons.local_fire_department  # G-01 placeholder flame
+material-icon lib/features/profile/sheets/profile_sheet.dart Icons.visibility_outlined  # View full (owner, 3 Dec); no hand-drawn eye yet
+material-icon lib/features/profile/sheets/profile_sheet.dart Icons.delete_outline  # Delete in the profile pop-ups; no hand-drawn bin yet

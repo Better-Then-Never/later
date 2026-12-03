@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,11 +12,14 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../history/own_capsules_store.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../shared/widgets/app_network_image.dart';
+import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
+import '../../capsules/opening/capsule_wrap.dart';
 
 /// What the user's capsules add up to: how many, in how many places, how
-/// many made with friends (a tap opens My capsules); and a new capsule for
-/// friends or for everyone.
+/// many made with friends (a tap opens My capsules), beside a little stack
+/// of the newest ones; and a new capsule.
 class ProfileCapsulesCard extends StatelessWidget {
   const ProfileCapsulesCard({super.key});
 
@@ -49,98 +54,194 @@ class ProfileCapsulesCard extends StatelessWidget {
         .select<OwnCapsulesStore, (int, int, int)>(
           (s) => countsFor(s.capsules, uid),
         );
-    // Owner, 3 Dec: the capsules as a row like the others (a tap opens My
-    // capsules), and under a hairline the two new capsules, each half of
-    // the card wide so the whole half is the button.
+    final latest = context.select<OwnCapsulesStore, List<Capsule>>(
+      (s) => [
+        for (final c in s.capsules)
+          if (c.ownerId == uid) c,
+      ].take(3).toList(),
+    );
+    // "102 capsules": the number big, the word beside it, in the
+    // language's own order.
+    final count = '$own';
+    final phrase = own == 0
+        ? l10n.profileNoCapsules
+        : l10n.profileCapsulesCount(own);
+    final word = own == 0 ? '' : phrase.replaceFirst(count, '').trim();
+    final lines = own == 0
+        ? [l10n.profileNoCapsulesHint]
+        : [
+            for (final part
+                in l10n.profileCapsulesLine(places, together).split('·'))
+              part.trim(),
+          ];
+    // Figma page 18, option 1C (owner, 3 Dec): a little stack of the
+    // newest capsules as postcards, the count, where and with whom, and
+    // one "New capsule" pill. The card opens My capsules.
     return CardV2(
-      child: Column(
+      child: InkWell(
+        onTap: () => selectedPageNotifier.value = AppTabs.history,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+          child: Row(
+            children: [
+              _PostcardStack(capsules: latest),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                if (own > 0)
+                                  TextSpan(
+                                    text: '$count ',
+                                    style: AppTextStyles.body.copyWith(
+                                      fontSize: 24,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.bold,
+                                      color: palette.textPrimary,
+                                    ),
+                                  ),
+                                TextSpan(
+                                  text: own > 0 ? word : phrase,
+                                  style: AppTextStyles.body.copyWith(
+                                    fontSize: own > 0 ? 16 : 17,
+                                    fontWeight: own > 0
+                                        ? FontWeight.normal
+                                        : FontWeight.bold,
+                                    color: palette.textPrimary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (own > 0) Image.asset(AppIcons.goHere, width: 20),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    for (final line in lines)
+                      Text(
+                        line,
+                        style: AppTextStyles.body.copyWith(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    const SizedBox(height: 10),
+                    Semantics(
+                      label: l10n.profileNewCapsule,
+                      excludeSemantics: true,
+                      child: PillV2(
+                        label: '+  ${l10n.profileNewCapsule}',
+                        kind: own == 0 ? PillV2Kind.solid : PillV2Kind.soft,
+                        size: PillV2Size.small,
+                        onTap: () => AppRoutes.toCamera(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The newest capsules as a small fanned stack of postcards: their photos
+/// where they can be seen, their colour where they are still closed.
+class _PostcardStack extends StatelessWidget {
+  const _PostcardStack({required this.capsules});
+
+  final List<Capsule> capsules;
+
+  static const _width = 104.0;
+  static const _height = 92.0;
+
+  /// Back to front: where each card sits and how it is turned.
+  static const _places = [
+    (Offset(0, 14), -10.0),
+    (Offset(14, 6), 5.0),
+    (Offset(8, 18), -2.0),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = capsules.reversed.toList();
+    return SizedBox(
+      width: _width,
+      height: _height,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          RowV2(
-            iconPath: AppIcons.navbarHistory,
-            title: own == 0
-                ? l10n.profileNoCapsules
-                : l10n.profileCapsulesCount(own),
-            subtitle: own == 0
-                ? l10n.profileNoCapsulesHint
-                : l10n.profileCapsulesLine(places, together),
-            onTap: own == 0
-                ? null
-                : () => selectedPageNotifier.value = AppTabs.history,
-          ),
-          Divider(height: 1, thickness: 1, color: palette.divider),
-          IntrinsicHeight(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _NewCapsule(
-                    label: l10n.profileNewForFriends,
-                    semantics:
-                        '${l10n.profileNewCapsule}: ${l10n.profileNewForFriends}',
-                    onTap: () => AppRoutes.toCamera(
-                      context,
-                      privacy: CapsulePrivacy.friends,
-                    ),
-                  ),
+          for (var i = 0; i < 3; i++)
+            Positioned(
+              left: _places[i].$1.dx,
+              top: _places[i].$1.dy,
+              child: Transform.rotate(
+                angle: _places[i].$2 * math.pi / 180,
+                child: _Card(
+                  capsule: i < 3 - cards.length
+                      ? null
+                      : cards[i - (3 - cards.length)],
+                  // Without capsules: three soft colours.
+                  fallback: const [
+                    CapsuleColor.yellow,
+                    CapsuleColor.green,
+                    CapsuleColor.blue,
+                  ][i],
                 ),
-                VerticalDivider(width: 1, thickness: 1, color: palette.divider),
-                Expanded(
-                  child: _NewCapsule(
-                    label: l10n.profileNewForEveryone,
-                    semantics:
-                        '${l10n.profileNewCapsule}: ${l10n.profileNewForEveryone}',
-                    onTap: () => AppRoutes.toCamera(
-                      context,
-                      privacy: CapsulePrivacy.public,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
-/// One half of the card's bottom: "+ For friends", green, all of it a button.
-class _NewCapsule extends StatelessWidget {
-  const _NewCapsule({
-    required this.label,
-    required this.semantics,
-    required this.onTap,
-  });
+class _Card extends StatelessWidget {
+  const _Card({required this.capsule, required this.fallback});
 
-  final String label;
-  final String semantics;
-  final VoidCallback onTap;
+  final Capsule? capsule;
+  final CapsuleColor fallback;
 
   @override
   Widget build(BuildContext context) {
-    final style = AppTextStyles.body.copyWith(
-      fontSize: 15,
-      fontWeight: FontWeight.bold,
-      color: context.palette.accentText,
+    final c = capsule;
+    final url = c?.thumbUrl ?? c?.imageUrl;
+    final colour = CapsuleWrap.pinColorOf(c?.color ?? fallback);
+    final soft = Color.alphaBlend(
+      colour.withValues(alpha: 0.35),
+      context.palette.surface,
     );
-    return Semantics(
-      button: true,
-      label: semantics,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 46),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: Center(
-              child: Text(
-                '+  $label',
-                textAlign: TextAlign.center,
-                style: style,
-              ),
-            ),
+    return Container(
+      width: 82,
+      height: 60,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: context.palette.shadowCard,
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-        ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: url != null && url.startsWith('http')
+            ? AppNetworkImage(url: url, cacheWidth: 240)
+            : ColoredBox(color: soft),
       ),
     );
   }

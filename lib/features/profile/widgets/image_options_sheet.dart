@@ -7,7 +7,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/options_menu.dart';
 
-enum ImageOption { gallery, camera, delete }
+enum ImageOption { gallery, camera, delete, view }
 
 /// "Profile picture" / "Background picture" menu: gallery, camera, delete.
 /// One widget for both pictures (they were two copies). Pops with the

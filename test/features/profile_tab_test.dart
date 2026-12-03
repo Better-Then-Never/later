@@ -77,7 +77,7 @@ void main() {
     );
   });
 
-  testWidgets('a new capsule: each half of the card is its button', (
+  testWidgets('the capsules card: a stack, the count, one New capsule', (
     tester,
   ) async {
     final auth = FakeAuthRepository()..emit('me');
@@ -100,13 +100,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    for (final label in ['For friends', 'For everyone']) {
-      final button = find.ancestor(
-        of: find.textContaining(label),
-        matching: find.byType(InkWell),
-      );
-      expect(tester.getSize(button.first).width, closeTo(200, 1));
-    }
+    // Figma page 18, 1C: the stack of postcards, the count and one
+    // "New capsule" pill (no capsules yet: the empty words).
+    expect(find.text('+  New capsule'), findsOneWidget);
+    expect(
+      find.textContaining('No capsules yet', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('For friends'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });
