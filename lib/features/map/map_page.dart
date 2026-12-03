@@ -787,10 +787,9 @@ class _MapViewState extends State<_MapView> {
           if (item.capsule case final capsule?)
             Marker(
               markerId: MarkerId(capsule.id),
-              position: LatLng(
-                capsule.location!.latitude,
-                capsule.location!.longitude,
-              ),
+              // Its own place, or its place on the ring around a spot it
+              // shares with other capsules (PinFan; owner, 3 Dec).
+              position: LatLng(item.at.latitude, item.at.longitude),
               icon: icons.forColor(capsule.color),
               onTap: () {
                 // The map centres a tapped pin.

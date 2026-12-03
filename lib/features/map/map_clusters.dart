@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
+import 'pin_fan.dart';
 
 /// A latitude/longitude rectangle (the part of the map on screen). [west]
 /// may be greater than [east] when it crosses the 180° meridian.
@@ -56,11 +57,13 @@ class GeoBounds {
 /// Something the map shows: one capsule's pin, or a numbered bubble for
 /// [count] capsules close together.
 class MapItem {
-  MapItem.pin(Capsule this.capsule)
+  /// [shownAt]: where its pin is drawn when that is not the capsule's own
+  /// place (on a ring around a spot it shares with others: PinFan).
+  MapItem.pin(Capsule this.capsule, {GeoPosition? shownAt})
     : id = 'capsule:${capsule.id}',
       count = 1,
       bounds = null,
-      position = null;
+      position = shownAt;
 
   const MapItem.cluster({
     required this.id,
@@ -75,11 +78,14 @@ class MapItem {
 
   /// Where the bubble's capsules are (a tap zooms to them).
   final GeoBounds? bounds;
+
+  /// A bubble's place; a pin's when it is drawn away from its capsule's.
   final GeoPosition? position;
 
   bool get isCluster => capsule == null;
 
-  GeoPosition get at => capsule?.location ?? position!;
+  /// Where the marker stands.
+  GeoPosition get at => position ?? capsule!.location!;
 }
 
 /// Groups the capsules around [view] into what the map shows (F-10, D-19).
@@ -108,12 +114,12 @@ List<MapItem> clusterCapsules(
       if (c.location != null && area.contains(c.location!)) c,
   ];
   final z = zoom.floor().clamp(0, 22);
+  final scale = 256.0 * math.pow(2, z);
   // Street level: pins only, so capsules in the very same spot can still be
   // reached (a bubble there would only zoom in).
   if (z >= pinsOnlyZoom && inView.length <= maxItems) {
-    return [for (final c in inView) MapItem.pin(c)];
+    return _pins(inView, scale);
   }
-  final scale = 256.0 * math.pow(2, z);
   var cell = cellPx;
   for (;;) {
     final buckets = <(int, int), List<Capsule>>{};
@@ -127,11 +133,12 @@ List<MapItem> clusterCapsules(
     }
     if (buckets.length <= maxItems || cell > 4096) {
       return [
-        for (final e in buckets.entries)
-          if (e.value.length == 1)
-            MapItem.pin(e.value.single)
-          else
-            _cluster(e.value),
+        ..._pins([
+          for (final members in buckets.values)
+            if (members.length == 1) members.single,
+        ], scale),
+        for (final members in buckets.values)
+          if (members.length > 1) _cluster(members),
       ];
     }
     cell *= 1.5;
@@ -161,7 +168,42 @@ MapItem _cluster(List<Capsule> members) {
   );
 }
 
+/// Each capsule's pin. Those on a spot they share stand on a ring around it,
+/// [PinFan.spacing] dp apart at this zoom ([scale]: the world's width in map
+/// pixels, about a dp each), so none hides another; the ring is sized again
+/// at the next whole zoom level, as the bubbles are (owner, 3 Dec).
+List<MapItem> _pins(List<Capsule> capsules, double scale) {
+  final fan = PinFan.offsets([
+    for (final c in capsules)
+      (
+        id: c.id,
+        x: _x(c.location!.longitude, scale),
+        y: _y(c.location!.latitude, scale),
+      ),
+  ]);
+  return [
+    for (final c in capsules)
+      if (fan[c.id] case (final dx, final dy))
+        MapItem.pin(
+          c,
+          shownAt: GeoPosition(
+            _latitudeOf(_y(c.location!.latitude, scale) + dy, scale),
+            _longitudeOf(_x(c.location!.longitude, scale) + dx, scale),
+          ),
+        )
+      else
+        MapItem.pin(c),
+  ];
+}
+
 double _x(double longitude, double scale) => (longitude + 180) / 360 * scale;
+
+double _longitudeOf(double x, double scale) => x / scale * 360 - 180;
+
+double _latitudeOf(double y, double scale) {
+  final n = math.pi * (1 - 2 * y / scale);
+  return math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
+}
 
 double _y(double latitude, double scale) {
   final s = math.sin(latitude * math.pi / 180).clamp(-0.9999, 0.9999);

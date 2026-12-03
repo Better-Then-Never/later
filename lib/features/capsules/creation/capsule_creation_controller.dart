@@ -48,7 +48,9 @@ class CapsuleCreationController extends ChangeNotifier {
     CreationDraftStore? drafts,
     CreationDraft? draft,
     Future<WorldSummary> Function()? world,
+    math.Random? random,
   }) : assert(recipientId == null || chats != null),
+       _random = random ?? math.Random.secure(),
        // The towns so far, read while the capsule is made (E1).
        _world = world == null
            ? Future.value()
@@ -168,13 +170,25 @@ class CapsuleCreationController extends ChangeNotifier {
   /// The town and country for the world view (B7).
   final GeocodingService? _geocoding;
 
-  /// Where the capsule will be stored: rounded when approximate.
+  /// Picks the approximate place (GeoPosition.randomInCell).
+  final math.Random _random;
+
+  /// The approximate place picked for the current cell: kept while the pin
+  /// stays in that cell, so the place asked of the geocoder is the one
+  /// saved, and a retry saves the same.
+  GeoPosition? _picked;
+
+  /// Where the capsule will be stored: when approximate, a random point in
+  /// the ~1 km cell its place rounds to, so capsules made from one spot no
+  /// longer all stand on one point (owner, 3 Dec).
   GeoPosition? get _stored {
     final position = _position;
     if (position == null) return null;
-    return _precision == LocationPrecision.approximate
-        ? position.approximate
-        : position;
+    if (_precision != LocationPrecision.approximate) return position;
+    final cell = position.approximate;
+    final picked = _picked;
+    if (picked != null && picked.approximate == cell) return picked;
+    return _picked = position.randomInCell(_random);
   }
 
   /// Asks the geocoder early (it caches), so saving rarely waits for it.
@@ -227,8 +241,8 @@ class CapsuleCreationController extends ChangeNotifier {
     );
   }
 
-  /// Starts from Settings > Privacy; approximate places are rounded before
-  /// upload.
+  /// Starts from Settings > Privacy; an approximate place is a random point
+  /// in its ~1 km cell before upload ([_stored]).
   LocationPrecision _precision;
   LocationPrecision get locationPrecision => _precision;
 
@@ -506,9 +520,7 @@ class CapsuleCreationController extends ChangeNotifier {
       }
       final title = titleController.text.trim();
       final description = descriptionController.text.trim();
-      final stored = locationPrecision == LocationPrecision.approximate
-          ? position.approximate
-          : position;
+      final stored = _stored ?? position;
       final place = await _placeOf(stored);
       final draft = CapsuleDraft(
         id: _id,

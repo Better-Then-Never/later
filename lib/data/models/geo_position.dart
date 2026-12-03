@@ -22,6 +22,27 @@ class GeoPosition {
     (longitude * 100).roundToDouble() / 100,
   );
 
+  /// A point picked at random inside the cell [approximate] rounds to, for
+  /// an approximate capsule: rounded, every capsule made from one place
+  /// landed on the very same point (owner, 3 Dec). The point is uniform
+  /// over the cell and does not depend on where in it the true place is, so
+  /// many capsules averaged give away no more than the rounding already
+  /// does (a random offset around the true place would average back to it).
+  /// Kept a hair inside the cell's edges, so it rounds back to the same
+  /// cell.
+  GeoPosition randomInCell(math.Random random) {
+    final cell = approximate;
+    double pick(double middle, double limit) =>
+        (middle + (random.nextDouble() - 0.5) * _cellInside).clamp(
+          -limit,
+          limit,
+        );
+    return GeoPosition(pick(cell.latitude, 90), pick(cell.longitude, 180));
+  }
+
+  /// The cell's side in degrees (0.01) less a hair.
+  static const _cellInside = 0.0099;
+
   /// Great-circle distance in metres (haversine).
   double distanceTo(GeoPosition other) {
     const earthRadius = 6371000.0;

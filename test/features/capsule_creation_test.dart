@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +38,18 @@ class _SlowCapsules extends FakeCapsuleRepository {
   @override
   Future<Capsule> create(CapsuleDraft draft) async {
     await gate.future;
+    return super.create(draft);
+  }
+}
+
+/// The first upload fails (no answer); the next one goes through.
+class _FailingOnceCapsules extends FakeCapsuleRepository {
+  final tried = <CapsuleDraft>[];
+
+  @override
+  Future<Capsule> create(CapsuleDraft draft) async {
+    tried.add(draft);
+    if (tried.length == 1) throw StateError('no answer');
     return super.create(draft);
   }
 }
@@ -109,15 +122,71 @@ void main() {
         ..update(const GeoPosition(52.229676, 21.012229)),
       locationPrecision: LocationPrecision.approximate,
       capturedAt: taken,
+      random: math.Random(7),
     );
     expect(await c.save(), isNull);
     final draft = repo.created.single;
-    expect(draft.location, const GeoPosition(52.23, 21.01));
+    // A random point in the ~1 km cell the place rounds to, not the true
+    // place and not the cell's middle (owner, 3 Dec).
+    expect(draft.location.approximate, const GeoPosition(52.23, 21.01));
+    expect(draft.location, isNot(const GeoPosition(52.23, 21.01)));
+    expect(draft.location, isNot(const GeoPosition(52.229676, 21.012229)));
     expect(draft.locationPrecision, LocationPrecision.approximate);
     expect(draft.capturedAt, taken);
     expect(draft.utcOffsetMinutes, taken.timeZoneOffset.inMinutes);
     c.dispose();
   });
+
+  test('approximate capsules made from one spot land on different points '
+      'of the same cell; exact ones stay exact', () async {
+    const here = GeoPosition(52.229676, 21.012229);
+    Future<GeoPosition> made(LocationPrecision precision, int seed) async {
+      final repo = FakeCapsuleRepository();
+      final c = CapsuleCreationController(
+        ownerId: 'me',
+        imagePath: 'does/not/exist.jpg',
+        capsules: repo,
+        location: _FakeLocation(null),
+        currentLocation: CurrentLocation()..update(here),
+        locationPrecision: precision,
+        random: math.Random(seed),
+      );
+      expect(await c.save(), isNull);
+      c.dispose();
+      return repo.created.single.location;
+    }
+
+    final one = await made(LocationPrecision.approximate, 1);
+    final two = await made(LocationPrecision.approximate, 2);
+    expect(one, isNot(two));
+    for (final p in [one, two]) {
+      expect(p.approximate, here.approximate, reason: 'inside the cell');
+    }
+    expect(await made(LocationPrecision.exact, 1), here);
+    expect(await made(LocationPrecision.exact, 2), here);
+  });
+
+  test(
+    'the approximate point is picked once: a retry saves the same',
+    () async {
+      final repo = _FailingOnceCapsules();
+      final c = CapsuleCreationController(
+        ownerId: 'me',
+        imagePath: 'does/not/exist.jpg',
+        capsules: repo,
+        location: _FakeLocation(null),
+        currentLocation: CurrentLocation()
+          ..update(const GeoPosition(52.229676, 21.012229)),
+        locationPrecision: LocationPrecision.approximate,
+        random: math.Random(3),
+      );
+      expect(await c.save(), isNotNull);
+      expect(await c.save(), isNull);
+      expect(repo.tried, hasLength(2));
+      expect(repo.tried.first.location, repo.tried.last.location);
+      c.dispose();
+    },
+  );
 
   test(
     'high quality reaches the draft; the photo goes to the gallery',
@@ -298,7 +367,8 @@ void main() {
     expect(draft.allowComments, isFalse);
     expect(draft.allowReactions, isFalse);
     expect(draft.locationPrecision, LocationPrecision.approximate);
-    expect(draft.location, const GeoPosition(52.23, 21.01));
+    // Somewhere in the ~1 km cell (owner, 3 Dec).
+    expect(draft.location.approximate, const GeoPosition(52.23, 21.01));
     c.dispose();
   });
 
