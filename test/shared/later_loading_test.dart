@@ -101,4 +101,51 @@ void main() {
     expect(find.byType(PhotoWaiting), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
+
+  testWidgets('pull to refresh: the list comes down, a check, then back up', (
+    tester,
+  ) async {
+    final done = Completer<void>();
+    var refreshes = 0;
+    await tester.pumpWidget(
+      testApp(
+        home: LaterRefresh(
+          onRefresh: () {
+            refreshes++;
+            return done.future;
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: const [SizedBox(height: 80, child: Text('first'))],
+          ),
+        ),
+      ),
+    );
+    final rest = tester.getTopLeft(find.text('first')).dy;
+    final gesture = await tester.startGesture(const Offset(200, 100));
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(const Offset(0, 30));
+      await tester.pump();
+    }
+    // The list itself came down with the pull.
+    expect(tester.getTopLeft(find.text('first')).dy, greaterThan(rest + 40));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(refreshes, 1);
+    expect(
+      tester.getTopLeft(find.text('first')).dy,
+      closeTo(rest + LaterRefresh.rest, 1),
+      reason: 'resting below the loader while it loads',
+    );
+
+    done.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(ScaleTransition), findsWidgets, reason: 'the check');
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(tester.getTopLeft(find.text('first')).dy, rest);
+  });
 }

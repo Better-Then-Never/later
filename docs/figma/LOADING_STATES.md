@@ -17,7 +17,10 @@ Built in `lib/shared/loading/later_loading.dart` (3 Dec 2026). Every new screen 
    "loading more" row.
 4. **Inside a button: the three Later dots** (`LoaderDots`) in the button's text colour (brand blue/yellow/green
    when no colour); the button keeps its size and stays disabled (`PillV2(busy: true)` does this).
-5. **Pull to refresh: the loader at 28 dp in a white disc under the header** (`LaterRefresh`).
+5. **Pull to refresh: the loader at 28 dp in a white disc under the header** (`LaterRefresh`). Owner, 3 Dec:
+   the pull moves the list down and the disc grows in the gap; let go past 56 dp and the list rests 64 dp
+   down while it loads; when done the loader turns into a green check (pops in), then the list slides back up
+   and the disc shrinks away. Clamping scroll on every platform under it.
 6. **Photos: the card's shape in surface-muted with a faint camera and the shimmer; the photo fades in over
    150 ms; failed: the same with "Tap to retry"** (`LaterPhoto`, `PhotoWaiting`, `PhotoFailed`;
    `AppNetworkImage` and `NetworkPicture` use them).

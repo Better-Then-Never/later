@@ -564,123 +564,270 @@ class _FaintCamera extends StatelessWidget {
   );
 }
 
-/// Pull to refresh (rule 5): the Later loader at 28 dp in a white disc that
-/// comes down under the header with the pull, goes round while
-/// [onRefresh] runs, and goes back up. [child] is the scrollable.
+/// Pull to refresh (rule 5; owner, 3 Dec): pulling moves the list down and
+/// the Later loader, 28 dp in a white disc, grows in the gap above it. Let
+/// go far enough and the list rests a little lower while [onRefresh] runs;
+/// when it is done the loader turns into a green check, then the disc
+/// shrinks away and the list goes back up. Not far enough: it springs back.
+/// [child] is the scrollable (it scrolls with clamping on every platform, so
+/// the pull is the same everywhere).
 class LaterRefresh extends StatefulWidget {
   const LaterRefresh({super.key, required this.onRefresh, required this.child});
 
   final Future<void> Function() onRefresh;
   final Widget child;
 
-  /// How far to pull before letting go refreshes.
-  static const trigger = 72.0;
+  /// How far the list must come down for a let go to refresh.
+  static const trigger = 56.0;
+
+  /// Where it rests while refreshing.
+  static const rest = 64.0;
+
+  /// The most it comes down.
+  static const maxPull = 140.0;
 
   @override
   State<LaterRefresh> createState() => _LaterRefreshState();
 }
 
-class _LaterRefreshState extends State<LaterRefresh> {
-  double _pull = 0;
-  bool _refreshing = false;
-  bool _dragging = false;
+enum _RefreshPhase { idle, pulling, loading, done }
+
+class _LaterRefreshState extends State<LaterRefresh>
+    with TickerProviderStateMixin {
+  /// How far the list is down (dp): follows the finger, then animated.
+  late final _offset = AnimationController.unbounded(vsync: this);
+
+  /// The check popping in.
+  late final _done = AnimationController(vsync: this, duration: AppMotion.slow);
+
+  _RefreshPhase _phase = _RefreshPhase.idle;
+  double _pulled = 0;
+
+  @override
+  void dispose() {
+    _offset.dispose();
+    _done.dispose();
+    super.dispose();
+  }
+
+  Duration _d(Duration d) => AppMotion.of(context, d);
+
+  /// The finger's travel to the list's: harder the further it goes.
+  static double _resist(double pulled) =>
+      LaterRefresh.maxPull * (1 - math.exp(-pulled / LaterRefresh.maxPull));
 
   bool _onScroll(ScrollNotification n) {
-    if (n.depth != 0 || _refreshing) return false;
-    if (n is ScrollStartNotification) {
-      _dragging = n.dragDetails != null;
-    } else if (n is OverscrollNotification &&
+    if (n.depth != 0) return false;
+    if (_phase == _RefreshPhase.loading || _phase == _RefreshPhase.done) {
+      return false;
+    }
+    if (n is OverscrollNotification &&
         n.overscroll < 0 &&
         n.dragDetails != null) {
-      // Android: the pull arrives as overscroll at the top.
-      setState(() => _pull = (_pull - n.overscroll).clamp(0, 140));
-    } else if (n is ScrollUpdateNotification) {
-      final pixels = n.metrics.pixels;
-      if (pixels < 0 && n.dragDetails != null) {
-        // iOS: the bounce shows the pull as negative pixels.
-        setState(() => _pull = (-pixels).clamp(0, 140));
-      } else if (_pull > 0 && n.dragDetails != null && pixels > 0) {
-        setState(() => _pull = 0);
-      }
+      _phase = _RefreshPhase.pulling;
+      _pulled -= n.overscroll;
+      _offset.value = _resist(_pulled);
+    } else if (n is ScrollUpdateNotification &&
+        n.dragDetails != null &&
+        _phase == _RefreshPhase.pulling &&
+        (n.scrollDelta ?? 0) > 0) {
+      // Pushing back up: the list rises first.
+      _pulled = math.max(0, _pulled - n.scrollDelta!);
+      _offset.value = _resist(_pulled);
     } else if (n is ScrollEndNotification) {
-      _dragging = false;
-      _release();
+      unawaited(_release());
     }
     return false;
   }
 
   Future<void> _release() async {
-    if (_pull >= LaterRefresh.trigger) {
-      setState(() => _refreshing = true);
-      try {
-        await widget.onRefresh();
-      } finally {
-        if (mounted) {
-          setState(() {
-            _refreshing = false;
-            _pull = 0;
-          });
-        }
-      }
-    } else if (_pull > 0) {
-      setState(() => _pull = 0);
+    if (_phase != _RefreshPhase.pulling) return;
+    _pulled = 0;
+    if (_offset.value < LaterRefresh.trigger) {
+      _phase = _RefreshPhase.idle;
+      await _offset.animateTo(
+        0,
+        duration: _d(AppMotion.emphasized),
+        curve: AppMotion.emphasizedCurve,
+      );
+      return;
     }
+    setState(() => _phase = _RefreshPhase.loading);
+    unawaited(
+      _offset.animateTo(
+        LaterRefresh.rest,
+        duration: _d(AppMotion.emphasized),
+        curve: AppMotion.emphasizedCurve,
+      ),
+    );
+    try {
+      await widget.onRefresh();
+    } catch (_) {
+      // The page says what went wrong; the disc just goes.
+    }
+    if (!mounted) return;
+    // Done: the check pops in, stays a moment, then all goes back up.
+    setState(() => _phase = _RefreshPhase.done);
+    await _done.animateTo(
+      1,
+      duration: _d(AppMotion.slow),
+      curve: Curves.easeOutBack,
+    );
+    await Future<void>.delayed(_d(const Duration(milliseconds: 600)));
+    if (!mounted) return;
+    await _offset.animateTo(
+      0,
+      duration: _d(AppMotion.reveal),
+      curve: AppMotion.emphasizedCurve,
+    );
+    if (!mounted) return;
+    _done.value = 0;
+    setState(() => _phase = _RefreshPhase.idle);
   }
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final shown = _refreshing ? 1.0 : (_pull / LaterRefresh.trigger);
-    final top = _refreshing
-        ? 14.0
-        : -44 + math.min(_pull, LaterRefresh.trigger) * (58 / 72);
-    return Listener(
-      onPointerUp: (_) {
-        if (!_dragging) _release();
-      },
+    return ScrollConfiguration(
+      behavior: const _ClampingBehavior(),
       child: NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: Stack(
-          children: [
-            widget.child,
-            if (shown > 0)
-              Positioned(
-                top: top,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(
-                  child: Center(
-                    child: Opacity(
-                      opacity: shown.clamp(0.0, 1.0),
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: palette.surface,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: palette.shadowRaised,
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
+        child: Listener(
+          // A let go that ended no scroll.
+          onPointerUp: (_) => Future<void>.delayed(Duration.zero, _release),
+          child: ClipRect(
+            child: AnimatedBuilder(
+              animation: _offset,
+              child: widget.child,
+              builder: (context, child) {
+                final offset = math.max(0.0, _offset.value);
+                final grown = (offset / LaterRefresh.trigger).clamp(0.0, 1.0);
+                return Stack(
+                  children: [
+                    Transform.translate(
+                      offset: Offset(0, offset),
+                      child: child,
+                    ),
+                    if (offset > 0.5)
+                      Positioned(
+                        // In the middle of the gap above the list.
+                        top: (offset - 44) / 2,
+                        left: 0,
+                        right: 0,
+                        child: IgnorePointer(
+                          child: Center(
+                            child: Transform.scale(
+                              scale: 0.5 + 0.5 * grown,
+                              child: Opacity(
+                                opacity: grown,
+                                child: _RefreshDisc(
+                                  phase: _phase,
+                                  done: _done,
+                                  turn: _phase == _RefreshPhase.pulling
+                                      ? offset / LaterRefresh.maxPull
+                                      : 0,
+                                  palette: palette,
+                                ),
+                              ),
                             ),
-                          ],
-                        ),
-                        child: const LaterLoader(
-                          size: LaterLoaderSize.refresh,
-                          delay: Duration.zero,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// The white disc: the loader while pulling and loading, a green check
+/// popping in once done.
+class _RefreshDisc extends StatelessWidget {
+  const _RefreshDisc({
+    required this.phase,
+    required this.done,
+    required this.turn,
+    required this.palette,
+  });
+
+  final _RefreshPhase phase;
+  final Animation<double> done;
+
+  /// How far the loader is turned by the pull (half turns).
+  final double turn;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final finished = phase == _RefreshPhase.done;
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: palette.surface,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowRaised,
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: AnimatedSwitcher(
+        duration: AppMotion.of(context, AppMotion.fast),
+        child: finished
+            ? ScaleTransition(
+                key: const ValueKey('done'),
+                scale: done,
+                child: Container(
+                  margin: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(6),
+                  decoration: const BoxDecoration(
+                    color: AppColors.brandGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    AppIcons.profileDone,
+                    color: AppColors.onAccent,
+                  ),
+                ),
+              )
+            : Padding(
+                key: const ValueKey('loader'),
+                padding: const EdgeInsets.all(8),
+                child: Transform.rotate(
+                  angle: turn * math.pi,
+                  child: const LaterLoader(
+                    size: LaterLoaderSize.refresh,
+                    delay: Duration.zero,
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// Clamping scroll everywhere under a [LaterRefresh]: the pull moves the
+/// list itself (no iOS bounce on top of it).
+class _ClampingBehavior extends ScrollBehavior {
+  const _ClampingBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const ClampingScrollPhysics();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
 }
 
 /// A card of [rows] skeleton rows (an icon or a stamp, a line and a shorter
