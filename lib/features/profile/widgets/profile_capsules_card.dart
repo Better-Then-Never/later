@@ -87,7 +87,10 @@ class ProfileCapsulesCard extends StatelessWidget {
               _PostcardStack(capsules: latest),
               const SizedBox(width: 14),
               Expanded(
+                // Centred beside the stack (owner, 3 Dec: the words sat
+                // at the top, the cards lower).
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -204,6 +207,7 @@ class _PostcardStack extends StatelessWidget {
                     CapsuleColor.green,
                     CapsuleColor.blue,
                   ][i],
+                  front: i == n - 1,
                 ),
               ),
             ),
@@ -214,10 +218,17 @@ class _PostcardStack extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.capsule, required this.fallback});
+  const _Card({
+    required this.capsule,
+    required this.fallback,
+    this.front = false,
+  });
 
   final Capsule? capsule;
   final CapsuleColor fallback;
+
+  /// The card on top.
+  final bool front;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +258,22 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
         child: url != null && url.startsWith('http')
             ? AppNetworkImage(url: url, cacheWidth: 240)
-            : ColoredBox(color: soft),
+            : ColoredBox(
+                color: soft,
+                // No capsules yet: the front card waits for the first.
+                child: c == null && front
+                    ? Center(
+                        child: Text(
+                          '+',
+                          style: AppTextStyles.body.copyWith(
+                            fontSize: 30,
+                            fontWeight: FontWeight.bold,
+                            color: context.palette.surface,
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
       ),
     );
   }
