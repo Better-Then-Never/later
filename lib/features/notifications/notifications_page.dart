@@ -56,53 +56,80 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
       child: Scaffold(
         backgroundColor: context.palette.background,
-        body: Column(
-          children: [
-            PageHeaderV2(
-              title: l10n.notificationsTitle,
-              backLabel: l10n.commonBack,
-              onBack: () => Navigator.maybePop(context),
-              bottom: AppSegmentedTabs(
-                labels: [
-                  for (final filter in NotificationFilter.values)
-                    filter.label(l10n),
-                ],
-                selected: _filter.index,
-                onChanged: (i) =>
-                    setState(() => _filter = NotificationFilter.values[i]),
-              ),
-            ),
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return AnimatedSize(
-                  duration: AppMotion.of(context, AppMotion.slow),
-                  curve: AppMotion.standardCurve,
-                  child: _controller.isSelectionMode
-                      ? Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                          child: NotificationSelectionActionBar(
-                            count: _controller.selectedCount,
-                            onCancel: _controller.clearSelection,
-                            onMarkAsRead: _handleMarkAsRead,
-                            onDelete: _handleDelete,
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                );
-              },
-            ),
-            Expanded(
-              child: AppTabSwitcher(
-                index: _filter.index,
-                child: NotificationsList(
-                  key: ValueKey(_filter),
-                  filter: _filter,
-                  selection: _controller,
+        body: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            final selecting = _controller.isSelectionMode;
+            final bottom = MediaQuery.viewPaddingOf(context).bottom;
+            return Stack(
+              children: [
+                Column(
+                  children: [
+                    // Selecting: the count instead of the title, Cancel on
+                    // the right (owner, 3 Dec).
+                    PageHeaderV2(
+                      title: selecting
+                          ? l10n.notificationsSelectedCount(
+                              _controller.selectedCount,
+                            )
+                          : l10n.notificationsTitle,
+                      backLabel: l10n.commonBack,
+                      onBack: () => Navigator.maybePop(context),
+                      trailing: selecting
+                          ? PageHeaderTextButton(
+                              label: l10n.commonCancel,
+                              onTap: _controller.clearSelection,
+                            )
+                          : null,
+                      bottom: AppSegmentedTabs(
+                        labels: [
+                          for (final filter in NotificationFilter.values)
+                            filter.label(l10n),
+                        ],
+                        selected: _filter.index,
+                        onChanged: (i) => setState(
+                          () => _filter = NotificationFilter.values[i],
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: AppTabSwitcher(
+                        index: _filter.index,
+                        child: NotificationsList(
+                          key: ValueKey(_filter),
+                          filter: _filter,
+                          selection: _controller,
+                          bottomInset: selecting ? 80 : 0,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ),
-          ],
+                // Mark as read / Delete float at the bottom while selecting.
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 16 + bottom,
+                  child: IgnorePointer(
+                    ignoring: !selecting,
+                    child: AnimatedSlide(
+                      offset: selecting ? Offset.zero : const Offset(0, 2.5),
+                      duration: AppMotion.of(context, AppMotion.emphasized),
+                      curve: AppMotion.emphasizedCurve,
+                      child: AnimatedOpacity(
+                        opacity: selecting ? 1 : 0,
+                        duration: AppMotion.of(context, AppMotion.emphasized),
+                        child: NotificationSelectionActionBar(
+                          onMarkAsRead: _handleMarkAsRead,
+                          onDelete: _handleDelete,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

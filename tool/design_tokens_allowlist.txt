@@ -13,9 +13,6 @@ material-icon lib/features/history/widgets/capsule_selection_action_bar.dart Ico
 material-icon lib/features/history/widgets/capsule_selection_action_bar.dart Icons.delete  # original design (selection bar)
 material-icon lib/features/history/widgets/nested_menu.dart Icons.arrow_back  # original design (filter menu)
 material-icon lib/features/history/widgets/nested_menu.dart Icons.chevron_right  # original design (filter menu)
-material-icon lib/features/notifications/widgets/notification_selection_action_bar.dart Icons.mark_email_read  # original design
-material-icon lib/features/notifications/widgets/notification_selection_action_bar.dart Icons.delete_outline  # original design
-material-icon lib/features/notifications/widgets/notification_selection_action_bar.dart Icons.close  # original design
 material-icon lib/features/notifications/widgets/notification_thumbnail.dart Icons.image  # original design (thumbnail placeholder)
 material-icon lib/shared/widgets/popup/popup_notification_service.dart Icons.check_circle  # original design (toasts)
 material-icon lib/shared/widgets/popup/popup_notification_service.dart Icons.error  # original design (toasts)

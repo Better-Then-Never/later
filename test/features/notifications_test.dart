@@ -323,28 +323,23 @@ void main() {
     );
   });
 
-  testWidgets('the selection bar shows the count and labels its buttons', (
+  testWidgets('the selection bar: Mark as read and Delete, as pills', (
     tester,
   ) async {
-    final handle = tester.ensureSemantics();
+    var read = 0;
+    var deleted = 0;
     await tester.pumpWidget(
       testApp(
         home: Scaffold(
           body: NotificationSelectionActionBar(
-            count: 3,
-            onCancel: () {},
-            onDelete: () {},
-            onMarkAsRead: () {},
+            onDelete: () => deleted++,
+            onMarkAsRead: () => read++,
           ),
         ),
       ),
     );
-
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('selected'), findsOneWidget);
-    expect(find.bySemanticsLabel('Mark as read'), findsOneWidget);
-    expect(find.bySemanticsLabel('Delete'), findsOneWidget);
-    expect(find.bySemanticsLabel('Cancel'), findsOneWidget);
-    handle.dispose();
+    await tester.tap(find.text('Mark as read'));
+    await tester.tap(find.text('Delete'));
+    expect((read, deleted), (1, 1));
   });
 }

@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/core/l10n/l10n.dart';
-import 'package:later/core/theme/app_palette.dart';
 import 'package:later/data/models/app_notification.dart';
 import 'package:later/data/models/user_profile.dart';
 import 'package:later/data/repositories/repositories.dart';
@@ -14,6 +13,8 @@ import 'package:later/features/notifications/notifications_page.dart';
 import 'package:later/features/notifications/notifications_selection_controller.dart';
 import 'package:later/features/notifications/notifications_store.dart';
 import 'package:later/features/notifications/widgets/notification_item.dart';
+import 'package:later/features/notifications/widgets/notification_timestamp.dart';
+import 'package:later/features/notifications/widgets/notification_unread_indicator.dart';
 import 'package:later/features/notifications/widgets/notifications_list.dart';
 import 'package:later/features/settings/settings_store.dart';
 import 'package:later/features/users/user_directory.dart';
@@ -286,8 +287,21 @@ void main() {
       return tester.widget<Material>(material.first).color;
     }
 
-    expect(tint('bob started'), AppPalette.light.unreadHighlight);
+    // No tinted rows (owner, 3 Dec): a green dot and a green time instead.
+    expect(tint('bob started'), Colors.transparent);
     expect(tint('erin started'), Colors.transparent);
+    expect(
+      find.descendant(
+        of: find.byType(NotificationItem),
+        matching: find.byType(NotificationUnreadIndicator),
+      ),
+      findsNWidgets(2),
+    );
+    final times = tester
+        .widgetList<NotificationTimestamp>(find.byType(NotificationTimestamp))
+        .map((t) => t.unread)
+        .toList();
+    expect(times, containsAll([true, false]));
   });
 
   testWidgets('Follow back follows them from the row', (tester) async {

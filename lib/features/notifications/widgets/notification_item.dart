@@ -19,7 +19,8 @@ import 'notification_unread_indicator.dart';
 
 /// One row of a notifications card (Profile v4): who or what it is about,
 /// the sentence with the name in bold, the time, the capsule's photo on the
-/// right. Unread rows are tinted and carry a blue dot.
+/// right. Unread rows carry a green dot and a green time (no tint: the
+/// hairlines stay on white, owner 3 Dec); while selecting, a round check.
 class NotificationItem extends StatelessWidget {
   final AppNotification notification;
   final bool isSelected;
@@ -45,7 +46,6 @@ class NotificationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final n = notification;
     final thumbnail = n.thumbnailImageUrl;
     final followBack =
@@ -53,11 +53,7 @@ class NotificationItem extends StatelessWidget {
         n.type == NotificationType.follow &&
         (n.fromUserId?.isNotEmpty ?? false);
     return Material(
-      color: isSelected
-          ? palette.selectedHighlight
-          : n.isRead
-          ? Colors.transparent
-          : palette.unreadHighlight,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -76,6 +72,7 @@ class NotificationItem extends StatelessWidget {
                     NotificationTimestamp(
                       // Null only while the server timestamp is pending.
                       timestamp: n.timestamp ?? DateTime.now(),
+                      unread: !n.isRead,
                     ),
                     // A friend request: answered right here (B6).
                     if (!selectionMode &&
@@ -95,7 +92,7 @@ class NotificationItem extends StatelessWidget {
                 NotificationThumbnail(thumbnailImage: thumbnail, size: 40),
               ],
               if (selectionMode)
-                const SizedBox(width: 8)
+                NotificationSelectCheck(selected: isSelected)
               else
                 NotificationUnreadIndicator(isRead: n.isRead),
             ],

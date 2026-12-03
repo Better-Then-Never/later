@@ -54,6 +54,7 @@ class NotificationsList extends StatefulWidget {
     required this.filter,
     required this.selection,
     this.onOpenRequests,
+    this.bottomInset = 0,
   });
 
   final NotificationFilter filter;
@@ -61,6 +62,9 @@ class NotificationsList extends StatefulWidget {
 
   /// Instead of opening the friend requests page (tests).
   final VoidCallback? onOpenRequests;
+
+  /// Room under the last row (the selection bar floats there).
+  final double bottomInset;
 
   @override
   State<NotificationsList> createState() => _NotificationsListState();
@@ -119,7 +123,7 @@ class _NotificationsListState extends State<NotificationsList> {
     final requests = _showsRequests
         ? FriendRequestsCard(onTap: widget.onOpenRequests)
         : null;
-    const padding = EdgeInsets.fromLTRB(16, 8, 16, 24);
+    final padding = EdgeInsets.fromLTRB(16, 8, 16, 24 + widget.bottomInset);
 
     // The list is live; pulling listens again from scratch (a fresh read,
     // and the way out of a failed stream).

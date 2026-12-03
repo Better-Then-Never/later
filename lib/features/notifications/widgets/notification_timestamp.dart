@@ -9,7 +9,14 @@ import '../notification_texts.dart';
 class NotificationTimestamp extends StatelessWidget {
   final DateTime timestamp;
 
-  const NotificationTimestamp({super.key, required this.timestamp});
+  /// Green and bold: not seen yet (owner, 3 Dec: instead of a blue row).
+  final bool unread;
+
+  const NotificationTimestamp({
+    super.key,
+    required this.timestamp,
+    this.unread = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +25,10 @@ class NotificationTimestamp extends StatelessWidget {
       style: AppTextStyles.body.copyWith(
         fontSize: 13,
         height: 1.25,
-        color: context.palette.textSecondary,
+        fontWeight: unread ? FontWeight.bold : FontWeight.normal,
+        color: unread
+            ? context.palette.accentText
+            : context.palette.textSecondary,
       ),
     );
   }
