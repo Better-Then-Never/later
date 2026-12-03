@@ -22,8 +22,9 @@ import '../../users/user_directory.dart';
 class ProfileFriendsCard extends StatelessWidget {
   const ProfileFriendsCard({super.key});
 
-  /// The stamps' width (the size of the old avatars).
-  static const _stamp = 56.0;
+  /// The stamps' width: five tilted stamps with room between them (owner,
+  /// 3 Dec: at 56 their edges overlapped).
+  static const _stamp = 52.0;
 
   static Future<void> _quickActions(
     BuildContext context,
@@ -226,7 +227,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 12, top: 2),
+    padding: const EdgeInsets.only(top: 2),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,21 +283,13 @@ class _FriendChip extends StatelessWidget {
                       size: ProfileFriendsCard._stamp,
                       tilt: tilt,
                     ),
+                    // The pin stuck in the paper's corner, nothing behind
+                    // it (a white disc cut the photo's corner, owner 3 Dec).
                     if (pinned)
-                      Positioned(
-                        right: -6,
-                        top: -2,
-                        child: Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: palette.surface,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const PinMark(
-                            color: AppColors.brandGreen,
-                            size: 12,
-                          ),
-                        ),
+                      const Positioned(
+                        right: -3,
+                        top: -6,
+                        child: PinMark(color: AppColors.brandGreen, size: 14),
                       ),
                   ],
                 ),
