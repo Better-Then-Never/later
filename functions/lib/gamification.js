@@ -257,6 +257,57 @@ async function onCapsuleCreated(services, capsuleId, capsule) {
   });
 }
 
+// ---- capsule deleted: the counts follow ------------------------------------------
+
+/**
+ * The summary after [capsule] was deleted: its country and town count one
+ * capsule less (never below 0), but the town and the country stay, so the
+ * Passport keeps the stamp. Null when the summary doesn't know the country.
+ */
+function worldWithout(world, country, city) {
+  const known = world && world.countries && world.countries[country];
+  if (!known) return null;
+  const entry = { ...known, cities: { ...(known.cities || {}) } };
+  entry.capsules = Math.max(0, (entry.capsules || 0) - 1);
+  if (city && typeof entry.cities[city] === 'number') {
+    entry.cities[city] = Math.max(0, entry.cities[city] - 1);
+  }
+  return { ...world, countries: { ...world.countries, [country]: entry } };
+}
+
+/**
+ * capsules/{id} deleted: the owner's capsule totals and the world summary's
+ * counts show only the capsules that still exist (owner, 3 Dec: the
+ * Passport said 16 while the profile said 8). Stamps, countries, towns,
+ * streaks and achievements stay.
+ */
+async function onCapsuleDeleted(services, capsuleId, capsule) {
+  const { db } = services;
+  const ownerId = capsule && capsule.ownerId;
+  if (!ownerId) return null;
+  const userRef = db.collection('users').doc(ownerId);
+  const worldRef = userRef.collection('world').doc('summary');
+  const country = countryOf(capsule);
+  return db.runTransaction(async (tx) => {
+    const [user, saved] = await Promise.all([
+      tx.get(userRef),
+      country ? tx.get(worldRef) : null,
+    ]);
+    if (!user.exists) return { counted: false };
+    const stats = user.get('stats') || {};
+    const update = { 'stats.capsules': Math.max(0, (stats.capsules || 0) - 1) };
+    if (capsule.privacy === 'public') {
+      update['stats.publicCapsules'] = Math.max(0, (stats.publicCapsules || 0) - 1);
+    }
+    const world = saved && saved.exists
+      ? worldWithout(saved.data(), country, cityOf(capsule))
+      : null;
+    if (world) tx.set(worldRef, world);
+    tx.update(userRef, update);
+    return { counted: true, world: Boolean(world) };
+  });
+}
+
 // ---- users/{uid} updated: unlock achievements ------------------------------------
 
 function metricsOf(user) {
@@ -417,7 +468,9 @@ module.exports = {
   countryOf,
   cityOf,
   nextWorld,
+  worldWithout,
   onCapsuleCreated,
+  onCapsuleDeleted,
   onUserUpdated,
   checkAchievements,
   onCapsuleViewed,

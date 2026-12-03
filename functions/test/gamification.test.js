@@ -177,6 +177,30 @@ describe('world summary (B7)', () => {
     assert.equal(st.cities, 3);
   });
 
+  test('a deleted capsule leaves the counts but its stamp stays', async () => {
+    await addUser('ana');
+    const s = services(at('2026-10-16T12:00:00Z'));
+    const world = async () => (await users().doc('ana').collection('world').doc('summary').get()).data();
+    const berlin = capsule('2026-10-16T09:00:00Z', { countryCode: 'DE', placeName: 'Berlin', privacy: 'public' });
+    await g.onCapsuleCreated(s, 'c1', berlin);
+    await g.onCapsuleCreated(s, 'c2', capsule('2026-10-16T10:00:00Z', { countryCode: 'DE', placeName: 'Hamburg' }));
+    assert.deepEqual(await g.onCapsuleDeleted(s, 'c1', berlin), { counted: true, world: true });
+    const w = await world();
+    assert.equal(w.countries.DE.capsules, 1);
+    assert.deepEqual(w.countries.DE.cities, { Berlin: 0, Hamburg: 1 });
+    assert.equal(w.cityCount, 2, 'the Berlin stamp stays');
+    const st = await stats('ana');
+    assert.equal(st.capsules, 1);
+    assert.equal(st.publicCapsules, 0);
+    assert.equal(st.cities, 2);
+    // Never below zero, and a capsule without a country only leaves the total.
+    await g.onCapsuleDeleted(s, 'c1', berlin);
+    await g.onCapsuleDeleted(s, 'c3', capsule('2026-10-16T10:00:00Z'));
+    assert.equal((await world()).countries.DE.cities.Berlin, 0);
+    assert.equal((await stats('ana')).capsules, 0);
+    assert.equal(await g.onCapsuleDeleted(s, 'c4', {}), null);
+  });
+
   test('a full summary stops growing', () => {
     let world = null;
     for (let i = 0; i < 300; i++) {
