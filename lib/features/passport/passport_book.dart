@@ -567,9 +567,13 @@ class _PressableCover extends StatelessWidget {
   );
 }
 
-/// The open book at [position]: the page under the turning one lies flat,
-/// the turning one swings around the spine toward the viewer and away to
-/// the left (its back once past the middle), the pages' edges behind.
+/// The open book at [position]: the page under the turning one lies flat;
+/// the turning one lifts at its free edge and bends like a sheet of paper
+/// as it goes round the spine toward the viewer and away to the left (the
+/// cover stays stiff), the pages' edges behind.
+///
+/// While anything moves, the two pages are pictures taken once
+/// ([_Sheet]): a turn redraws no stamp, no line of the paper, no letter.
 class _Spread extends StatelessWidget {
   const _Spread({
     required this.position,
@@ -605,13 +609,11 @@ class _Spread extends StatelessWidget {
         : position > count - 1
         ? position - (count - 1)
         : 0.0;
-    final angle = (f + lean * 0.5) * math.pi;
+    final turn = (f + lean * 0.5).clamp(0.0, 1.0);
     final under = f > 0 && k + 1 < count ? k + 1 : null;
-    final showBack = angle > math.pi / 2;
-    // The turning page takes less light as it stands up.
-    final rise = math.sin(angle.clamp(0.0, math.pi));
+    final moving = turn > 0;
     final isCover = coverFirst && k == 0;
-    final lift = isCover && f == 0 ? press : 0.0;
+    final lift = isCover && !moving ? press : 0.0;
     const size = PassportBook.pageSize;
     Widget placed(Widget child) => Positioned(
       left: 0,
@@ -629,7 +631,15 @@ class _Spread extends StatelessWidget {
           placed(
             Stack(
               children: [
-                Positioned.fill(child: _PageShadow(child: pages[under])),
+                Positioned.fill(
+                  child: _PageShadow(
+                    child: _Sheet(
+                      key: ValueKey('sheet-$under'),
+                      still: true,
+                      child: pages[under],
+                    ),
+                  ),
+                ),
                 // The turning page's shadow, long while it is low.
                 Positioned.fill(
                   child: IgnorePointer(
@@ -653,52 +663,31 @@ class _Spread extends StatelessWidget {
             ),
           ),
         placed(
-          Transform(
-            alignment: Alignment.centerLeft,
-            // Around the spine; the free edge comes toward the viewer.
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, _perspective)
-              ..rotateY(angle)
-              // Lifted 4 dp under a finger.
-              ..translateByDouble(0, -4 * lift, 0, 1),
-            child: showBack
-                ? Transform(
-                    // The back, seen from the other side.
-                    alignment: Alignment.center,
-                    transform: Matrix4.rotationY(math.pi),
-                    child: _Back(cover: isCover, light: rise),
-                  )
-                : IgnorePointer(
-                    ignoring: f > 0.02,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: _PageShadow(
-                            cover: isCover,
-                            lift: math.max(rise, lift),
-                            child: pages[k],
-                          ),
-                        ),
-                        if (rise > 0)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius: isCover
-                                      ? PassportCover.radius
-                                      : _pageRadius,
-                                  // The cover turns from the light: its
-                                  // foil goes dull.
-                                  color: AppColors.mediaBlack.withValues(
-                                    alpha: (isCover ? 0.42 : 0.08) * rise,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+          Transform.translate(
+            // Lifted 4 dp under a finger.
+            offset: Offset(0, -4 * lift),
+            child: IgnorePointer(
+              ignoring: moving,
+              child: _PageShadow(
+                cover: isCover,
+                lift: lift,
+                // A page in the air casts its shadow on the one under it
+                // (above), not a flat one where it lay.
+                shown: !moving,
+                child: _Sheet(
+                  key: ValueKey('sheet-$k'),
+                  still: moving,
+                  turn: turn,
+                  // Leather and board do not bend; paper does.
+                  bend: isCover ? 0 : 0.8,
+                  dull: isCover ? 0.42 : 0.1,
+                  back: isCover
+                      ? AppColors.passportEdge
+                      : AppColors.passportPaperLight,
+                  child: pages[k],
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -706,9 +695,237 @@ class _Spread extends StatelessWidget {
   }
 }
 
+/// A page that can be shown as a picture of itself. [still]: the picture
+/// is taken once and drawn from then on (turned and bent by [turn]); not
+/// still, the page is live again (its stamps land, its rows take taps).
+class _Sheet extends StatefulWidget {
+  const _Sheet({
+    super.key,
+    required this.still,
+    required this.child,
+    this.turn = 0,
+    this.bend = 0,
+    this.dull = 0,
+    this.back = AppColors.passportPaperLight,
+  });
+
+  final bool still;
+  final Widget child;
+
+  /// 0 flat on the right .. 1 turned over to the left.
+  final double turn;
+
+  /// How far the free edge runs ahead of the spine, in radians at most
+  /// (0: stiff).
+  final double bend;
+
+  /// How much light the sheet loses standing upright (0..1).
+  final double dull;
+
+  /// The colour of its other side.
+  final Color back;
+
+  @override
+  State<_Sheet> createState() => _SheetState();
+}
+
+class _SheetState extends State<_Sheet> {
+  late final _controller = SnapshotController(allowSnapshotting: widget.still);
+
+  @override
+  void didUpdateWidget(_Sheet oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _controller.allowSnapshotting = widget.still;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SnapshotWidget(
+    controller: _controller,
+    mode: SnapshotMode.permissive,
+    painter: _TurnPainter(
+      turn: widget.turn,
+      bend: widget.bend,
+      dull: widget.dull,
+      back: widget.back,
+    ),
+    child: widget.child,
+  );
+}
+
+/// Draws a sheet's picture turned round its left edge and bent: the
+/// picture is cut into upright strips, each standing at its own angle
+/// (the spine's part lags, the free edge leads), seen in perspective. A
+/// strip past upright shows the sheet's other side.
+class _TurnPainter extends SnapshotPainter {
+  _TurnPainter({
+    required this.turn,
+    required this.bend,
+    required this.dull,
+    required this.back,
+  });
+
+  final double turn;
+  final double bend;
+  final double dull;
+  final Color back;
+
+  static const _strips = 28;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    PaintingContextCallback painter,
+  ) => painter(context, offset);
+
+  /// The angle of the sheet at [t] (0 the spine, 1 the free edge).
+  double _angleAt(double t) {
+    final edge = turn * math.pi;
+    // Most bent half-way round; flat again when it lies down.
+    final lead = bend * math.sin(edge);
+    final spine = math.max(0.0, edge - lead);
+    return spine + (edge - spine) * math.pow(t, 1.7);
+  }
+
+  @override
+  void paintSnapshot(
+    PaintingContext context,
+    Offset offset,
+    Size size,
+    ui.Image image,
+    Size sourceSize,
+    double pixelRatio,
+  ) {
+    final canvas = context.canvas;
+    if (turn <= 0) {
+      // Flat: the picture as it is.
+      canvas.drawImageRect(
+        image,
+        Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+        offset & size,
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+      return;
+    }
+    final w = size.width;
+    final h = size.height;
+    final cy = h / 2;
+    final du = w / _strips;
+    final sx = image.width / w;
+    final sy = image.height / h;
+    // Where each cut of the sheet is on the screen.
+    final xs = List<double>.filled(_strips + 1, 0);
+    final tops = List<double>.filled(_strips + 1, 0);
+    final bottoms = List<double>.filled(_strips + 1, h);
+    final angles = List<double>.filled(_strips, 0);
+    var x = 0.0;
+    var z = 0.0;
+    for (var i = 1; i <= _strips; i++) {
+      final a = _angleAt((i - 0.5) / _strips);
+      angles[i - 1] = a;
+      x += du * math.cos(a);
+      z += du * math.sin(a);
+      // Nearer the eye, larger.
+      final near = 1 / (1 - _Spread._perspective * z);
+      xs[i] = x * near;
+      tops[i] = cy - cy * near;
+      bottoms[i] = cy + (h - cy) * near;
+    }
+    final front = <Offset>[];
+    final frontPicture = <Offset>[];
+    final frontLight = <Color>[];
+    final other = <Offset>[];
+    final otherLight = <Color>[];
+    for (var i = 0; i < _strips; i++) {
+      final a = angles[i];
+      final corners = [
+        Offset(xs[i], tops[i]),
+        Offset(xs[i + 1], tops[i + 1]),
+        Offset(xs[i + 1], bottoms[i + 1]),
+        Offset(xs[i], tops[i]),
+        Offset(xs[i + 1], bottoms[i + 1]),
+        Offset(xs[i], bottoms[i]),
+      ];
+      // Standing up, a sheet takes less light.
+      final shade = math.sin(a.clamp(0.0, math.pi));
+      if (a <= math.pi / 2) {
+        final u0 = i * du * sx;
+        final u1 = (i + 1) * du * sx;
+        front.addAll(corners);
+        frontPicture.addAll([
+          Offset(u0, 0),
+          Offset(u1, 0),
+          Offset(u1, h * sy),
+          Offset(u0, 0),
+          Offset(u1, h * sy),
+          Offset(u0, h * sy),
+        ]);
+        final light = Color.lerp(
+          AppColors.onAccent,
+          AppColors.mediaBlack,
+          dull * shade,
+        )!;
+        frontLight.addAll(List.filled(6, light));
+      } else {
+        other.addAll(corners);
+        final light = Color.lerp(back, AppColors.mediaBlack, 0.16 * shade)!;
+        otherLight.addAll(List.filled(6, light));
+      }
+    }
+    canvas.save();
+    canvas.translate(offset.dx, offset.dy);
+    if (front.isNotEmpty) {
+      canvas.drawVertices(
+        ui.Vertices(
+          VertexMode.triangles,
+          front,
+          textureCoordinates: frontPicture,
+          colors: frontLight,
+        ),
+        BlendMode.modulate,
+        Paint()
+          ..shader = ImageShader(
+            image,
+            TileMode.clamp,
+            TileMode.clamp,
+            Matrix4.identity().storage,
+            filterQuality: FilterQuality.medium,
+          ),
+      );
+    }
+    if (other.isNotEmpty) {
+      canvas.drawVertices(
+        ui.Vertices(VertexMode.triangles, other, colors: otherLight),
+        BlendMode.dst,
+        Paint(),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_TurnPainter oldPainter) =>
+      oldPainter.turn != turn ||
+      oldPainter.bend != bend ||
+      oldPainter.dull != dull ||
+      oldPainter.back != back;
+}
+
 /// A page (or the cover) with the shadow it casts on what lies under it.
 class _PageShadow extends StatelessWidget {
-  const _PageShadow({required this.child, this.cover = false, this.lift = 0});
+  const _PageShadow({
+    required this.child,
+    this.cover = false,
+    this.lift = 0,
+    this.shown = true,
+  });
 
   final Widget child;
   final bool cover;
@@ -716,62 +933,27 @@ class _PageShadow extends StatelessWidget {
   /// 0 flat .. 1 standing: the shadow spreads.
   final double lift;
 
+  /// False: no shadow (the box stays, so the page keeps its place in the
+  /// tree).
+  final bool shown;
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       borderRadius: cover ? PassportCover.radius : _Spread._pageRadius,
       boxShadow: [
-        BoxShadow(
-          color: AppColors.mediaBlack.withValues(
-            alpha: (cover ? 0.2 : 0.1) + 0.08 * lift,
+        if (shown)
+          BoxShadow(
+            color: AppColors.mediaBlack.withValues(
+              alpha: (cover ? 0.2 : 0.1) + 0.08 * lift,
+            ),
+            offset: Offset(0, (cover ? 6 : 3) + 4 * lift),
+            blurRadius: (cover ? 16 : 10) + 14 * lift,
           ),
-          offset: Offset(0, (cover ? 6 : 3) + 4 * lift),
-          blurRadius: (cover ? 16 : 10) + 14 * lift,
-        ),
       ],
     ),
     child: child,
   );
-}
-
-/// The back of the cover or of a page, seen as it turns over.
-class _Back extends StatelessWidget {
-  const _Back({required this.cover, required this.light});
-
-  final bool cover;
-  final double light;
-
-  @override
-  Widget build(BuildContext context) {
-    // Mirrored: the bound edge is on the right here.
-    final radius = cover
-        ? const BorderRadius.horizontal(
-            left: Radius.circular(20.8),
-            right: Radius.circular(5.2),
-          )
-        : const BorderRadius.horizontal(
-            left: Radius.circular(12),
-            right: Radius.circular(3),
-          );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        color: Color.alphaBlend(
-          AppColors.mediaBlack.withValues(alpha: 0.16 * light),
-          cover ? AppColors.passportEdge : AppColors.passportPaperLight,
-        ),
-        border: cover
-            ? Border.all(color: AppColors.passportCover, width: 3)
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.mediaBlack.withValues(alpha: 0.16),
-            blurRadius: 18,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 /// The pages' edges showing at the right and the bottom of the book.
@@ -1011,14 +1193,18 @@ class _Flight extends StatelessWidget {
                 child: _PageShadow(
                   cover: cover,
                   lift: 0.6,
-                  child: cover
-                      ? PassportCover(holder: holder, totals: totals)
-                      : const ClipRRect(
-                          borderRadius: _Spread._pageRadius,
-                          child: ColoredBox(
-                            color: AppColors.passportPaperLight,
+                  // Drawn once for the whole flight.
+                  child: _Sheet(
+                    still: true,
+                    child: cover
+                        ? PassportCover(holder: holder, totals: totals)
+                        : const ClipRRect(
+                            borderRadius: _Spread._pageRadius,
+                            child: ColoredBox(
+                              color: AppColors.passportPaperLight,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
             ],

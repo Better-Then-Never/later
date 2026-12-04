@@ -169,6 +169,39 @@ void main() {
       expect(world.auth.currentUid, 'u1');
     });
 
+    testWidgets('log in as the first page (after a log-out) has no way '
+        'back; opened from the welcome page it has', (tester) async {
+      _phone(tester);
+      final world = _World();
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        world.wrap(
+          MaterialApp(
+            navigatorKey: nav,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            // Old pages still lie over it when it is first built.
+            onGenerateRoute: (_) =>
+                MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+            onGenerateInitialRoutes: (_) => [
+              MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+              MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+            ],
+          ),
+        ),
+      );
+      nav.currentState!.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.bySemanticsLabel('Back'), findsNothing);
+
+      nav.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      );
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Back'), findsOneWidget);
+    });
+
     testWidgets('the password is hidden until the eye is pressed', (
       tester,
     ) async {

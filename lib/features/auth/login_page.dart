@@ -92,7 +92,10 @@ class _LoginState extends State<_Login> {
   Widget build(BuildContext context) {
     final busy = context.select<AuthController, bool>((c) => c.busy);
     final l10n = context.l10n;
-    final canPop = Navigator.of(context).canPop();
+    // Not the navigator's canPop: right after a log-out the old pages
+    // still lie over this one for a frame, and an arrow that stayed
+    // popped the root itself (a black screen; owner, 4 Dec).
+    final canPop = !(ModalRoute.of(context)?.isFirst ?? true);
     return AuthPage(
       title: l10n.authLoginTitle,
       subtitle: l10n.authLoginSubtitle,

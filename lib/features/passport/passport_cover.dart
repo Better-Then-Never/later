@@ -5,13 +5,12 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-import 'passport_feel.dart';
 import 'passport_paper.dart';
 
 /// The Passport's cover (Figma 7309:276, E2 + V2): green leather the size
 /// of every page, the Later crest and LATER pressed in gold foil,
 /// PASSPORT, the holder's name with their countries and towns, the chip
-/// mark; a band of light crosses it as the phone tilts ([PassportSheen]).
+/// mark; a still band of light across it.
 /// Drawn on the book's 328 x 596 page.
 class PassportCover extends StatelessWidget {
   const PassportCover({super.key, required this.holder, required this.totals});
@@ -173,21 +172,20 @@ class PassportCover extends StatelessWidget {
   }
 }
 
-/// The band of light on the cover (118.8 degrees, white to 12 %): it
-/// slides across as the phone tilts.
+/// The band of light on the cover (118.8 degrees, white to 12 %).
 class _CoverLight extends StatelessWidget {
   const _CoverLight();
 
   @override
   Widget build(BuildContext context) {
-    // 0 at rest in the design's place; the tilt slides it either way.
-    final shift = (PassportSheen.of(context) - 0.5) * 1.5;
+    // Still, in the design's place: it slid with the phone's tilt, and the
+    // owner turned that off (4 Dec).
     return IgnorePointer(
       child: DecoratedBox(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment(-1 + shift, -0.55),
-            end: Alignment(1 + shift, 0.55),
+            begin: const Alignment(-1, -0.55),
+            end: const Alignment(1, 0.55),
             colors: [
               AppColors.onAccent.withValues(alpha: 0),
               AppColors.onAccent.withValues(alpha: 0.12),

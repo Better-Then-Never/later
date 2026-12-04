@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/shell/selected_page.dart';
 import '../../core/l10n/app_dates.dart';
+import '../../core/assets/app_assets.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -179,9 +180,12 @@ class PassportStampSheet extends StatelessWidget {
           ProfileSheetTile(
             icon: Align(
               alignment: Alignment.centerLeft,
-              child: CustomPaint(
-                size: const Size(28, 32),
-                painter: _CardsIcon(palette.icon),
+              // The profile's "My capsules" icon (owner, 4 Dec: the two
+              // drawn cards read as "copy", and were cut).
+              child: Image.asset(
+                AppIcons.profileMyCapsules,
+                width: 30,
+                height: 30,
               ),
             ),
             label: l10n.passportOpenCapsules,
@@ -219,43 +223,6 @@ class _PinIcon extends CustomPainter {
 
   @override
   bool shouldRepaint(_PinIcon old) => old.color != color;
-}
-
-/// The stacked cards of "Open capsules": two outlined cards, one over the
-/// other.
-class _CardsIcon extends CustomPainter {
-  const _CardsIcon(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2;
-    RRect card(double x, double y) => RRect.fromRectAndRadius(
-      Rect.fromLTWH(x + 1.1, y + 1.1, 19.8, 23.8),
-      const Radius.circular(4),
-    );
-    final front = card(0, 0);
-    canvas
-      ..save()
-      // The back card shows only where the front one is not.
-      ..clipPath(
-        Path.combine(
-          PathOperation.difference,
-          Path()..addRect(Offset.zero & size),
-          Path()..addRRect(front.inflate(1.1)),
-        ),
-      )
-      ..drawRRect(card(6, 6), line)
-      ..restore()
-      ..drawRRect(front, line);
-  }
-
-  @override
-  bool shouldRepaint(_CardsIcon old) => old.color != color;
 }
 
 /// A visa opened: the country in its ink, its first entry, its towns with
