@@ -12,11 +12,12 @@ import '../../shared/widgets/popup/popup_notification_service.dart';
 import 'widgets/auth_ui.dart';
 import 'widgets/mail_sent.dart';
 
-/// "Confirm your email" (Figma "Sign in / Confirm email"), once, right
-/// after a new email account got its profile. The link was sent when the
-/// account was made; the page notices by itself when it has been opened
-/// (on coming back from the mail app, and every few seconds), and can be
-/// put off: [onDone] either way.
+/// "Confirm your email" (Figma "Sign in / Confirm email"), right after a
+/// new email account is made and before its profile: an address typed
+/// wrong takes no username with it. The link was sent when the account
+/// was made; the page notices by itself when it has been opened (on
+/// coming back from the mail app, and every few seconds) and calls
+/// [onDone]. There is no way round it (owner, 4 Dec) but "Log out".
 class EmailCheckPage extends StatefulWidget {
   const EmailCheckPage({super.key, required this.onDone});
 
@@ -113,15 +114,6 @@ class _EmailCheckPageState extends State<EmailCheckPage>
             busy: _sending,
             onPressed: _clock.ready ? _sendAgain : null,
           ),
-        ),
-        const SizedBox(height: 4),
-        AuthButton(
-          kind: AuthButtonKind.quiet,
-          label: l10n.authVerifyLater,
-          onPressed: () {
-            _done = true;
-            widget.onDone();
-          },
         ),
       ],
     );

@@ -728,6 +728,18 @@ abstract class AppLocalizations {
   /// **'You can change both later.'**
   String get authProfileChangeLater;
 
+  /// Under authProfileErrorTitle, above a Try again button.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get authProfileErrorText;
+
+  /// Title of the page shown when the signed-in user's profile could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t load your profile'**
+  String get authProfileErrorTitle;
+
   /// Under the authProfileTitle heading.
   ///
   /// In en, this message translates to:
@@ -865,12 +877,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your email is confirmed.'**
   String get authVerifyDone;
-
-  /// Quiet button under the confirm email page: skip for now.
-  ///
-  /// In en, this message translates to:
-  /// **'I’ll do it later'**
-  String get authVerifyLater;
 
   /// Toast after the confirmation email was sent again.
   ///

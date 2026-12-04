@@ -158,3 +158,16 @@ At the owner's request ("deploy the rules and functions too"), from `feature/aut
 - `cleanupDeletedAccount`: frees every `usernames` document reserved for the deleted account, not only the
   current one.
 Rollback: `git show 6178ef5~3:firestore.rules` / `functions/lib/account.js` from main before #90 and redeploy.
+
+## 4 Dec 2026: account deletion retried, and it leaves less behind
+
+At the owner's request ("deploy"), from `fix/security-follow-ups` (functions tests 76/76):
+- `firebase deploy --only firestore:indexes` (✓): collection-group indexes on `notifications.fromUserId` and
+  `settings.pinnedFriends` (array-contains).
+- `firebase deploy --only functions:cleanupDeletedAccount --force` (✓; `--force` only accepts the new retry
+  policy): the clean-up is retried by the platform when it fails, and also removes the notifications the
+  account caused in other inboxes, its entries in `sharedWith` / `coAuthors` of other people's capsules and
+  other people's pins on it. Until the two indexes finish building a deletion fails and is retried.
+- First attempt stopped before changing anything ("Cannot determine backend specification. Timeout after
+  10000" on a busy computer); `FUNCTIONS_DISCOVERY_TIMEOUT=120` got it through.
+Rollback: redeploy `functions/lib/account.js` and `functions/index.js` from main at v0.0.40; the indexes can stay.

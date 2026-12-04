@@ -133,7 +133,13 @@ exports.sendMessageNotification = onDocumentCreated(
 // "Delete account" in the app deletes the Auth user; this removes the data
 // the account leaves behind. (Auth triggers exist only in the v1 API.)
 exports.cleanupDeletedAccount = functionsV1
-  .runWith({ serviceAccount: 'later-functions@later-da778.iam.gserviceaccount.com' })
+  // Tried again (for up to a week) when it fails half-way: the clean-up is
+  // safe to run twice, and an account's data is never left behind for
+  // good because of one error.
+  .runWith({
+    serviceAccount: 'later-functions@later-da778.iam.gserviceaccount.com',
+    failurePolicy: true,
+  })
   .auth.user()
   .onDelete(async (user) => {
     try {
@@ -141,7 +147,7 @@ exports.cleanupDeletedAccount = functionsV1
       logger.info('Deleted account data', { uid: user.uid, ...report });
     } catch (error) {
       logger.error('Deleting account data failed', error);
-      throw error; // retried by the platform when retries are enabled
+      throw error; // retried by the platform (failurePolicy)
     }
   });
 

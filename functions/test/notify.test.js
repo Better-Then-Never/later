@@ -438,9 +438,26 @@ describe('account deletion cleanup', () => {
     await bucket.file('chats/bob_gone/bob/p1.jpg').save('z');
     await db.doc('chats/g_group1234567').set({ name: 'G', members: ['gone', 'bob', 'carol'] });
     await bucket.file('chats/bob_carol/bob/p2.jpg').save('z');
+    // What it left in other people's records.
+    await users().doc('bob').collection('notifications').doc('n1').set({ fromUserId: 'gone', type: 'follow' });
+    await users().doc('bob').collection('notifications').doc('n2').set({ fromUserId: 'carol', type: 'follow' });
+    await db.collection('capsules').doc('c3').set({ ownerId: 'bob', sharedWith: ['gone', 'carol'], coAuthors: ['gone'] });
+    await setSettings('bob', { pinnedFriends: ['gone', 'carol'] });
 
     const report = await account.deleteUserData({ db, bucket }, 'gone');
-    assert.deepEqual(report, { friends: 1, requests: 1, follows: 2, capsules: 1, chats: 1, groups: 1, reactions: 0, comments: 0 });
+    assert.deepEqual(report, {
+      friends: 1, requests: 1, follows: 2, capsules: 1, chats: 1, groups: 1, reactions: 0, comments: 0,
+      notifications: 1, shared: 2, pins: 1,
+    });
+    assert.equal((await users().doc('bob').collection('notifications').doc('n1').get()).exists, false);
+    assert.equal((await users().doc('bob').collection('notifications').doc('n2').get()).exists, true);
+    const c3 = await db.collection('capsules').doc('c3').get();
+    assert.deepEqual(c3.get('sharedWith'), ['carol']);
+    assert.deepEqual(c3.get('coAuthors'), []);
+    assert.deepEqual(
+      (await users().doc('bob').collection('settings').doc('app').get()).get('pinnedFriends'),
+      ['carol'],
+    );
     assert.deepEqual((await db.doc('chats/g_group1234567').get()).get('members'), ['bob', 'carol']);
 
     assert.equal((await users().doc('gone').get()).exists, false);

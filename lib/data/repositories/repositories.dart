@@ -45,6 +45,9 @@ abstract interface class AuthRepository {
   /// last heard from the server; see [refreshEmailVerified].
   bool get emailVerified;
 
+  /// When the signed-in account was made (from the server), if known.
+  DateTime? get accountCreatedAt;
+
   /// Sends the "confirm your email" link to the signed-in account.
   Future<void> sendEmailVerification();
 

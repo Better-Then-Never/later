@@ -450,6 +450,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authProfileChangeLater => 'Puedes cambiar ambos más tarde.';
 
   @override
+  String get authProfileErrorText => 'Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get authProfileErrorTitle => 'No se pudo cargar tu perfil';
+
+  @override
   String get authProfileSubtitle =>
       'Elige cómo te verán y te encontrarán tus amigos.';
 
@@ -527,9 +533,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authVerifyDone => 'Tu correo está confirmado.';
-
-  @override
-  String get authVerifyLater => 'Lo haré más tarde';
 
   @override
   String get authVerifySent => 'Enviado. Mira tu bandeja de entrada.';

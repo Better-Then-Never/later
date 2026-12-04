@@ -5,12 +5,14 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/repositories.dart';
 import '../../data/services/preferences_store.dart';
-import '../../features/auth/auth_controller.dart';
+import '../../features/auth/auth_rules.dart';
 import '../../features/auth/email_check_page.dart';
 import '../../features/auth/login_page.dart';
 import '../../features/auth/permission_gate_page.dart';
 import '../../features/auth/welcome_page.dart';
+import '../../features/auth/profile_retry_page.dart';
 import '../../features/auth/profile_setup_page.dart';
+import '../firebase_setup.dart';
 import '../../core/assets/app_assets.dart';
 import '../shell/home_entry.dart';
 import '../shell/navbar_widget.dart';
@@ -41,30 +43,16 @@ class _AuthGateState extends State<AuthGate> {
   /// the loading curtain (HomeEntry).
   String? _signedInHere;
 
-  /// A new email account that was sent its "confirm your email" link and
-  /// has neither opened it nor put it off (asked once, on this phone).
+  /// A new email account that has not confirmed its email yet
+  /// (AuthRules.mustConfirmEmail): it gets no further until it has.
   bool _owesEmailCheck(String uid) {
     if (_emailCheckedFor == uid) return false;
-    final pending =
-        context.read<PreferencesStore>().stringSync(
-          uid,
-          AuthController.emailCheckKey,
-        ) ==
-        AuthController.emailCheckPending;
-    if (!pending) return false;
     final auth = context.read<AuthRepository>();
-    return auth.hasPassword && !auth.emailVerified;
-  }
-
-  void _emailChecked(String uid) {
-    unawaited(
-      context.read<PreferencesStore>().setString(
-        uid,
-        AuthController.emailCheckKey,
-        AuthController.emailCheckDone,
-      ),
+    return AuthRules.mustConfirmEmail(
+      hasPassword: auth.hasPassword,
+      verified: auth.emailVerified,
+      createdAt: auth.accountCreatedAt,
     );
-    setState(() => _emailCheckedFor = uid);
   }
 
   /// The pictures of home's first screen: the tab bar's and the map
@@ -115,6 +103,15 @@ class _AuthGateState extends State<AuthGate> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         AppRoutes.backToRoot();
       });
+      // What this phone kept of the account's chats and profiles goes at
+      // the next start (firebase_setup.dart): it cannot be removed while
+      // the database is in use.
+      unawaited(
+        context.read<PreferencesStore>().setDeviceString(
+          firestoreClearPendingKey,
+          '1',
+        ),
+      );
     }
     if (_lastStatus == SessionStatus.signedOut &&
         status == SessionStatus.signedIn) {
@@ -134,18 +131,22 @@ class _AuthGateState extends State<AuthGate> {
             : const WelcomePage();
       case SessionStatus.signedIn:
         final uid = session.uid!;
+        // Before the profile: an address typed wrong takes no username.
+        if (_owesEmailCheck(uid)) {
+          return EmailCheckPage(
+            key: ValueKey('email-$uid'),
+            onDone: () => setState(() => _emailCheckedFor = uid),
+          );
+        }
+        if (session.profileFailed) {
+          return ProfileRetryPage(key: ValueKey('retry-$uid'));
+        }
         if (session.profileMissing) {
           return ProfileSetupPage(key: ValueKey('complete-$uid'));
         }
         // Not yet known whether the profile exists: never the home screen
         // first and "Almost there" after it (M-07).
         if (!session.profileKnown) return const SplashLogo();
-        if (_owesEmailCheck(uid)) {
-          return EmailCheckPage(
-            key: ValueKey('email-$uid'),
-            onDone: () => _emailChecked(uid),
-          );
-        }
         if (_permissionsGrantedFor != uid) {
           return PermissionGatePage(
             key: ValueKey('gate-$uid'),

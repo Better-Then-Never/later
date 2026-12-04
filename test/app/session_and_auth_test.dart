@@ -205,6 +205,12 @@ void main() {
         await pumpEventQueue();
         expect(session.profileKnown, isTrue);
         expect(session.profileMissing, isFalse);
+        // ...and never opens the app without a profile: "try again".
+        expect(session.profileFailed, isTrue);
+        session.retryProfile();
+        expect(session.profileFailed, isFalse, reason: 'reading again');
+        await pumpEventQueue();
+        expect(session.profileFailed, isTrue);
         session.dispose();
       },
     );

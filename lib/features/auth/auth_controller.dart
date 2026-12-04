@@ -5,7 +5,6 @@ import '../../core/errors/app_failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/logging/app_logger.dart';
 import '../../data/repositories/repositories.dart';
-import '../../data/services/preferences_store.dart';
 import 'auth_rules.dart';
 
 /// Where a failure belongs on the page.
@@ -33,8 +32,9 @@ class AuthResult {
 /// Log in, create an account, Google sign-in and password reset.
 ///
 /// An account and its profile are two steps: this makes (or signs in to)
-/// the account only, and the session then shows the profile step for an
-/// account without a profile ("Almost there"), for a new email account
+/// the account only. The session then asks a new email account to confirm
+/// its email (AuthRules.mustConfirmEmail) and shows the profile step for
+/// an account without a profile ("Almost there"), for a new email account
 /// and a first Google sign-in alike. Nothing is rolled back and no
 /// username is invented: an app killed between the two steps simply opens
 /// on the profile step again.
@@ -42,25 +42,16 @@ class AuthController extends ChangeNotifier {
   AuthController({
     required AuthRepository auth,
     required UserRepository users,
-    PreferencesStore? preferences,
     this.onNewAccount,
   }) : _auth = auth,
-       _users = users,
-       _preferences = preferences;
+       _users = users;
 
   final AuthRepository _auth;
   final UserRepository _users;
-  final PreferencesStore? _preferences;
 
   /// Told true right before an account is made (it has no profile yet,
   /// SessionController.expectNoProfile), false when it was not made.
   final void Function(bool expected)? onNewAccount;
-
-  /// Per account on this phone: 'pending' after a new email account was
-  /// sent its confirmation link, 'done' once confirmed or put off.
-  static const emailCheckKey = 'email_check';
-  static const emailCheckPending = 'pending';
-  static const emailCheckDone = 'done';
 
   bool _busy = false;
   bool _disposed = false;
@@ -102,6 +93,7 @@ class AuthController extends ChangeNotifier {
     'invalid-email',
     'email-already-in-use',
     'weak-password',
+    'password-does-not-meet-requirements',
     'wrong-password',
     'user-not-found',
     'invalid-credential',
@@ -174,10 +166,7 @@ class AuthController extends ChangeNotifier {
     }
     final result = await _run(() async {
       onNewAccount?.call(true);
-      final uid = await _auth.createAccount(trimmed, password);
-      // Marked before the email goes out: the "confirm your email" step
-      // follows the profile step even if the app is closed in between.
-      await _preferences?.setString(uid, emailCheckKey, emailCheckPending);
+      await _auth.createAccount(trimmed, password);
       try {
         await _auth.sendEmailVerification();
       } catch (e) {

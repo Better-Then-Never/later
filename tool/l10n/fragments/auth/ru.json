@@ -68,7 +68,6 @@
   "authProfileChangeLater": "И то, и другое можно изменить позже.",
   "authVerifyTitle": "Подтвердите почту",
   "authVerifyText": "Мы отправили ссылку на {email}. Откройте её, чтобы подтвердить, что это вы.",
-  "authVerifyLater": "Сделаю позже",
   "authVerifySent": "Отправили. Проверьте входящие.",
   "authVerifyDone": "Почта подтверждена.",
   "authOpenMail": "Открыть почту",
@@ -83,5 +82,7 @@
   "authPermissionCameraAllow": "Разрешить камеру",
   "authPermissionLocationAllow": "Разрешить геопозицию",
   "authPermissionNotificationsAllow": "Разрешить уведомления",
-  "authEntering": "Готовим вашу карту…"
+  "authEntering": "Готовим вашу карту…",
+  "authProfileErrorTitle": "Не удалось загрузить профиль",
+  "authProfileErrorText": "Проверьте соединение и попробуйте ещё раз."
 }

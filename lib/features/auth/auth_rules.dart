@@ -13,6 +13,22 @@ abstract final class AuthRules {
   /// Looks like an email: something@something.tld, no spaces.
   static bool isEmail(String input) => _email.hasMatch(input.trim());
 
+  /// Email accounts made from here on (v0.0.40, the first version that
+  /// sends the link) must confirm their email before they get in. Older
+  /// accounts were never sent a link and are not asked.
+  static final confirmEmailFrom = DateTime.utc(2026, 12, 4, 16);
+
+  /// Whether the account has to confirm its email before using the app.
+  static bool mustConfirmEmail({
+    required bool hasPassword,
+    required bool verified,
+    required DateTime? createdAt,
+  }) =>
+      hasPassword &&
+      !verified &&
+      createdAt != null &&
+      createdAt.isAfter(confirmEmailFrom);
+
   /// The passwords everyone tries first.
   static const _tooCommon = {
     'password',

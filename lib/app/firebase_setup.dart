@@ -30,15 +30,25 @@ Future<void> configureFirestoreCache(PreferencesStore prefs) async {
     persistenceEnabled: true,
     cacheSizeBytes: _cacheBytes,
   );
-  if (prefs.deviceStringSync(_cacheGenerationKey) != '$_cacheGeneration') {
+  // Also after a log-out (AuthGate sets the mark): the account's chats and
+  // profiles do not stay on a phone it has left.
+  final afterLogOut = prefs.deviceStringSync(firestoreClearPendingKey) != null;
+  if (afterLogOut ||
+      prefs.deviceStringSync(_cacheGenerationKey) != '$_cacheGeneration') {
     try {
       await firestore.clearPersistence();
     } on Object catch (e) {
       AppLogger.warning('Firestore cache not cleared', error: e);
     }
     await prefs.setDeviceString(_cacheGenerationKey, '$_cacheGeneration');
+    if (afterLogOut) {
+      await prefs.setDeviceString(firestoreClearPendingKey, null);
+    }
   }
 }
+
+/// Device setting: someone logged out since the cache was last emptied.
+const firestoreClearPendingKey = 'firestore_clear_pending';
 
 /// Lets the SDK index its cache for the queries it runs (after
 /// [configureFirestoreCache] and the emulator settings: it starts the
