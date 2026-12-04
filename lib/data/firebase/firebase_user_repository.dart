@@ -24,7 +24,11 @@ class FirebaseUserRepository implements UserRepository {
   @override
   Stream<UserProfile?> watchProfile(String uid) => _users
       .doc(uid)
-      .snapshots()
+      // "No profile" is only believed from the server: a phone that has
+      // never seen the profile and is offline says "missing" from its
+      // empty cache, and an existing user was asked to make one again.
+      .snapshots(includeMetadataChanges: true)
+      .where((doc) => doc.exists || !doc.metadata.isFromCache)
       .map(
         (doc) => doc.exists
             ? FirestoreMappers.userProfile(doc.id, doc.data())

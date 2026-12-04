@@ -227,68 +227,104 @@
   "@appName": {
     "description": "The app's name. Never translated."
   },
+  "authBackToLogin": "Back to log in",
+  "@authBackToLogin": {
+    "description": "White button after the password reset link was sent."
+  },
   "authContinueWithGoogle": "Continue with Google",
   "@authContinueWithGoogle": {
-    "description": "Accessibility label of the Google sign-in icon."
+    "description": "White button with Google's G that signs in with Google."
+  },
+  "authCreateAccount": "Create an account",
+  "@authCreateAccount": {
+    "description": "Green button on the welcome page that opens the create account page. Keep it short."
   },
   "authEmailHint": "Email",
   "@authEmailHint": {
     "description": "Placeholder of the email field (login, sign-up, password reset)."
   },
-  "authEnterEmail": "Please enter your email",
-  "authErrorEmailInUse": "The account already exists for that email.",
+  "authEnterEmail": "Type your email.",
+  "@authEnterEmail": {
+    "description": "Error under the email field when it is empty."
+  },
+  "authEnterPassword": "Type your password.",
+  "@authEnterPassword": {
+    "description": "Error under the password field when it is empty."
+  },
+  "authErrorEmailInUse": "This email already has an account. Log in instead.",
+  "@authErrorEmailInUse": {
+    "description": "Error under the create account fields: the email already has an account."
+  },
   "authErrorEmailTaken": "Another account already uses this email.",
-  "authErrorInvalidCredential": "Wrong email or password.",
+  "authErrorInvalidCredential": "The email or the password is not right. Try again, or choose a new password.",
+  "@authErrorInvalidCredential": {
+    "description": "Error under the log in fields. Never says which of the two is wrong."
+  },
   "authErrorInvalidEmail": "The email address is not valid.",
   "authErrorMethodDisabled": "This sign-in method is not enabled.",
   "authErrorPickGoogleAccount": "Please pick the Google account you sign in with.",
   "authErrorRecentLogin": "Please confirm it is you and try again.",
   "authErrorTooManyRequests": "Too many attempts. Please try again later.",
   "authErrorUserDisabled": "This account has been disabled.",
-  "authErrorUserNotFound": "No user found with this email.",
   "authErrorWeakPassword": "The password provided is too weak.",
-  "authErrorWithMessage": "Error: {message}",
-  "@authErrorWithMessage": {
-    "description": "Snack bar when the password reset email could not be sent.",
-    "placeholders": {
-      "message": {
-        "type": "String",
-        "example": "Invalid email address"
-      }
-    }
-  },
   "authErrorWrongPassword": "Wrong password.",
   "@authErrorWrongPassword": {
     "description": "Changing the password, email or deleting the account: the current password is wrong."
   },
-  "authErrorWrongPasswordProvided": "Wrong password provided.",
-  "authFacebookSoon": "Facebook (coming soon)",
-  "@authFacebookSoon": {
-    "description": "Accessibility label of the Facebook icon (not available yet)."
-  },
-  "authFillAllFields": "Please fill in all fields",
   "authForgotPassword": "Forgot password?",
-  "authGetStarted": "Get Started",
-  "@authGetStarted": {
-    "description": "Big green button on the welcome page that opens the login page."
-  },
-  "authGoToLogIn": "Log In",
+  "authGoToLogIn": "Log in",
   "@authGoToLogIn": {
-    "description": "Bold link after authHaveAccount that opens the login page."
+    "description": "Bold link after authHaveAccount that opens the log in page."
   },
-  "authGoToSignUp": "Sign Up",
+  "authGoToSignUp": "Create an account",
   "@authGoToSignUp": {
-    "description": "Bold link after authNoAccount that opens the sign-up page."
+    "description": "Bold link after authNoAccount that opens the create account page."
   },
   "authGoogleFailed": "Google sign-in failed. Please try again.",
-  "authHaveAccount": "Do you have an account?",
+  "authHaveAccount": "Already have an account?",
   "@authHaveAccount": {
-    "description": "Sign-up page, followed by the authGoToLogIn link."
+    "description": "Welcome and create account pages, followed by the authGoToLogIn link."
   },
   "authHidePassword": "Hide password",
-  "authLegalNotice": "By signing up you agree to the {terms} and {privacy}",
+  "authIntroLeaveCaption": "Kraków, 4 Dec",
+  "@authIntroLeaveCaption": {
+    "description": "Welcome page picture: handwritten line under a sample photo, a town and a date. Very short."
+  },
+  "authIntroLeaveText": "Take a photo, pin it to the place and choose who can open it.",
+  "@authIntroLeaveText": {
+    "description": "Welcome page, first intro slide text under the title. Two lines at most."
+  },
+  "authIntroLeaveTitle": "Leave a moment\nwhere it happened",
+  "@authIntroLeaveTitle": {
+    "description": "Welcome page, first intro slide title. Exactly two lines split by the line break; large bold font, keep each line short (about 18 characters)."
+  },
+  "authIntroOpenCaption": "Waiting for you here",
+  "@authIntroOpenCaption": {
+    "description": "Welcome page picture: line under a locked sample photo. Very short."
+  },
+  "authIntroOpenFriend": "Bob is 350 m away",
+  "@authIntroOpenFriend": {
+    "description": "Welcome page picture: a small pill saying a sample friend (Bob) is close to the capsule. Very short; keep the name Bob."
+  },
+  "authIntroOpenText": "A capsule can wait at its place, until a date, or both. You decide.",
+  "@authIntroOpenText": {
+    "description": "Welcome page, second intro slide text. A capsule can open at its place, on a date, or both; the creator chooses. Two lines at most."
+  },
+  "authIntroOpenTitle": "Friends open it\nwhen they get there",
+  "@authIntroOpenTitle": {
+    "description": "Welcome page, second intro slide title. Exactly two lines split by the line break; keep each line short."
+  },
+  "authIntroPassportText": "Leave capsules as you travel and watch your Passport fill up.",
+  "@authIntroPassportText": {
+    "description": "Welcome page, third intro slide text. Two lines at most."
+  },
+  "authIntroPassportTitle": "Every town is a stamp\nin your Passport",
+  "@authIntroPassportTitle": {
+    "description": "Welcome page, third intro slide title. Exactly two lines split by the line break; keep each line short. Passport is the app's stamp book."
+  },
+  "authLegalNotice": "By continuing you agree to the {terms} and the {privacy}",
   "@authLegalNotice": {
-    "description": "Small print on the sign-up page. {terms} and {privacy} are tappable links (authTermsOfUse, authPrivacyPolicy).",
+    "description": "Small print on the welcome and create account pages. {terms} and {privacy} are tappable links (authTermsOfUse, authPrivacyPolicy).",
     "placeholders": {
       "terms": {
         "type": "String",
@@ -301,91 +337,242 @@
     }
   },
   "authLinkOpenFailed": "Could not open the page.",
-  "authLogInButton": "Log In",
+  "authLogInButton": "Log in",
   "@authLogInButton": {
-    "description": "Big green button that signs in. Keep it short."
+    "description": "Green button that signs in. Keep it short."
   },
-  "authLoginSubtitle": "Please log in to continue using our app",
-  "authLoginTitle": "Log In Now",
+  "authLoginSubtitle": "Log in to see your capsules and your friends’.",
+  "@authLoginSubtitle": {
+    "description": "Under the log in page heading."
+  },
+  "authLoginTitle": "Welcome back",
   "@authLoginTitle": {
-    "description": "Large heading of the login page."
+    "description": "Large heading of the log in page."
   },
-  "authNameHint": "Name",
-  "@authNameHint": {
-    "description": "Placeholder of the display name field on the sign-up page."
+  "authMailOpenFailed": "Could not open your email app.",
+  "@authMailOpenFailed": {
+    "description": "Toast when no email app could be opened."
   },
-  "authNoAccount": "Don't have an account?",
+  "authNoAccount": "New to Later?",
   "@authNoAccount": {
-    "description": "Login page, followed by the authGoToSignUp link."
+    "description": "Bottom of the log in page, followed by the authGoToSignUp link."
   },
-  "authNoFreeUsername": "Could not pick a username. Please sign up.",
-  "@authNoFreeUsername": {
-    "description": "Google sign-in could not choose a free username automatically; the user should use the sign-up form."
+  "authOpenMail": "Open my email",
+  "@authOpenMail": {
+    "description": "Green button that opens the phone's email app. Keep it short."
   },
-  "authOrConnectWith": "Or connect with",
-  "@authOrConnectWith": {
-    "description": "Above the Google and Facebook sign-in icons."
+  "authOr": "or",
+  "@authOr": {
+    "description": "Between the log in button and the Google button, with a line on each side. One short word."
+  },
+  "authPasswordHelp": "{count} or more characters. A few words in a row work well.",
+  "@authPasswordHelp": {
+    "description": "Hint under the new password field. {count} is the least number of characters.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "8"
+      }
+    }
   },
   "authPasswordHint": "Password",
   "@authPasswordHint": {
     "description": "Placeholder of the password field."
   },
-  "authPermissionCameraText": "And you will be able to create time capsules!",
-  "authPermissionCameraTitle": "Share Camera access with Later",
+  "authPasswordTooCommon": "This password is too easy to guess. Choose another.",
+  "@authPasswordTooCommon": {
+    "description": "Error under the new password field: a well-known password such as 12345678."
+  },
+  "authPasswordTooShort": "Use {count} or more characters.",
+  "@authPasswordTooShort": {
+    "description": "Error under the new password field. {count} is the least number of characters.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "authPermissionCameraAllow": "Allow camera",
+  "@authPermissionCameraAllow": {
+    "description": "Green button that asks for the camera permission. Keep it short."
+  },
+  "authPermissionCameraText": "Later uses the camera for the photos and videos you leave.",
+  "@authPermissionCameraText": {
+    "description": "Under the camera permission title. Three lines at most."
+  },
+  "authPermissionCameraTitle": "Capsules start\nwith a photo",
   "@authPermissionCameraTitle": {
-    "description": "Title of a permission page shown after sign-in (shrinks to fit one line)."
+    "description": "Title of the camera permission page shown after sign-in. Exactly two lines split by the line break; keep each line short."
   },
-  "authPermissionEnable": "Enable",
-  "@authPermissionEnable": {
-    "description": "Button on a permission page that asks for the permission."
+  "authPermissionLocationAllow": "Allow location",
+  "@authPermissionLocationAllow": {
+    "description": "Green button that asks for the location permission. Keep it short."
   },
-  "authPermissionLocationText": "And you will be able to find capsules near you!",
-  "authPermissionLocationTitle": "Share geolocation with us",
+  "authPermissionLocationText": "Your location pins a capsule where you are and finds the ones waiting nearby. Only while you use Later.",
+  "@authPermissionLocationText": {
+    "description": "Under the location permission title. Three lines at most. Location is used only while the app is in use."
+  },
+  "authPermissionLocationTitle": "A capsule lives\nat a place",
+  "@authPermissionLocationTitle": {
+    "description": "Title of the location permission page. Exactly two lines split by the line break; keep each line short."
+  },
   "authPermissionNotNow": "Not now",
-  "authPermissionNotificationsText": "Stay updated with new followers and capsules!",
-  "authPermissionNotificationsTitle": "Enable notifications",
+  "authPermissionNotificationsAllow": "Allow notifications",
+  "@authPermissionNotificationsAllow": {
+    "description": "Green button that asks for the notifications permission. Keep it short."
+  },
+  "authPermissionNotificationsText": "A note when a friend leaves you a capsule, writes to you or follows you.",
+  "@authPermissionNotificationsText": {
+    "description": "Under the notifications permission title. Three lines at most."
+  },
+  "authPermissionNotificationsTitle": "Know when a capsule\nis waiting for you",
+  "@authPermissionNotificationsTitle": {
+    "description": "Title of the notifications permission page. Exactly two lines split by the line break; keep each line short."
+  },
   "authPrivacyPolicy": "Privacy Policy",
   "@authPrivacyPolicy": {
     "description": "Link inside authLegalNotice: use the grammatical form that fits that sentence."
   },
-  "authResetDescription": "Enter your email to receive a password reset link",
-  "authResetInvalidEmail": "Invalid email address",
-  "authResetSend": "Send Reset Link",
+  "authProfileChangeLater": "You can change both later.",
+  "@authProfileChangeLater": {
+    "description": "After the username rules on the new profile page: the name and the username can be changed later."
+  },
+  "authProfileSubtitle": "Choose how your friends will see and find you.",
+  "@authProfileSubtitle": {
+    "description": "Under the authProfileTitle heading."
+  },
+  "authProfileTitle": "Almost there",
+  "@authProfileTitle": {
+    "description": "Heading of the page that asks a new account for a name and a username."
+  },
+  "authResetDescription": "Type your email and we will send you a link to choose a new one.",
+  "@authResetDescription": {
+    "description": "Under the password reset heading."
+  },
+  "authResetNoEmail": "No email? Look in spam, or send it again",
+  "@authResetNoEmail": {
+    "description": "Tappable line under the reset buttons once the wait is over: sends the link again."
+  },
+  "authResetNoEmailIn": "No email? Look in spam, or send it again in {time}",
+  "@authResetNoEmailIn": {
+    "description": "The same line while it waits. {time} is a countdown like 0:42.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:42"
+      }
+    }
+  },
+  "authResetSend": "Send the link",
   "@authResetSend": {
-    "description": "Button of the password reset dialog. Keep it short (narrow button)."
+    "description": "Green button of the password reset page. Keep it short."
   },
-  "authResetSent": "Password reset email sent! Check your inbox.",
-  "authResetTitle": "Reset Password",
+  "authResetSentText": "If there is a Later account for {email}, a link to choose a new password is on its way.",
+  "@authResetSentText": {
+    "description": "Under authResetSentTitle. It must not say whether an account exists. {email} is what the user typed.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alice@later.test"
+      }
+    }
+  },
+  "authResetSentTitle": "Check your inbox",
+  "@authResetSentTitle": {
+    "description": "Heading after the password reset link was requested."
+  },
+  "authResetTitle": "Forgot your password?",
   "@authResetTitle": {
-    "description": "Title of the password reset dialog."
+    "description": "Heading of the password reset page."
   },
-  "authResetUserNotFound": "No account found with this email",
+  "authSendAgain": "Send again",
+  "@authSendAgain": {
+    "description": "White button: send the confirmation email again."
+  },
+  "authSendAgainIn": "Send again in {time}",
+  "@authSendAgainIn": {
+    "description": "The same button while it waits. {time} is a countdown like 0:42.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:42"
+      }
+    }
+  },
   "authShowPassword": "Show password",
   "authSignInAgain": "Please sign in again.",
-  "authSignUpButton": "Sign Up",
-  "@authSignUpButton": {
-    "description": "Big green button that creates the account. Keep it short."
+  "authSignupSubtitle": "It takes a minute.",
+  "@authSignupSubtitle": {
+    "description": "Under the create account heading."
   },
-  "authSignupSubtitle": "Please fill in the details to create your account",
-  "authSignupTitle": "Sign Up Now",
+  "authSignupTitle": "Create your account",
   "@authSignupTitle": {
-    "description": "Large heading of the sign-up page."
+    "description": "Large heading of the create account page."
+  },
+  "authStepOf": "Step {step} of {total}",
+  "@authStepOf": {
+    "description": "Screen reader label of the two small progress bars on the account steps.",
+    "placeholders": {
+      "step": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "authStrengthCommon": "Easy to guess",
+  "@authStrengthCommon": {
+    "description": "Password strength word next to the bars: a well-known password. Very short."
+  },
+  "authStrengthFair": "Fair password",
+  "@authStrengthFair": {
+    "description": "Password strength word next to the bars: acceptable. Very short."
+  },
+  "authStrengthGood": "Good password",
+  "@authStrengthGood": {
+    "description": "Password strength word next to the bars: good. Very short."
+  },
+  "authStrengthShort": "Too short",
+  "@authStrengthShort": {
+    "description": "Password strength word next to the bars: fewer characters than needed. Very short."
+  },
+  "authStrengthStrong": "Strong password",
+  "@authStrengthStrong": {
+    "description": "Password strength word next to the bars: the best. Very short."
   },
   "authTermsOfUse": "Terms of Use",
   "@authTermsOfUse": {
     "description": "Link inside authLegalNotice: use the grammatical form that fits that sentence."
   },
-  "authUsernameHint": "Nickname",
-  "@authUsernameHint": {
-    "description": "Placeholder of the username field on the sign-up page (the unique @name)."
+  "authVerifyDone": "Your email is confirmed.",
+  "@authVerifyDone": {
+    "description": "Toast when the app notices the email was confirmed."
   },
-  "authWelcomeSubtitle": "Create an account to see your capsules\nand your friends'",
-  "@authWelcomeSubtitle": {
-    "description": "Welcome page text under the title. The line break splits it into two balanced lines."
+  "authVerifyLater": "I’ll do it later",
+  "@authVerifyLater": {
+    "description": "Quiet button under the confirm email page: skip for now."
   },
-  "authWelcomeTo": "Welcome to",
-  "@authWelcomeTo": {
-    "description": "First line of the welcome page title; the next line is the app name \"Later\" in bold. Keep it short: one line in a large font."
+  "authVerifySent": "Sent. Look in your inbox.",
+  "@authVerifySent": {
+    "description": "Toast after the confirmation email was sent again."
+  },
+  "authVerifyText": "We sent a link to {email}. Open it to confirm this is you.",
+  "@authVerifyText": {
+    "description": "Under authVerifyTitle. {email} is the user's address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "alice@later.test"
+      }
+    }
+  },
+  "authVerifyTitle": "Confirm your email",
+  "@authVerifyTitle": {
+    "description": "Heading of the page shown after sign-up: a confirmation link was emailed."
   },
   "capsulesAdjust": "Adjust",
   "@capsulesAdjust": {
@@ -3690,19 +3877,6 @@
   "settingsCameraBack": "Back camera",
   "settingsCameraFooter": "The camera that opens when you create a capsule.",
   "settingsCameraFront": "Front camera",
-  "settingsCompleteProfileDescription": "Choose how your friends will see you",
-  "settingsCompleteProfileNoProfile": "Your account {email} has no profile yet.",
-  "@settingsCompleteProfileNoProfile": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsCompleteProfileTitle": "Almost there",
-  "@settingsCompleteProfileTitle": {
-    "description": "Title of the page that asks a signed-in account without a profile for a name and username."
-  },
   "settingsDataAndStorage": "Data and storage",
   "settingsDeleteAccount": "Delete account",
   "settingsDeleteButton": "Delete my account",

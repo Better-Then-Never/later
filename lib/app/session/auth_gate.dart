@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/repositories/repositories.dart';
+import '../../data/services/preferences_store.dart';
+import '../../features/auth/auth_controller.dart';
+import '../../features/auth/email_check_page.dart';
 import '../../features/auth/login_page.dart';
 import '../../features/auth/permission_gate_page.dart';
 import '../../features/auth/welcome_page.dart';
-import '../../features/settings/pages/complete_profile_page.dart';
+import '../../features/auth/profile_setup_page.dart';
 import '../../core/assets/app_assets.dart';
 import '../shell/navbar_widget.dart';
 import '../shell/startup_report.dart';
@@ -28,7 +32,34 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> {
   String? _permissionsGrantedFor;
+  String? _emailCheckedFor;
   SessionStatus? _lastStatus;
+
+  /// A new email account that was sent its "confirm your email" link and
+  /// has neither opened it nor put it off (asked once, on this phone).
+  bool _owesEmailCheck(String uid) {
+    if (_emailCheckedFor == uid) return false;
+    final pending =
+        context.read<PreferencesStore>().stringSync(
+          uid,
+          AuthController.emailCheckKey,
+        ) ==
+        AuthController.emailCheckPending;
+    if (!pending) return false;
+    final auth = context.read<AuthRepository>();
+    return auth.hasPassword && !auth.emailVerified;
+  }
+
+  void _emailChecked(String uid) {
+    unawaited(
+      context.read<PreferencesStore>().setString(
+        uid,
+        AuthController.emailCheckKey,
+        AuthController.emailCheckDone,
+      ),
+    );
+    setState(() => _emailCheckedFor = uid);
+  }
 
   /// The pictures of home's first screen: the tab bar's and the map
   /// buttons'. Decoded while the splash shows, so home's first frame has
@@ -87,17 +118,24 @@ class _AuthGateState extends State<AuthGate> {
         return const SplashLogo();
       case SessionStatus.signedOut:
         _permissionsGrantedFor = null;
+        _emailCheckedFor = null;
         return session.signedOutByUser
             ? const LoginPage()
             : const WelcomePage();
       case SessionStatus.signedIn:
         final uid = session.uid!;
         if (session.profileMissing) {
-          return CompleteProfilePage(key: ValueKey('complete-$uid'));
+          return ProfileSetupPage(key: ValueKey('complete-$uid'));
         }
         // Not yet known whether the profile exists: never the home screen
         // first and "Almost there" after it (M-07).
         if (!session.profileKnown) return const SplashLogo();
+        if (_owesEmailCheck(uid)) {
+          return EmailCheckPage(
+            key: ValueKey('email-$uid'),
+            onDone: () => _emailChecked(uid),
+          );
+        }
         if (_permissionsGrantedFor != uid) {
           return PermissionGatePage(
             key: ValueKey('gate-$uid'),

@@ -252,23 +252,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Later';
 
   @override
+  String get authBackToLogin => 'Back to log in';
+
+  @override
   String get authContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get authCreateAccount => 'Create an account';
 
   @override
   String get authEmailHint => 'Email';
 
   @override
-  String get authEnterEmail => 'Please enter your email';
+  String get authEnterEmail => 'Type your email.';
+
+  @override
+  String get authEnterPassword => 'Type your password.';
 
   @override
   String get authErrorEmailInUse =>
-      'The account already exists for that email.';
+      'This email already has an account. Log in instead.';
 
   @override
   String get authErrorEmailTaken => 'Another account already uses this email.';
 
   @override
-  String get authErrorInvalidCredential => 'Wrong email or password.';
+  String get authErrorInvalidCredential =>
+      'The email or the password is not right. Try again, or choose a new password.';
 
   @override
   String get authErrorInvalidEmail => 'The email address is not valid.';
@@ -291,129 +301,187 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authErrorUserDisabled => 'This account has been disabled.';
 
   @override
-  String get authErrorUserNotFound => 'No user found with this email.';
-
-  @override
   String get authErrorWeakPassword => 'The password provided is too weak.';
-
-  @override
-  String authErrorWithMessage(String message) {
-    return 'Error: $message';
-  }
 
   @override
   String get authErrorWrongPassword => 'Wrong password.';
 
   @override
-  String get authErrorWrongPasswordProvided => 'Wrong password provided.';
-
-  @override
-  String get authFacebookSoon => 'Facebook (coming soon)';
-
-  @override
-  String get authFillAllFields => 'Please fill in all fields';
-
-  @override
   String get authForgotPassword => 'Forgot password?';
 
   @override
-  String get authGetStarted => 'Get Started';
+  String get authGoToLogIn => 'Log in';
 
   @override
-  String get authGoToLogIn => 'Log In';
-
-  @override
-  String get authGoToSignUp => 'Sign Up';
+  String get authGoToSignUp => 'Create an account';
 
   @override
   String get authGoogleFailed => 'Google sign-in failed. Please try again.';
 
   @override
-  String get authHaveAccount => 'Do you have an account?';
+  String get authHaveAccount => 'Already have an account?';
 
   @override
   String get authHidePassword => 'Hide password';
 
   @override
+  String get authIntroLeaveCaption => 'Kraków, 4 Dec';
+
+  @override
+  String get authIntroLeaveText =>
+      'Take a photo, pin it to the place and choose who can open it.';
+
+  @override
+  String get authIntroLeaveTitle => 'Leave a moment\nwhere it happened';
+
+  @override
+  String get authIntroOpenCaption => 'Waiting for you here';
+
+  @override
+  String get authIntroOpenFriend => 'Bob is 350 m away';
+
+  @override
+  String get authIntroOpenText =>
+      'A capsule can wait at its place, until a date, or both. You decide.';
+
+  @override
+  String get authIntroOpenTitle => 'Friends open it\nwhen they get there';
+
+  @override
+  String get authIntroPassportText =>
+      'Leave capsules as you travel and watch your Passport fill up.';
+
+  @override
+  String get authIntroPassportTitle =>
+      'Every town is a stamp\nin your Passport';
+
+  @override
   String authLegalNotice(String terms, String privacy) {
-    return 'By signing up you agree to the $terms and $privacy';
+    return 'By continuing you agree to the $terms and the $privacy';
   }
 
   @override
   String get authLinkOpenFailed => 'Could not open the page.';
 
   @override
-  String get authLogInButton => 'Log In';
+  String get authLogInButton => 'Log in';
 
   @override
-  String get authLoginSubtitle => 'Please log in to continue using our app';
+  String get authLoginSubtitle =>
+      'Log in to see your capsules and your friends’.';
 
   @override
-  String get authLoginTitle => 'Log In Now';
+  String get authLoginTitle => 'Welcome back';
 
   @override
-  String get authNameHint => 'Name';
+  String get authMailOpenFailed => 'Could not open your email app.';
 
   @override
-  String get authNoAccount => 'Don\'t have an account?';
+  String get authNoAccount => 'New to Later?';
 
   @override
-  String get authNoFreeUsername => 'Could not pick a username. Please sign up.';
+  String get authOpenMail => 'Open my email';
 
   @override
-  String get authOrConnectWith => 'Or connect with';
+  String get authOr => 'or';
+
+  @override
+  String authPasswordHelp(int count) {
+    return '$count or more characters. A few words in a row work well.';
+  }
 
   @override
   String get authPasswordHint => 'Password';
 
   @override
+  String get authPasswordTooCommon =>
+      'This password is too easy to guess. Choose another.';
+
+  @override
+  String authPasswordTooShort(int count) {
+    return 'Use $count or more characters.';
+  }
+
+  @override
+  String get authPermissionCameraAllow => 'Allow camera';
+
+  @override
   String get authPermissionCameraText =>
-      'And you will be able to create time capsules!';
+      'Later uses the camera for the photos and videos you leave.';
 
   @override
-  String get authPermissionCameraTitle => 'Share Camera access with Later';
+  String get authPermissionCameraTitle => 'Capsules start\nwith a photo';
 
   @override
-  String get authPermissionEnable => 'Enable';
+  String get authPermissionLocationAllow => 'Allow location';
 
   @override
   String get authPermissionLocationText =>
-      'And you will be able to find capsules near you!';
+      'Your location pins a capsule where you are and finds the ones waiting nearby. Only while you use Later.';
 
   @override
-  String get authPermissionLocationTitle => 'Share geolocation with us';
+  String get authPermissionLocationTitle => 'A capsule lives\nat a place';
 
   @override
   String get authPermissionNotNow => 'Not now';
 
   @override
-  String get authPermissionNotificationsText =>
-      'Stay updated with new followers and capsules!';
+  String get authPermissionNotificationsAllow => 'Allow notifications';
 
   @override
-  String get authPermissionNotificationsTitle => 'Enable notifications';
+  String get authPermissionNotificationsText =>
+      'A note when a friend leaves you a capsule, writes to you or follows you.';
+
+  @override
+  String get authPermissionNotificationsTitle =>
+      'Know when a capsule\nis waiting for you';
 
   @override
   String get authPrivacyPolicy => 'Privacy Policy';
 
   @override
+  String get authProfileChangeLater => 'You can change both later.';
+
+  @override
+  String get authProfileSubtitle =>
+      'Choose how your friends will see and find you.';
+
+  @override
+  String get authProfileTitle => 'Almost there';
+
+  @override
   String get authResetDescription =>
-      'Enter your email to receive a password reset link';
+      'Type your email and we will send you a link to choose a new one.';
 
   @override
-  String get authResetInvalidEmail => 'Invalid email address';
+  String get authResetNoEmail => 'No email? Look in spam, or send it again';
 
   @override
-  String get authResetSend => 'Send Reset Link';
+  String authResetNoEmailIn(String time) {
+    return 'No email? Look in spam, or send it again in $time';
+  }
 
   @override
-  String get authResetSent => 'Password reset email sent! Check your inbox.';
+  String get authResetSend => 'Send the link';
 
   @override
-  String get authResetTitle => 'Reset Password';
+  String authResetSentText(String email) {
+    return 'If there is a Later account for $email, a link to choose a new password is on its way.';
+  }
 
   @override
-  String get authResetUserNotFound => 'No account found with this email';
+  String get authResetSentTitle => 'Check your inbox';
+
+  @override
+  String get authResetTitle => 'Forgot your password?';
+
+  @override
+  String get authSendAgain => 'Send again';
+
+  @override
+  String authSendAgainIn(String time) {
+    return 'Send again in $time';
+  }
 
   @override
   String get authShowPassword => 'Show password';
@@ -422,27 +490,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authSignInAgain => 'Please sign in again.';
 
   @override
-  String get authSignUpButton => 'Sign Up';
+  String get authSignupSubtitle => 'It takes a minute.';
 
   @override
-  String get authSignupSubtitle =>
-      'Please fill in the details to create your account';
+  String get authSignupTitle => 'Create your account';
 
   @override
-  String get authSignupTitle => 'Sign Up Now';
+  String authStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get authStrengthCommon => 'Easy to guess';
+
+  @override
+  String get authStrengthFair => 'Fair password';
+
+  @override
+  String get authStrengthGood => 'Good password';
+
+  @override
+  String get authStrengthShort => 'Too short';
+
+  @override
+  String get authStrengthStrong => 'Strong password';
 
   @override
   String get authTermsOfUse => 'Terms of Use';
 
   @override
-  String get authUsernameHint => 'Nickname';
+  String get authVerifyDone => 'Your email is confirmed.';
 
   @override
-  String get authWelcomeSubtitle =>
-      'Create an account to see your capsules\nand your friends\'';
+  String get authVerifyLater => 'I’ll do it later';
 
   @override
-  String get authWelcomeTo => 'Welcome to';
+  String get authVerifySent => 'Sent. Look in your inbox.';
+
+  @override
+  String authVerifyText(String email) {
+    return 'We sent a link to $email. Open it to confirm this is you.';
+  }
+
+  @override
+  String get authVerifyTitle => 'Confirm your email';
 
   @override
   String get capsulesAdjust => 'Adjust';
@@ -3305,18 +3396,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsCameraFront => 'Front camera';
-
-  @override
-  String get settingsCompleteProfileDescription =>
-      'Choose how your friends will see you';
-
-  @override
-  String settingsCompleteProfileNoProfile(String email) {
-    return 'Your account $email has no profile yet.';
-  }
-
-  @override
-  String get settingsCompleteProfileTitle => 'Almost there';
 
   @override
   String get settingsDataAndStorage => 'Data and storage';

@@ -275,23 +275,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'Later';
 
   @override
-  String get authContinueWithGoogle => 'Войти через Google';
+  String get authBackToLogin => 'Назад ко входу';
+
+  @override
+  String get authContinueWithGoogle => 'Продолжить с Google';
+
+  @override
+  String get authCreateAccount => 'Создать аккаунт';
 
   @override
   String get authEmailHint => 'Электронная почта';
 
   @override
-  String get authEnterEmail => 'Введите адрес электронной почты';
+  String get authEnterEmail => 'Введите почту.';
 
   @override
-  String get authErrorEmailInUse => 'Аккаунт с этим адресом уже существует.';
+  String get authEnterPassword => 'Введите пароль.';
+
+  @override
+  String get authErrorEmailInUse =>
+      'С этой почтой уже есть аккаунт. Просто войдите.';
 
   @override
   String get authErrorEmailTaken =>
       'Этот адрес уже используется другим аккаунтом.';
 
   @override
-  String get authErrorInvalidCredential => 'Неверная почта или пароль.';
+  String get authErrorInvalidCredential =>
+      'Почта или пароль не подходят. Попробуйте ещё раз или задайте новый пароль.';
 
   @override
   String get authErrorInvalidEmail => 'Некорректный адрес электронной почты.';
@@ -315,39 +326,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authErrorUserDisabled => 'Этот аккаунт отключён.';
 
   @override
-  String get authErrorUserNotFound => 'Пользователь с этим адресом не найден.';
-
-  @override
   String get authErrorWeakPassword => 'Слишком простой пароль.';
-
-  @override
-  String authErrorWithMessage(String message) {
-    return 'Ошибка: $message';
-  }
 
   @override
   String get authErrorWrongPassword => 'Неверный пароль.';
 
   @override
-  String get authErrorWrongPasswordProvided => 'Неверный пароль.';
-
-  @override
-  String get authFacebookSoon => 'Facebook (скоро)';
-
-  @override
-  String get authFillAllFields => 'Заполните все поля';
-
-  @override
   String get authForgotPassword => 'Забыли пароль?';
-
-  @override
-  String get authGetStarted => 'Начать';
 
   @override
   String get authGoToLogIn => 'Войти';
 
   @override
-  String get authGoToSignUp => 'Регистрация';
+  String get authGoToSignUp => 'Создать аккаунт';
 
   @override
   String get authGoogleFailed =>
@@ -360,8 +351,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authHidePassword => 'Скрыть пароль';
 
   @override
+  String get authIntroLeaveCaption => 'Краков, 4 дек.';
+
+  @override
+  String get authIntroLeaveText =>
+      'Сделайте фото, прикрепите к месту и выберите, кто сможет его открыть.';
+
+  @override
+  String get authIntroLeaveTitle => 'Оставьте момент там,\nгде он случился';
+
+  @override
+  String get authIntroOpenCaption => 'Ждёт вас здесь';
+
+  @override
+  String get authIntroOpenFriend => 'Bob в 350 м отсюда';
+
+  @override
+  String get authIntroOpenText =>
+      'Капсула может ждать в своём месте, до даты или и так, и так. Решаете вы.';
+
+  @override
+  String get authIntroOpenTitle => 'Друзья откроют,\nкогда придут туда';
+
+  @override
+  String get authIntroPassportText =>
+      'Оставляйте капсулы в поездках и смотрите, как заполняется Паспорт.';
+
+  @override
+  String get authIntroPassportTitle => 'Каждый город —\nштамп в Паспорте';
+
+  @override
   String authLegalNotice(String terms, String privacy) {
-    return 'Регистрируясь, вы принимаете $terms и $privacy';
+    return 'Продолжая, вы принимаете $terms и $privacy';
   }
 
   @override
@@ -371,76 +392,122 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authLogInButton => 'Войти';
 
   @override
-  String get authLoginSubtitle => 'Войдите в аккаунт, чтобы продолжить';
+  String get authLoginSubtitle =>
+      'Войдите, чтобы увидеть свои капсулы и капсулы друзей.';
 
   @override
-  String get authLoginTitle => 'Вход';
+  String get authLoginTitle => 'С возвращением';
 
   @override
-  String get authNameHint => 'Имя';
+  String get authMailOpenFailed => 'Не удалось открыть почтовое приложение.';
 
   @override
-  String get authNoAccount => 'Нет аккаунта?';
+  String get authNoAccount => 'Впервые в Later?';
 
   @override
-  String get authNoFreeUsername =>
-      'Не удалось подобрать имя пользователя. Пожалуйста, зарегистрируйтесь.';
+  String get authOpenMail => 'Открыть почту';
 
   @override
-  String get authOrConnectWith => 'Или войдите через';
+  String get authOr => 'или';
+
+  @override
+  String authPasswordHelp(int count) {
+    return 'Не меньше $count символов. Хорошо подходят несколько слов подряд.';
+  }
 
   @override
   String get authPasswordHint => 'Пароль';
 
   @override
+  String get authPasswordTooCommon =>
+      'Этот пароль слишком легко угадать. Выберите другой.';
+
+  @override
+  String authPasswordTooShort(int count) {
+    return 'Нужно не меньше $count символов.';
+  }
+
+  @override
+  String get authPermissionCameraAllow => 'Разрешить камеру';
+
+  @override
   String get authPermissionCameraText =>
-      'И вы сможете создавать капсулы времени!';
+      'Later использует камеру для фото и видео, которые вы оставляете.';
 
   @override
-  String get authPermissionCameraTitle => 'Дайте Later доступ к камере';
+  String get authPermissionCameraTitle => 'Капсула начинается\nс фото';
 
   @override
-  String get authPermissionEnable => 'Разрешить';
+  String get authPermissionLocationAllow => 'Разрешить геопозицию';
 
   @override
   String get authPermissionLocationText =>
-      'И вы сможете находить капсулы рядом с собой!';
+      'По геопозиции капсула прикрепляется там, где вы, и находятся те, что ждут рядом. Только пока вы в Later.';
 
   @override
-  String get authPermissionLocationTitle => 'Поделитесь с нами геопозицией';
+  String get authPermissionLocationTitle => 'Капсула живёт\nв своём месте';
 
   @override
   String get authPermissionNotNow => 'Не сейчас';
 
   @override
-  String get authPermissionNotificationsText =>
-      'Узнавайте о новых подписчиках и капсулах!';
+  String get authPermissionNotificationsAllow => 'Разрешить уведомления';
 
   @override
-  String get authPermissionNotificationsTitle => 'Включите уведомления';
+  String get authPermissionNotificationsText =>
+      'Уведомление, когда друг оставит вам капсулу, напишет или подпишется.';
+
+  @override
+  String get authPermissionNotificationsTitle =>
+      'Узнавайте, когда\nвас ждёт капсула';
 
   @override
   String get authPrivacyPolicy => 'Политику конфиденциальности';
 
   @override
-  String get authResetDescription =>
-      'Введите адрес электронной почты, и мы пришлём ссылку для сброса пароля';
+  String get authProfileChangeLater => 'И то, и другое можно изменить позже.';
 
   @override
-  String get authResetInvalidEmail => 'Некорректный адрес электронной почты';
+  String get authProfileSubtitle =>
+      'Выберите, как друзья будут вас видеть и находить.';
+
+  @override
+  String get authProfileTitle => 'Почти готово';
+
+  @override
+  String get authResetDescription =>
+      'Введите почту, и мы пришлём ссылку, чтобы задать новый.';
+
+  @override
+  String get authResetNoEmail =>
+      'Нет письма? Проверьте спам или отправьте ещё раз';
+
+  @override
+  String authResetNoEmailIn(String time) {
+    return 'Нет письма? Проверьте спам или отправьте ещё раз через $time';
+  }
 
   @override
   String get authResetSend => 'Отправить ссылку';
 
   @override
-  String get authResetSent =>
-      'Письмо для сброса пароля отправлено! Проверьте почту.';
+  String authResetSentText(String email) {
+    return 'Если для $email есть аккаунт Later, ссылка для нового пароля уже в пути.';
+  }
 
   @override
-  String get authResetTitle => 'Сброс пароля';
+  String get authResetSentTitle => 'Проверьте почту';
 
   @override
-  String get authResetUserNotFound => 'Аккаунт с этим адресом не найден';
+  String get authResetTitle => 'Забыли пароль?';
+
+  @override
+  String get authSendAgain => 'Отправить ещё раз';
+
+  @override
+  String authSendAgainIn(String time) {
+    return 'Отправить ещё раз через $time';
+  }
 
   @override
   String get authShowPassword => 'Показать пароль';
@@ -449,26 +516,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSignInAgain => 'Войдите в аккаунт ещё раз.';
 
   @override
-  String get authSignUpButton => 'Создать аккаунт';
+  String get authSignupSubtitle => 'Это займёт минуту.';
 
   @override
-  String get authSignupSubtitle => 'Заполните данные, чтобы создать аккаунт';
+  String get authSignupTitle => 'Создайте аккаунт';
 
   @override
-  String get authSignupTitle => 'Регистрация';
+  String authStepOf(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get authStrengthCommon => 'Легко угадать';
+
+  @override
+  String get authStrengthFair => 'Неплохой пароль';
+
+  @override
+  String get authStrengthGood => 'Хороший пароль';
+
+  @override
+  String get authStrengthShort => 'Слишком короткий';
+
+  @override
+  String get authStrengthStrong => 'Надёжный пароль';
 
   @override
   String get authTermsOfUse => 'Условия использования';
 
   @override
-  String get authUsernameHint => 'Имя пользователя';
+  String get authVerifyDone => 'Почта подтверждена.';
 
   @override
-  String get authWelcomeSubtitle =>
-      'Создайте аккаунт и смотрите\nсвои капсулы и капсулы друзей';
+  String get authVerifyLater => 'Сделаю позже';
 
   @override
-  String get authWelcomeTo => 'Добро пожаловать в';
+  String get authVerifySent => 'Отправили. Проверьте входящие.';
+
+  @override
+  String authVerifyText(String email) {
+    return 'Мы отправили ссылку на $email. Откройте её, чтобы подтвердить, что это вы.';
+  }
+
+  @override
+  String get authVerifyTitle => 'Подтвердите почту';
 
   @override
   String get capsulesAdjust => 'Кадр';
@@ -3418,18 +3509,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsCameraFront => 'Фронтальная камера';
-
-  @override
-  String get settingsCompleteProfileDescription =>
-      'Выберите, как вас будут видеть друзья';
-
-  @override
-  String settingsCompleteProfileNoProfile(String email) {
-    return 'У аккаунта $email ещё нет профиля.';
-  }
-
-  @override
-  String get settingsCompleteProfileTitle => 'Почти готово';
 
   @override
   String get settingsDataAndStorage => 'Данные и память';

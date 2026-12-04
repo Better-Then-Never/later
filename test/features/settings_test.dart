@@ -165,20 +165,20 @@ void main() {
             confirm: c ?? next,
           );
 
-      expect(await change('', 'newpass'), isA<ValidationFailure>());
+      expect(await change('', 'new-password'), isA<ValidationFailure>());
       expect(await change('secret1', '123'), isA<ValidationFailure>());
       expect(
-        await change('secret1', 'newpass', 'other'),
+        await change('secret1', 'new-password', 'other'),
         isA<ValidationFailure>(),
       );
       expect(await change('secret1', 'secret1'), isA<ValidationFailure>());
       expect(auth.calls, isNot(contains('reauth')));
 
-      expect(await change('wrong', 'newpass'), isA<AuthFailure>());
+      expect(await change('wrong', 'new-password'), isA<AuthFailure>());
       expect(auth.accounts['a@x.test'], 'secret1');
 
-      expect(await change('secret1', 'newpass'), isNull);
-      expect(auth.accounts['a@x.test'], 'newpass');
+      expect(await change('secret1', 'new-password'), isNull);
+      expect(auth.accounts['a@x.test'], 'new-password');
     });
 
     test('email change sends the link after re-authentication', () async {

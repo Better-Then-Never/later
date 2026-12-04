@@ -69,19 +69,6 @@
   },
   "settingsUnblock": "Unblock",
   "settingsUnblocking": "Unblocking...",
-  "settingsCompleteProfileTitle": "Almost there",
-  "@settingsCompleteProfileTitle": {
-    "description": "Title of the page that asks a signed-in account without a profile for a name and username."
-  },
-  "settingsCompleteProfileDescription": "Choose how your friends will see you",
-  "settingsCompleteProfileNoProfile": "Your account {email} has no profile yet.",
-  "@settingsCompleteProfileNoProfile": {
-    "placeholders": {
-      "email": {
-        "type": "String"
-      }
-    }
-  },
   "settingsDeleteConfirm": "Delete your account? This cannot be undone.",
   "settingsDeleteDescription": "This removes your account and everything in it",
   "settingsDeleteButton": "Delete my account",

@@ -210,92 +210,194 @@ void main() {
     );
   });
 
+  group('A new account goes straight to the profile step', () {
+    test('no grace wait when the account is known to be new', () async {
+      final auth = FakeAuthRepository();
+      final users = FakeUserRepository();
+      final session = SessionController(
+        auth: auth,
+        users: users,
+        missingProfileGrace: const Duration(minutes: 1),
+      )..start();
+      await pumpEventQueue();
+      session.expectNoProfile();
+      auth.emit('new');
+      await pumpEventQueue();
+      expect(session.profileMissing, isTrue);
+      expect(session.profileKnown, isTrue);
+
+      // The next account on this phone waits as usual.
+      auth.emit(null);
+      await pumpEventQueue();
+      auth.emit('old');
+      await pumpEventQueue();
+      expect(session.profileMissing, isFalse);
+      session.dispose();
+    });
+
+    test('told after the sign-in (Google): the wait is cut short', () async {
+      final auth = FakeAuthRepository();
+      final session = SessionController(
+        auth: auth,
+        users: FakeUserRepository(),
+        missingProfileGrace: const Duration(minutes: 1),
+      )..start();
+      auth.emit('g1');
+      await pumpEventQueue();
+      expect(session.profileMissing, isFalse);
+      session.expectNoProfile();
+      expect(session.profileMissing, isTrue);
+      session.dispose();
+    });
+
+    test('taken back when the account was not made', () async {
+      final auth = FakeAuthRepository();
+      final session = SessionController(
+        auth: auth,
+        users: FakeUserRepository(),
+        missingProfileGrace: const Duration(minutes: 1),
+      )..start();
+      await pumpEventQueue();
+      session
+        ..expectNoProfile()
+        ..expectNoProfile(false);
+      auth.emit('u1');
+      await pumpEventQueue();
+      expect(session.profileMissing, isFalse);
+      session.dispose();
+    });
+  });
+
   group('AuthController', () {
     late FakeAuthRepository auth;
     late FakeUserRepository users;
     late AuthController controller;
+    late List<bool> newAccount;
 
     setUp(() {
       auth = FakeAuthRepository();
       users = FakeUserRepository();
-      controller = AuthController(auth: auth, users: users);
+      newAccount = [];
+      controller = AuthController(
+        auth: auth,
+        users: users,
+        onNewAccount: newAccount.add,
+      );
     });
 
-    test('login validates empty fields and reports clean messages', () async {
-      expect(
-        (await controller.login(email: '', password: 'x'))?.message,
-        'Please fill in all fields',
-      );
-      auth.accounts['a@b.c'] = 'secret';
-      auth.uidsByEmail['a@b.c'] = 'u1';
-      final failure = await controller.login(email: 'a@b.c', password: 'bad');
-      expect(failure, isA<AuthFailure>());
-      expect(failure!.message, isNot(startsWith('Exception')));
-      expect(
-        await controller.login(email: ' a@b.c ', password: 'secret'),
-        isNull,
-      );
-      expect(auth.currentUid, 'u1');
-    });
-
-    test('the page may close (and dispose it) while signing in', () async {
-      auth.accounts['a@b.c'] = 'secret';
-      auth.uidsByEmail['a@b.c'] = 'u1';
-      final pending = controller.login(email: 'a@b.c', password: 'secret');
-      controller.dispose(); // AuthGate swapped the login page out.
-      expect(await pending, isNull);
-    });
-
-    test('signup normalises the username and creates the profile', () async {
-      final failure = await controller.signUp(
-        name: '  Alice ',
-        username: ' Alice.W ',
-        email: 'alice@x.io',
-        password: 'pw123456',
-      );
-      expect(failure, isNull);
-      final profile = users.profiles.values.single;
-      expect(profile.username, 'alice.w');
-      expect(profile.name, 'Alice');
-    });
-
-    test('signup with a taken username rolls back the new account', () async {
-      users.takenUsernames.add('bob');
-      final failure = await controller.signUp(
-        name: 'Bob',
-        username: 'bob',
-        email: 'bob@x.io',
-        password: 'pw123456',
-      );
-      expect(failure?.message, 'Username already taken');
-      expect(auth.deletedUsers, 1);
-      expect(auth.currentUid, isNull);
-      expect(users.profiles, isEmpty);
-    });
-
-    test('signup rejects invalid usernames before creating anything', () async {
-      final failure = await controller.signUp(
-        name: 'X',
-        username: 'a b',
-        email: 'x@x.io',
-        password: 'pw123456',
-      );
-      expect(failure, isA<ValidationFailure>());
+    test('log in checks the fields before asking the server', () async {
+      var result = await controller.login(email: '', password: 'x');
+      expect(result.failure?.message, 'Type your email.');
+      expect(result.field, AuthSlot.email);
+      result = await controller.login(email: 'not an email', password: 'x');
+      expect(result.failure?.message, 'The email address is not valid.');
+      result = await controller.login(email: 'a@b.co', password: '');
+      expect(result.failure?.message, 'Type your password.');
+      expect(result.field, AuthSlot.password);
       expect(auth.calls, isEmpty);
     });
 
-    test('Google sign-in creates a profile with a free username', () async {
-      users.takenUsernames.add('john');
+    test('log in: a refusal belongs under the fields; then it works', () async {
+      auth.accounts['a@b.co'] = 'secret';
+      auth.uidsByEmail['a@b.co'] = 'u1';
+      final refused = await controller.login(email: 'a@b.co', password: 'bad');
+      expect(refused.failure, isA<AuthFailure>());
+      expect(refused.field, AuthSlot.password);
+      expect(refused.succeeded, isFalse);
+      final ok = await controller.login(email: ' a@b.co ', password: 'secret');
+      expect(ok.succeeded, isTrue);
+      expect(auth.currentUid, 'u1');
+    });
+
+    test('a second tap while busy is neither success nor error', () async {
+      auth.accounts['a@b.co'] = 'secret';
+      auth.uidsByEmail['a@b.co'] = 'u1';
+      final first = controller.login(email: 'a@b.co', password: 'secret');
+      final second = await controller.login(
+        email: 'a@b.co',
+        password: 'secret',
+      );
+      expect(second.ignored, isTrue);
+      expect(second.succeeded, isFalse);
+      expect(second.failure, isNull);
+      expect((await first).succeeded, isTrue);
+    });
+
+    test('the page may close (and dispose it) while signing in', () async {
+      auth.accounts['a@b.co'] = 'secret';
+      auth.uidsByEmail['a@b.co'] = 'u1';
+      final pending = controller.login(email: 'a@b.co', password: 'secret');
+      controller.dispose(); // AuthGate swapped the login page out.
+      expect((await pending).succeeded, isTrue);
+    });
+
+    test(
+      'create account: the account only, and its confirmation email',
+      () async {
+        final result = await controller.createAccount(
+          email: ' alice@x.io ',
+          password: 'lisbon-tram-28',
+        );
+        expect(result.succeeded, isTrue);
+        expect(auth.calls, ['create:alice@x.io', 'verify']);
+        expect(users.profiles, isEmpty, reason: 'the profile is the next step');
+        expect(newAccount, [true]);
+      },
+    );
+
+    test('create account refuses short and well-known passwords', () async {
+      var result = await controller.createAccount(
+        email: 'a@x.io',
+        password: 'short',
+      );
+      expect(result.failure?.message, 'Use 8 or more characters.');
+      expect(result.field, AuthSlot.password);
+      result = await controller.createAccount(
+        email: 'a@x.io',
+        password: '12345678',
+      );
+      expect(result.failure, isA<ValidationFailure>());
+      result = await controller.createAccount(
+        email: 'a@x',
+        password: 'lisbon-tram-28',
+      );
+      expect(result.field, AuthSlot.email);
+      expect(auth.calls, isEmpty);
+      expect(newAccount, isEmpty);
+    });
+
+    test('create account: an email in use is said under the email', () async {
+      auth.accounts['a@x.io'] = 'other';
+      final result = await controller.createAccount(
+        email: 'a@x.io',
+        password: 'lisbon-tram-28',
+      );
+      expect(result.failure, isA<AuthFailure>());
+      expect(result.field, AuthSlot.email);
+      expect(newAccount, [true, false], reason: 'taken back');
+      expect(auth.currentUid, isNull);
+    });
+
+    test('create account survives a confirmation email that fails', () async {
+      auth.failNext['verify'] = StateError('offline');
+      final result = await controller.createAccount(
+        email: 'a@x.io',
+        password: 'lisbon-tram-28',
+      );
+      expect(result.succeeded, isTrue);
+      expect(auth.currentUid, isNotNull);
+    });
+
+    test('a first Google sign-in makes no profile, only says so', () async {
       auth.googleResult = const SocialSignInResult(
         uid: 'g1',
         email: 'John@gmail.com',
         displayName: 'John Doe',
       );
-      expect(await controller.signInWithGoogle(), isNull);
-      final p = users.profiles['g1']!;
-      expect(p.name, 'John Doe');
-      expect(p.username, startsWith('john'));
-      expect(p.username, isNot('john'));
+      expect((await controller.signInWithGoogle()).succeeded, isTrue);
+      expect(users.profiles, isEmpty);
+      expect(newAccount, [true]);
+      expect(auth.currentUid, 'g1');
     });
 
     test('Google sign-in keeps an existing profile untouched', () async {
@@ -305,13 +407,43 @@ void main() {
         email: 'x@gmail.com',
         displayName: 'New',
       );
-      expect(await controller.signInWithGoogle(), isNull);
+      expect((await controller.signInWithGoogle()).succeeded, isTrue);
       expect(users.profiles['g1']!.name, 'Old');
+      expect(newAccount, isEmpty);
     });
 
     test('cancelled Google sign-in is not an error', () async {
-      expect(await controller.signInWithGoogle(), isNull);
+      expect((await controller.signInWithGoogle()).succeeded, isTrue);
       expect(users.profiles, isEmpty);
+      expect(newAccount, isEmpty);
+    });
+
+    test('password reset checks the email and sends', () async {
+      expect(
+        (await controller.sendPasswordReset(' ')).failure?.message,
+        'Type your email.',
+      );
+      expect((await controller.sendPasswordReset('a@x.io')).succeeded, isTrue);
+      expect(auth.calls, ['reset:a@x.io']);
+    });
+  });
+
+  group('completing a profile', () {
+    test('a name that cannot be copied to the account is no failure', () async {
+      final auth = FakeAuthRepository();
+      final users = FakeUserRepository();
+      auth.failNext['displayName'] = StateError('offline');
+      expect(
+        await AccountSettings.completeProfile(
+          users,
+          auth,
+          'u1',
+          name: 'Ann',
+          username: 'ann',
+        ),
+        isNull,
+      );
+      expect(users.profiles['u1']!.username, 'ann');
     });
   });
 

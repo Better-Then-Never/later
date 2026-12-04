@@ -1,199 +1,187 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/router/app_routes.dart';
-import '../../core/errors/app_failure.dart';
+import '../../core/assets/app_assets.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
-import '../../data/repositories/repositories.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../shared/motion/app_motion_widgets.dart';
+import '../../shared/widgets/popup/popup_notification_service.dart';
 import 'auth_controller.dart';
-import 'widgets/auth_heading.dart';
-import 'widgets/auth_submit_button.dart';
-import 'widgets/auth_text_field.dart';
-import 'widgets/password_reset_dialog.dart';
-import 'widgets/social_login_buttons.dart';
+import 'auth_scope.dart';
+import 'widgets/auth_ui.dart';
 
+/// "Welcome back" (Figma "Sign in / Log in"): email and password in one
+/// card, what went wrong written under it, Google as the other way in.
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => AuthController(
-        auth: context.read<AuthRepository>(),
-        users: context.read<UserRepository>(),
-      ),
-      child: const _LoginView(),
-    );
-  }
+  Widget build(BuildContext context) => const AuthScope(child: _Login());
 }
 
-class _LoginView extends StatefulWidget {
-  const _LoginView();
+class _Login extends StatefulWidget {
+  const _Login();
 
   @override
-  State<_LoginView> createState() => _LoginViewState();
+  State<_Login> createState() => _LoginState();
 }
 
-class _LoginViewState extends State<_LoginView> {
+class _LoginState extends State<_Login> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _passwordFocus = FocusNode();
+
+  /// What was refused, shown under the card until something is retyped.
+  String? _error;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
-  void _showFailure(AppFailure failure) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(failure.message)));
+  void _clearError() {
+    if (_error != null) setState(() => _error = null);
+  }
+
+  void _show(AuthResult result) {
+    final failure = result.failure;
+    if (failure == null) return;
+    if (result.field != null) {
+      setState(() => _error = failure.message);
+      if (result.field == AuthSlot.password) {
+        _password.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _password.text.length,
+        );
+        _passwordFocus.requestFocus();
+      }
+    } else {
+      PopupNotificationService.showError(
+        context: context,
+        message: failure.message,
+      );
+    }
   }
 
   Future<void> _login() async {
-    final failure = await context.read<AuthController>().login(
+    final result = await context.read<AuthController>().login(
       email: _email.text,
       password: _password.text,
     );
-    if (!mounted) return;
-    if (failure != null) return _showFailure(failure);
+    if (!mounted || result.ignored) return;
+    if (!result.succeeded) return _show(result);
+    // Lets the phone's password manager save or update what was typed.
+    TextInput.finishAutofillContext();
     AppRoutes.backToRoot();
   }
 
   Future<void> _google() async {
-    final failure = await context.read<AuthController>().signInWithGoogle();
-    if (!mounted) return;
-    if (failure != null) return _showFailure(failure);
+    final result = await context.read<AuthController>().signInWithGoogle();
+    if (!mounted || result.ignored) return;
+    if (!result.succeeded) return _show(result);
     AppRoutes.backToRoot();
-  }
-
-  void _forgotPassword() {
-    final controller = context.read<AuthController>();
-    showPasswordResetDialog(
-      context,
-      initialEmail: _email.text,
-      onSubmit: controller.sendPasswordReset,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final busy = context.select<AuthController, bool>((c) => c.busy);
     final l10n = context.l10n;
-    return Scaffold(
-      backgroundColor: context.palette.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Column(
-                    children: [
-                      const Spacer(),
-                      Column(
-                        children: [
-                          AuthHeading(
-                            title: l10n.authLoginTitle,
-                            subtitle: l10n.authLoginSubtitle,
-                          ),
-                          const SizedBox(height: 30),
-                          AutofillGroup(
-                            child: Column(
-                              children: [
-                                AuthTextField(
-                                  hint: l10n.authEmailHint,
-                                  controller: _email,
-                                  keyboardType: TextInputType.emailAddress,
-                                  textInputAction: TextInputAction.next,
-                                  autofillHints: const [AutofillHints.email],
-                                ),
-                                const SizedBox(height: 10),
-                                AuthTextField(
-                                  hint: l10n.authPasswordHint,
-                                  obscure: true,
-                                  controller: _password,
-                                  textInputAction: TextInputAction.done,
-                                  autofillHints: const [AutofillHints.password],
-                                ),
-                                const SizedBox(height: 2),
-                                Container(
-                                  width: 325,
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton(
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      splashFactory: NoSplash.splashFactory,
-                                      minimumSize: Size.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      overlayColor: Colors.transparent,
-                                    ),
-                                    onPressed: _forgotPassword,
-                                    child: Text(
-                                      l10n.authForgotPassword,
-                                      style: const TextStyle(
-                                        color: AppColors.brandGreen,
-                                        fontSize: 16.0,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 25),
-                          AuthSubmitButton(
-                            text: l10n.authLogInButton,
-                            isLoading: busy,
-                            onPressed: _login,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                l10n.authNoAccount,
-                                style: const TextStyle(fontSize: 16.0),
-                              ),
-                              TextButton(
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.all(5),
-                                  splashFactory: NoSplash.splashFactory,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                  overlayColor: Colors.transparent,
-                                ),
-                                onPressed: () =>
-                                    AppRoutes.toSignupFromLogin(context),
-                                child: Text(
-                                  l10n.authGoToSignUp,
-                                  style: TextStyle(
-                                    color: context.palette.textPrimary,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16.0,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 40.0),
-                          SocialLoginButtons(onGoogle: busy ? null : _google),
-                        ],
-                      ),
-                      const Spacer(),
-                    ],
+    final canPop = Navigator.of(context).canPop();
+    return AuthPage(
+      title: l10n.authLoginTitle,
+      subtitle: l10n.authLoginSubtitle,
+      onBack: canPop ? () => Navigator.of(context).pop() : null,
+      footer: AuthLinkLine(
+        text: l10n.authNoAccount,
+        link: l10n.authGoToSignUp,
+        onTap: () => AppRoutes.toCreateAccount(context, replace: canPop),
+      ),
+      children: [
+        AutofillGroup(
+          child: AuthFieldCard(
+            error: _error != null,
+            children: [
+              AuthField(
+                controller: _email,
+                label: l10n.authEmailHint,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [
+                  AutofillHints.username,
+                  AutofillHints.email,
+                ],
+                enabled: !busy,
+                onChanged: (_) => _clearError(),
+              ),
+              AuthField(
+                controller: _password,
+                focusNode: _passwordFocus,
+                label: l10n.authPasswordHint,
+                password: true,
+                textInputAction: TextInputAction.done,
+                autofillHints: const [AutofillHints.password],
+                enabled: !busy,
+                onChanged: (_) => _clearError(),
+                onSubmitted: (_) => _login(),
+              ),
+            ],
+          ),
+        ),
+        AppSize(
+          child: _error == null
+              ? const SizedBox(width: double.infinity)
+              : AuthNote(_error!, tone: AuthNoteTone.error),
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Semantics(
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () =>
+                  AppRoutes.toResetPassword(context, email: _email.text),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(32, 14, 32, 18),
+                child: Text(
+                  l10n.authForgotPassword,
+                  style: AppTextStyles.body.copyWith(
+                    height: 1.3,
+                    fontWeight: FontWeight.bold,
+                    color: context.palette.accentText,
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AuthStyle.textSide),
+          child: AuthButton(
+            label: l10n.authLogInButton,
+            busy: busy,
+            onPressed: _login,
+          ),
+        ),
+        const SizedBox(height: 22),
+        const AuthOr(),
+        const SizedBox(height: 18),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AuthStyle.textSide),
+          child: AuthButton(
+            kind: AuthButtonKind.white,
+            icon: AppIcons.authGoogle,
+            label: l10n.authContinueWithGoogle,
+            onPressed: busy ? null : _google,
+          ),
+        ),
+        const SizedBox(height: 24),
+      ],
     );
   }
 }

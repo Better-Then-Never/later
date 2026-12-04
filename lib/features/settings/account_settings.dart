@@ -1,3 +1,4 @@
+import '../auth/auth_rules.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/logging/app_logger.dart';
@@ -30,7 +31,13 @@ abstract final class AccountSettings {
         name: trimmedName,
         username: normalized,
       );
-      await auth.updateDisplayName(trimmedName);
+      try {
+        // Only a copy of the name on the account: the profile is made,
+        // so a failure here is not the user's problem.
+        await auth.updateDisplayName(trimmedName);
+      } catch (e) {
+        AppLogger.warning('Could not copy the name to the account', error: e);
+      }
       return null;
     } catch (e, st) {
       AppLogger.warning(
@@ -131,7 +138,7 @@ abstract final class AccountSettings {
 /// Google-only ones. Each returns null on success, [CancelledFailure] when
 /// the user closed the picker, otherwise a failure with a message.
 abstract final class AccountSecurity {
-  static const minPasswordLength = 6;
+  static const minPasswordLength = AuthRules.minPassword;
 
   static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -149,6 +156,10 @@ abstract final class AccountSecurity {
       return ValidationFailure(
         l10n.settingsErrorPasswordTooShort(minPasswordLength),
       );
+    }
+    // The same rule as for a new account: not one everybody tries first.
+    if (!AuthRules.acceptsPassword(next)) {
+      return ValidationFailure(l10n.authPasswordTooCommon);
     }
     if (next != confirm) {
       return ValidationFailure(l10n.settingsErrorPasswordsMismatch);

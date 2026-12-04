@@ -63,12 +63,20 @@ class PushRegistration implements SessionScoped {
   Future<void> beforeSignOut(String uid) async {
     final token = _token;
     if (token == null) return;
+    // The phone's own token first: it needs no connection to the
+    // database, so even an offline sign-out stops this phone getting the
+    // old account's pushes. The server's copy of a dead token is pruned
+    // when a push to it fails.
+    try {
+      await _push.deleteToken();
+    } catch (e) {
+      AppLogger.warning('Could not revoke the push token', error: e);
+    }
     try {
       await _tokens.deleteToken(uid, token);
     } catch (e) {
       AppLogger.warning('Could not remove the push token', error: e);
     }
-    await _push.deleteToken();
     _token = null;
   }
 

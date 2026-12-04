@@ -10,21 +10,34 @@ import '../../data/services/preferences_store.dart';
 import '../../shared/widgets/splash_logo.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
-import 'package:later/core/theme/app_text_styles.dart';
 import 'package:later/core/theme/app_motion.dart';
+import 'widgets/auth_art.dart';
+import 'widgets/auth_ui.dart';
 
 class AppPermission {
   /// Title and text in the app's language.
   final String Function(AppLocalizations l10n) name;
   final String Function(AppLocalizations l10n) description;
+
+  /// The green button: "Allow camera".
+  final String Function(AppLocalizations l10n) allow;
   final String iconAsset;
   final Permission permission;
+
+  /// The picture panel's colour, how strong, and its two pins.
+  final Color tint;
+  final double strength;
+  final (String, String) pins;
 
   AppPermission({
     required this.name,
     required this.description,
+    required this.allow,
     required this.permission,
     required this.iconAsset,
+    required this.tint,
+    required this.strength,
+    required this.pins,
   });
 }
 
@@ -56,8 +69,12 @@ class _PermissionGatePageState extends State<PermissionGatePage>
     AppPermission(
       name: (l10n) => l10n.authPermissionCameraTitle,
       description: (l10n) => l10n.authPermissionCameraText,
+      allow: (l10n) => l10n.authPermissionCameraAllow,
       permission: Permission.camera,
       iconAsset: AppIcons.cameraFull,
+      tint: AppColors.placeYellow,
+      strength: 0.22,
+      pins: (AuthArt.pinRed, AuthArt.pinBlue),
     ),
     AppPermission(
       name: (l10n) => l10n.authPermissionLocationTitle,
@@ -65,13 +82,21 @@ class _PermissionGatePageState extends State<PermissionGatePage>
       permission: Platform.isIOS
           ? Permission.locationWhenInUse
           : Permission.location,
+      allow: (l10n) => l10n.authPermissionLocationAllow,
       iconAsset: AppIcons.capsuleLocation,
+      tint: AppColors.brandGreen,
+      strength: 0.2,
+      pins: (AuthArt.pinYellow, AuthArt.pinPurple),
     ),
     AppPermission(
       name: (l10n) => l10n.authPermissionNotificationsTitle,
       description: (l10n) => l10n.authPermissionNotificationsText,
       permission: Permission.notification,
+      allow: (l10n) => l10n.authPermissionNotificationsAllow,
       iconAsset: AppIcons.notificationsBlackFull,
+      tint: AppColors.infoBlue,
+      strength: 0.14,
+      pins: (AuthArt.pinGreen, AuthArt.pinOrange),
     ),
   ];
 
@@ -198,143 +223,155 @@ class _PermissionGatePageState extends State<PermissionGatePage>
     }
   }
 
+  /// How far page [index] is from the middle of the screen, in pages.
+  double _drift(int index) {
+    if (!_pageController.hasClients ||
+        !_pageController.position.haveDimensions) {
+      return (index - _currentPage).toDouble();
+    }
+    return index - (_pageController.page ?? _currentPage.toDouble());
+  }
+
   @override
   Widget build(BuildContext context) {
     // At every start, for a few frames: the splash's picture, not a
     // loader on another colour (docs/map/COLD_START.md).
     if (!_loaded) return const SplashLogo();
 
-    final screenHeight = MediaQuery.of(context).size.height;
     final l10n = context.l10n;
+    final current = _permissionsList[_currentPage];
+    final granted = _isGranted(current);
 
+    // Figma "Sign in / Permissions": the welcome pages' shape. What the
+    // permission is for, in a picture and two lines; one green button
+    // that asks, and "Not now" under it: nothing here is required.
     return Scaffold(
       backgroundColor: context.palette.background,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: screenHeight * 0.6,
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _permissionsList.length,
-                onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (context, index) {
-                  final item = _permissionsList[index];
-                  final granted =
-                      _statuses[item.permission]?.isGranted ?? false;
-
-                  return Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Card(
-                      color: context.palette.background,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
-                        // Transparent in light; the card's edge in dark,
-                        // where its shadow does not show.
-                        side: BorderSide(color: context.palette.cardBorder),
-                      ),
-                      elevation: 4,
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AuthStyle.maxWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _permissionsList.length,
+                    onPageChanged: (index) =>
+                        setState(() => _currentPage = index),
+                    itemBuilder: (context, index) {
+                      final item = _permissionsList[index];
+                      return AnimatedBuilder(
+                        animation: _pageController,
+                        builder: (context, _) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Image.asset(
-                              item.iconAsset,
-                              width: 150,
-                              height: 150,
-                              fit: BoxFit.contain,
-                            ),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Text(
-                                  item.name(l10n),
-                                  style: TextStyle(
-                                    fontSize: 50,
-                                    fontFamily: kAppFontFamily,
-                                    fontWeight: FontWeight.bold,
-                                    color: context.palette.textPrimary,
-                                  ),
-                                ),
+                            const SizedBox(height: 12),
+                            const Spacer(),
+                            AuthHero(
+                              tint: item.tint,
+                              strength: item.strength,
+                              child: PermissionArt(
+                                icon: item.iconAsset,
+                                pins: item.pins,
+                                drift: _drift(index),
                               ),
                             ),
-                            Text(
-                              item.description(l10n),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 16),
-                            ),
-                            const SizedBox(height: 30),
-                            SizedBox(
-                              width: 250,
-                              height: 50,
-                              child: ElevatedButton(
-                                onPressed: granted
-                                    ? _next
-                                    : () => _requestPermission(item.permission),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.brandGreen,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(25.0),
-                                  ),
-                                ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AuthStyle.textSide,
+                                20,
+                                AuthStyle.textSide,
+                                0,
+                              ),
+                              child: Semantics(
+                                header: true,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
                                   child: Text(
-                                    granted
-                                        ? l10n.commonContinue
-                                        : l10n.authPermissionEnable,
-                                    style: const TextStyle(
-                                      fontFamily: kAppFontFamily,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.onAccent,
-                                      fontSize: 25.0,
-                                    ),
+                                    item.name(l10n),
+                                    style: AuthStyle.title(context),
                                   ),
                                 ),
                               ),
                             ),
-                            if (!granted)
-                              TextButton(
-                                onPressed: _next,
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AuthStyle.textSide,
+                                10,
+                                AuthStyle.textSide,
+                                0,
+                              ),
+                              // Three lines are kept for it, so the pages
+                              // are the same height.
+                              child: SizedBox(
+                                height: 60,
                                 child: Text(
-                                  l10n.authPermissionNotNow,
-                                  style: TextStyle(
-                                    fontFamily: kAppFontFamily,
-                                    fontSize: 16,
-                                    color: context.palette.textSecondary,
-                                  ),
+                                  item.description(l10n),
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AuthStyle.subtitle(context),
                                 ),
                               ),
+                            ),
+                            const Spacer(flex: 2),
                           ],
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_permissionsList.length, (index) {
-                return Container(
-                  margin: const EdgeInsets.all(4),
-                  width: _currentPage == index ? 16 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: _currentPage == index
-                        ? AppColors.brandGreen
-                        : context.palette.disabled,
-                    borderRadius: BorderRadius.circular(4),
+                      );
+                    },
                   ),
-                );
-              }),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AuthStyle.textSide,
+                    20,
+                    AuthStyle.textSide,
+                    12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: AnimatedBuilder(
+                          animation: _pageController,
+                          builder: (context, _) => AuthDots(
+                            count: _permissionsList.length,
+                            page: -_drift(0),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+                      AuthButton(
+                        label: granted
+                            ? l10n.commonContinue
+                            : current.allow(l10n),
+                        onPressed: granted
+                            ? _next
+                            : () => _requestPermission(current.permission),
+                      ),
+                      const SizedBox(height: 4),
+                      // Kept in place when the permission is already
+                      // given, so the button does not jump.
+                      Visibility(
+                        visible: !granted,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: AuthButton(
+                          kind: AuthButtonKind.quiet,
+                          label: l10n.authPermissionNotNow,
+                          onPressed: _next,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-          ],
+          ),
         ),
       ),
     );

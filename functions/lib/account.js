@@ -103,12 +103,10 @@ async function deleteUserData({ db, bucket }, uid) {
   await deleteDocs(db, indexed.docs.map((d) => d.ref));
   await db.collection('contactMatches').doc(uid).delete();
 
-  // Username reservation, if it is still this user's.
-  if (typeof data.username === 'string' && data.username) {
-    const reservation = db.collection('usernames').doc(data.username);
-    const res = await reservation.get();
-    if (res.exists && res.get('uid') === uid) await reservation.delete();
-  }
+  // Every username reserved for this user (one, unless an older rule let
+  // more pile up): the names are free again.
+  const reserved = await db.collection('usernames').where('uid', '==', uid).get();
+  await deleteDocs(db, reserved.docs.map((d) => d.ref));
 
   // Profile with every subcollection (tokens, notifications, follows,
   // blocks, settings, achievements, private stats) and all files.

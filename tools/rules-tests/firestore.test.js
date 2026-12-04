@@ -186,6 +186,14 @@ describe('users', () => {
         tx.update(doc(db, 'users/alice'), { username: 'alice.w' });
       }),
     );
+    // Taking a new name while keeping the old one is refused: nobody
+    // collects names.
+    await assertFails(
+      runTransaction(db, async (tx) => {
+        tx.set(doc(db, 'usernames/alice.x'), { uid: 'alice' });
+        tx.update(doc(db, 'users/alice'), { username: 'alice.x' });
+      }),
+    );
     // Without the reservation the change is refused.
     await assertFails(updateDoc(doc(db, 'users/alice'), { username: 'free.name' }));
     // Invalid usernames are refused.

@@ -380,11 +380,23 @@ abstract class AppLocalizations {
   /// **'Later'**
   String get appName;
 
-  /// Accessibility label of the Google sign-in icon.
+  /// White button after the password reset link was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to log in'**
+  String get authBackToLogin;
+
+  /// White button with Google's G that signs in with Google.
   ///
   /// In en, this message translates to:
   /// **'Continue with Google'**
   String get authContinueWithGoogle;
+
+  /// Green button on the welcome page that opens the create account page. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authCreateAccount;
 
   /// Placeholder of the email field (login, sign-up, password reset).
   ///
@@ -392,16 +404,22 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get authEmailHint;
 
-  /// No description provided for @authEnterEmail.
+  /// Error under the email field when it is empty.
   ///
   /// In en, this message translates to:
-  /// **'Please enter your email'**
+  /// **'Type your email.'**
   String get authEnterEmail;
 
-  /// No description provided for @authErrorEmailInUse.
+  /// Error under the password field when it is empty.
   ///
   /// In en, this message translates to:
-  /// **'The account already exists for that email.'**
+  /// **'Type your password.'**
+  String get authEnterPassword;
+
+  /// Error under the create account fields: the email already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Log in instead.'**
   String get authErrorEmailInUse;
 
   /// No description provided for @authErrorEmailTaken.
@@ -410,10 +428,10 @@ abstract class AppLocalizations {
   /// **'Another account already uses this email.'**
   String get authErrorEmailTaken;
 
-  /// No description provided for @authErrorInvalidCredential.
+  /// Error under the log in fields. Never says which of the two is wrong.
   ///
   /// In en, this message translates to:
-  /// **'Wrong email or password.'**
+  /// **'The email or the password is not right. Try again, or choose a new password.'**
   String get authErrorInvalidCredential;
 
   /// No description provided for @authErrorInvalidEmail.
@@ -452,23 +470,11 @@ abstract class AppLocalizations {
   /// **'This account has been disabled.'**
   String get authErrorUserDisabled;
 
-  /// No description provided for @authErrorUserNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No user found with this email.'**
-  String get authErrorUserNotFound;
-
   /// No description provided for @authErrorWeakPassword.
   ///
   /// In en, this message translates to:
   /// **'The password provided is too weak.'**
   String get authErrorWeakPassword;
-
-  /// Snack bar when the password reset email could not be sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {message}'**
-  String authErrorWithMessage(String message);
 
   /// Changing the password, email or deleting the account: the current password is wrong.
   ///
@@ -476,46 +482,22 @@ abstract class AppLocalizations {
   /// **'Wrong password.'**
   String get authErrorWrongPassword;
 
-  /// No description provided for @authErrorWrongPasswordProvided.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong password provided.'**
-  String get authErrorWrongPasswordProvided;
-
-  /// Accessibility label of the Facebook icon (not available yet).
-  ///
-  /// In en, this message translates to:
-  /// **'Facebook (coming soon)'**
-  String get authFacebookSoon;
-
-  /// No description provided for @authFillAllFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in all fields'**
-  String get authFillAllFields;
-
   /// No description provided for @authForgotPassword.
   ///
   /// In en, this message translates to:
   /// **'Forgot password?'**
   String get authForgotPassword;
 
-  /// Big green button on the welcome page that opens the login page.
+  /// Bold link after authHaveAccount that opens the log in page.
   ///
   /// In en, this message translates to:
-  /// **'Get Started'**
-  String get authGetStarted;
-
-  /// Bold link after authHaveAccount that opens the login page.
-  ///
-  /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Log in'**
   String get authGoToLogIn;
 
-  /// Bold link after authNoAccount that opens the sign-up page.
+  /// Bold link after authNoAccount that opens the create account page.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
+  /// **'Create an account'**
   String get authGoToSignUp;
 
   /// No description provided for @authGoogleFailed.
@@ -524,10 +506,10 @@ abstract class AppLocalizations {
   /// **'Google sign-in failed. Please try again.'**
   String get authGoogleFailed;
 
-  /// Sign-up page, followed by the authGoToLogIn link.
+  /// Welcome and create account pages, followed by the authGoToLogIn link.
   ///
   /// In en, this message translates to:
-  /// **'Do you have an account?'**
+  /// **'Already have an account?'**
   String get authHaveAccount;
 
   /// No description provided for @authHidePassword.
@@ -536,10 +518,64 @@ abstract class AppLocalizations {
   /// **'Hide password'**
   String get authHidePassword;
 
-  /// Small print on the sign-up page. {terms} and {privacy} are tappable links (authTermsOfUse, authPrivacyPolicy).
+  /// Welcome page picture: handwritten line under a sample photo, a town and a date. Very short.
   ///
   /// In en, this message translates to:
-  /// **'By signing up you agree to the {terms} and {privacy}'**
+  /// **'Kraków, 4 Dec'**
+  String get authIntroLeaveCaption;
+
+  /// Welcome page, first intro slide text under the title. Two lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo, pin it to the place and choose who can open it.'**
+  String get authIntroLeaveText;
+
+  /// Welcome page, first intro slide title. Exactly two lines split by the line break; large bold font, keep each line short (about 18 characters).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a moment\nwhere it happened'**
+  String get authIntroLeaveTitle;
+
+  /// Welcome page picture: line under a locked sample photo. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you here'**
+  String get authIntroOpenCaption;
+
+  /// Welcome page picture: a small pill saying a sample friend (Bob) is close to the capsule. Very short; keep the name Bob.
+  ///
+  /// In en, this message translates to:
+  /// **'Bob is 350 m away'**
+  String get authIntroOpenFriend;
+
+  /// Welcome page, second intro slide text. A capsule can open at its place, on a date, or both; the creator chooses. Two lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'A capsule can wait at its place, until a date, or both. You decide.'**
+  String get authIntroOpenText;
+
+  /// Welcome page, second intro slide title. Exactly two lines split by the line break; keep each line short.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends open it\nwhen they get there'**
+  String get authIntroOpenTitle;
+
+  /// Welcome page, third intro slide text. Two lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave capsules as you travel and watch your Passport fill up.'**
+  String get authIntroPassportText;
+
+  /// Welcome page, third intro slide title. Exactly two lines split by the line break; keep each line short. Passport is the app's stamp book.
+  ///
+  /// In en, this message translates to:
+  /// **'Every town is a stamp\nin your Passport'**
+  String get authIntroPassportTitle;
+
+  /// Small print on the welcome and create account pages. {terms} and {privacy} are tappable links (authTermsOfUse, authPrivacyPolicy).
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing you agree to the {terms} and the {privacy}'**
   String authLegalNotice(String terms, String privacy);
 
   /// No description provided for @authLinkOpenFailed.
@@ -548,47 +584,53 @@ abstract class AppLocalizations {
   /// **'Could not open the page.'**
   String get authLinkOpenFailed;
 
-  /// Big green button that signs in. Keep it short.
+  /// Green button that signs in. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Log in'**
   String get authLogInButton;
 
-  /// No description provided for @authLoginSubtitle.
+  /// Under the log in page heading.
   ///
   /// In en, this message translates to:
-  /// **'Please log in to continue using our app'**
+  /// **'Log in to see your capsules and your friends’.'**
   String get authLoginSubtitle;
 
-  /// Large heading of the login page.
+  /// Large heading of the log in page.
   ///
   /// In en, this message translates to:
-  /// **'Log In Now'**
+  /// **'Welcome back'**
   String get authLoginTitle;
 
-  /// Placeholder of the display name field on the sign-up page.
+  /// Toast when no email app could be opened.
   ///
   /// In en, this message translates to:
-  /// **'Name'**
-  String get authNameHint;
+  /// **'Could not open your email app.'**
+  String get authMailOpenFailed;
 
-  /// Login page, followed by the authGoToSignUp link.
+  /// Bottom of the log in page, followed by the authGoToSignUp link.
   ///
   /// In en, this message translates to:
-  /// **'Don\'t have an account?'**
+  /// **'New to Later?'**
   String get authNoAccount;
 
-  /// Google sign-in could not choose a free username automatically; the user should use the sign-up form.
+  /// Green button that opens the phone's email app. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Could not pick a username. Please sign up.'**
-  String get authNoFreeUsername;
+  /// **'Open my email'**
+  String get authOpenMail;
 
-  /// Above the Google and Facebook sign-in icons.
+  /// Between the log in button and the Google button, with a line on each side. One short word.
   ///
   /// In en, this message translates to:
-  /// **'Or connect with'**
-  String get authOrConnectWith;
+  /// **'or'**
+  String get authOr;
+
+  /// Hint under the new password field. {count} is the least number of characters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} or more characters. A few words in a row work well.'**
+  String authPasswordHelp(int count);
 
   /// Placeholder of the password field.
   ///
@@ -596,34 +638,52 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get authPasswordHint;
 
-  /// No description provided for @authPermissionCameraText.
+  /// Error under the new password field: a well-known password such as 12345678.
   ///
   /// In en, this message translates to:
-  /// **'And you will be able to create time capsules!'**
+  /// **'This password is too easy to guess. Choose another.'**
+  String get authPasswordTooCommon;
+
+  /// Error under the new password field. {count} is the least number of characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {count} or more characters.'**
+  String authPasswordTooShort(int count);
+
+  /// Green button that asks for the camera permission. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get authPermissionCameraAllow;
+
+  /// Under the camera permission title. Three lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Later uses the camera for the photos and videos you leave.'**
   String get authPermissionCameraText;
 
-  /// Title of a permission page shown after sign-in (shrinks to fit one line).
+  /// Title of the camera permission page shown after sign-in. Exactly two lines split by the line break; keep each line short.
   ///
   /// In en, this message translates to:
-  /// **'Share Camera access with Later'**
+  /// **'Capsules start\nwith a photo'**
   String get authPermissionCameraTitle;
 
-  /// Button on a permission page that asks for the permission.
+  /// Green button that asks for the location permission. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Enable'**
-  String get authPermissionEnable;
+  /// **'Allow location'**
+  String get authPermissionLocationAllow;
 
-  /// No description provided for @authPermissionLocationText.
+  /// Under the location permission title. Three lines at most. Location is used only while the app is in use.
   ///
   /// In en, this message translates to:
-  /// **'And you will be able to find capsules near you!'**
+  /// **'Your location pins a capsule where you are and finds the ones waiting nearby. Only while you use Later.'**
   String get authPermissionLocationText;
 
-  /// No description provided for @authPermissionLocationTitle.
+  /// Title of the location permission page. Exactly two lines split by the line break; keep each line short.
   ///
   /// In en, this message translates to:
-  /// **'Share geolocation with us'**
+  /// **'A capsule lives\nat a place'**
   String get authPermissionLocationTitle;
 
   /// No description provided for @authPermissionNotNow.
@@ -632,16 +692,22 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get authPermissionNotNow;
 
-  /// No description provided for @authPermissionNotificationsText.
+  /// Green button that asks for the notifications permission. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Stay updated with new followers and capsules!'**
+  /// **'Allow notifications'**
+  String get authPermissionNotificationsAllow;
+
+  /// Under the notifications permission title. Three lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'A note when a friend leaves you a capsule, writes to you or follows you.'**
   String get authPermissionNotificationsText;
 
-  /// No description provided for @authPermissionNotificationsTitle.
+  /// Title of the notifications permission page. Exactly two lines split by the line break; keep each line short.
   ///
   /// In en, this message translates to:
-  /// **'Enable notifications'**
+  /// **'Know when a capsule\nis waiting for you'**
   String get authPermissionNotificationsTitle;
 
   /// Link inside authLegalNotice: use the grammatical form that fits that sentence.
@@ -650,41 +716,77 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get authPrivacyPolicy;
 
-  /// No description provided for @authResetDescription.
+  /// After the username rules on the new profile page: the name and the username can be changed later.
   ///
   /// In en, this message translates to:
-  /// **'Enter your email to receive a password reset link'**
+  /// **'You can change both later.'**
+  String get authProfileChangeLater;
+
+  /// Under the authProfileTitle heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how your friends will see and find you.'**
+  String get authProfileSubtitle;
+
+  /// Heading of the page that asks a new account for a name and a username.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get authProfileTitle;
+
+  /// Under the password reset heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your email and we will send you a link to choose a new one.'**
   String get authResetDescription;
 
-  /// No description provided for @authResetInvalidEmail.
+  /// Tappable line under the reset buttons once the wait is over: sends the link again.
   ///
   /// In en, this message translates to:
-  /// **'Invalid email address'**
-  String get authResetInvalidEmail;
+  /// **'No email? Look in spam, or send it again'**
+  String get authResetNoEmail;
 
-  /// Button of the password reset dialog. Keep it short (narrow button).
+  /// The same line while it waits. {time} is a countdown like 0:42.
   ///
   /// In en, this message translates to:
-  /// **'Send Reset Link'**
+  /// **'No email? Look in spam, or send it again in {time}'**
+  String authResetNoEmailIn(String time);
+
+  /// Green button of the password reset page. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
   String get authResetSend;
 
-  /// No description provided for @authResetSent.
+  /// Under authResetSentTitle. It must not say whether an account exists. {email} is what the user typed.
   ///
   /// In en, this message translates to:
-  /// **'Password reset email sent! Check your inbox.'**
-  String get authResetSent;
+  /// **'If there is a Later account for {email}, a link to choose a new password is on its way.'**
+  String authResetSentText(String email);
 
-  /// Title of the password reset dialog.
+  /// Heading after the password reset link was requested.
   ///
   /// In en, this message translates to:
-  /// **'Reset Password'**
+  /// **'Check your inbox'**
+  String get authResetSentTitle;
+
+  /// Heading of the password reset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
   String get authResetTitle;
 
-  /// No description provided for @authResetUserNotFound.
+  /// White button: send the confirmation email again.
   ///
   /// In en, this message translates to:
-  /// **'No account found with this email'**
-  String get authResetUserNotFound;
+  /// **'Send again'**
+  String get authSendAgain;
+
+  /// The same button while it waits. {time} is a countdown like 0:42.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {time}'**
+  String authSendAgainIn(String time);
 
   /// No description provided for @authShowPassword.
   ///
@@ -698,23 +800,53 @@ abstract class AppLocalizations {
   /// **'Please sign in again.'**
   String get authSignInAgain;
 
-  /// Big green button that creates the account. Keep it short.
+  /// Under the create account heading.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
-  String get authSignUpButton;
-
-  /// No description provided for @authSignupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in the details to create your account'**
+  /// **'It takes a minute.'**
   String get authSignupSubtitle;
 
-  /// Large heading of the sign-up page.
+  /// Large heading of the create account page.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up Now'**
+  /// **'Create your account'**
   String get authSignupTitle;
+
+  /// Screen reader label of the two small progress bars on the account steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String authStepOf(int step, int total);
+
+  /// Password strength word next to the bars: a well-known password. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy to guess'**
+  String get authStrengthCommon;
+
+  /// Password strength word next to the bars: acceptable. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair password'**
+  String get authStrengthFair;
+
+  /// Password strength word next to the bars: good. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Good password'**
+  String get authStrengthGood;
+
+  /// Password strength word next to the bars: fewer characters than needed. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Too short'**
+  String get authStrengthShort;
+
+  /// Password strength word next to the bars: the best. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong password'**
+  String get authStrengthStrong;
 
   /// Link inside authLegalNotice: use the grammatical form that fits that sentence.
   ///
@@ -722,23 +854,35 @@ abstract class AppLocalizations {
   /// **'Terms of Use'**
   String get authTermsOfUse;
 
-  /// Placeholder of the username field on the sign-up page (the unique @name).
+  /// Toast when the app notices the email was confirmed.
   ///
   /// In en, this message translates to:
-  /// **'Nickname'**
-  String get authUsernameHint;
+  /// **'Your email is confirmed.'**
+  String get authVerifyDone;
 
-  /// Welcome page text under the title. The line break splits it into two balanced lines.
+  /// Quiet button under the confirm email page: skip for now.
   ///
   /// In en, this message translates to:
-  /// **'Create an account to see your capsules\nand your friends\''**
-  String get authWelcomeSubtitle;
+  /// **'I’ll do it later'**
+  String get authVerifyLater;
 
-  /// First line of the welcome page title; the next line is the app name "Later" in bold. Keep it short: one line in a large font.
+  /// Toast after the confirmation email was sent again.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to'**
-  String get authWelcomeTo;
+  /// **'Sent. Look in your inbox.'**
+  String get authVerifySent;
+
+  /// Under authVerifyTitle. {email} is the user's address.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it to confirm this is you.'**
+  String authVerifyText(String email);
+
+  /// Heading of the page shown after sign-up: a confirmation link was emailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get authVerifyTitle;
 
   /// Chip on the Create preview photo: choose which square of the photo the capsule shows.
   ///
@@ -5305,24 +5449,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Front camera'**
   String get settingsCameraFront;
-
-  /// No description provided for @settingsCompleteProfileDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how your friends will see you'**
-  String get settingsCompleteProfileDescription;
-
-  /// No description provided for @settingsCompleteProfileNoProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account {email} has no profile yet.'**
-  String settingsCompleteProfileNoProfile(String email);
-
-  /// Title of the page that asks a signed-in account without a profile for a name and username.
-  ///
-  /// In en, this message translates to:
-  /// **'Almost there'**
-  String get settingsCompleteProfileTitle;
 
   /// No description provided for @settingsDataAndStorage.
   ///

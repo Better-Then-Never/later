@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+: nothing the app keeps on the phone leaves it, neither in a
+  cloud backup nor in a phone-to-phone transfer: the offline copy of chats
+  and profiles, capsule photos waiting to be sent, per-account settings and
+  the sign-in itself stay on this device (sign-in rework, 4 Dec). A new
+  phone signs in again and loads everything from the server.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

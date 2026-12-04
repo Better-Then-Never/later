@@ -14,9 +14,14 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
+    <!-- No backups: what the app keeps on the phone (offline chats and
+         profiles, photos waiting to be sent, the sign-in) stays on it. -->
     <application
         android:label="Later"
         android:name="${applicationName}"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
         
         <!-- Add these receivers for local notifications -->

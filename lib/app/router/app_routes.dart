@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../features/capsules/opening/capsule_locks.dart';
 import '../../data/models/capsule.dart';
 import '../../features/auth/login_page.dart';
-import '../../features/auth/signup_page.dart';
+import '../../features/auth/create_account_page.dart';
+import '../../features/auth/reset_password_page.dart';
 import '../../features/notifications/notifications_page.dart';
 import '../../features/friends/pages/qr_code_scanner_page.dart';
 import '../../features/settings/settings_page.dart';
@@ -42,15 +43,25 @@ abstract final class AppRoutes {
   static void backToRoot() => _nav?.popUntil((route) => route.isFirst);
 
   // Auth
-  static Future<void> toLogin(BuildContext context) =>
-      Navigator.of(context).push(appRoute(const LoginPage()));
+  /// [replace]: in place of the page it is opened from (log in and create
+  /// account swap, so Back always leads to the welcome page).
+  static Future<void> toLogin(BuildContext context, {bool replace = false}) =>
+      _auth(context, const LoginPage(), replace);
 
-  /// From the login page: replaces it when it was pushed (welcome flow),
-  /// pushes when it is the root (after a log-out).
-  static Future<void> toSignupFromLogin(BuildContext context) {
+  static Future<void> toCreateAccount(
+    BuildContext context, {
+    bool replace = false,
+  }) => _auth(context, const CreateAccountPage(), replace);
+
+  static Future<void> toResetPassword(
+    BuildContext context, {
+    String email = '',
+  }) => Navigator.of(context).push(appRoute(ResetPasswordPage(email: email)));
+
+  static Future<void> _auth(BuildContext context, Widget page, bool replace) {
     final nav = Navigator.of(context);
-    final route = appRoute<void>(const SignupPage());
-    return nav.canPop() ? nav.pushReplacement(route) : nav.push(route);
+    final route = appRoute<void>(page);
+    return replace ? nav.pushReplacement(route) : nav.push(route);
   }
 
   // Capsules
