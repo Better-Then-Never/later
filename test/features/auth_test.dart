@@ -1,6 +1,7 @@
 // The sign-in pages (Figma "20 · Sign in rework"): they fit a small phone
 // in every language and theme, say what went wrong under the fields, and
 // never tell whether an email has an account.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -195,8 +196,10 @@ void main() {
       expect(find.text('Welcome back'), findsOneWidget);
       expect(find.bySemanticsLabel('Back'), findsNothing);
 
-      nav.currentState!.push(
-        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      unawaited(
+        nav.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.bySemanticsLabel('Back'), findsOneWidget);
