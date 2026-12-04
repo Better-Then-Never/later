@@ -1,8 +1,8 @@
 name: PR build check
 
 # Builds Android and iOS like release.yml, for every pull request into main,
-# so a merge cannot break the release. Publishes nothing; the APK is kept as a
-# run artifact for testing. Required secrets: docs/CI.md.
+# so a merge cannot break the release. Publishes nothing; the APK and the
+# unsigned IPA are kept as run artifacts for testing. Required secrets: docs/CI.md.
 on:
   pull_request:
     branches:
@@ -118,3 +118,19 @@ jobs:
 
       - name: Build iOS
         run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+
+      # The same unsigned IPA the release makes, kept with the run (like
+      # the APK), so an iPhone build can be tried before a merge.
+      - name: Package the IPA
+        working-directory: build/ios/iphoneos
+        run: |
+          mkdir Payload
+          mv Runner.app/ Payload
+          zip -qq -r -9 FlutterIpaExport.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-pr-${{ github.event.pull_request.number }}
+          path: build/ios/iphoneos/FlutterIpaExport.ipa
+          retention-days: 14
