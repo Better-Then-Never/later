@@ -289,9 +289,9 @@ class _PermissionGatePageState extends State<PermissionGatePage>
                                 header: true,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  alignment: AlignmentDirectional.centerStart,
                                   child: Text(
                                     item.name(l10n),
+                                    textAlign: TextAlign.center,
                                     style: AuthStyle.title(context),
                                   ),
                                 ),
@@ -310,6 +310,7 @@ class _PermissionGatePageState extends State<PermissionGatePage>
                                 height: 60,
                                 child: Text(
                                   item.description(l10n),
+                                  textAlign: TextAlign.center,
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
                                   style: AuthStyle.subtitle(context),
@@ -333,8 +334,7 @@ class _PermissionGatePageState extends State<PermissionGatePage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
+                      Center(
                         child: AnimatedBuilder(
                           animation: _pageController,
                           builder: (context, _) => AuthDots(

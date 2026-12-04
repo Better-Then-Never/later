@@ -560,7 +560,7 @@ class AuthDots extends StatelessWidget {
                 return Container(
                   width: 8 + 12 * near,
                   height: 8,
-                  margin: const EdgeInsets.only(right: 6),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: Color.lerp(
                       palette.disabled,

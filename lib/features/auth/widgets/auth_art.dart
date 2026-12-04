@@ -307,8 +307,9 @@ class LockPainter extends CustomPainter {
       oldDelegate.ink != ink || oldDelegate.hole != hole;
 }
 
-/// A printed photo with a line written under it. [locked]: the photo is
-/// out of focus behind a veil, a padlock on it.
+/// A printed photo with a line written under it, upright like the photos
+/// the app takes (owner, 4 Dec). [locked]: the photo is out of focus
+/// behind a veil, a padlock on it.
 class _Postcard extends StatelessWidget {
   const _Postcard({
     required this.width,
@@ -330,6 +331,8 @@ class _Postcard extends StatelessWidget {
       height: photoHeight,
       child: const FittedBox(
         fit: BoxFit.cover,
+        // The part of the view with the sun in it.
+        alignment: Alignment(0.44, 0),
         clipBehavior: Clip.hardEdge,
         child: CustomPaint(size: Size(200, 150), painter: LandscapePainter()),
       ),
@@ -463,12 +466,12 @@ class LeaveArt extends StatelessWidget {
           child: _Pin(AuthArt.pinRed, 84),
         ),
         _Layer(
-          left: 186,
-          top: 184,
+          left: 212,
+          top: 128,
           turn: -7,
           depth: 42,
           drift: drift,
-          child: _Postcard(width: 170, photoHeight: 104, caption: caption),
+          child: _Postcard(width: 136, photoHeight: 164, caption: caption),
         ),
       ],
     );
@@ -514,14 +517,14 @@ class OpenArt extends StatelessWidget {
           child: _Pin(AuthArt.pinGreen, 34),
         ),
         _Layer(
-          left: 58,
-          top: 58,
+          left: 96,
+          top: 44,
           turn: 4,
           depth: 14,
           drift: drift,
           child: _Postcard(
-            width: 250,
-            photoHeight: 162,
+            width: 180,
+            photoHeight: 200,
             caption: caption,
             locked: true,
           ),
@@ -529,7 +532,7 @@ class OpenArt extends StatelessWidget {
         Positioned(
           left: 0 + 40 * drift,
           right: 0 - 40 * drift,
-          top: 300,
+          top: 306,
           child: Center(
             child: Container(
               padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),

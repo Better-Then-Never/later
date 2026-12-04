@@ -132,8 +132,7 @@ class _WelcomeState extends State<_Welcome> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Align(
-                            alignment: AlignmentDirectional.centerStart,
+                          Center(
                             child: AnimatedBuilder(
                               animation: _pages,
                               builder: (context, _) => AuthDots(
@@ -197,7 +196,7 @@ class _Slide {
 
 /// One page: the picture in its tinted panel, as tall as there is room,
 /// the title (two lines, shrunk to the width if a language runs long) and
-/// the words under it.
+/// the words under it, centred like the buttons (owner, 4 Dec).
 class _SlideView extends StatelessWidget {
   const _SlideView({required this.slide, required this.drift});
 
@@ -226,8 +225,11 @@ class _SlideView extends StatelessWidget {
           header: true,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(slide.title, style: AuthStyle.title(context)),
+            child: Text(
+              slide.title,
+              textAlign: TextAlign.center,
+              style: AuthStyle.title(context),
+            ),
           ),
         ),
       ),
@@ -243,6 +245,7 @@ class _SlideView extends StatelessWidget {
           height: 40,
           child: Text(
             slide.text,
+            textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: AuthStyle.subtitle(context),
