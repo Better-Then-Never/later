@@ -251,6 +251,10 @@
   "@authEnterPassword": {
     "description": "Error under the password field when it is empty."
   },
+  "authEntering": "Getting your map ready…",
+  "@authEntering": {
+    "description": "Under the loading animation shown for a moment after signing in, while the map loads. Short, one line."
+  },
   "authErrorEmailInUse": "This email already has an account. Log in instead.",
   "@authErrorEmailInUse": {
     "description": "Error under the create account fields: the email already has an account."

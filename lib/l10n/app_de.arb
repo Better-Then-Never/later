@@ -52,6 +52,7 @@
   "authEmailHint": "E-Mail",
   "authEnterEmail": "Gib deine E-Mail-Adresse ein.",
   "authEnterPassword": "Gib dein Passwort ein.",
+  "authEntering": "Deine Karte wird vorbereitet…",
   "authErrorEmailInUse": "Zu dieser E-Mail gibt es schon ein Konto. Melde dich an.",
   "authErrorEmailTaken": "Diese E-Mail-Adresse wird schon von einem anderen Konto verwendet.",
   "authErrorInvalidCredential": "E-Mail oder Passwort stimmt nicht. Versuch es noch einmal oder wähle ein neues Passwort.",

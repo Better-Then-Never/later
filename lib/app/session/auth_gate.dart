@@ -12,6 +12,7 @@ import '../../features/auth/permission_gate_page.dart';
 import '../../features/auth/welcome_page.dart';
 import '../../features/auth/profile_setup_page.dart';
 import '../../core/assets/app_assets.dart';
+import '../shell/home_entry.dart';
 import '../shell/navbar_widget.dart';
 import '../shell/startup_report.dart';
 import '../shell/widget_tree_wrapper_page.dart';
@@ -34,6 +35,11 @@ class _AuthGateState extends State<AuthGate> {
   String? _permissionsGrantedFor;
   String? _emailCheckedFor;
   SessionStatus? _lastStatus;
+
+  /// The account that signed in while the app was open (not one found
+  /// signed in at start): its first way into the home screen is behind
+  /// the loading curtain (HomeEntry).
+  String? _signedInHere;
 
   /// A new email account that was sent its "confirm your email" link and
   /// has neither opened it nor put it off (asked once, on this phone).
@@ -110,6 +116,10 @@ class _AuthGateState extends State<AuthGate> {
         AppRoutes.backToRoot();
       });
     }
+    if (_lastStatus == SessionStatus.signedOut &&
+        status == SessionStatus.signedIn) {
+      _signedInHere = session.uid;
+    }
     _lastStatus = status;
 
     switch (status) {
@@ -144,7 +154,11 @@ class _AuthGateState extends State<AuthGate> {
           );
         }
         if (!_imagesDone) return const SplashLogo();
-        return WidgetTreeWrapper(key: ValueKey('home-$uid'));
+        return HomeEntry(
+          key: ValueKey('entry-$uid'),
+          curtain: _signedInHere == uid,
+          child: WidgetTreeWrapper(key: ValueKey('home-$uid')),
+        );
     }
   }
 }

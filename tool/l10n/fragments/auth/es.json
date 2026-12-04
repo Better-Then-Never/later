@@ -82,5 +82,6 @@
   "authResetNoEmailIn": "¿No llega? Mira en spam o envíalo de nuevo en {time}",
   "authPermissionCameraAllow": "Permitir la cámara",
   "authPermissionLocationAllow": "Permitir la ubicación",
-  "authPermissionNotificationsAllow": "Permitir notificaciones"
+  "authPermissionNotificationsAllow": "Permitir notificaciones",
+  "authEntering": "Preparando tu mapa…"
 }

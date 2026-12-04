@@ -271,6 +271,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authEnterPassword => 'Gib dein Passwort ein.';
 
   @override
+  String get authEntering => 'Deine Karte wird vorbereitet…';
+
+  @override
   String get authErrorEmailInUse =>
       'Zu dieser E-Mail gibt es schon ein Konto. Melde dich an.';
 

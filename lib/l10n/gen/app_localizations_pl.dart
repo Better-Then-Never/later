@@ -293,6 +293,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get authEnterPassword => 'Wpisz hasło.';
 
   @override
+  String get authEntering => 'Przygotowujemy twoją mapę…';
+
+  @override
   String get authErrorEmailInUse => 'Ten e-mail ma już konto. Zaloguj się.';
 
   @override

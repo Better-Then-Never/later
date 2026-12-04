@@ -52,6 +52,7 @@
   "authEmailHint": "Электронная почта",
   "authEnterEmail": "Введите почту.",
   "authEnterPassword": "Введите пароль.",
+  "authEntering": "Готовим вашу карту…",
   "authErrorEmailInUse": "С этой почтой уже есть аккаунт. Просто войдите.",
   "authErrorEmailTaken": "Этот адрес уже используется другим аккаунтом.",
   "authErrorInvalidCredential": "Почта или пароль не подходят. Попробуйте ещё раз или задайте новый пароль.",

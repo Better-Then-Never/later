@@ -416,6 +416,12 @@ abstract class AppLocalizations {
   /// **'Type your password.'**
   String get authEnterPassword;
 
+  /// Under the loading animation shown for a moment after signing in, while the map loads. Short, one line.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your map ready…'**
+  String get authEntering;
+
   /// Error under the create account fields: the email already has an account.
   ///
   /// In en, this message translates to:

@@ -82,5 +82,6 @@
   "authResetNoEmailIn": "Нет письма? Проверьте спам или отправьте ещё раз через {time}",
   "authPermissionCameraAllow": "Разрешить камеру",
   "authPermissionLocationAllow": "Разрешить геопозицию",
-  "authPermissionNotificationsAllow": "Разрешить уведомления"
+  "authPermissionNotificationsAllow": "Разрешить уведомления",
+  "authEntering": "Готовим вашу карту…"
 }

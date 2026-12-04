@@ -293,6 +293,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authEnterPassword => 'Введите пароль.';
 
   @override
+  String get authEntering => 'Готовим вашу карту…';
+
+  @override
   String get authErrorEmailInUse =>
       'С этой почтой уже есть аккаунт. Просто войдите.';
 

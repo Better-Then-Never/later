@@ -82,5 +82,6 @@
   "authResetNoEmailIn": "Nie ma wiadomości? Sprawdź spam albo wyślij ponownie za {time}",
   "authPermissionCameraAllow": "Zezwól na aparat",
   "authPermissionLocationAllow": "Zezwól na lokalizację",
-  "authPermissionNotificationsAllow": "Zezwól na powiadomienia"
+  "authPermissionNotificationsAllow": "Zezwól na powiadomienia",
+  "authEntering": "Przygotowujemy twoją mapę…"
 }

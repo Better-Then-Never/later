@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/assets/app_assets.dart';
 import '../../core/l10n/l10n.dart';
+import '../../data/services/location_service.dart';
 import '../../data/services/preferences_store.dart';
 import '../../shared/widgets/splash_logo.dart';
 import '../../core/theme/app_colors.dart';
@@ -177,7 +179,15 @@ class _PermissionGatePageState extends State<PermissionGatePage>
       return;
     }
 
-    if (status.isGranted) await _next();
+    if (status.isGranted) {
+      // Location just allowed: the phone starts finding where it is now,
+      // while the next page is read, so the map does not wait for it.
+      if (permission == Permission.location ||
+          permission == Permission.locationWhenInUse) {
+        unawaited(context.read<LocationService>().currentPosition());
+      }
+      await _next();
+    }
   }
 
   /// The next page still asking for something, or into the app after the

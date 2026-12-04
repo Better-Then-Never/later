@@ -352,7 +352,12 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
 
   /// Full: every pin of this start drawn, and no longer covered.
   void _maybeFull() {
-    if (_fullDrawn && _revealing) StartupReport.fullyDrawn();
+    if (_fullDrawn && _revealing) {
+      StartupReport.fullyDrawn();
+      // Every time, not once per process: the way in after a sign-in
+      // waits for it (HomeEntry).
+      HomeReady.mapDrawn.value = true;
+    }
   }
 
   /// Start-up marks waiting for the map's next idle (it has drawn them).

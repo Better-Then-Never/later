@@ -82,5 +82,6 @@
   "authResetNoEmailIn": "Keine E-Mail? Schau im Spam nach oder sende sie in {time} erneut",
   "authPermissionCameraAllow": "Kamera erlauben",
   "authPermissionLocationAllow": "Standort erlauben",
-  "authPermissionNotificationsAllow": "Mitteilungen erlauben"
+  "authPermissionNotificationsAllow": "Mitteilungen erlauben",
+  "authEntering": "Deine Karte wird vorbereitet…"
 }

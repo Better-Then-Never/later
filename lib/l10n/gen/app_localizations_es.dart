@@ -271,6 +271,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authEnterPassword => 'Escribe tu contraseña.';
 
   @override
+  String get authEntering => 'Preparando tu mapa…';
+
+  @override
   String get authErrorEmailInUse =>
       'Este correo ya tiene una cuenta. Inicia sesión.';
 

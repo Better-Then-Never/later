@@ -270,6 +270,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authEnterPassword => 'Type your password.';
 
   @override
+  String get authEntering => 'Getting your map ready…';
+
+  @override
   String get authErrorEmailInUse =>
       'This email already has an account. Log in instead.';
 

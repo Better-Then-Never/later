@@ -52,6 +52,7 @@
   "authEmailHint": "E-mail",
   "authEnterEmail": "Wpisz swój e-mail.",
   "authEnterPassword": "Wpisz hasło.",
+  "authEntering": "Przygotowujemy twoją mapę…",
   "authErrorEmailInUse": "Ten e-mail ma już konto. Zaloguj się.",
   "authErrorEmailTaken": "Ten adres e-mail jest już używany przez inne konto.",
   "authErrorInvalidCredential": "E-mail lub hasło się nie zgadza. Spróbuj ponownie albo ustaw nowe hasło.",

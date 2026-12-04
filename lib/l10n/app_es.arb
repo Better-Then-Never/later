@@ -52,6 +52,7 @@
   "authEmailHint": "Correo electrónico",
   "authEnterEmail": "Escribe tu correo.",
   "authEnterPassword": "Escribe tu contraseña.",
+  "authEntering": "Preparando tu mapa…",
   "authErrorEmailInUse": "Este correo ya tiene una cuenta. Inicia sesión.",
   "authErrorEmailTaken": "Otra cuenta ya usa este correo.",
   "authErrorInvalidCredential": "El correo o la contraseña no son correctos. Inténtalo de nuevo o elige una contraseña nueva.",

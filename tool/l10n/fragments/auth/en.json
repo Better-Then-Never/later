@@ -345,5 +345,9 @@
   "authPermissionNotificationsAllow": "Allow notifications",
   "@authPermissionNotificationsAllow": {
     "description": "Green button that asks for the notifications permission. Keep it short."
+  },
+  "authEntering": "Getting your map ready…",
+  "@authEntering": {
+    "description": "Under the loading animation shown for a moment after signing in, while the map loads. Short, one line."
   }
 }

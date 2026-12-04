@@ -21,6 +21,9 @@ abstract final class AppMotion {
   /// Larger reveals (permission gate pages).
   static const reveal = Duration(milliseconds: 350);
 
+  /// The curtain opening onto the home screen after a sign-in.
+  static const entry = Duration(milliseconds: 520);
+
   /// One sweep of the skeletons' shimmer (Figma "Loading states").
   static const shimmer = Duration(milliseconds: 1200);
 
