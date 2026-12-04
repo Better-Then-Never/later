@@ -51,6 +51,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
 
   /// Whether the pin's source has been given a position since it was made.
   bool _meDrawn = false;
+  bool _meAgainAtRest = false;
   late final MapFocus _focus;
   final _bearing = ValueNotifier<double>(0);
   double _zoom = 0;
@@ -396,6 +397,11 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     }
     // The streets are drawn, our layers on them.
     if (_styled) _reveal();
+    final c = _controller;
+    if (_meAgainAtRest && _styled && c != null && _meAt != null) {
+      _meAgainAtRest = false;
+      unawaited(_remakeMe(c, _meAt));
+    }
   }
 
   // ---------------------------------------------------------------- style
@@ -766,6 +772,9 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
       _meAt = map.myPosition;
       if (!_meDrawn && _meAt != null) {
         _meDrawn = true;
+        // And once more when the map next comes to rest, in case it was
+        // not ready to take it now.
+        _meAgainAtRest = true;
         unawaited(_remakeMe(c, _meAt));
       } else {
         unawaited(_setSource(c, _meSource, _point(map.myPosition)));
@@ -1182,6 +1191,15 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         unawaited(context.read<LocationService>().openSettings());
       }
       return;
+    }
+    // The pin is drawn again where the map goes: whatever kept it away
+    // (on an iPhone it sometimes stayed away after an ordinary start too;
+    // owner, 4 Dec), asking where I am always shows it.
+    final c = _controller;
+    if (c != null && _styled) {
+      _meAt = position;
+      _meDrawn = true;
+      unawaited(_remakeMe(c, position));
     }
     await _animate(
       ml.CameraUpdate.newLatLngZoom(
