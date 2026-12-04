@@ -48,6 +48,9 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
   bool? _styleDark;
   int? _dataVersion;
   GeoPosition? _meAt;
+
+  /// Whether the pin's source has been given a position since it was made.
+  bool _meDrawn = false;
   late final MapFocus _focus;
   final _bearing = ValueNotifier<double>(0);
   double _zoom = 0;
@@ -517,22 +520,11 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         ],
       ),
     );
-    added.add(
-      c.addSymbolLayer(
-        _meSource,
-        _meLayer,
-        const ml.SymbolLayerProperties(
-          iconImage: 'me',
-          iconAnchor: 'bottom',
-          iconAllowOverlap: true,
-          iconIgnorePlacement: true,
-        ),
-        enableInteraction: false,
-      ),
-    );
+    added.add(_addMeLayer(c));
     await Future.wait(added);
     _dataVersion = version;
     _meAt = me;
+    _meDrawn = me != null;
     _stage
       ..controller = c
       ..camera(
@@ -772,7 +764,51 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     }
     if (_meAt != map.myPosition) {
       _meAt = map.myPosition;
-      unawaited(_setSource(c, _meSource, _point(map.myPosition)));
+      if (!_meDrawn && _meAt != null) {
+        _meDrawn = true;
+        unawaited(_remakeMe(c, _meAt));
+      } else {
+        unawaited(_setSource(c, _meSource, _point(map.myPosition)));
+      }
+    }
+  }
+
+  /// The "you are here" pin's layer, over everything else.
+  Future<void> _addMeLayer(ml.MapLibreMapController c) => c.addSymbolLayer(
+    _meSource,
+    _meLayer,
+    const ml.SymbolLayerProperties(
+      iconImage: 'me',
+      iconAnchor: 'bottom',
+      iconAllowOverlap: true,
+      iconIgnorePlacement: true,
+    ),
+    enableInteraction: false,
+  );
+
+  /// The first position known after the map was made without one (a first
+  /// start, the permission just given): the pin's source and layer are
+  /// made again with the position in them, the way they are made at a
+  /// start that already knows it. On an iPhone the pin stayed away until
+  /// the app was started again when the empty source was only filled
+  /// afterwards (owner, 4 Dec); moving it later is the usual update.
+  Future<void> _remakeMe(ml.MapLibreMapController c, GeoPosition? at) async {
+    try {
+      await c.removeLayer(_meLayer);
+    } on Object catch (e) {
+      AppLogger.debug('No pin layer to remove: $e');
+    }
+    try {
+      await c.removeSource(_meSource);
+    } on Object catch (e) {
+      AppLogger.debug('No pin source to remove: $e');
+    }
+    try {
+      await c.addGeoJsonSource(_meSource, _point(at));
+      await _addMeLayer(c);
+    } on Object catch (e) {
+      AppLogger.warning('The position pin could not be drawn', error: e);
+      _meDrawn = false;
     }
   }
 
