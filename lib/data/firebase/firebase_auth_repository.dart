@@ -266,7 +266,11 @@ class FirebaseAuthRepository implements AuthRepository {
       'invalid-email' => l10n.authErrorInvalidEmail,
       'user-disabled' => l10n.authErrorUserDisabled,
       'too-many-requests' => l10n.authErrorTooManyRequests,
-      'network-request-failed' => l10n.commonNoConnection,
+      // The server could not be reached or did not answer properly.
+      'network-request-failed' ||
+      'internal-error' ||
+      'unknown' ||
+      'timeout' => l10n.commonNoConnection,
       'operation-not-allowed' => l10n.authErrorMethodDisabled,
       _ => l10n.commonErrorGeneric,
     };

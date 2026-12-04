@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/foundation.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -82,7 +83,7 @@ class AuthController extends ChangeNotifier {
       await action();
       return AuthResult.ok;
     } on AppFailure catch (f) {
-      return AuthResult.failed(f, f is AuthFailure ? field : null);
+      return AuthResult.failed(f, _aboutTheFields(f) ? field : null);
     } catch (e, st) {
       AppLogger.error('Auth action failed', error: e, stackTrace: st);
       return AuthResult.failed(AppFailure.from(e));
@@ -92,6 +93,26 @@ class AuthController extends ChangeNotifier {
       // controller) before the action returns.
       if (!_disposed) notifyListeners();
     }
+  }
+
+  /// What the server may refuse about what was typed. Anything else (no
+  /// connection, the service down) is not the fields' fault: it is said
+  /// in a toast, and the fields are not marked red.
+  static const _fieldCodes = {
+    'invalid-email',
+    'email-already-in-use',
+    'weak-password',
+    'wrong-password',
+    'user-not-found',
+    'invalid-credential',
+    'INVALID_LOGIN_CREDENTIALS',
+    'user-disabled',
+  };
+
+  static bool _aboutTheFields(AppFailure failure) {
+    if (failure is! AuthFailure) return false;
+    final cause = failure.cause;
+    return cause is! FirebaseAuthException || _fieldCodes.contains(cause.code);
   }
 
   AuthResult? _checkEmail(String email) {
