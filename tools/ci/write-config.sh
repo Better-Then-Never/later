@@ -27,8 +27,24 @@ case "$platform" in
   ios)
     need GOOGLE_SERVICE_INFO_PLIST_BASE64
     decode "$GOOGLE_SERVICE_INFO_PLIST_BASE64" ios/Runner/GoogleService-Info.plist
+    : > ios/Flutter/Secrets.xcconfig
     if [ -n "${MAPS_API_KEY_IOS:-}" ]; then
-      printf 'GMS_API_KEY=%s\n' "$MAPS_API_KEY_IOS" > ios/Flutter/Secrets.xcconfig
+      printf 'GMS_API_KEY=%s\n' "$MAPS_API_KEY_IOS" >> ios/Flutter/Secrets.xcconfig
+    fi
+    # "Continue with Google" on iOS: Info.plist takes the OAuth client and
+    # its URL scheme from here. A plist made before Google sign-in was
+    # turned on has neither: the build goes on, Google sign-in will not work.
+    plist_value() {
+      python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb")).get(sys.argv[2],""))' \
+        ios/Runner/GoogleService-Info.plist "$1"
+    }
+    client_id="$(plist_value CLIENT_ID)"
+    reversed_id="$(plist_value REVERSED_CLIENT_ID)"
+    if [ -n "$client_id" ] && [ -n "$reversed_id" ]; then
+      printf 'GOOGLE_IOS_CLIENT_ID=%s\n' "$client_id" >> ios/Flutter/Secrets.xcconfig
+      printf 'GOOGLE_IOS_REVERSED_CLIENT_ID=%s\n' "$reversed_id" >> ios/Flutter/Secrets.xcconfig
+    else
+      echo "::warning::GoogleService-Info.plist has no CLIENT_ID: Google sign-in will not work on iOS (docs/CI.md)"
     fi
     ;;
   *)

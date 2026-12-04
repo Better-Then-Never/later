@@ -49,6 +49,12 @@ base64 -w0 lib/firebase_options.dart | gh secret set FIREBASE_OPTIONS_DART_BASE6
 - Android Maps key: `MAPS_API_KEY=...` in `android/local.properties`, or the
   `MAPS_API_KEY` environment variable, or `GOOGLE_MAPS_API_KEY=...` in `.env`.
 - iOS Maps key: `GMS_API_KEY=...` in `ios/Flutter/Secrets.xcconfig`.
+- iOS "Continue with Google": `GOOGLE_IOS_CLIENT_ID=...` and
+  `GOOGLE_IOS_REVERSED_CLIENT_ID=...` in the same file, the `CLIENT_ID` and
+  `REVERSED_CLIENT_ID` of `ios/Runner/GoogleService-Info.plist`
+  (`tools/ci/write-config.sh ios` writes them). The plist must be one
+  downloaded after Google sign-in was enabled for the iOS app, or it has
+  neither.
 - Release signing: set `KEYSTORE_FILE` (relative to `android/app`),
   `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`; without `KEYSTORE_FILE`
   release builds are signed with the debug key.

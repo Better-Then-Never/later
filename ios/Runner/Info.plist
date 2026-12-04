@@ -4,6 +4,23 @@
 <dict>
 	<key>GMSApiKey</key>
 	<string>$(GMS_API_KEY)</string>
+	<!-- "Continue with Google": the iOS OAuth client of the Firebase
+	     project and the address Google comes back to. Both come from
+	     GoogleService-Info.plist through ios/Flutter/Secrets.xcconfig
+	     (tools/ci/write-config.sh ios; docs/CI.md). -->
+	<key>GIDClientID</key>
+	<string>$(GOOGLE_IOS_CLIENT_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(GOOGLE_IOS_REVERSED_CLIENT_ID)</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
