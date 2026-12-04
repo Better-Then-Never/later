@@ -155,8 +155,8 @@ country gets a visa."; button `#56C92E` 180 x 44 radius 22 "Leave a capsule" at 
 - `test/features/passport_test.dart` (pages, turning, loading, back, the flight), `passport_feel_test.dart`
   (tilt, sound), `passport_data_test.dart`, `stamps_test.dart`, the `new_stamp_moment` golden.
 
-## Not live yet
+## Live
 
-- A first-visit date per town needs `updateCapsuleStats` deployed and `tools/admin/recount-world.js` run
-  (commit a9b43d4; waiting for the owner's OK). Until then a town shows its own date only when it is its
-  country's only town; others show the country's name in the middle of the stamp.
+- A first-visit date per town: `updateCapsuleStats` deployed and `tools/admin/recount-world.js` run on
+  4 Dec 2026 (docs/feel/DEPLOY_LOG.md). A town whose capsules were all deleted before that has no date of its
+  own and shows its country's name in the middle of its stamp.

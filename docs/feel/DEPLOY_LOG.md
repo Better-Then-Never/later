@@ -137,3 +137,13 @@ At the owner's request ("yes go"; the Passport said 16 capsules, Poland 9, the p
 - On the phone: the Passport's photo page says 8 capsules (was 16); Poland 4 (the other 4 capsules have no country:
   made before the app saved one, or the geocoder gave none).
 Rollback: `gcloud functions delete uncountDeletedCapsule --region europe-west1`.
+
+## 4 Dec 2026: a first-visit date per town
+
+At the owner's request ("yes deploy the per-town dates"), from `feature/passport-rework` (functions differ from
+main only by the Passport changes; functions tests 76/76):
+- `firebase deploy --only functions:updateCapsuleStats --project later-da778` (✓): each country in
+  `users/{uid}/world/summary` now keeps `firsts` (town → its first visit). Additive: older apps ignore it.
+- `tools/admin/recount-world.js --project later-da778 --production`, dry run first: 4 summaries, 4 changed
+  (dates filled from each town's oldest capsule that still exists); a second dry run changes nothing (✓).
+Rollback: `git show main:functions/lib/gamification.js` and redeploy; `firsts` can stay (unused).
