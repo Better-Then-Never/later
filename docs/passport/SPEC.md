@@ -143,3 +143,20 @@ country gets a visa."; button `#56C92E` 180 x 44 radius 22 "Leave a capsule" at 
   new-stamp moment or an achievement: opens already open on that town's page.
 - Back: pages riffle to the first, the cover closes (320 ms), the buttons fade (100 ms), it shrinks back
   into where it came from (450 ms).
+
+## How it is checked
+
+- `flutter test tool/dev/passport_render_test.dart` renders every page with the real fonts and the frames'
+  sample data to `build/passport/*.png`; compare them side by side with the frames' screenshots (3 Dec: cover,
+  data page, stamps, visas, year, You and a friend, the stamp sheet and the empty page match).
+- On a phone (debug): record the screen while opening from the postcard's countries and from the Places card,
+  opening the cover, turning pages, going back; step through the frames. The stamp landing can be opened
+  without leaving a capsule by pushing `WorldPage.route(uid, focusTown: <a town>)` through the VM service.
+- `test/features/passport_test.dart` (pages, turning, loading, back, the flight), `passport_feel_test.dart`
+  (tilt, sound), `passport_data_test.dart`, `stamps_test.dart`, the `new_stamp_moment` golden.
+
+## Not live yet
+
+- A first-visit date per town needs `updateCapsuleStats` deployed and `tools/admin/recount-world.js` run
+  (commit a9b43d4; waiting for the owner's OK). Until then a town shows its own date only when it is its
+  country's only town; others show the country's name in the middle of the stamp.
