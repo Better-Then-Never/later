@@ -292,7 +292,10 @@ class _CoverView extends StatelessWidget {
                 alignment: Alignment.topLeft,
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: _AddCoverChip(label: l10n.profileAddCover),
+                  child: Opacity(
+                    opacity: PostcardFold.invitation(context),
+                    child: _AddCoverChip(label: l10n.profileAddCover),
+                  ),
                 ),
               )
             : null,
@@ -448,24 +451,27 @@ class _StampView extends StatelessWidget {
               Positioned(
                 right: -4,
                 bottom: -4,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: const BoxDecoration(
-                    color: AppColors.onAccent,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.passportShadow,
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(7),
-                  child: Image.asset(
-                    AppIcons.cameraFull,
-                    color: AppColors.mediaBlack,
+                child: Opacity(
+                  opacity: PostcardFold.invitation(context),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(
+                      color: AppColors.onAccent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.passportShadow,
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(7),
+                    child: Image.asset(
+                      AppIcons.cameraFull,
+                      color: AppColors.mediaBlack,
+                    ),
                   ),
                 ),
               ),

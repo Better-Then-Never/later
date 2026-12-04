@@ -246,163 +246,183 @@ class MorphingPostcard extends StatelessWidget {
       ),
     );
 
-    return SizedBox(
-      height: morph.extent,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fromRect(
-            rect: card,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: cardRadius,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.passportShadow,
-                    blurRadius: lerpDouble(24, 14, ec)!,
-                    offset: Offset(0, lerpDouble(8, 4, ec)!),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: cardRadius,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // The card's words go up with the page and under the
-                    // strip.
-                    Positioned(
-                      left: -cardL,
-                      top: top + 8 - s - cardT,
-                      width: width,
-                      child: natural,
+    return PostcardFold(
+      fold: p,
+      child: SizedBox(
+        height: morph.extent,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fromRect(
+              rect: card,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: cardRadius,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.passportShadow,
+                      blurRadius: lerpDouble(24, 14, ec)!,
+                      offset: Offset(0, lerpDouble(8, 4, ec)!),
                     ),
                   ],
                 ),
+                child: ClipRRect(
+                  borderRadius: cardRadius,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      // The card's words go up with the page and under the
+                      // strip.
+                      Positioned(
+                        left: -cardL,
+                        top: top + 8 - s - cardT,
+                        width: width,
+                        child: natural,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-          Positioned.fromRect(
-            rect: cover,
-            child: GestureDetector(
-              onTap: s < 2 ? onCoverTap : null,
-              child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(14 * (1 - ec)),
-                  bottom: Radius.circular(lerpDouble(14, 24, ec)!),
-                ),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    this.cover,
-                    // Keeps the white buttons readable on bright skies.
-                    const Align(
-                      alignment: Alignment.topCenter,
-                      child: SizedBox(
-                        height: 96,
-                        width: double.infinity,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                AppColors.mediaShade,
-                                Colors.transparent,
-                              ],
+            Positioned.fromRect(
+              rect: cover,
+              child: GestureDetector(
+                onTap: s < 2 ? onCoverTap : null,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(14 * (1 - ec)),
+                    bottom: Radius.circular(lerpDouble(14, 24, ec)!),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      this.cover,
+                      // Keeps the white buttons readable on bright skies.
+                      const Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(
+                          height: 96,
+                          width: double.infinity,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  AppColors.mediaShade,
+                                  Colors.transparent,
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    IgnorePointer(
-                      child: Opacity(
-                        opacity: _eio(_clamp((s - 40) / (docked + 20))),
-                        child: const ColoredBox(color: AppColors.mediaScrim),
+                      IgnorePointer(
+                        child: Opacity(
+                          opacity: _eio(_clamp((s - 40) / (docked + 20))),
+                          child: const ColoredBox(color: AppColors.mediaScrim),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          // Collapsed, the strip takes a tap (back to the top) instead of
-          // the cover's own (change the photo).
-          if (p > 0.95 && morph.onStripTap != null)
-            Positioned.fromRect(
-              rect: cover,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: morph.onStripTap,
+            // Collapsed, the strip takes a tap (back to the top) instead of
+            // the cover's own (change the photo).
+            if (p > 0.95 && morph.onStripTap != null)
+              Positioned.fromRect(
+                rect: cover,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: morph.onStripTap,
+                ),
               ),
-            ),
-          if (s > 0 && cross < 1)
+            if (s > 0 && cross < 1)
+              Positioned(
+                left: anchor.dx,
+                top: anchor.dy,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: 1 - cross,
+                    child: Transform.scale(
+                      scale: lerpDouble(1, ratio, en)!,
+                      alignment: Alignment.topLeft,
+                      child: SizedBox(
+                        width: width - 178,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [name, const SizedBox(height: 4), subtitle],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (cross > 0)
+              Positioned(
+                left: anchor.dx,
+                top: anchor.dy,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: cross,
+                    child: Transform.scale(
+                      scale: lerpDouble(1 / ratio, 1, en)!,
+                      alignment: Alignment.topLeft,
+                      child: SizedBox(
+                        width: math.max(
+                          0,
+                          width - smallLeft - morph.trailingRoom,
+                        ),
+                        child: _StripWords(
+                          name: stripName,
+                          username: stripUsername,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Positioned(
-              left: anchor.dx,
-              top: anchor.dy,
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: 1 - cross,
-                  child: Transform.scale(
-                    scale: lerpDouble(1, ratio, en)!,
-                    alignment: Alignment.topLeft,
-                    child: SizedBox(
-                      width: width - 178,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [name, const SizedBox(height: 4), subtitle],
-                      ),
+              left: centre.dx - stamp / 2,
+              top: centre.dy - stamp / 2,
+              child: Transform.rotate(
+                angle: turn,
+                child: Transform.scale(
+                  scale: stampScale,
+                  // A polaroid is taller than wide: it rises above the square
+                  // (its bottom stays, as on the still card).
+                  child: SizedBox.square(
+                    dimension: stamp,
+                    child: OverflowBox(
+                      maxHeight: double.infinity,
+                      alignment: Alignment.bottomCenter,
+                      child: this.stamp,
                     ),
                   ),
                 ),
               ),
             ),
-          if (cross > 0)
-            Positioned(
-              left: anchor.dx,
-              top: anchor.dy,
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: cross,
-                  child: Transform.scale(
-                    scale: lerpDouble(1 / ratio, 1, en)!,
-                    alignment: Alignment.topLeft,
-                    child: SizedBox(
-                      width: math.max(
-                        0,
-                        width - smallLeft - morph.trailingRoom,
-                      ),
-                      child: _StripWords(
-                        name: stripName,
-                        username: stripUsername,
-                      ),
-                    ),
+            // Collapsed, a tap on the picture opens the postcard again
+            // (owner, 4 Dec) instead of changing the photo.
+            if (p > 0.95 && morph.onStripTap != null)
+              Positioned.fromRect(
+                rect: Rect.fromCenter(
+                  center: centre,
+                  width: math.max(48, stamp * stampScale),
+                  height: math.max(48, stamp * stampScale),
+                ),
+                child: Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: morph.onStripTap,
                   ),
                 ),
               ),
-            ),
-          Positioned(
-            left: centre.dx - stamp / 2,
-            top: centre.dy - stamp / 2,
-            child: Transform.rotate(
-              angle: turn,
-              child: Transform.scale(
-                scale: stampScale,
-                // A polaroid is taller than wide: it rises above the square
-                // (its bottom stays, as on the still card).
-                child: SizedBox.square(
-                  dimension: stamp,
-                  child: OverflowBox(
-                    maxHeight: double.infinity,
-                    alignment: Alignment.bottomCenter,
-                    child: this.stamp,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -477,4 +497,25 @@ class RenderReportSize extends RenderProxyBox {
     // Not during layout: the scaffold rebuilds with the new range.
     SchedulerBinding.instance.addPostFrameCallback((_) => onSize(reported));
   }
+}
+
+/// How far the postcard has turned into the strip (0 the whole card, 1 the
+/// strip), for what sits on its cover and its stamp: the invitations to
+/// add a photo ("Add a cover photo", the camera on an empty stamp) belong
+/// to the open card and fade away as it folds (owner, 4 Dec).
+class PostcardFold extends InheritedWidget {
+  const PostcardFold({super.key, required this.fold, required super.child});
+
+  final double fold;
+
+  /// 1 on the open card, 0 from a third of the way to the strip on; 1
+  /// where there is no folding postcard above.
+  static double invitation(BuildContext context) {
+    final fold =
+        context.dependOnInheritedWidgetOfExactType<PostcardFold>()?.fold ?? 0;
+    return (1 - fold * 3).clamp(0.0, 1.0);
+  }
+
+  @override
+  bool updateShouldNotify(PostcardFold oldWidget) => oldWidget.fold != fold;
 }
