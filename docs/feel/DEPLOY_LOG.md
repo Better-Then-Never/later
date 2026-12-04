@@ -147,3 +147,14 @@ main only by the Passport changes; functions tests 76/76):
 - `tools/admin/recount-world.js --project later-da778 --production`, dry run first: 4 summaries, 4 changed
   (dates filled from each town's oldest capsule that still exists); a second dry run changes nothing (✓).
 Rollback: `git show main:functions/lib/gamification.js` and redeploy; `firsts` can stay (unused).
+
+## 4 Dec 2026: usernames are given back
+
+At the owner's request ("deploy the rules and functions too"), from `feature/auth-redesign` (188dbdc; rules tests
+92/92, functions tests 76/76):
+- `firebase deploy --only firestore:rules,functions:cleanupDeletedAccount --project later-da778` (✓).
+- Rules: a username change must give the old reservation back in the same write (the app always did; a custom
+  client could keep a pile of names). Released apps are not affected.
+- `cleanupDeletedAccount`: frees every `usernames` document reserved for the deleted account, not only the
+  current one.
+Rollback: `git show 6178ef5~3:firestore.rules` / `functions/lib/account.js` from main before #90 and redeploy.
