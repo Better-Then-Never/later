@@ -264,29 +264,23 @@ class _CoverView extends StatelessWidget {
     final palette = context.palette;
     Widget child;
     if (editor.isBusy) {
-      child = ColoredBox(
-        color: palette.emptyBackground,
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const LaterLoader(size: LaterLoaderSize.section),
-              const SizedBox(height: 6),
-              Text(
-                l10n.profileUpdating,
-                style: AppTextStyles.body.copyWith(
-                  fontSize: 14,
-                  color: palette.textSecondary,
+      // The picture stays (the new one at once), under the updating light.
+      child = PhotoUpdating(
+        label: l10n.profileUpdating,
+        child: image != null
+            ? Image(image: image, fit: BoxFit.cover, gaplessPlayback: true)
+            : ColoredBox(
+                color: Color.alphaBlend(
+                  AppColors.brandGreen.withValues(alpha: 0.28),
+                  palette.surface,
                 ),
               ),
-            ],
-          ),
-        ),
       );
     } else if (image != null) {
       child = Image(image: image, fit: BoxFit.cover, gaplessPlayback: true);
     } else if (!resolved) {
-      child = ColoredBox(color: palette.skeleton);
+      // Still looking it up: the photos' waiting state (loading rule 6).
+      child = const PhotoWaiting();
     } else {
       child = ColoredBox(
         color: Color.alphaBlend(
@@ -429,7 +423,8 @@ class _StampView extends StatelessWidget {
     final stamp = ProfileStamp(
       style: style,
       size: size,
-      photo: editor.isBusy ? null : image,
+      // While it changes the photo stays (the new one at once).
+      photo: image,
       initial: resolved ? initial : '',
       caption: name.split(' ').first.toLowerCase(),
       tilt: tilt,
@@ -448,11 +443,7 @@ class _StampView extends StatelessWidget {
           children: [
             stamp,
             if (editor.isBusy)
-              const Positioned.fill(
-                child: Center(
-                  child: LaterLoader(size: LaterLoaderSize.section),
-                ),
-              ),
+              const Positioned.fill(child: Center(child: UpdatingPill())),
             if (image == null && resolved && !editor.isBusy)
               Positioned(
                 right: -4,

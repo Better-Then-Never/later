@@ -196,6 +196,94 @@ class _LaterPageLoaderState extends State<LaterPageLoader> {
   }
 }
 
+/// A picture while it is being changed (owner, 4 Dec: no grey box, no
+/// globe over a photo): the picture itself, the new one as soon as it is
+/// picked, under a soft veil with the skeletons' light sweeping over it,
+/// and a small white pill with the three dots (and [label]) in the middle.
+class PhotoUpdating extends StatelessWidget {
+  const PhotoUpdating({super.key, required this.child, this.label});
+
+  /// The picture (or what stands in its place).
+  final Widget child;
+
+  /// "Updating…" beside the dots; only the dots without it.
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final label = this.label;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        SkeletonShimmer(
+          delay: Duration.zero,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              child,
+              ColoredBox(color: palette.surface.withValues(alpha: 0.35)),
+            ],
+          ),
+        ),
+        Center(child: UpdatingPill(label: label)),
+      ],
+    );
+  }
+}
+
+/// The white pill of [PhotoUpdating]: the three dots, and a word.
+class UpdatingPill extends StatelessWidget {
+  const UpdatingPill({super.key, this.label});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final label = this.label;
+    return Semantics(
+      liveRegion: true,
+      label: label,
+      child: Container(
+        height: 30,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: palette.surface.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: palette.shadowCard,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const LoaderDots(dot: 5),
+            if (label != null) ...[
+              const SizedBox(width: 8),
+              ExcludeSemantics(
+                child: Text(
+                  label,
+                  style: AppTextStyles.body.copyWith(
+                    fontSize: 13,
+                    height: 1.2,
+                    fontWeight: FontWeight.bold,
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The three Later dots inside a busy button (rule 4): blue, yellow and
 /// green, or all in [color] (the button's text colour), going up one after
 /// another.

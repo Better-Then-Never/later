@@ -65,4 +65,24 @@ void main() {
     await first;
     expect(repo.calls, ['upload-background:me']);
   });
+
+  test(
+    'the new picture shows at once while it uploads (owner, 4 Dec)',
+    () async {
+      final repo = FakeImageStorageRepository();
+      final editor = ProfileImageEditor(
+        uid: 'me',
+        kind: ProfileImageKind.background,
+        images: repo,
+        cache: ProfileImageCache(repo),
+      );
+      expect(editor.pending, isNull);
+      final upload = editor.upload(bytes);
+      expect(editor.isBusy, isTrue);
+      expect(editor.pending, bytes, reason: 'no empty box while it uploads');
+      await upload;
+      expect(editor.pending, isNull);
+      expect(editor.preview, bytes);
+    },
+  );
 }

@@ -12,14 +12,16 @@ import '../sheets/profile_sheet.dart';
 import 'image_options_sheet.dart';
 import 'pick_image.dart';
 
-/// What the signed-in user's own picture shows: the stored picture, else
-/// the one just uploaded (until its URL resolves), else nothing.
+/// What the signed-in user's own picture shows: the one being uploaded,
+/// else the stored picture, else the one just uploaded (until its URL
+/// resolves), else nothing.
 ImageProvider? ownImage(BuildContext context, ProfileImageEditor editor) {
   final small = editor.kind != ProfileImageKind.profile;
   final url = context.select<ProfileImageCache, String?>(
     (c) => c.url(editor.uid, editor.kind, small: small),
   );
   final preview = editor.preview;
+  if (editor.pending case final pending?) return MemoryImage(pending);
   if (url != null) return AppImageCache.provider(url);
   if (preview != null) return MemoryImage(preview);
   return null;
