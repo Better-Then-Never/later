@@ -16,9 +16,10 @@ async function deleteDocs(db, refs) {
 
 /**
  * Deletes the data of [uid]: profile and its subcollections, username
- * reservation, capsules and every Storage file under userdata/{uid}/, chats
+ * reservations, capsules and every Storage file under userdata/{uid}/, chats
  * (with their messages), friend requests, and the user's entries in other
- * users' friend lists, followers and following. Returns counts for logs.
+ * users' records: friend lists, followers and following, notifications it
+ * caused, capsules shared or made with it, pins. Returns counts for logs.
  */
 async function deleteUserData({ db, bucket }, uid) {
   if (typeof uid !== 'string' || !/^[A-Za-z0-9]{1,128}$/.test(uid)) {
@@ -27,7 +28,10 @@ async function deleteUserData({ db, bucket }, uid) {
   const userRef = db.collection('users').doc(uid);
   const user = await userRef.get();
   const data = user.exists ? user.data() : {};
-  const report = { friends: 0, requests: 0, follows: 0, capsules: 0, chats: 0, reactions: 0, comments: 0 };
+  const report = {
+    friends: 0, requests: 0, follows: 0, capsules: 0, chats: 0, reactions: 0, comments: 0,
+    notifications: 0, shared: 0, pins: 0,
+  };
 
   // Other users' friend lists.
   const friends = Array.isArray(data.friends) ? data.friends.filter((f) => typeof f === 'string') : [];
@@ -80,6 +84,28 @@ async function deleteUserData({ db, bucket }, uid) {
   await deleteDocs(db, comments.docs.map((d) => d.ref));
   report.reactions = reactions.size;
   report.comments = comments.size;
+
+  // What the account left in other people's records (4 Dec 2026): the
+  // notifications it caused in their inboxes, its place among the people a
+  // capsule of theirs was shared with or made with, and their pin on it.
+  // (A block on the account stays: users/{x}/blocked/{uid} holds nothing
+  // but the id of an account that no longer exists. The deletion log of
+  // its capsules stays too: other phones need it to drop the pins.)
+  const caused = await db.collectionGroup('notifications').where('fromUserId', '==', uid).get();
+  await deleteDocs(db, caused.docs.map((d) => d.ref));
+  report.notifications = caused.size;
+
+  const [sharedWith, madeWith] = await Promise.all([
+    db.collection('capsules').where('sharedWith', 'array-contains', uid).get(),
+    db.collection('capsules').where('coAuthors', 'array-contains', uid).get(),
+  ]);
+  for (const c of sharedWith.docs) await c.ref.update({ sharedWith: FieldValue.arrayRemove(uid) });
+  for (const c of madeWith.docs) await c.ref.update({ coAuthors: FieldValue.arrayRemove(uid) });
+  report.shared = sharedWith.size + madeWith.size;
+
+  const pinned = await db.collectionGroup('settings').where('pinnedFriends', 'array-contains', uid).get();
+  for (const s of pinned.docs) await s.ref.update({ pinnedFriends: FieldValue.arrayRemove(uid) });
+  report.pins = pinned.size;
 
   // Chats with their messages (the other participant loses them too: the
   // conversation partner no longer exists).

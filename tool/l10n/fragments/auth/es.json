@@ -68,7 +68,6 @@
   "authProfileChangeLater": "Puedes cambiar ambos más tarde.",
   "authVerifyTitle": "Confirma tu correo",
   "authVerifyText": "Enviamos un enlace a {email}. Ábrelo para confirmar que eres tú.",
-  "authVerifyLater": "Lo haré más tarde",
   "authVerifySent": "Enviado. Mira tu bandeja de entrada.",
   "authVerifyDone": "Tu correo está confirmado.",
   "authOpenMail": "Abrir mi correo",
@@ -83,5 +82,7 @@
   "authPermissionCameraAllow": "Permitir la cámara",
   "authPermissionLocationAllow": "Permitir la ubicación",
   "authPermissionNotificationsAllow": "Permitir notificaciones",
-  "authEntering": "Preparando tu mapa…"
+  "authEntering": "Preparando tu mapa…",
+  "authProfileErrorTitle": "No se pudo cargar tu perfil",
+  "authProfileErrorText": "Revisa tu conexión e inténtalo de nuevo."
 }

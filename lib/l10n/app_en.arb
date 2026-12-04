@@ -442,6 +442,14 @@
   "@authProfileChangeLater": {
     "description": "After the username rules on the new profile page: the name and the username can be changed later."
   },
+  "authProfileErrorText": "Check your connection and try again.",
+  "@authProfileErrorText": {
+    "description": "Under authProfileErrorTitle, above a Try again button."
+  },
+  "authProfileErrorTitle": "Can’t load your profile",
+  "@authProfileErrorTitle": {
+    "description": "Title of the page shown when the signed-in user's profile could not be loaded."
+  },
   "authProfileSubtitle": "Choose how your friends will see and find you.",
   "@authProfileSubtitle": {
     "description": "Under the authProfileTitle heading."
@@ -555,10 +563,6 @@
   "authVerifyDone": "Your email is confirmed.",
   "@authVerifyDone": {
     "description": "Toast when the app notices the email was confirmed."
-  },
-  "authVerifyLater": "I’ll do it later",
-  "@authVerifyLater": {
-    "description": "Quiet button under the confirm email page: skip for now."
   },
   "authVerifySent": "Sent. Look in your inbox.",
   "@authVerifySent": {

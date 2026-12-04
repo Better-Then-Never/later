@@ -250,10 +250,6 @@
       }
     }
   },
-  "authVerifyLater": "I’ll do it later",
-  "@authVerifyLater": {
-    "description": "Quiet button under the confirm email page: skip for now."
-  },
   "authVerifySent": "Sent. Look in your inbox.",
   "@authVerifySent": {
     "description": "Toast after the confirmation email was sent again."
@@ -349,5 +345,13 @@
   "authEntering": "Getting your map ready…",
   "@authEntering": {
     "description": "Under the loading animation shown for a moment after signing in, while the map loads. Short, one line."
+  },
+  "authProfileErrorTitle": "Can’t load your profile",
+  "@authProfileErrorTitle": {
+    "description": "Title of the page shown when the signed-in user's profile could not be loaded."
+  },
+  "authProfileErrorText": "Check your connection and try again.",
+  "@authProfileErrorText": {
+    "description": "Under authProfileErrorTitle, above a Try again button."
   }
 }

@@ -446,6 +446,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authProfileChangeLater => 'You can change both later.';
 
   @override
+  String get authProfileErrorText => 'Check your connection and try again.';
+
+  @override
+  String get authProfileErrorTitle => 'Can’t load your profile';
+
+  @override
   String get authProfileSubtitle =>
       'Choose how your friends will see and find you.';
 
@@ -523,9 +529,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authVerifyDone => 'Your email is confirmed.';
-
-  @override
-  String get authVerifyLater => 'I’ll do it later';
 
   @override
   String get authVerifySent => 'Sent. Look in your inbox.';

@@ -68,7 +68,6 @@
   "authProfileChangeLater": "Jedno i drugie możesz później zmienić.",
   "authVerifyTitle": "Potwierdź e-mail",
   "authVerifyText": "Wysłaliśmy link na {email}. Otwórz go, by potwierdzić, że to ty.",
-  "authVerifyLater": "Zrobię to później",
   "authVerifySent": "Wysłano. Sprawdź skrzynkę.",
   "authVerifyDone": "E-mail potwierdzony.",
   "authOpenMail": "Otwórz pocztę",
@@ -83,5 +82,7 @@
   "authPermissionCameraAllow": "Zezwól na aparat",
   "authPermissionLocationAllow": "Zezwól na lokalizację",
   "authPermissionNotificationsAllow": "Zezwól na powiadomienia",
-  "authEntering": "Przygotowujemy twoją mapę…"
+  "authEntering": "Przygotowujemy twoją mapę…",
+  "authProfileErrorTitle": "Nie udało się wczytać profilu",
+  "authProfileErrorText": "Sprawdź połączenie i spróbuj ponownie."
 }

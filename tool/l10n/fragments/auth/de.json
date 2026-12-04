@@ -68,7 +68,6 @@
   "authProfileChangeLater": "Beides kannst du später ändern.",
   "authVerifyTitle": "Bestätige deine E-Mail",
   "authVerifyText": "Wir haben einen Link an {email} geschickt. Öffne ihn, um zu bestätigen, dass du es bist.",
-  "authVerifyLater": "Das mache ich später",
   "authVerifySent": "Gesendet. Schau in deinen Posteingang.",
   "authVerifyDone": "Deine E-Mail ist bestätigt.",
   "authOpenMail": "E-Mails öffnen",
@@ -83,5 +82,7 @@
   "authPermissionCameraAllow": "Kamera erlauben",
   "authPermissionLocationAllow": "Standort erlauben",
   "authPermissionNotificationsAllow": "Mitteilungen erlauben",
-  "authEntering": "Deine Karte wird vorbereitet…"
+  "authEntering": "Deine Karte wird vorbereitet…",
+  "authProfileErrorTitle": "Profil konnte nicht geladen werden",
+  "authProfileErrorText": "Prüfe deine Verbindung und versuch es noch einmal."
 }

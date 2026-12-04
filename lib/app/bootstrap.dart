@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -29,6 +33,10 @@ Future<void> bootstrap() async {
   MapLicenses.register();
   FontLicenses.register();
 
+  // Crash reports (Firebase Crashlytics), from released builds only and
+  // never from one pointed at the local emulators: what failed and where
+  // in the code, no account data.
+  var reportCrashes = false;
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     AppLogger.error(
@@ -38,6 +46,18 @@ Future<void> bootstrap() async {
       error: details.exception,
       stackTrace: details.stack,
     );
+    if (reportCrashes) {
+      unawaited(FirebaseCrashlytics.instance.recordFlutterError(details));
+    }
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    AppLogger.error('Uncaught error', error: error, stackTrace: stack);
+    if (reportCrashes) {
+      unawaited(
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+      );
+    }
+    return true;
   };
 
   // Everything the first frame needs, in parallel: Firebase, the device
@@ -51,6 +71,14 @@ Future<void> bootstrap() async {
     ThemedAssetBundle.preload(),
     AchievementIcon.preloadArt(),
   ]);
+  reportCrashes = kReleaseMode && !useFirebaseEmulator;
+  unawaited(
+    FirebaseCrashlytics.instance
+        .setCrashlyticsCollectionEnabled(reportCrashes)
+        .catchError((Object e) {
+          AppLogger.warning('Crash reports not set up', error: e);
+        }),
+  );
   // Fonts loaded and shaped now, not on the first frame of a page.
   FontWarmup.run();
   final appearance = AppearanceController(preferences);

@@ -242,12 +242,8 @@ void main() {
 
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      final uid = world.auth.currentUid!;
+      expect(world.auth.currentUid, isNotNull);
       expect(world.auth.calls, ['create:new@later.test', 'verify']);
-      expect(
-        await world.preferences.string(uid, AuthController.emailCheckKey),
-        AuthController.emailCheckPending,
-      );
       expect(world.users.profiles, isEmpty);
     });
 
@@ -317,7 +313,7 @@ void main() {
       expect(world.users.profiles['u1']!.name, 'Alice Walker');
     });
 
-    testWidgets('confirm email: noticed by itself, or put off', (tester) async {
+    testWidgets('confirm email: noticed by itself', (tester) async {
       _phone(tester);
       final world = _World();
       world.auth.uidsByEmail['alice@later.test'] = 'u1';
@@ -356,8 +352,10 @@ void main() {
       await tester.pump();
       expect(world.auth.calls, ['verify']);
       await tester.pump(const Duration(seconds: 4));
-      await tester.tap(find.text('I’ll do it later'));
-      expect(done, 1);
+      // There is no way round it: only confirming (or logging out).
+      expect(find.text('I’ll do it later'), findsNothing);
+      expect(find.text('Log out'), findsOneWidget);
+      expect(done, 0);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     });
@@ -369,6 +367,31 @@ void main() {
       expect(AuthRules.isEmail('alice@later'), isFalse);
       expect(AuthRules.isEmail('alice later@x.io'), isFalse);
       expect(AuthRules.isEmail('@x.io'), isFalse);
+    });
+
+    test('only email accounts made since the link is sent must confirm', () {
+      final after = AuthRules.confirmEmailFrom.add(const Duration(days: 1));
+      final before = AuthRules.confirmEmailFrom.subtract(
+        const Duration(days: 1),
+      );
+      bool must({
+        bool hasPassword = true,
+        bool verified = false,
+        DateTime? createdAt,
+      }) => AuthRules.mustConfirmEmail(
+        hasPassword: hasPassword,
+        verified: verified,
+        createdAt: createdAt,
+      );
+      expect(must(createdAt: after), isTrue);
+      expect(must(createdAt: after, verified: true), isFalse);
+      expect(
+        must(createdAt: after, hasPassword: false),
+        isFalse,
+        reason: 'Google',
+      );
+      expect(must(createdAt: before), isFalse, reason: 'never sent a link');
+      expect(must(), isFalse, reason: 'unknown: nobody is locked out');
     });
 
     test('password strength: length first, then variety', () {
@@ -442,6 +465,15 @@ void main() {
       expect(
         (await controller.login(email: '', password: '')).failure?.message,
         'Gib deine E-Mail-Adresse ein.',
+      );
+    });
+
+    test('a password the project policy refuses is called too weak', () {
+      expect(
+        FirebaseAuthRepository.messageFor(
+          'password-does-not-meet-requirements',
+        ),
+        'The password provided is too weak.',
       );
     });
 

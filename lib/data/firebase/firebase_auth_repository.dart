@@ -121,6 +121,9 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  DateTime? get accountCreatedAt => _auth.currentUser?.metadata.creationTime;
+
+  @override
   Future<void> sendEmailVerification() async {
     try {
       await _auth.currentUser?.sendEmailVerification();
@@ -262,7 +265,9 @@ class FirebaseAuthRepository implements AuthRepository {
       'invalid-credential' ||
       'INVALID_LOGIN_CREDENTIALS' => l10n.authErrorInvalidCredential,
       'email-already-in-use' => l10n.authErrorEmailInUse,
-      'weak-password' => l10n.authErrorWeakPassword,
+      // The second is the project's own password policy refusing it.
+      'weak-password' ||
+      'password-does-not-meet-requirements' => l10n.authErrorWeakPassword,
       'invalid-email' => l10n.authErrorInvalidEmail,
       'user-disabled' => l10n.authErrorUserDisabled,
       'too-many-requests' => l10n.authErrorTooManyRequests,

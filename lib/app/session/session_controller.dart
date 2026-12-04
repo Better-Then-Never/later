@@ -67,6 +67,19 @@ class SessionController extends ChangeNotifier {
   bool get profileKnown =>
       _profile != null || _profileMissing || _profileFailed;
 
+  /// The profile could not be read (refused, or the account is gone): the
+  /// app shows "try again", never the home screen without a profile.
+  bool get profileFailed => _profileFailed && _profile == null;
+
+  /// Reads the profile again after [profileFailed].
+  void retryProfile() {
+    final uid = _uid;
+    if (uid == null) return;
+    _profileFailed = false;
+    notifyListeners();
+    _watchProfile(uid);
+  }
+
   /// After an explicit "Log Out" the app shows the login page (not the
   /// welcome page), as it always did.
   bool get signedOutByUser => _signedOutByUser;
@@ -105,44 +118,52 @@ class SessionController extends ChangeNotifier {
     } else {
       _signedOutByUser = false;
       _status = SessionStatus.signedIn;
-      _profileSub = _users
-          .watchProfile(uid)
-          .listen(
-            (profile) {
-              _profile = profile;
-              _profileFailed = false;
-              if (profile != null) {
-                _missingTimer?.cancel();
-                _missingTimer = null;
-                _profileMissing = false;
-              } else if (_expectNoProfile) {
-                _profileMissing = true;
-              } else {
-                _missingTimer ??= Timer(missingProfileGrace, () {
-                  _missingTimer = null;
-                  if (_profile != null || _uid != uid) return;
-                  _profileMissing = true;
-                  notifyListeners();
-                });
-              }
-              notifyListeners();
-            },
-            onError: (Object e, StackTrace st) {
-              AppLogger.warning(
-                'Profile stream failed',
-                error: e,
-                stackTrace: st,
-              );
-              if (_uid != uid) return;
-              _profileFailed = true;
-              notifyListeners();
-            },
-          );
+      _watchProfile(uid);
       for (final s in _scoped) {
         s.attach(uid);
       }
     }
     notifyListeners();
+  }
+
+  void _watchProfile(String uid) {
+    unawaited(_profileSub?.cancel());
+    _profileSub = _users
+        .watchProfile(uid)
+        .listen(
+          (profile) {
+            _profile = profile;
+            _profileFailed = false;
+            if (profile != null) {
+              _missingTimer?.cancel();
+              _missingTimer = null;
+              _profileMissing = false;
+            } else if (_expectNoProfile) {
+              _profileMissing = true;
+            } else {
+              _missingTimer ??= Timer(missingProfileGrace, () {
+                _missingTimer = null;
+                if (_profile != null || _uid != uid) return;
+                _profileMissing = true;
+                notifyListeners();
+              });
+            }
+            notifyListeners();
+          },
+          onError: (Object e, StackTrace st) {
+            AppLogger.warning(
+              'Profile stream failed',
+              error: e,
+              stackTrace: st,
+            );
+            if (_uid != uid) return;
+            _profileFailed = true;
+            notifyListeners();
+            // An account removed or disabled elsewhere is signed out by
+            // the SDK once it asks the server.
+            unawaited(_auth.refreshEmailVerified());
+          },
+        );
   }
 
   void _detachUser() {

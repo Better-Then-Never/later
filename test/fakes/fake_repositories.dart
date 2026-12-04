@@ -57,6 +57,9 @@ class FakeAuthRepository implements AuthRepository {
   bool emailVerified = false;
 
   @override
+  DateTime? accountCreatedAt;
+
+  @override
   Future<void> sendEmailVerification() async {
     calls.add('verify');
     _mayFail('verify');

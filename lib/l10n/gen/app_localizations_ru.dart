@@ -471,6 +471,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authProfileChangeLater => 'И то, и другое можно изменить позже.';
 
   @override
+  String get authProfileErrorText =>
+      'Проверьте соединение и попробуйте ещё раз.';
+
+  @override
+  String get authProfileErrorTitle => 'Не удалось загрузить профиль';
+
+  @override
   String get authProfileSubtitle =>
       'Выберите, как друзья будут вас видеть и находить.';
 
@@ -549,9 +556,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get authVerifyDone => 'Почта подтверждена.';
-
-  @override
-  String get authVerifyLater => 'Сделаю позже';
 
   @override
   String get authVerifySent => 'Отправили. Проверьте входящие.';
