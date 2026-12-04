@@ -10,6 +10,7 @@ import '../../../shared/widgets/user/verified_name.dart';
 import '../../users/user_directory.dart';
 import 'own_postcard.dart';
 import 'postcard_morph.dart';
+import '../viewer/profile_photo_viewer.dart';
 import 'profile_postcard.dart';
 
 /// Someone else's postcard (Profile v4): their cover, their stamp in the
@@ -47,22 +48,41 @@ class UserPostcard extends StatelessWidget {
       stripUsername: username,
       stampTilt: -5,
       cover: UserBackgroundImage(userId: userId),
-      stamp: UserStamp(
-        userId: userId,
-        size: ProfilePostcard.stampSize,
-        tilt: -5,
-        small: false,
-        elevation: 3,
-      ),
-      name: VerifiedName(
+      // Their cover and their picture open full (owner, 3 Dec).
+      onCoverTap: () => ProfilePhotoViewer.show(
+        context,
         uid: userId,
+        photo: ViewerPhoto.cover,
+      ),
+      stamp: GestureDetector(
+        onTap: () => ProfilePhotoViewer.show(
+          context,
+          uid: userId,
+          photo: ViewerPhoto.stamp,
+        ),
+        child: UserStamp(
+          userId: userId,
+          size: ProfilePostcard.stampSize,
+          tilt: -5,
+          small: false,
+          elevation: 3,
+        ),
+      ),
+      name: PostcardName(
         name: profile?.name ?? '',
-        maxLines: 2,
+        // Room for the verified badge beside it.
+        extra: 28,
         style: AppTextStyles.body.copyWith(
           fontSize: 26,
           height: 1.15,
           fontWeight: FontWeight.bold,
           color: palette.textPrimary,
+        ),
+        builder: (context, style, lines) => VerifiedName(
+          uid: userId,
+          name: profile?.name ?? '',
+          maxLines: lines,
+          style: style,
         ),
       ),
       subtitle: Text(
@@ -77,7 +97,7 @@ class UserPostcard extends StatelessWidget {
         ),
       ),
       about: about.isEmpty
-          ? const SizedBox.shrink()
+          ? null
           : StampSpeechBubble(
               child: Text(about, style: StampSpeechBubble.textStyle(context)),
             ),

@@ -368,6 +368,10 @@ void main() {
       tester,
     ) async {
       await pump(tester, const AddFriendsPage());
+      // The search sits behind the header's icon.
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Name or @username'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'fra');
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
@@ -397,9 +401,10 @@ void main() {
       expect(find.text('@bobstone'), findsOneWidget);
       expect(find.byType(UserStamp), findsOneWidget);
       expect(find.textContaining('Friends since'), findsNothing);
+      // The pop-up style (owner, 3 Dec): tiles, then switches, then red.
       final rows = [
-        'Pin to my profile',
         "Share Bob's card",
+        'Pin to my profile',
         "Notifications about Bob's capsules",
         'Remove friend',
         'Block',
@@ -414,9 +419,12 @@ void main() {
           );
         }
       }
+      // Remove friend ends the friendship: red like Block (owner, 3 Dec).
       final block = tester.widget<Text>(find.text('Block'));
       final remove = tester.widget<Text>(find.text('Remove friend'));
-      expect(block.style!.color, isNot(remove.style!.color));
+      final share = tester.widget<Text>(find.text("Share Bob's card"));
+      expect(remove.style!.color, block.style!.color);
+      expect(share.style!.color, isNot(block.style!.color));
     });
 
     testWidgets('pins and unpins the friend', (tester) async {
@@ -431,8 +439,9 @@ void main() {
 
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.text('Unpin from my profile'), findsOneWidget);
-      await tester.tap(find.text('Unpin from my profile'));
+      // The same row, its switch on: tapping it unpins.
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue);
+      await tester.tap(find.text('Pin to my profile'));
       await tester.pumpAndSettle();
       expect(settingsRepo.docs['me']!.pinnedFriends, isEmpty);
       await drainToasts(tester);
@@ -442,7 +451,8 @@ void main() {
       await pump(tester, opener());
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(Switch));
+      // The second switch: notifications (the first is the pin).
+      await tester.tap(find.byType(Switch).last);
       await tester.pumpAndSettle();
       expect(friendsRepo.following, {'me>bob'});
       await drainToasts(tester);

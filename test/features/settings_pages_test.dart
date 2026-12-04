@@ -27,7 +27,7 @@ import 'package:later/features/settings/settings_store.dart';
 import 'package:later/features/streak/streak_reminder.dart';
 import 'package:later/features/users/user_directory.dart';
 import 'package:later/shared/widgets/confirm_dialog.dart';
-import 'package:later/shared/widgets/later_loading_bar.dart';
+import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/shared/widgets/page_header.dart';
 import 'package:later/shared/widgets/pill_v2.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -494,10 +494,12 @@ void main() {
         ),
       );
       await tester.pumpWidget(testApp(home: const PermissionsSettingsPage()));
-      expect(find.byType(LaterLoadingBar), findsOneWidget);
+      // Rows in their shape while the statuses are read (Figma "Loading
+      // states").
+      expect(find.byType(SkeletonRowsCard), findsOneWidget);
 
       await tester.pumpAndSettle();
-      expect(find.byType(LaterLoadingBar), findsNothing);
+      expect(find.byType(SkeletonRowsCard), findsNothing);
       expect(find.text('Camera'), findsOneWidget);
       expect(find.text('Granted'), findsOneWidget);
       expect(find.text('Denied'), findsNWidgets(2));

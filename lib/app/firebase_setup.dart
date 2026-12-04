@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 
 import '../core/logging/app_logger.dart';
 import '../data/firebase/firestore_mappers.dart';
@@ -67,7 +68,9 @@ const _firebaseEmulatorHost = String.fromEnvironment(
 /// Points Auth, Firestore and Storage at the local emulators in emulator
 /// builds (the app, and the background upload worker); nothing otherwise.
 Future<void> connectEmulatorsIfAsked() async {
-  if (!useFirebaseEmulator) return;
+  // Never in a release build, whatever it was built with: a shipped app
+  // must not look for its accounts on a developer's computer.
+  if (!useFirebaseEmulator || kReleaseMode) return;
   // No automatic host mapping: FlutterFire would turn 127.0.0.1 into
   // 10.0.2.2 on Android, but a USB phone reaches this computer at
   // 127.0.0.1 through `adb reverse` (docs/feel/RIG.md).

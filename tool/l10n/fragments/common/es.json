@@ -31,5 +31,8 @@
   "navMessages": "Mensajes",
   "navProfile": "Perfil",
   "commonNewCount": "{count, plural, one{{count} nuevo} other{{count} nuevos}}",
-  "commonCharCounter": "{count} / {max}"
+  "commonCharCounter": "{count} / {max}",
+  "commonUndo": "Deshacer",
+  "commonTapToRetry": "Toca para reintentar",
+  "commonSlowLoading": "Sigue cargando. La conexión parece lenta."
 }

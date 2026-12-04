@@ -85,8 +85,12 @@ service cloud.firestore {
             // Legacy fields of older app versions may only be removed.
             'email', 'fcmToken', 'fcmTokenUpdatedAt', 'blockedUsers'])
           && (!keys.hasAny(['name']) || validName(d.name))
+          // A new username is reserved, and the old one is given back in
+          // the same write: nobody keeps a pile of names (4 Dec).
           && (!keys.hasAny(['username']) || (validUsername(d.username)
-            && getAfter(/databases/$(database)/documents/usernames/$(d.username)).data.uid == uid))
+            && getAfter(/databases/$(database)/documents/usernames/$(d.username)).data.uid == uid
+            && (!existsAfter(/databases/$(database)/documents/usernames/$(resource.data.username))
+              || getAfter(/databases/$(database)/documents/usernames/$(resource.data.username)).data.uid != uid)))
           && (!keys.hasAny(['favorites'])
             || (d.favorites is list && d.favorites.size() <= 1000))
           && (!keys.hasAny(['friends']) || ownFriendsChange(uid))

@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import '../../app/router/app_routes.dart';
 import '../../app/session/session_controller.dart';
 import '../../app/shell/selected_page.dart';
+import '../../app/shell/home_entry.dart';
 import '../../app/shell/startup_report.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/logging/app_logger.dart';
@@ -32,7 +33,7 @@ import '../../data/services/preferences_store.dart';
 import '../../shared/motion/app_motion_widgets.dart';
 import '../../shared/motion/tint_painter.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
-import '../../shared/widgets/later_loading_bar.dart';
+import '../../shared/loading/later_loading.dart';
 import '../settings/device_settings_store.dart';
 import 'current_location.dart';
 import 'map_clusters.dart';
@@ -787,10 +788,9 @@ class _MapViewState extends State<_MapView> {
           if (item.capsule case final capsule?)
             Marker(
               markerId: MarkerId(capsule.id),
-              position: LatLng(
-                capsule.location!.latitude,
-                capsule.location!.longitude,
-              ),
+              // Its own place, or its place on the ring around a spot it
+              // shares with other capsules (PinFan; owner, 3 Dec).
+              position: LatLng(item.at.latitude, item.at.longitude),
               icon: icons.forColor(capsule.color),
               onTap: () {
                 // The map centres a tapped pin.
@@ -1010,7 +1010,8 @@ class _MapViewState extends State<_MapView> {
       ..pixelRatio = MediaQuery.devicePixelRatioOf(context);
     final look = context.select<DeviceSettingsStore, MapLook>((s) => s.mapLook);
     if (map.state == MapLoadState.loading) {
-      return const Center(child: LaterLoadingBar(width: 150, height: 150));
+      // Unknown shape: the Later loader, centred (Figma "Loading states").
+      return const LaterPageLoader();
     }
     _reportLocationProblem(map);
 

@@ -477,7 +477,8 @@ class CapsuleDraft {
   final bool allowComments;
   final bool allowReactions;
 
-  /// [location] is already rounded when approximate; this records it.
+  /// [location] is already blurred when approximate (a random point in its
+  /// ~1 km cell: GeoPosition.randomInCell); this records it.
   final LocationPrecision locationPrecision;
 
   /// The capsule's id, chosen before the upload so a retry (offline outbox)

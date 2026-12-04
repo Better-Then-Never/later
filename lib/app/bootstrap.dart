@@ -18,6 +18,7 @@ import 'background_places_main.dart' show backgroundPlacesMain;
 // ignore: unused_import
 import 'background_uploads_main.dart' show backgroundUploadsMain;
 import 'firebase_setup.dart';
+import 'font_licenses.dart';
 import 'appearance/appearance_controller.dart';
 import 'later_app.dart';
 import 'shell/startup_report.dart';
@@ -26,6 +27,7 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   StartupReport.begin();
   MapLicenses.register();
+  FontLicenses.register();
 
   FlutterError.onError = (details) {
     FlutterError.presentError(details);

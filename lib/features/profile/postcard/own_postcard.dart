@@ -1,3 +1,4 @@
+import '../../passport/passport_book.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,13 +13,15 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/user_profile.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/profile_image_cache.dart';
-import '../../../shared/widgets/later_loading_bar.dart';
+import '../../../shared/loading/later_loading.dart';
 import '../../../shared/widgets/user/profile_stamp.dart';
 import '../../notifications/widgets/unread_notification_badge.dart';
 import '../../settings/pages/about_settings_page.dart';
+import '../../world/world_page.dart';
 import '../profile_image_editor.dart';
 import '../stamp/stamp_sheet.dart';
 import '../widgets/edit_profile_image.dart';
+import '../viewer/profile_photo_viewer.dart';
 import 'postcard_morph.dart';
 import 'profile_postcard.dart';
 
@@ -29,7 +32,7 @@ class OwnPostcard extends StatelessWidget {
   const OwnPostcard({
     super.key,
     required this.open,
-    this.editHints = false,
+    this.preview = false,
     this.morph,
   });
 
@@ -39,9 +42,9 @@ class OwnPostcard extends StatelessWidget {
   /// On the profile page: how far it has turned into the strip.
   final PostcardMorph? morph;
 
-  /// "Change cover" on the photo too (Edit profile), not only when there is
-  /// no cover yet.
-  final bool editHints;
+  /// Only to look at (Edit profile, where the rows below change things;
+  /// owner, 3 Dec): nothing on it can be tapped, and no About me prompt.
+  final bool preview;
 
   @override
   Widget build(BuildContext context) {
@@ -65,23 +68,27 @@ class OwnPostcard extends StatelessWidget {
         stripName: profile?.name ?? '',
         stripUsername: username,
         stampTilt: 4,
-        cover: OwnCover(editable: true, changeChip: editHints),
+        cover: OwnCover(editable: !preview),
         stamp: OwnStamp(
           size: ProfilePostcard.stampSize,
           tilt: 4,
           style: profile?.stamp ?? const ProfileStampStyle(),
           initial: profile?.initial ?? '',
-          editable: true,
+          editable: !preview,
         ),
-        name: Text(
-          profile?.name ?? '',
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        name: PostcardName(
+          name: profile?.name ?? '',
           style: AppTextStyles.body.copyWith(
             fontSize: 26,
             height: 1.15,
             fontWeight: FontWeight.bold,
             color: palette.textPrimary,
+          ),
+          builder: (context, style, lines) => Text(
+            profile?.name ?? '',
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
           ),
         ),
         subtitle: Text(
@@ -94,12 +101,9 @@ class OwnPostcard extends StatelessWidget {
           ),
         ),
         about: about.isEmpty
-            ? Align(
-                alignment: Alignment.centerLeft,
-                child: AboutPrompt(onTap: editAbout),
-              )
+            ? (preview ? null : AboutPrompt(onTap: editAbout))
             : StampSpeechBubble(
-                onTap: editAbout,
+                onTap: preview ? null : editAbout,
                 child: Text(about, style: StampSpeechBubble.textStyle(context)),
               ),
         counts: PostcardCounts(profile: profile),
@@ -126,22 +130,41 @@ class PostcardCounts extends StatelessWidget {
       fontSize: 13,
       color: context.palette.textSecondary,
     );
-    final parts = <(String, VoidCallback?)>[
+    // The Passport grows out of the countries (docs/passport/SPEC.md).
+    final passport = 'passport-counts-${p.uid}';
+    final parts = <(String, VoidCallback?, Object?)>[
       (
         l10n.profileFollowers(p.followerCount),
         () => AppRoutes.toFollowers(context, p.uid),
+        null,
       ),
       (
         l10n.profileFollowing(p.followingCount),
         () => AppRoutes.toFollowers(context, p.uid, following: true),
+        null,
       ),
+      // Opens that person's Passport (owner, 3 Dec); a friend's at "You
+      // and" them.
       if (p.stats.countries > 0)
-        (l10n.profileCountries(p.stats.countries), null),
+        (
+          l10n.profileCountries(p.stats.countries),
+          () {
+            final me = context.read<SessionController>().uid;
+            Navigator.of(context).push(
+              WorldPage.route(
+                uid: p.uid,
+                viewerUid: me == p.uid ? null : me,
+                heroTag: passport,
+              ),
+            );
+          },
+          passport,
+        ),
     ];
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final (i, (words, onTap)) in parts.indexed)
+        for (final (i, (words, onTap, source)) in parts.indexed)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -153,7 +176,12 @@ class PostcardCounts extends StatelessWidget {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: onTap,
-                    child: Text(words, style: style),
+                    child: source == null
+                        ? Text(words, style: style)
+                        : PassportSource(
+                            tag: source,
+                            child: Text(words, style: style),
+                          ),
                   ),
                 ),
               if (i < parts.length - 1) Text('  ·  ', style: style),
@@ -164,7 +192,9 @@ class PostcardCounts extends StatelessWidget {
   }
 }
 
-/// "Add a few words about you" in a dashed bubble, when there is no About me.
+/// "Add a few words about you" when there is no About me (owner, 3 Dec):
+/// the same bubble as the About me, rising to the stamp, in soft green
+/// with a pencil, so it reads as something to fill in.
 class AboutPrompt extends StatelessWidget {
   const AboutPrompt({super.key, required this.onTap});
 
@@ -175,63 +205,36 @@ class AboutPrompt extends StatelessWidget {
     final palette = context.palette;
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: StampSpeechBubble(
         onTap: onTap,
-        child: CustomPaint(
-          painter: _DashedRRect(palette.textTertiary),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Text(
-              context.l10n.profileAboutPrompt,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 14,
-                color: palette.textSecondary,
+        color: AppColors.brandGreen.withValues(alpha: 0.14),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.edit_rounded, size: 16, color: palette.accentText),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                context.l10n.profileAboutPrompt,
+                style: StampSpeechBubble.textStyle(context).copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: palette.accentText,
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _DashedRRect extends CustomPainter {
-  _DashedRRect(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(0.6),
-          const Radius.circular(18),
-        ),
-      );
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 9) {
-        canvas.drawPath(metric.extractPath(d, d + 5), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRRect old) => old.color != color;
-}
-
 /// The signed-in user's cover photo, filling its box. Without one: soft
-/// green and, when [editable], "Add a cover photo" with the camera; with
-/// one and [changeChip], "Change cover" in the corner (Edit profile).
+/// green and, when [editable], "Add a cover photo" with the camera.
 class OwnCover extends StatelessWidget {
-  const OwnCover({super.key, this.editable = false, this.changeChip = false});
+  const OwnCover({super.key, this.editable = false});
 
   final bool editable;
-  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -242,16 +245,15 @@ class OwnCover extends StatelessWidget {
         images: context.read<ImageStorageRepository>(),
         cache: context.read<ProfileImageCache>(),
       ),
-      child: _CoverView(editable: editable, changeChip: changeChip),
+      child: _CoverView(editable: editable),
     );
   }
 }
 
 class _CoverView extends StatelessWidget {
-  const _CoverView({required this.editable, required this.changeChip});
+  const _CoverView({required this.editable});
 
   final bool editable;
-  final bool changeChip;
 
   @override
   Widget build(BuildContext context) {
@@ -262,36 +264,23 @@ class _CoverView extends StatelessWidget {
     final palette = context.palette;
     Widget child;
     if (editor.isBusy) {
-      child = ColoredBox(
-        color: palette.emptyBackground,
-        child: Center(
-          child: LaterLoadingBar(
-            width: 40,
-            height: 40,
-            message: l10n.profileUpdating,
-            messageSpacing: 5,
-          ),
-        ),
+      // The picture stays (the new one at once), under the updating light.
+      child = PhotoUpdating(
+        label: l10n.profileUpdating,
+        child: image != null
+            ? Image(image: image, fit: BoxFit.cover, gaplessPlayback: true)
+            : ColoredBox(
+                color: Color.alphaBlend(
+                  AppColors.brandGreen.withValues(alpha: 0.28),
+                  palette.surface,
+                ),
+              ),
       );
     } else if (image != null) {
       child = Image(image: image, fit: BoxFit.cover, gaplessPlayback: true);
-      if (editable && changeChip) {
-        child = Stack(
-          fit: StackFit.expand,
-          children: [
-            child,
-            Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: _AddCoverChip(label: l10n.editProfileChangeCover),
-              ),
-            ),
-          ],
-        );
-      }
     } else if (!resolved) {
-      child = ColoredBox(color: palette.skeleton);
+      // Still looking it up: the photos' waiting state (loading rule 6).
+      child = const PhotoWaiting();
     } else {
       child = ColoredBox(
         color: Color.alphaBlend(
@@ -303,24 +292,38 @@ class _CoverView extends StatelessWidget {
                 alignment: Alignment.topLeft,
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: _AddCoverChip(label: l10n.profileAddCover),
+                  child: Opacity(
+                    opacity: PostcardFold.invitation(context),
+                    child: _AddCoverChip(label: l10n.profileAddCover),
+                  ),
                 ),
               )
             : null,
       );
     }
     if (!editable) return child;
+    Future<void> edit() => editProfileImage(
+      context,
+      editor,
+      title: l10n.profileBackgroundTitle,
+      deleteLabel: l10n.profileBackgroundDelete,
+      successMessage: l10n.profileBackgroundUpdated,
+      preview: image == null
+          ? null
+          : Image(image: image, fit: BoxFit.cover, gaplessPlayback: true),
+      note: l10n.profileCoverSeenBy,
+      onView: image == null
+          ? null
+          : () => ProfilePhotoViewer.show(
+              context,
+              uid: editor.uid,
+              photo: ViewerPhoto.cover,
+              onChange: edit,
+            ),
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: editor.isBusy
-          ? null
-          : () => editProfileImage(
-              context,
-              editor,
-              title: l10n.profileBackgroundTitle,
-              deleteLabel: l10n.profileBackgroundDelete,
-              successMessage: l10n.profileBackgroundUpdated,
-            ),
+      onTap: editor.isBusy ? null : edit,
       child: child,
     );
   }
@@ -423,10 +426,13 @@ class _StampView extends StatelessWidget {
     final stamp = ProfileStamp(
       style: style,
       size: size,
-      photo: editor.isBusy ? null : image,
+      // While it changes the photo stays (the new one at once).
+      photo: image,
       initial: resolved ? initial : '',
       caption: name.split(' ').first.toLowerCase(),
       tilt: tilt,
+      // Only the postcard's big stamp is drawn at that size.
+      balanced: size >= ProfilePostcard.stampSize,
     );
     if (!editable) return stamp;
     return Semantics(
@@ -440,31 +446,32 @@ class _StampView extends StatelessWidget {
           children: [
             stamp,
             if (editor.isBusy)
-              const Positioned.fill(
-                child: Center(child: LaterLoadingBar(width: 32, height: 32)),
-              ),
+              const Positioned.fill(child: Center(child: UpdatingPill())),
             if (image == null && resolved && !editor.isBusy)
               Positioned(
                 right: -4,
                 bottom: -4,
-                child: Container(
-                  width: 30,
-                  height: 30,
-                  decoration: const BoxDecoration(
-                    color: AppColors.onAccent,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.passportShadow,
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.all(7),
-                  child: Image.asset(
-                    AppIcons.cameraFull,
-                    color: AppColors.mediaBlack,
+                child: Opacity(
+                  opacity: PostcardFold.invitation(context),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: const BoxDecoration(
+                      color: AppColors.onAccent,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.passportShadow,
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    padding: const EdgeInsets.all(7),
+                    child: Image.asset(
+                      AppIcons.cameraFull,
+                      color: AppColors.mediaBlack,
+                    ),
                   ),
                 ),
               ),
@@ -561,9 +568,11 @@ class MiniOwnPostcard extends StatelessWidget {
                         child: const OwnCover(),
                       ),
                     ),
+                    // On the middle of the photo's right edge (owner,
+                    // 3 Dec), not its bottom corner.
                     Positioned(
                       right: 6,
-                      bottom: -2,
+                      top: (100 - 56) / 2,
                       child: OwnStamp(
                         size: 56,
                         tilt: 4,
@@ -576,7 +585,10 @@ class MiniOwnPostcard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
+                // In the middle beside the picture, not at its bottom
+                // (owner, 3 Dec).
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(

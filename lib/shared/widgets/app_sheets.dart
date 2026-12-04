@@ -49,7 +49,10 @@ Future<T?> showEdgeSheet<T>(BuildContext context, WidgetBuilder builder) =>
               curve: AppMotion.emphasizedCurve,
               reverseCurve: AppMotion.standardCurve,
             ),
-      builder: builder,
+      // The whole width always: a sheet with little in it does not shrink
+      // to its words (owner, 3 Dec).
+      builder: (context) =>
+          SizedBox(width: double.infinity, child: builder(context)),
     );
 
 /// A card over the page, centred, on a scrim: the route of

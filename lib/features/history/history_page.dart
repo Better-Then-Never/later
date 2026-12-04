@@ -1,3 +1,4 @@
+import '../../shared/loading/later_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -35,11 +36,22 @@ import 'widgets/nested_menu.dart';
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
 
+  /// A search to show (a town's capsules, from the Passport): the page puts
+  /// it in its search field when it shows.
+  static final searchRequest = ValueNotifier<String?>(null);
+
   @override
   State<HistoryPage> createState() => _HistoryPageState();
 }
 
 class _HistoryPageState extends State<HistoryPage> {
+  void _onSearchRequest() {
+    final query = HistoryPage.searchRequest.value;
+    if (query == null) return;
+    HistoryPage.searchRequest.value = null;
+    _searchController.text = query;
+  }
+
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
   final _controller = HistoryController();
@@ -50,10 +62,13 @@ class _HistoryPageState extends State<HistoryPage> {
     _searchController.addListener(
       () => _controller.updateSearchQuery(_searchController.text),
     );
+    HistoryPage.searchRequest.addListener(_onSearchRequest);
+    _onSearchRequest();
   }
 
   @override
   void dispose() {
+    HistoryPage.searchRequest.removeListener(_onSearchRequest);
     _searchController.dispose();
     _searchFocusNode.dispose();
     _controller.dispose();
@@ -203,7 +218,8 @@ class _HistoryPageState extends State<HistoryPage> {
     );
 
     if (!store.isLoaded) {
-      return const Center(child: CircularProgressIndicator());
+      // Capsule cards in their shape (Figma "Loading states", rule 2).
+      return const CapsuleListSkeleton();
     }
     final l10n = context.l10n;
     final error = store.error;

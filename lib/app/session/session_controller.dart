@@ -42,6 +42,7 @@ class SessionController extends ChangeNotifier {
   UserProfile? _profile;
   bool _profileMissing = false;
   bool _profileFailed = false;
+  bool _expectNoProfile = false;
   Timer? _missingTimer;
   bool _signingOut = false;
   bool _signedOutByUser = false;
@@ -72,6 +73,21 @@ class SessionController extends ChangeNotifier {
 
   String? get email => _auth.currentEmail;
 
+  /// The account signing in right now is new and has no profile yet
+  /// (create account, a first Google sign-in): the profile step shows at
+  /// once, without the [missingProfileGrace] wait. False takes it back (the
+  /// account was not made after all).
+  void expectNoProfile([bool expected = true]) {
+    _expectNoProfile = expected;
+    if (!expected) return;
+    if (_status != SessionStatus.signedIn || _profile != null) return;
+    if (_missingTimer == null && !_profileMissing) return;
+    _missingTimer?.cancel();
+    _missingTimer = null;
+    _profileMissing = true;
+    notifyListeners();
+  }
+
   void start() {
     _authSub ??= _auth.uidChanges().listen(
       _onUidChanged,
@@ -99,6 +115,8 @@ class SessionController extends ChangeNotifier {
                 _missingTimer?.cancel();
                 _missingTimer = null;
                 _profileMissing = false;
+              } else if (_expectNoProfile) {
+                _profileMissing = true;
               } else {
                 _missingTimer ??= Timer(missingProfileGrace, () {
                   _missingTimer = null;
@@ -135,6 +153,7 @@ class SessionController extends ChangeNotifier {
     _missingTimer = null;
     _profileMissing = false;
     _profileFailed = false;
+    if (_uid != null) _expectNoProfile = false;
     if (_uid != null) {
       for (final s in _scoped.reversed) {
         s.detach();

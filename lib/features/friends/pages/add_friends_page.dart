@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/contacts_service.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/default_search_bar.dart';
 import '../../../shared/widgets/page_header.dart';
@@ -45,9 +46,28 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   late final FriendSuggestionsController _suggestions;
   late bool _searching = widget.query.trim().isNotEmpty;
 
+  /// The search field is shown (instead of the tabs) — the header stays
+  /// one row and the tabs otherwise (owner, 3 Dec: it was huge).
+  late bool _searchOpen = widget.query.isNotEmpty;
+  final _searchFocus = FocusNode();
+
+  void _openSearch() {
+    setState(() => _searchOpen = true);
+    _searchFocus.requestFocus();
+  }
+
+  void _closeSearch() {
+    _searchController.clear();
+    _searchFocus.unfocus();
+    setState(() => _searchOpen = false);
+  }
+
   /// The chosen tab; until the user picks one, Suggested, or Requests
   /// once there are any (and it stays there while they are answered).
   int? _tab;
+
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
 
   @override
   void initState() {
@@ -67,8 +87,10 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
 
   @override
   void dispose() {
+    _swipe.dispose();
     PopupNotificationService.hide();
     _searchController.dispose();
+    _searchFocus.dispose();
     _suggestions.dispose();
     super.dispose();
   }
@@ -90,60 +112,126 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             title: l10n.friendsAddTitle,
             onBack: () => Navigator.of(context).maybePop(),
             backLabel: l10n.commonBack,
-            // The switch and the search inside the header card (owner,
-            // 2 and 6 Nov); a search hides the switch.
-            bottom: Column(
-              children: [
-                if (!_searching) ...[
-                  AppSegmentedTabs(
-                    labels: [
-                      l10n.friendsRequestsTab(store.incomingCount),
-                      l10n.friendsSuggestedTab,
-                    ],
-                    selected: tab,
-                    onChanged: (i) => setState(() => _tab = i),
-                  ),
-                  const SizedBox(height: 6),
-                ],
-                DefaultSearchBar(
-                  controller: _searchController,
-                  hintText: l10n.friendsSearchPeopleHint,
+            // The search behind an icon; open, it takes the tabs' place.
+            trailing: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.standard),
+              child: _searchOpen
+                  ? PageHeaderTextButton(
+                      key: const ValueKey('cancel'),
+                      label: l10n.commonCancel,
+                      onTap: _closeSearch,
+                    )
+                  : PageHeaderIconButton(
+                      key: const ValueKey('search'),
+                      assetPath: AppIcons.friendsLookFor,
+                      label: l10n.friendsSearchPeopleHint,
+                      onTap: _openSearch,
+                    ),
+            ),
+            // The search drops in where the tabs were (owner, 3 Dec).
+            // One height for the tabs and the search: opening it moves
+            // nothing (owner, 3 Dec).
+            bottom: SizedBox(
+              height: 44,
+              child: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.emphasized),
+                switchInCurve: AppMotion.emphasizedCurve,
+                switchOutCurve: AppMotion.emphasizedCurve,
+                layoutBuilder: (current, previous) => Stack(
+                  alignment: Alignment.topCenter,
+                  children: [...previous, ?current],
                 ),
-              ],
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween(
+                      begin: const Offset(0, -0.25),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: _searchOpen
+                    ? DefaultSearchBar(
+                        key: const ValueKey('search'),
+                        // As tall as the tabs: the header keeps its height.
+                        bottomGap: 0,
+                        controller: _searchController,
+                        searchFocusNode: _searchFocus,
+                        hintText: l10n.friendsSearchPeopleHint,
+                      )
+                    : AppSegmentedTabs(
+                        swipe: _swipe,
+                        key: const ValueKey('tabs'),
+                        labels: [
+                          l10n.friendsRequestsTab(store.incomingCount),
+                          l10n.friendsSuggestedTab,
+                        ],
+                        selected: tab,
+                        onChanged: (i) => setState(() => _tab = i),
+                      ),
+              ),
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                24 + MediaQuery.viewPaddingOf(context).bottom,
-              ),
-              children: [
-                if (_searching)
-                  SuggestedFriendsList(
-                    controller: _suggestions,
-                    actions: actions,
-                    label: l10n.friendsSearchResults,
-                  )
-                else ...[
-                  const _Tiles(),
-                  const SizedBox(height: 8),
-                  if (tab == 0)
-                    _Requests(actions: actions)
-                  else ...[
-                    if (FeatureFlags.contactSuggestions &&
-                        ContactsService.isSupported)
-                      const FromContactsButton(),
-                    SuggestedFriendsList(
-                      controller: _suggestions,
-                      actions: actions,
-                      label: l10n.friendsPeopleYouMayKnow,
-                    ),
-                  ],
+            // A sideways swipe switches Requests and Suggested (not while
+            // searching).
+            child: TabSwipe(
+              progress: _swipe,
+              // Only the tab's content leans; the tiles above stay.
+              lean: false,
+              index: tab,
+              count: _searching ? 1 : 2,
+              onChanged: (i) => setState(() => _tab = i),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  24 + MediaQuery.viewPaddingOf(context).bottom,
+                ),
+                children: [
+                  AppFadeSwitcher(
+                    child: _searching
+                        ? SuggestedFriendsList(
+                            key: const ValueKey('results'),
+                            controller: _suggestions,
+                            actions: actions,
+                            label: l10n.friendsSearchResults,
+                          )
+                        : Column(
+                            key: const ValueKey('tabs'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _Tiles(),
+                              const SizedBox(height: 8),
+                              AppTabSwitcher(
+                                index: tab,
+                                lean: _swipe,
+                                count: 2,
+                                opacityFade: true,
+                                child: tab == 0
+                                    ? _Requests(actions: actions)
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (FeatureFlags.contactSuggestions &&
+                                              ContactsService.isSupported)
+                                            const FromContactsButton(),
+                                          SuggestedFriendsList(
+                                            controller: _suggestions,
+                                            actions: actions,
+                                            label: l10n.friendsPeopleYouMayKnow,
+                                          ),
+                                        ],
+                                      ),
+                              ),
+                            ],
+                          ),
+                  ),
                 ],
-              ],
+              ),
             ),
           ),
         ],
@@ -176,10 +264,7 @@ class _Tiles extends StatelessWidget {
             child: _Tile(
               label: l10n.friendsScanTile,
               onTap: () => AppRoutes.scanProfileQr(context),
-              picture: Align(
-                alignment: Alignment.centerLeft,
-                child: Image.asset(AppIcons.friendsQrScan, width: 48),
-              ),
+              picture: Image.asset(AppIcons.friendsQrScan, width: 30),
             ),
           ),
         ],
@@ -208,20 +293,29 @@ class _Tile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ExcludeSemantics(
+            // Compact (owner, 3 Dec: the tiles were mostly empty): the
+            // picture on the left, the words beside it.
             child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+              child: Row(
                 children: [
-                  SizedBox(height: 62, child: picture),
-                  const SizedBox(height: 10),
-                  Text(
-                    label,
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 14,
-                      height: 1.25,
-                      fontWeight: FontWeight.bold,
-                      color: context.palette.textPrimary,
+                  SizedBox(
+                    width: 44,
+                    height: 40,
+                    child: Center(child: picture),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.body.copyWith(
+                        fontSize: 13,
+                        height: 1.2,
+                        fontWeight: FontWeight.bold,
+                        color: context.palette.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -242,24 +336,25 @@ class _CardPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 96,
+    width: 44,
+    height: 36,
     child: Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned(
           left: 0,
           top: 0,
-          width: 80,
-          height: 54,
+          width: 38,
+          height: 28,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             child: UserBackgroundImage(userId: uid),
           ),
         ),
         Positioned(
           right: 0,
           bottom: 0,
-          child: UserStamp(userId: uid, size: 30, tilt: 4),
+          child: UserStamp(userId: uid, size: 18, tilt: 4),
         ),
       ],
     ),

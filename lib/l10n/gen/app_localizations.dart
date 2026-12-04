@@ -380,11 +380,23 @@ abstract class AppLocalizations {
   /// **'Later'**
   String get appName;
 
-  /// Accessibility label of the Google sign-in icon.
+  /// White button after the password reset link was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to log in'**
+  String get authBackToLogin;
+
+  /// White button with Google's G that signs in with Google.
   ///
   /// In en, this message translates to:
   /// **'Continue with Google'**
   String get authContinueWithGoogle;
+
+  /// Green button on the welcome page that opens the create account page. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authCreateAccount;
 
   /// Placeholder of the email field (login, sign-up, password reset).
   ///
@@ -392,16 +404,28 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get authEmailHint;
 
-  /// No description provided for @authEnterEmail.
+  /// Error under the email field when it is empty.
   ///
   /// In en, this message translates to:
-  /// **'Please enter your email'**
+  /// **'Type your email.'**
   String get authEnterEmail;
 
-  /// No description provided for @authErrorEmailInUse.
+  /// Error under the password field when it is empty.
   ///
   /// In en, this message translates to:
-  /// **'The account already exists for that email.'**
+  /// **'Type your password.'**
+  String get authEnterPassword;
+
+  /// Under the loading animation shown for a moment after signing in, while the map loads. Short, one line.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your map ready…'**
+  String get authEntering;
+
+  /// Error under the create account fields: the email already has an account.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Log in instead.'**
   String get authErrorEmailInUse;
 
   /// No description provided for @authErrorEmailTaken.
@@ -410,10 +434,10 @@ abstract class AppLocalizations {
   /// **'Another account already uses this email.'**
   String get authErrorEmailTaken;
 
-  /// No description provided for @authErrorInvalidCredential.
+  /// Error under the log in fields. Never says which of the two is wrong.
   ///
   /// In en, this message translates to:
-  /// **'Wrong email or password.'**
+  /// **'The email or the password is not right. Try again, or choose a new password.'**
   String get authErrorInvalidCredential;
 
   /// No description provided for @authErrorInvalidEmail.
@@ -452,23 +476,11 @@ abstract class AppLocalizations {
   /// **'This account has been disabled.'**
   String get authErrorUserDisabled;
 
-  /// No description provided for @authErrorUserNotFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No user found with this email.'**
-  String get authErrorUserNotFound;
-
   /// No description provided for @authErrorWeakPassword.
   ///
   /// In en, this message translates to:
   /// **'The password provided is too weak.'**
   String get authErrorWeakPassword;
-
-  /// Snack bar when the password reset email could not be sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {message}'**
-  String authErrorWithMessage(String message);
 
   /// Changing the password, email or deleting the account: the current password is wrong.
   ///
@@ -476,46 +488,22 @@ abstract class AppLocalizations {
   /// **'Wrong password.'**
   String get authErrorWrongPassword;
 
-  /// No description provided for @authErrorWrongPasswordProvided.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrong password provided.'**
-  String get authErrorWrongPasswordProvided;
-
-  /// Accessibility label of the Facebook icon (not available yet).
-  ///
-  /// In en, this message translates to:
-  /// **'Facebook (coming soon)'**
-  String get authFacebookSoon;
-
-  /// No description provided for @authFillAllFields.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in all fields'**
-  String get authFillAllFields;
-
   /// No description provided for @authForgotPassword.
   ///
   /// In en, this message translates to:
   /// **'Forgot password?'**
   String get authForgotPassword;
 
-  /// Big green button on the welcome page that opens the login page.
+  /// Bold link after authHaveAccount that opens the log in page.
   ///
   /// In en, this message translates to:
-  /// **'Get Started'**
-  String get authGetStarted;
-
-  /// Bold link after authHaveAccount that opens the login page.
-  ///
-  /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Log in'**
   String get authGoToLogIn;
 
-  /// Bold link after authNoAccount that opens the sign-up page.
+  /// Bold link after authNoAccount that opens the create account page.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
+  /// **'Create an account'**
   String get authGoToSignUp;
 
   /// No description provided for @authGoogleFailed.
@@ -524,10 +512,10 @@ abstract class AppLocalizations {
   /// **'Google sign-in failed. Please try again.'**
   String get authGoogleFailed;
 
-  /// Sign-up page, followed by the authGoToLogIn link.
+  /// Welcome and create account pages, followed by the authGoToLogIn link.
   ///
   /// In en, this message translates to:
-  /// **'Do you have an account?'**
+  /// **'Already have an account?'**
   String get authHaveAccount;
 
   /// No description provided for @authHidePassword.
@@ -536,10 +524,64 @@ abstract class AppLocalizations {
   /// **'Hide password'**
   String get authHidePassword;
 
-  /// Small print on the sign-up page. {terms} and {privacy} are tappable links (authTermsOfUse, authPrivacyPolicy).
+  /// Welcome page picture: handwritten line under a sample photo, a town and a date. Very short.
   ///
   /// In en, this message translates to:
-  /// **'By signing up you agree to the {terms} and {privacy}'**
+  /// **'Kraków, 4 Dec'**
+  String get authIntroLeaveCaption;
+
+  /// Welcome page, first intro slide text under the title. Two lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo, pin it to the place and choose who can open it.'**
+  String get authIntroLeaveText;
+
+  /// Welcome page, first intro slide title. Exactly two lines split by the line break; large bold font, keep each line short (about 18 characters).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a moment\nwhere it happened'**
+  String get authIntroLeaveTitle;
+
+  /// Welcome page picture: line under a locked sample photo. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you here'**
+  String get authIntroOpenCaption;
+
+  /// Welcome page picture: a small pill saying a sample friend (Bob) is close to the capsule. Very short; keep the name Bob.
+  ///
+  /// In en, this message translates to:
+  /// **'Bob is 350 m away'**
+  String get authIntroOpenFriend;
+
+  /// Welcome page, second intro slide text. A capsule can open at its place, on a date, or both; the creator chooses. Two lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'A capsule can wait at its place, until a date, or both. You decide.'**
+  String get authIntroOpenText;
+
+  /// Welcome page, second intro slide title. Exactly two lines split by the line break; keep each line short.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends open it\nwhen they get there'**
+  String get authIntroOpenTitle;
+
+  /// Welcome page, third intro slide text. Two lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave capsules as you travel and watch your Passport fill up.'**
+  String get authIntroPassportText;
+
+  /// Welcome page, third intro slide title. Exactly two lines split by the line break; keep each line short. Passport is the app's stamp book.
+  ///
+  /// In en, this message translates to:
+  /// **'Every town is a stamp\nin your Passport'**
+  String get authIntroPassportTitle;
+
+  /// Small print on the welcome and create account pages. {terms} and {privacy} are tappable links (authTermsOfUse, authPrivacyPolicy).
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing you agree to the {terms} and the {privacy}'**
   String authLegalNotice(String terms, String privacy);
 
   /// No description provided for @authLinkOpenFailed.
@@ -548,47 +590,53 @@ abstract class AppLocalizations {
   /// **'Could not open the page.'**
   String get authLinkOpenFailed;
 
-  /// Big green button that signs in. Keep it short.
+  /// Green button that signs in. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Log In'**
+  /// **'Log in'**
   String get authLogInButton;
 
-  /// No description provided for @authLoginSubtitle.
+  /// Under the log in page heading.
   ///
   /// In en, this message translates to:
-  /// **'Please log in to continue using our app'**
+  /// **'Log in to see your capsules and your friends’.'**
   String get authLoginSubtitle;
 
-  /// Large heading of the login page.
+  /// Large heading of the log in page.
   ///
   /// In en, this message translates to:
-  /// **'Log In Now'**
+  /// **'Welcome back'**
   String get authLoginTitle;
 
-  /// Placeholder of the display name field on the sign-up page.
+  /// Toast when no email app could be opened.
   ///
   /// In en, this message translates to:
-  /// **'Name'**
-  String get authNameHint;
+  /// **'Could not open your email app.'**
+  String get authMailOpenFailed;
 
-  /// Login page, followed by the authGoToSignUp link.
+  /// Bottom of the log in page, followed by the authGoToSignUp link.
   ///
   /// In en, this message translates to:
-  /// **'Don\'t have an account?'**
+  /// **'New to Later?'**
   String get authNoAccount;
 
-  /// Google sign-in could not choose a free username automatically; the user should use the sign-up form.
+  /// Green button that opens the phone's email app. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Could not pick a username. Please sign up.'**
-  String get authNoFreeUsername;
+  /// **'Open my email'**
+  String get authOpenMail;
 
-  /// Above the Google and Facebook sign-in icons.
+  /// Between the log in button and the Google button, with a line on each side. One short word.
   ///
   /// In en, this message translates to:
-  /// **'Or connect with'**
-  String get authOrConnectWith;
+  /// **'or'**
+  String get authOr;
+
+  /// Hint under the new password field. {count} is the least number of characters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} or more characters. A few words in a row work well.'**
+  String authPasswordHelp(int count);
 
   /// Placeholder of the password field.
   ///
@@ -596,34 +644,52 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get authPasswordHint;
 
-  /// No description provided for @authPermissionCameraText.
+  /// Error under the new password field: a well-known password such as 12345678.
   ///
   /// In en, this message translates to:
-  /// **'And you will be able to create time capsules!'**
+  /// **'This password is too easy to guess. Choose another.'**
+  String get authPasswordTooCommon;
+
+  /// Error under the new password field. {count} is the least number of characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {count} or more characters.'**
+  String authPasswordTooShort(int count);
+
+  /// Green button that asks for the camera permission. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get authPermissionCameraAllow;
+
+  /// Under the camera permission title. Three lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Later uses the camera for the photos and videos you leave.'**
   String get authPermissionCameraText;
 
-  /// Title of a permission page shown after sign-in (shrinks to fit one line).
+  /// Title of the camera permission page shown after sign-in. Exactly two lines split by the line break; keep each line short.
   ///
   /// In en, this message translates to:
-  /// **'Share Camera access with Later'**
+  /// **'Capsules start\nwith a photo'**
   String get authPermissionCameraTitle;
 
-  /// Button on a permission page that asks for the permission.
+  /// Green button that asks for the location permission. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Enable'**
-  String get authPermissionEnable;
+  /// **'Allow location'**
+  String get authPermissionLocationAllow;
 
-  /// No description provided for @authPermissionLocationText.
+  /// Under the location permission title. Three lines at most. Location is used only while the app is in use.
   ///
   /// In en, this message translates to:
-  /// **'And you will be able to find capsules near you!'**
+  /// **'Your location pins a capsule where you are and finds the ones waiting nearby. Only while you use Later.'**
   String get authPermissionLocationText;
 
-  /// No description provided for @authPermissionLocationTitle.
+  /// Title of the location permission page. Exactly two lines split by the line break; keep each line short.
   ///
   /// In en, this message translates to:
-  /// **'Share geolocation with us'**
+  /// **'A capsule lives\nat a place'**
   String get authPermissionLocationTitle;
 
   /// No description provided for @authPermissionNotNow.
@@ -632,16 +698,22 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get authPermissionNotNow;
 
-  /// No description provided for @authPermissionNotificationsText.
+  /// Green button that asks for the notifications permission. Keep it short.
   ///
   /// In en, this message translates to:
-  /// **'Stay updated with new followers and capsules!'**
+  /// **'Allow notifications'**
+  String get authPermissionNotificationsAllow;
+
+  /// Under the notifications permission title. Three lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'A note when a friend leaves you a capsule, writes to you or follows you.'**
   String get authPermissionNotificationsText;
 
-  /// No description provided for @authPermissionNotificationsTitle.
+  /// Title of the notifications permission page. Exactly two lines split by the line break; keep each line short.
   ///
   /// In en, this message translates to:
-  /// **'Enable notifications'**
+  /// **'Know when a capsule\nis waiting for you'**
   String get authPermissionNotificationsTitle;
 
   /// Link inside authLegalNotice: use the grammatical form that fits that sentence.
@@ -650,41 +722,77 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get authPrivacyPolicy;
 
-  /// No description provided for @authResetDescription.
+  /// After the username rules on the new profile page: the name and the username can be changed later.
   ///
   /// In en, this message translates to:
-  /// **'Enter your email to receive a password reset link'**
+  /// **'You can change both later.'**
+  String get authProfileChangeLater;
+
+  /// Under the authProfileTitle heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how your friends will see and find you.'**
+  String get authProfileSubtitle;
+
+  /// Heading of the page that asks a new account for a name and a username.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost there'**
+  String get authProfileTitle;
+
+  /// Under the password reset heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your email and we will send you a link to choose a new one.'**
   String get authResetDescription;
 
-  /// No description provided for @authResetInvalidEmail.
+  /// Tappable line under the reset buttons once the wait is over: sends the link again.
   ///
   /// In en, this message translates to:
-  /// **'Invalid email address'**
-  String get authResetInvalidEmail;
+  /// **'No email? Look in spam, or send it again'**
+  String get authResetNoEmail;
 
-  /// Button of the password reset dialog. Keep it short (narrow button).
+  /// The same line while it waits. {time} is a countdown like 0:42.
   ///
   /// In en, this message translates to:
-  /// **'Send Reset Link'**
+  /// **'No email? Look in spam, or send it again in {time}'**
+  String authResetNoEmailIn(String time);
+
+  /// Green button of the password reset page. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
   String get authResetSend;
 
-  /// No description provided for @authResetSent.
+  /// Under authResetSentTitle. It must not say whether an account exists. {email} is what the user typed.
   ///
   /// In en, this message translates to:
-  /// **'Password reset email sent! Check your inbox.'**
-  String get authResetSent;
+  /// **'If there is a Later account for {email}, a link to choose a new password is on its way.'**
+  String authResetSentText(String email);
 
-  /// Title of the password reset dialog.
+  /// Heading after the password reset link was requested.
   ///
   /// In en, this message translates to:
-  /// **'Reset Password'**
+  /// **'Check your inbox'**
+  String get authResetSentTitle;
+
+  /// Heading of the password reset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
   String get authResetTitle;
 
-  /// No description provided for @authResetUserNotFound.
+  /// White button: send the confirmation email again.
   ///
   /// In en, this message translates to:
-  /// **'No account found with this email'**
-  String get authResetUserNotFound;
+  /// **'Send again'**
+  String get authSendAgain;
+
+  /// The same button while it waits. {time} is a countdown like 0:42.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {time}'**
+  String authSendAgainIn(String time);
 
   /// No description provided for @authShowPassword.
   ///
@@ -698,23 +806,53 @@ abstract class AppLocalizations {
   /// **'Please sign in again.'**
   String get authSignInAgain;
 
-  /// Big green button that creates the account. Keep it short.
+  /// Under the create account heading.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up'**
-  String get authSignUpButton;
-
-  /// No description provided for @authSignupSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Please fill in the details to create your account'**
+  /// **'It takes a minute.'**
   String get authSignupSubtitle;
 
-  /// Large heading of the sign-up page.
+  /// Large heading of the create account page.
   ///
   /// In en, this message translates to:
-  /// **'Sign Up Now'**
+  /// **'Create your account'**
   String get authSignupTitle;
+
+  /// Screen reader label of the two small progress bars on the account steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String authStepOf(int step, int total);
+
+  /// Password strength word next to the bars: a well-known password. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy to guess'**
+  String get authStrengthCommon;
+
+  /// Password strength word next to the bars: acceptable. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair password'**
+  String get authStrengthFair;
+
+  /// Password strength word next to the bars: good. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Good password'**
+  String get authStrengthGood;
+
+  /// Password strength word next to the bars: fewer characters than needed. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Too short'**
+  String get authStrengthShort;
+
+  /// Password strength word next to the bars: the best. Very short.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong password'**
+  String get authStrengthStrong;
 
   /// Link inside authLegalNotice: use the grammatical form that fits that sentence.
   ///
@@ -722,23 +860,35 @@ abstract class AppLocalizations {
   /// **'Terms of Use'**
   String get authTermsOfUse;
 
-  /// Placeholder of the username field on the sign-up page (the unique @name).
+  /// Toast when the app notices the email was confirmed.
   ///
   /// In en, this message translates to:
-  /// **'Nickname'**
-  String get authUsernameHint;
+  /// **'Your email is confirmed.'**
+  String get authVerifyDone;
 
-  /// Welcome page text under the title. The line break splits it into two balanced lines.
+  /// Quiet button under the confirm email page: skip for now.
   ///
   /// In en, this message translates to:
-  /// **'Create an account to see your capsules\nand your friends\''**
-  String get authWelcomeSubtitle;
+  /// **'I’ll do it later'**
+  String get authVerifyLater;
 
-  /// First line of the welcome page title; the next line is the app name "Later" in bold. Keep it short: one line in a large font.
+  /// Toast after the confirmation email was sent again.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to'**
-  String get authWelcomeTo;
+  /// **'Sent. Look in your inbox.'**
+  String get authVerifySent;
+
+  /// Under authVerifyTitle. {email} is the user's address.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it to confirm this is you.'**
+  String authVerifyText(String email);
+
+  /// Heading of the page shown after sign-up: a confirmation link was emailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get authVerifyTitle;
 
   /// Chip on the Create preview photo: choose which square of the photo the capsule shows.
   ///
@@ -1808,6 +1958,24 @@ abstract class AppLocalizations {
   /// **'{size} MB'**
   String commonSizeMegabytes(String size);
 
+  /// Under the loader after 8 seconds of waiting, above a Try again button.
+  ///
+  /// In en, this message translates to:
+  /// **'Still loading. The connection looks slow.'**
+  String get commonSlowLoading;
+
+  /// On a photo that failed to load: a tap loads it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get commonTapToRetry;
+
+  /// A toast's button that takes back what was just done (a deleted notification comes back).
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get commonUndo;
+
   /// No description provided for @commonUnknownUser.
   ///
   /// In en, this message translates to:
@@ -1862,23 +2030,11 @@ abstract class AppLocalizations {
   /// **'Change'**
   String get editProfileChange;
 
-  /// Chip on the cover photo in Edit profile: tap to change the cover.
-  ///
-  /// In en, this message translates to:
-  /// **'Change cover'**
-  String get editProfileChangeCover;
-
   /// Row on Edit profile.
   ///
   /// In en, this message translates to:
   /// **'Cover photo'**
   String get editProfileCover;
-
-  /// Under the live postcard on Edit profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the cover or the stamp to change them.'**
-  String get editProfileHint;
 
   /// Row and sheet title: the town shown under the name on the postcard.
   ///
@@ -1892,11 +2048,23 @@ abstract class AppLocalizations {
   /// **'Your home town could not be saved. Please try again.'**
   String get editProfileHomeTownFailed;
 
+  /// Placeholder in the empty home town field.
+  ///
+  /// In en, this message translates to:
+  /// **'Warsaw'**
+  String get editProfileHomeTownHint;
+
   /// Under the home town field.
   ///
   /// In en, this message translates to:
   /// **'Shown on your postcard and in your Passport.'**
   String get editProfileHomeTownNote;
+
+  /// Toast after the home town was saved on its settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Home town updated'**
+  String get editProfileHomeTownUpdated;
 
   /// Row on Edit profile: the profile photo (shown in the stamp).
   ///
@@ -2521,12 +2689,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unfollowed successfully'**
   String get friendsUnfollowed;
-
-  /// Row in a friend's menu when the friend is pinned.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpin from my profile'**
-  String get friendsUnpinFromProfile;
 
   /// Main button on the profile of someone who is already a friend: opens their friend profile.
   ///
@@ -4448,11 +4610,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} unread notification} other{{count} unread notifications}}'**
   String notificationsUnreadBadge(int count);
 
-  /// Small caps label on the You and a friend page above the towns both people have.
+  /// Passport, You and a friend: a handwritten note before a town you were both in (followed by the town).
   ///
   /// In en, this message translates to:
-  /// **'BOTH'**
-  String get passportBothLabel;
+  /// **'both:'**
+  String get passportBothNote;
+
+  /// Passport year page: a narrow column header, short for capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'CAPS'**
+  String get passportCapsShort;
 
   /// Small caps label under a number on a Passport page: capsules.
   ///
@@ -4460,11 +4628,35 @@ abstract class AppLocalizations {
   /// **'CAPSULES'**
   String get passportCapsulesLabel;
 
+  /// On the year's exit stamp in the Passport: capsules left that year.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 capsule left} other{{count} capsules left}}'**
+  String passportCapsulesLeft(int count);
+
+  /// In a town's stamp pop-up: how many of the holder's capsules are in that town now.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No capsules there now} =1{1 capsule there now} other{{count} capsules there now}}'**
+  String passportCapsulesThereNow(int count);
+
+  /// You and a friend page: how many countries both passports have.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No countries in common yet} =1{1 country in common} other{{count} countries in common}}'**
+  String passportCountriesInCommon(int count);
+
   /// Small caps label under a number on a Passport page: countries.
   ///
   /// In en, this message translates to:
   /// **'COUNTRIES'**
   String get passportCountriesLabel;
+
+  /// Passport year page: the column header of the countries (singular).
+  ///
+  /// In en, this message translates to:
+  /// **'COUNTRY'**
+  String get passportCountryLabel;
 
   /// The app's name in foil letters on the Passport's cover (the brand, the same in every language).
   ///
@@ -4472,28 +4664,16 @@ abstract class AppLocalizations {
   /// **'LATER'**
   String get passportCoverBrand;
 
-  /// The line on the cover of a friend's Passport; name is their first name.
-  ///
-  /// In en, this message translates to:
-  /// **'Places where {name} left a capsule'**
-  String passportCoverFriend(String name);
-
-  /// The line on the cover of your own Passport.
-  ///
-  /// In en, this message translates to:
-  /// **'Places where you left a capsule'**
-  String get passportCoverOwn;
-
   /// The word printed in foil under the globe on the Passport's cover.
   ///
   /// In en, this message translates to:
   /// **'PASSPORT'**
   String get passportCoverTitle;
 
-  /// Text of an empty Passport's stamps page.
+  /// On an empty Passport's stamps page: how to earn the first stamp.
   ///
   /// In en, this message translates to:
-  /// **'Leave a capsule somewhere and its town is stamped here.'**
+  /// **'Leave a capsule in a town and its stamp is pressed right here.'**
   String get passportEmptyBody;
 
   /// Text of a friend's empty Passport; name is their first name.
@@ -4501,6 +4681,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} has no stamps yet.'**
   String passportEmptyFriend(String name);
+
+  /// Under an empty Passport's first stamps page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your passport grows a page at a time'**
+  String get passportEmptyHint;
+
+  /// On an empty Passport's stamps page, under the main line.
+  ///
+  /// In en, this message translates to:
+  /// **'Every town gets its own stamp. Every country gets a visa.'**
+  String get passportEmptySub;
 
   /// Title of an empty Passport's stamps page.
   ///
@@ -4513,6 +4705,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'FIRST ENTRY'**
   String get passportFirstEntry;
+
+  /// Passport data page, a field: the day of the holder's first stamp.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST STAMP'**
+  String get passportFirstStamp;
+
+  /// Passport year page: the column header of each country's first visit.
+  ///
+  /// In en, this message translates to:
+  /// **'FIRST VISIT'**
+  String get passportFirstVisitLabel;
+
+  /// In a town's stamp pop-up, after the country: when the first capsule was left in the town.
+  ///
+  /// In en, this message translates to:
+  /// **'first visit {date}'**
+  String passportFirstVisitOn(String date);
 
   /// Hint under the You and a friend page; name is the friend's first name.
   ///
@@ -4532,17 +4742,23 @@ abstract class AppLocalizations {
   /// **'HOME TOWN'**
   String get passportHomeTown;
 
-  /// On a visa: label above the country's towns and capsules in the app.
+  /// On a country's visa in the Passport: the day of the latest capsule there.
   ///
   /// In en, this message translates to:
-  /// **'IN LATER'**
-  String get passportInLater;
+  /// **'LAST VISIT'**
+  String get passportLastVisit;
 
-  /// Button on an empty Passport: opens the camera.
+  /// Button on an empty Passport's stamps page: opens the camera to leave a capsule.
   ///
   /// In en, this message translates to:
-  /// **'Make a capsule'**
+  /// **'Leave a capsule'**
   String get passportMakeCapsule;
+
+  /// Passport year page: the label over the town with the most capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST CAPSULES IN ONE TOWN'**
+  String get passportMostInOneTown;
 
   /// Field label on the Passport's photo page when the person's name is one word.
   ///
@@ -4556,17 +4772,11 @@ abstract class AppLocalizations {
   /// **'NEW'**
   String get passportNewLabel;
 
-  /// Label on the Your year page above the countries first entered this year.
+  /// Handwritten beside a stamp that was just pressed into the Passport.
   ///
   /// In en, this message translates to:
-  /// **'NEW THIS YEAR'**
-  String get passportNewThisYear;
-
-  /// On the You and a friend page under ONLY YOU or ONLY <name> when the list is empty.
-  ///
-  /// In en, this message translates to:
-  /// **'None yet'**
-  String get passportNone;
+  /// **'new!'**
+  String get passportNewStamp;
 
   /// On the You and a friend page when the two have no town in common.
   ///
@@ -4574,23 +4784,23 @@ abstract class AppLocalizations {
   /// **'No towns in common yet'**
   String get passportNothingShared;
 
-  /// Small caps label on the You and a friend page above the countries only the friend has; name is their first name in capitals.
+  /// In a town's stamp pop-up: a tile that opens My capsules filtered to that town.
   ///
   /// In en, this message translates to:
-  /// **'ONLY {name}'**
-  String passportOnlyThem(String name);
+  /// **'Open capsules'**
+  String get passportOpenCapsules;
 
-  /// Small caps label on the You and a friend page above the countries only you have.
+  /// Printed along the top of the Passport's data page, beside LATER.
   ///
   /// In en, this message translates to:
-  /// **'ONLY YOU'**
-  String get passportOnlyYou;
-
-  /// Printed at the top of the Passport's photo page in the app's five languages, as on a real passport (the same in every language).
-  ///
-  /// In en, this message translates to:
-  /// **'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ'**
+  /// **'PASSPORT · PASZPORT'**
   String get passportPhotoLabel;
+
+  /// In a town's stamp pop-up: a tile that shows the town's capsule on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'See on map'**
+  String get passportSeeOnMap;
 
   /// The share button in the Passport's header (screen readers): sends the open page as a picture.
   ///
@@ -4604,11 +4814,11 @@ abstract class AppLocalizations {
   /// **'A page from a Later passport'**
   String get passportShareText;
 
-  /// In a town's stamp sheet: the day of the first capsule in that town.
+  /// Passport data page: the label over the holder's handwritten signature.
   ///
   /// In en, this message translates to:
-  /// **'First capsule here on {date}'**
-  String passportStampFirstHere(String date);
+  /// **'HOLDER\'S SIGNATURE'**
+  String get passportSignature;
 
   /// In a town's stamp sheet or a visa's sheet: the day of the first capsule in the country (the app does not know the day per town).
   ///
@@ -4616,17 +4826,11 @@ abstract class AppLocalizations {
   /// **'First capsule in {country} on {date}'**
   String passportStampFirstIn(String country, String date);
 
-  /// Hint under a Passport page of town stamps.
+  /// Under a Passport page of stamps.
   ///
   /// In en, this message translates to:
-  /// **'Tap a stamp to see more'**
+  /// **'Tap a stamp · swipe to turn'**
   String get passportStampsHint;
-
-  /// Under the Passport's cover after the countries and towns: the day of the first stamp ("12 Mar 2025").
-  ///
-  /// In en, this message translates to:
-  /// **'stamps since {date}'**
-  String passportStampsSince(String date);
 
   /// Field label on the Passport's photo page: the last word of the person's name.
   ///
@@ -4640,22 +4844,22 @@ abstract class AppLocalizations {
   /// **'Swipe to turn the page'**
   String get passportSwipeHint;
 
-  /// Hint under the Passport's closed cover.
+  /// Under the Passport's closed cover: how to open it.
   ///
   /// In en, this message translates to:
-  /// **'Tap to open'**
+  /// **'Tap or swipe to open'**
   String get passportTapToOpen;
 
-  /// On the You and a friend page: the countries ("2 countries") and towns ("3 towns") both people have a stamp in.
+  /// Under the Passport's data page: tilting the phone moves the shine; swiping turns the page.
   ///
   /// In en, this message translates to:
-  /// **'Both of you: {countries}, {towns}'**
-  String passportTogetherBoth(String countries, String towns);
+  /// **'Tilt: the laminate shines · swipe to turn'**
+  String get passportTiltHint;
 
-  /// Printed at the top of the You and a friend page of a friend's Passport; name is their first name in capitals.
+  /// The printed label of the You and a friend page in a friend's Passport; name is the friend's first name in capitals.
   ///
   /// In en, this message translates to:
-  /// **'YOU AND {name}'**
+  /// **'YOU & {name}'**
   String passportTogetherLabel(String name);
 
   /// Small caps label under a number on a Passport page: towns.
@@ -4688,17 +4892,23 @@ abstract class AppLocalizations {
   /// **'VISAS'**
   String get passportVisasLabel;
 
+  /// Passport year page: the line under the big year number.
+  ///
+  /// In en, this message translates to:
+  /// **'A YEAR IN LATER'**
+  String get passportYearInLater;
+
   /// Printed at the top of the Passport's last page: the current year in places.
   ///
   /// In en, this message translates to:
   /// **'YOUR YEAR'**
   String get passportYearLabel;
 
-  /// Note under the month line on the Your year page.
+  /// Passport, You and a friend: the header over your column.
   ///
   /// In en, this message translates to:
-  /// **'Each country at its latest visit this year'**
-  String get passportYearMonthsNote;
+  /// **'YOU'**
+  String get passportYou;
 
   /// Place pill on a capsule when the phone has no location yet.
   ///
@@ -4820,6 +5030,12 @@ abstract class AppLocalizations {
   /// **'{countries} · {towns}'**
   String profileCountriesTowns(String countries, String towns);
 
+  /// Under 'Background picture' in its pop-up: who sees it.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone who opens your profile sees it'**
+  String get profileCoverSeenBy;
+
   /// No description provided for @profileErrorCopyLink.
   ///
   /// In en, this message translates to:
@@ -4927,18 +5143,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New capsule'**
   String get profileNewCapsule;
-
-  /// Profile button: a new capsule for everyone.
-  ///
-  /// In en, this message translates to:
-  /// **'For everyone'**
-  String get profileNewForEveryone;
-
-  /// Profile button: a new capsule for friends.
-  ///
-  /// In en, this message translates to:
-  /// **'For friends'**
-  String get profileNewForFriends;
 
   /// My capsules card on the profile of a new user.
   ///
@@ -5072,12 +5276,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 town} other{{count} towns}}'**
   String profileTowns(int count);
 
-  /// Quick action: unpin the friend.
-  ///
-  /// In en, this message translates to:
-  /// **'Unpin'**
-  String get profileUnpin;
-
   /// Toast after unpinning a friend.
   ///
   /// In en, this message translates to:
@@ -5095,6 +5293,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verified account'**
   String get profileVerified;
+
+  /// Pop-up action on your own cover or profile picture: opens it in the full-photo viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'View full'**
+  String get profileViewFull;
+
+  /// Pop-up action on a friend: opens their profile picture in the full-photo viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'View photo'**
+  String get profileViewPhoto;
 
   /// Option in the menu of a pinned friend: opens that friend's profile.
   ///
@@ -5245,24 +5455,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Front camera'**
   String get settingsCameraFront;
-
-  /// No description provided for @settingsCompleteProfileDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how your friends will see you'**
-  String get settingsCompleteProfileDescription;
-
-  /// No description provided for @settingsCompleteProfileNoProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account {email} has no profile yet.'**
-  String settingsCompleteProfileNoProfile(String email);
-
-  /// Title of the page that asks a signed-in account without a profile for a name and username.
-  ///
-  /// In en, this message translates to:
-  /// **'Almost there'**
-  String get settingsCompleteProfileTitle;
 
   /// No description provided for @settingsDataAndStorage.
   ///
@@ -6398,6 +6590,12 @@ abstract class AppLocalizations {
   /// **'Standard'**
   String get settingsSizeStandard;
 
+  /// Settings > Appearance: an option that is not available yet (the dark theme, Same as phone).
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get settingsSoon;
+
   /// No description provided for @settingsStorageCache.
   ///
   /// In en, this message translates to:
@@ -6722,11 +6920,23 @@ abstract class AppLocalizations {
   /// **'Your stamp could not be saved. Please try again.'**
   String get stampSaveFailed;
 
+  /// In the 'Your stamp' pop-up: where the stamp shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends see it on your postcard and in their Friends card'**
+  String get stampSeenWhere;
+
   /// Stamp shape: perforated, square corners.
   ///
   /// In en, this message translates to:
   /// **'Classic'**
   String get stampShapeClassic;
+
+  /// Small caps label over the stamp shape choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get stampShapeLabel;
 
   /// Stamp shape: an instant print with your name under the photo.
   ///
@@ -6758,12 +6968,6 @@ abstract class AppLocalizations {
   /// **'Ticket'**
   String get stampShapeTicket;
 
-  /// Under "Your stamp".
-  ///
-  /// In en, this message translates to:
-  /// **'How your photo sits on your postcard.'**
-  String get stampSubtitle;
-
   /// Title of the sheet where you choose your stamp's shape and colour (your photo as a postage stamp on your postcard).
   ///
   /// In en, this message translates to:
@@ -6791,7 +6995,7 @@ abstract class AppLocalizations {
   /// Printed at the top of a passport page, as on a real passport (the same in every language).
   ///
   /// In en, this message translates to:
-  /// **'STAMPS · PIECZĘCIE'**
+  /// **'STAMPS'**
   String get stampsPageLabel;
 
   /// Under "New stamp": the town and how many towns the user has now. {ordinal} is the number as an ordinal in the language ("22nd", "22.", "22-й").
@@ -6908,17 +7112,35 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get streakThisWeek;
 
+  /// Full-photo viewer button on your own photo: change it.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get viewerChange;
+
+  /// Full-photo viewer: what is shown (a cover photo).
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get viewerCoverPhoto;
+
+  /// Full-photo viewer: what is shown (the profile picture as a stamp), before its shape and paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get viewerStamp;
+
+  /// Hint at the bottom of the full-photo viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe down to close'**
+  String get viewerSwipeDown;
+
   /// On a country stamp: capsules left there.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 capsule} other{{count} capsules}}'**
   String worldCapsules(int count);
-
-  /// Footnote: older capsules have no country, so they are not in the passport.
-  ///
-  /// In en, this message translates to:
-  /// **'Stamps come from capsules made since this update.'**
-  String get worldNote;
 
   /// The world view (B7): a passport of the countries where the user left capsules.
   ///

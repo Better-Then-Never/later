@@ -5,6 +5,7 @@ class CountryVisit {
     required this.code,
     this.capsules = 0,
     this.cities = const {},
+    this.cityFirst = const {},
     this.first,
     this.last,
   });
@@ -12,7 +13,13 @@ class CountryVisit {
   /// ISO 3166 alpha-2 ("PL").
   final String code;
   final int capsules;
+
+  /// Capsules per town now; a town whose capsules were all deleted stays
+  /// at 0 (its stamp stays).
   final Map<String, int> cities;
+
+  /// Each town's first visit (towns stamped before 3 Dec 2026 may lack it).
+  final Map<String, DateTime> cityFirst;
   final DateTime? first;
   final DateTime? last;
 

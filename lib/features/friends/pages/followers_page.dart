@@ -12,6 +12,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
@@ -41,6 +42,10 @@ class FollowersPage extends StatefulWidget {
 
 class _FollowersPageState extends State<FollowersPage> {
   late bool _showFollowing = widget.following;
+
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   final List<StreamSubscription<Object?>> _subs = [];
 
   /// Null until the list arrives.
@@ -94,6 +99,7 @@ class _FollowersPageState extends State<FollowersPage> {
 
   @override
   void dispose() {
+    _swipe.dispose();
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
@@ -205,6 +211,7 @@ class _FollowersPageState extends State<FollowersPage> {
             backLabel: l10n.commonBack,
             // The lists' own counts once they are in, the profile's before.
             bottom: AppSegmentedTabs(
+              swipe: _swipe,
               labels: [
                 l10n.profileFollowers(
                   (_followersFailed ? null : _followers?.length) ??
@@ -222,14 +229,26 @@ class _FollowersPageState extends State<FollowersPage> {
             ),
           ),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                24 + MediaQuery.viewPaddingOf(context).bottom,
+            child: TabSwipe(
+              lean: false,
+              progress: _swipe,
+              index: _showFollowing ? 1 : 0,
+              count: 2,
+              onChanged: (i) => setState(() => _showFollowing = i == 1),
+              child: AppTabSwitcher(
+                lean: _swipe,
+                count: 2,
+                index: _showFollowing ? 1 : 0,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    12,
+                    16,
+                    24 + MediaQuery.viewPaddingOf(context).bottom,
+                  ),
+                  children: [body],
+                ),
               ),
-              children: [body],
             ),
           ),
         ],

@@ -327,6 +327,15 @@ exports.recordCapsuleDeletion = onDocumentDeleted(
   ),
 );
 
+// A deleted capsule leaves the owner's totals and the Passport's counts;
+// its stamp stays (functions/lib/gamification.js).
+exports.uncountDeletedCapsule = onDocumentDeleted(
+  'capsules/{capsuleId}',
+  logged('Capsule uncounted', (e) =>
+    gamification.onCapsuleDeleted(services(), e.params.capsuleId, data(e.data)),
+  ),
+);
+
 // The app opened someone else's capsule for the first time (B7).
 exports.onCapsuleViewed = onDocumentCreated(
   'users/{uid}/viewed/{capsuleId}',

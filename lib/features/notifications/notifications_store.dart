@@ -25,10 +25,60 @@ class NotificationsStore extends ChangeNotifier implements SessionScoped {
   bool _loaded = false;
   AppFailure? _error;
 
-  List<AppNotification> get notifications => _items;
+  /// Deleted with a swipe and still undoable: hidden now, deleted when
+  /// their time is up (owner, 3 Dec: a swipe deleted with no way back).
+  final Map<String, Timer> _pending = {};
+
+  List<AppNotification> get notifications => _pending.isEmpty
+      ? _items
+      : [
+          for (final n in _items)
+            if (!_pending.containsKey(n.id)) n,
+        ];
   bool get isLoaded => _loaded;
   AppFailure? get error => _error;
-  int get unreadCount => _items.where((n) => !n.isRead).length;
+  int get unreadCount => notifications.where((n) => !n.isRead).length;
+
+  /// Hides [ids] at once and deletes them after [delay], unless
+  /// [undoDelete] brings them back first.
+  void deleteLater(Iterable<String> ids, {required Duration delay}) {
+    final fresh = ids.where((id) => !_pending.containsKey(id)).toSet();
+    if (_uid == null || fresh.isEmpty) return;
+    final timer = Timer(delay, () => _commit(fresh));
+    for (final id in fresh) {
+      _pending[id] = timer;
+    }
+    notifyListeners();
+  }
+
+  /// Brings back notifications hidden by [deleteLater].
+  void undoDelete(Iterable<String> ids) {
+    var changed = false;
+    for (final id in ids) {
+      final timer = _pending.remove(id);
+      if (timer != null) {
+        timer.cancel();
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
+  void _commit(Set<String> ids) {
+    final due = ids.where((id) => _pending.remove(id) != null).toSet();
+    if (due.isNotEmpty) unawaited(delete(due));
+  }
+
+  /// Deletes everything still waiting (leaving the account, closing).
+  void _commitAll() {
+    if (_pending.isEmpty) return;
+    for (final timer in _pending.values) {
+      timer.cancel();
+    }
+    final ids = _pending.keys.toSet();
+    _pending.clear();
+    unawaited(delete(ids));
+  }
 
   @override
   void attach(String uid) {
@@ -86,6 +136,7 @@ class NotificationsStore extends ChangeNotifier implements SessionScoped {
 
   @override
   void detach() {
+    _commitAll();
     unawaited(_sub?.cancel());
     _sub = null;
     _uid = null;
@@ -111,6 +162,12 @@ class NotificationsStore extends ChangeNotifier implements SessionScoped {
     ];
     notifyListeners();
     await _repo.markRead(uid, unread);
+  }
+
+  @override
+  void dispose() {
+    _commitAll();
+    super.dispose();
   }
 
   Future<void> delete(Iterable<String> ids) async {

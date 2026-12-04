@@ -19,7 +19,7 @@ import '../pin_friends_sheet.dart';
 class PinnedFriendsRow extends StatelessWidget {
   const PinnedFriendsRow({super.key});
 
-  static const _stamp = 52.0;
+  static const _stamp = 56.0;
 
   @override
   Widget build(BuildContext context) {
@@ -52,33 +52,39 @@ class PinnedFriendsRow extends StatelessWidget {
             ),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, uid) in pinned.indexed)
-                _Slot(
-                  key: ValueKey(uid),
-                  label: _firstName(context, uid),
-                  onTap: () => AppRoutes.toFriendProfile(context, uid),
-                  child: FriendStamp(
-                    userId: uid,
-                    size: _stamp,
-                    tilt: FriendStamp.tiltAt(i),
+        // As many places as pins, spread over the whole width (owner,
+        // 3 Dec: they sat on the left with room for one more).
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final slot =
+                constraints.maxWidth / PinnedFriendsController.maxPinned;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, uid) in pinned.indexed)
+                  _Slot(
+                    key: ValueKey(uid),
+                    width: slot,
+                    label: _firstName(context, uid),
+                    onTap: () => AppRoutes.toFriendProfile(context, uid),
+                    child: FriendStamp(
+                      userId: uid,
+                      size: _stamp,
+                      tilt: FriendStamp.tiltAt(i),
+                    ),
                   ),
-                ),
-              if (!controller.isLoading &&
-                  pinned.length < PinnedFriendsController.maxPinned)
-                _Slot(
-                  label: l10n.profilePin,
-                  muted: true,
-                  onTap: edit,
-                  child: const _EmptyPin(size: _stamp),
-                ),
-            ],
-          ),
+                if (!controller.isLoading &&
+                    pinned.length < PinnedFriendsController.maxPinned)
+                  _Slot(
+                    width: slot,
+                    label: l10n.profilePin,
+                    muted: true,
+                    onTap: edit,
+                    child: const _EmptyPin(size: _stamp),
+                  ),
+              ],
+            );
+          },
         ),
         const SizedBox(height: 6),
       ],
@@ -99,9 +105,11 @@ class _Slot extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.child,
+    required this.width,
     this.muted = false,
   });
 
+  final double width;
   final String label;
   final VoidCallback onTap;
   final Widget child;
@@ -119,7 +127,7 @@ class _Slot extends StatelessWidget {
           onTap: onTap,
           child: ExcludeSemantics(
             child: SizedBox(
-              width: 66,
+              width: width,
               child: Column(
                 children: [
                   child,

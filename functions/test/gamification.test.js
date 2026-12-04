@@ -171,10 +171,37 @@ describe('world summary (B7)', () => {
     assert.equal(w.countries.DE.capsules, 3);
     assert.deepEqual(w.countries.DE.cities, { Berlin: 2, 'St Pauli Hamburg': 1 });
     assert.equal(w.countries.DE.first.toDate().toISOString(), '2026-10-15T09:00:00.000Z');
+    // Each town's first visit: the earliest capsule there, whatever the order.
+    assert.equal(w.countries.DE.firsts.Berlin.toDate().toISOString(), '2026-10-15T09:00:00.000Z');
+    assert.equal(w.countries.DE.firsts['St Pauli Hamburg'].toDate().toISOString(), '2026-10-16T10:00:00.000Z');
     assert.equal(w.countries.PL.cities['Kraków'], 1);
     const st = await stats('ana');
     assert.equal(st.countries, 2);
     assert.equal(st.cities, 3);
+  });
+
+  test('a deleted capsule leaves the counts but its stamp stays', async () => {
+    await addUser('ana');
+    const s = services(at('2026-10-16T12:00:00Z'));
+    const world = async () => (await users().doc('ana').collection('world').doc('summary').get()).data();
+    const berlin = capsule('2026-10-16T09:00:00Z', { countryCode: 'DE', placeName: 'Berlin', privacy: 'public' });
+    await g.onCapsuleCreated(s, 'c1', berlin);
+    await g.onCapsuleCreated(s, 'c2', capsule('2026-10-16T10:00:00Z', { countryCode: 'DE', placeName: 'Hamburg' }));
+    assert.deepEqual(await g.onCapsuleDeleted(s, 'c1', berlin), { counted: true, world: true });
+    const w = await world();
+    assert.equal(w.countries.DE.capsules, 1);
+    assert.deepEqual(w.countries.DE.cities, { Berlin: 0, Hamburg: 1 });
+    assert.equal(w.cityCount, 2, 'the Berlin stamp stays');
+    const st = await stats('ana');
+    assert.equal(st.capsules, 1);
+    assert.equal(st.publicCapsules, 0);
+    assert.equal(st.cities, 2);
+    // Never below zero, and a capsule without a country only leaves the total.
+    await g.onCapsuleDeleted(s, 'c1', berlin);
+    await g.onCapsuleDeleted(s, 'c3', capsule('2026-10-16T10:00:00Z'));
+    assert.equal((await world()).countries.DE.cities.Berlin, 0);
+    assert.equal((await stats('ana')).capsules, 0);
+    assert.equal(await g.onCapsuleDeleted(s, 'c4', {}), null);
   });
 
   test('a full summary stops growing', () => {

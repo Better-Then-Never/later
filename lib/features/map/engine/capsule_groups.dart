@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../pin_fan.dart';
+
 /// One capsule to group: where it is and its pin's colour.
 class GroupPoint {
   const GroupPoint(this.id, this.latitude, this.longitude, this.color);
@@ -120,7 +122,7 @@ class GroupNode {
 /// set changes half way between MapLibre's tile levels, never together with
 /// them (new tiles with new symbols would crossfade: the "ghosts").
 class CapsuleGroups {
-  CapsuleGroups._(this._levels, this._up);
+  CapsuleGroups._(this._levels, this._up, this._fan);
 
   /// Below it the map shows the heat only (markers fade in from zoom 11).
   static const minLevel = 10;
@@ -183,6 +185,16 @@ class CapsuleGroups {
   List<GroupNode> at(int level) =>
       _levels[level.clamp(minLevel, maxLevel + 1)]!;
 
+  /// Each capsule's place on the ring around a spot it shares with other
+  /// capsules (PinFan, dp), by its id; only those that share one.
+  final Map<String, (double, double)> _fan;
+
+  /// The offset (dp) [id]'s pin is drawn at, wherever it is drawn as a pin:
+  /// pins on the same spot fan out around it (owner, 3 Dec). Null when it
+  /// stands alone. The same at every level: capsules this close together
+  /// are in one bubble until every capsule is its own pin.
+  (double, double)? fanOf(String id) => _fan[id];
+
   /// The node at [level] that holds [node], which is shown at [from]
   /// (a finer level); [node] itself when it stays on its own.
   GroupNode ancestor(GroupNode node, int from, int level) {
@@ -211,6 +223,11 @@ class CapsuleGroups {
     // A fixed order (by id), so a new capsule regroups only its neighbours.
     final sorted = [...points]..sort((a, b) => a.id.compareTo(b.id));
     var current = [for (final p in sorted) GroupNode._leaf(p)];
+    // Where pins share a spot at the level where every capsule is a pin.
+    final pinScale = worldDp * math.pow(2, maxLevel + 1);
+    final fan = PinFan.offsets([
+      for (final n in current) (id: n.id, x: n.x * pinScale, y: n.y * pinScale),
+    ]);
     final levels = <int, List<GroupNode>>{maxLevel + 1: current};
     final up = <int, Map<String, GroupNode>>{};
     for (var level = maxLevel; level >= minLevel; level--) {
@@ -253,6 +270,6 @@ class CapsuleGroups {
       up[level] = holder;
       current = next;
     }
-    return CapsuleGroups._(levels, up);
+    return CapsuleGroups._(levels, up, fan);
   }
 }

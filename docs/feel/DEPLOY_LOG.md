@@ -122,3 +122,39 @@ At the owner's request ("do 1"): `firebase deploy --only firestore:rules --proje
 readable by any signed-in user (the Followers / Following lists, visible to everyone, owner 2 Nov). Additive for
 reading; the released app (v0.0.38) asks for names up to 100, so a name over 40 is now refused on save. Rollback:
 `git show 7fd05ff:firestore.rules`.
+
+## 3 Dec 2026: deleted capsules leave the counts
+
+At the owner's request ("yes go"; the Passport said 16 capsules, Poland 9, the profile 8). From
+`fix/profile-feedback` (b911f32, functions otherwise equal to main):
+- `uncountDeletedCapsule` (capsules/{id} deleted) first-created with gcloud in `europe-west1`, `eur3` trigger,
+  `later-functions` as run and build account (✓ 20:19 UTC), then `firebase deploy --only
+  functions:uncountDeletedCapsule` (✓). It takes one off `stats.capsules` / `publicCapsules` and off the country and
+  town in `users/{uid}/world/summary`; towns and countries stay (the stamps stay).
+- `tools/admin/recount-world.js` (new) and `backfill-counts.js` with `--project later-da778 --production`, dry run
+  first: world summaries 4 read, 1 changed; users 36 read, 2 changed; a second dry run changes nothing (✓).
+  ADC from `%APPDATA%\gcloud\legacy_credentials\<account>\adc.json`.
+- On the phone: the Passport's photo page says 8 capsules (was 16); Poland 4 (the other 4 capsules have no country:
+  made before the app saved one, or the geocoder gave none).
+Rollback: `gcloud functions delete uncountDeletedCapsule --region europe-west1`.
+
+## 4 Dec 2026: a first-visit date per town
+
+At the owner's request ("yes deploy the per-town dates"), from `feature/passport-rework` (functions differ from
+main only by the Passport changes; functions tests 76/76):
+- `firebase deploy --only functions:updateCapsuleStats --project later-da778` (✓): each country in
+  `users/{uid}/world/summary` now keeps `firsts` (town → its first visit). Additive: older apps ignore it.
+- `tools/admin/recount-world.js --project later-da778 --production`, dry run first: 4 summaries, 4 changed
+  (dates filled from each town's oldest capsule that still exists); a second dry run changes nothing (✓).
+Rollback: `git show main:functions/lib/gamification.js` and redeploy; `firsts` can stay (unused).
+
+## 4 Dec 2026: usernames are given back
+
+At the owner's request ("deploy the rules and functions too"), from `feature/auth-redesign` (188dbdc; rules tests
+92/92, functions tests 76/76):
+- `firebase deploy --only firestore:rules,functions:cleanupDeletedAccount --project later-da778` (✓).
+- Rules: a username change must give the old reservation back in the same write (the app always did; a custom
+  client could keep a pile of names). Released apps are not affected.
+- `cleanupDeletedAccount`: frees every `usernames` document reserved for the deleted account, not only the
+  current one.
+Rollback: `git show 6178ef5~3:firestore.rules` / `functions/lib/account.js` from main before #90 and redeploy.

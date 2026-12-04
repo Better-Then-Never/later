@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:later/core/l10n/l10n.dart';
 import 'package:later/core/theme/app_palette.dart';
@@ -5,6 +7,8 @@ import 'package:later/features/notifications/notifications_selection_controller.
 import 'package:later/shared/widgets/popup/popup_notification_service.dart';
 import 'package:later/core/errors/app_failure.dart';
 import 'package:later/features/notifications/notifications_store.dart';
+import 'package:later/data/models/social.dart';
+import 'package:later/data/repositories/repositories.dart';
 import 'package:later/shared/widgets/confirm_dialog.dart';
 import 'package:later/shared/widgets/page_header.dart';
 import 'package:later/shared/widgets/app_segmented_tabs.dart';
@@ -13,6 +17,7 @@ import 'package:later/features/notifications/widgets/notifications_list.dart';
 import 'package:provider/provider.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
+import 'package:later/shared/motion/app_motion_widgets.dart';
 
 /// The notifications (Profile v4, reached from the bell): the v2 header with
 /// the filter tabs inside its card (All / Friends / Capsules / Places, the
@@ -29,14 +34,31 @@ class _NotificationsPageState extends State<NotificationsPage> {
   late NotificationsSelectionController _controller;
   NotificationFilter _filter = NotificationFilter.all;
 
+  /// Rows stagger in only when the page opens, not on every tab.
+  bool _switched = false;
+
+  /// The team's announcements, listened to once for every tab.
+  final _news = ValueNotifier<List<Announcement>>(const []);
+  StreamSubscription<List<Announcement>>? _newsSub;
+
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   @override
   void initState() {
     super.initState();
     _controller = NotificationsSelectionController();
+    _newsSub = context
+        .read<SocialRepository>()
+        .watchAnnouncements(limit: 10)
+        .listen((news) => _news.value = news, onError: (Object _) {});
   }
 
   @override
   void dispose() {
+    unawaited(_newsSub?.cancel());
+    _news.dispose();
+    _swipe.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -55,50 +77,100 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
       child: Scaffold(
         backgroundColor: context.palette.background,
-        body: Column(
-          children: [
-            PageHeaderV2(
-              title: l10n.notificationsTitle,
-              backLabel: l10n.commonBack,
-              onBack: () => Navigator.maybePop(context),
-              bottom: AppSegmentedTabs(
-                labels: [
-                  for (final filter in NotificationFilter.values)
-                    filter.label(l10n),
-                ],
-                selected: _filter.index,
-                onChanged: (i) =>
-                    setState(() => _filter = NotificationFilter.values[i]),
-              ),
-            ),
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, child) {
-                return AnimatedSize(
-                  duration: AppMotion.of(context, AppMotion.slow),
-                  curve: AppMotion.standardCurve,
-                  child: _controller.isSelectionMode
-                      ? Padding(
-                          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                          child: NotificationSelectionActionBar(
-                            count: _controller.selectedCount,
-                            onCancel: _controller.clearSelection,
-                            onMarkAsRead: _handleMarkAsRead,
-                            onDelete: _handleDelete,
+        body: ListenableBuilder(
+          listenable: _controller,
+          builder: (context, _) {
+            final selecting = _controller.isSelectionMode;
+            final bottom = MediaQuery.viewPaddingOf(context).bottom;
+            return Stack(
+              children: [
+                Column(
+                  children: [
+                    // Selecting: the count instead of the title, Cancel on
+                    // the right (owner, 3 Dec).
+                    PageHeaderV2(
+                      title: selecting
+                          ? l10n.notificationsSelectedCount(
+                              _controller.selectedCount,
+                            )
+                          : l10n.notificationsTitle,
+                      backLabel: l10n.commonBack,
+                      onBack: () => Navigator.maybePop(context),
+                      trailing: AppSwap(
+                        alignment: Alignment.centerRight,
+                        child: selecting
+                            ? PageHeaderTextButton(
+                                key: const ValueKey('cancel'),
+                                label: l10n.commonCancel,
+                                onTap: _controller.clearSelection,
+                              )
+                            : const SizedBox.shrink(key: ValueKey('none')),
+                      ),
+                      bottom: AppSegmentedTabs(
+                        swipe: _swipe,
+                        labels: [
+                          for (final filter in NotificationFilter.values)
+                            filter.label(l10n),
+                        ],
+                        selected: _filter.index,
+                        onChanged: (i) => setState(() {
+                          _filter = NotificationFilter.values[i];
+                          _switched = true;
+                        }),
+                      ),
+                    ),
+                    Expanded(
+                      child: TabSwipe(
+                        lean: false,
+                        progress: _swipe,
+                        index: _filter.index,
+                        count: NotificationFilter.values.length,
+                        onChanged: (i) => setState(() {
+                          _filter = NotificationFilter.values[i];
+                          _switched = true;
+                        }),
+                        child: AppTabSwitcher(
+                          lean: _swipe,
+                          count: NotificationFilter.values.length,
+                          index: _filter.index,
+                          child: NotificationsList(
+                            key: ValueKey(_filter),
+                            filter: _filter,
+                            selection: _controller,
+                            bottomInset: selecting ? 80 : 0,
+                            news: _news,
+                            stagger: !_switched,
                           ),
-                        )
-                      : const SizedBox.shrink(),
-                );
-              },
-            ),
-            Expanded(
-              child: NotificationsList(
-                key: ValueKey(_filter),
-                filter: _filter,
-                selection: _controller,
-              ),
-            ),
-          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                // Mark as read / Delete float at the bottom while selecting.
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 16 + bottom,
+                  child: IgnorePointer(
+                    ignoring: !selecting,
+                    child: AnimatedSlide(
+                      offset: selecting ? Offset.zero : const Offset(0, 2.5),
+                      duration: AppMotion.of(context, AppMotion.emphasized),
+                      curve: AppMotion.emphasizedCurve,
+                      child: AnimatedOpacity(
+                        opacity: selecting ? 1 : 0,
+                        duration: AppMotion.of(context, AppMotion.emphasized),
+                        child: NotificationSelectionActionBar(
+                          onMarkAsRead: _handleMarkAsRead,
+                          onDelete: _handleDelete,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

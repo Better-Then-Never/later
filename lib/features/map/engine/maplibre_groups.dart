@@ -416,6 +416,7 @@ class _GroupStage {
         scale: scale,
         appear: appear != null && now - appear < growMs ? appear : null,
         gone: gone,
+        fan: n.isBubble ? null : groups.fanOf(n.id),
       );
       if (probe) feature['properties']['seq'] = seq;
       features.add(feature);
@@ -451,7 +452,8 @@ class _GroupStage {
 
   /// A piece, kept small (every frame of a split goes through Android's
   /// main thread): id, k (0 pin, 1 bubble), m (its picture), c (a bubble's
-  /// number), s (its size, when not 1); 6 decimals (10 cm).
+  /// number), s (its size, when not 1), o (a pin's place on the ring around
+  /// a spot it shares, dp: [CapsuleGroups.fanOf]); 6 decimals (10 cm).
   static Map<String, dynamic> _feature(
     GroupNode n,
     double x,
@@ -460,6 +462,7 @@ class _GroupStage {
     double scale = 1,
     int? appear,
     int? gone,
+    (double, double)? fan,
   }) {
     final shown = count ?? n.count;
     double round(double v) => (v * 1e6).roundToDouble() / 1e6;
@@ -477,6 +480,10 @@ class _GroupStage {
         if (scale != 1) 's': (scale * 1000).roundToDouble() / 1000,
         'a': ?appear,
         'g': ?gone,
+        // Drawn as the pins layer's icon offset, so the ring keeps its size
+        // in dp at every zoom and grows and shrinks with the pin.
+        if (fan case (final fx, final fy))
+          'o': [(fx * 10).roundToDouble() / 10, (fy * 10).roundToDouble() / 10],
       },
       'geometry': {
         'type': 'Point',

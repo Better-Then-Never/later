@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/core/theme/app_motion.dart';
 import 'package:later/shared/motion/app_motion_widgets.dart';
+import 'package:later/shared/widgets/app_segmented_tabs.dart';
 
 Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
   home: MediaQuery(
@@ -143,5 +144,188 @@ void main() {
     );
     await tester.pumpWidget(list(4));
     expect(opacity('row3'), 1);
+  });
+
+  group('Tabs (the same on every page with them, owner 3 Dec)', () {
+    Widget tabs(int selected) => _app(
+      SizedBox(
+        width: 400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppSegmentedTabs(
+              labels: const ['Requests', 'Suggested'],
+              selected: selected,
+              onChanged: (_) {},
+            ),
+            SizedBox(
+              width: 400,
+              height: 100,
+              child: AppTabSwitcher(
+                index: selected,
+                child: Text('page $selected'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Rect pill(WidgetTester tester) => tester.getRect(
+      find.descendant(
+        of: find.byType(AnimatedPositioned),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+
+    testWidgets('the green pill slides to the chosen tab', (tester) async {
+      await tester.pumpWidget(tabs(0));
+      await tester.pumpAndSettle();
+      final first = pill(tester);
+      final requests = tester.getCenter(find.text('Requests'));
+      expect(first.contains(requests), isTrue);
+
+      await tester.pumpWidget(tabs(1));
+      await tester.pump(AppMotion.emphasized ~/ 5);
+      final between = pill(tester);
+
+      await tester.pumpAndSettle();
+      final last = pill(tester);
+      expect(last.contains(tester.getCenter(find.text('Suggested'))), isTrue);
+      expect(between.left, inExclusiveRange(first.left, last.left));
+    });
+
+    testWidgets('the page comes from the side of the chosen tab', (
+      tester,
+    ) async {
+      await tester.pumpWidget(tabs(0));
+      await tester.pumpAndSettle();
+      final rest = tester.getTopLeft(find.text('page 0')).dx;
+
+      await tester.pumpWidget(tabs(1));
+      await tester.pump(AppMotion.emphasized ~/ 4);
+      expect(tester.getTopLeft(find.text('page 1')).dx, greaterThan(rest));
+      expect(tester.getTopLeft(find.text('page 0')).dx, lessThan(rest));
+      await tester.pumpAndSettle();
+      expect(find.text('page 0'), findsNothing);
+
+      // Back to the left one: it comes from the left.
+      await tester.pumpWidget(tabs(0));
+      await tester.pump(AppMotion.emphasized ~/ 4);
+      expect(tester.getTopLeft(find.text('page 0')).dx, lessThan(rest));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  testWidgets('a sideways swipe switches tabs, not past the ends', (
+    tester,
+  ) async {
+    var index = 0;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, setState) => SizedBox(
+            width: 400,
+            height: 400,
+            child: TabSwipe(
+              index: index,
+              count: 2,
+              onChanged: (i) => setState(() => index = i),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.fling(find.byType(TabSwipe), const Offset(-200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(index, 1);
+    await tester.fling(find.byType(TabSwipe), const Offset(-200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(index, 1, reason: 'no tab after the last');
+    await tester.fling(find.byType(TabSwipe), const Offset(200, 0), 800);
+    await tester.pumpAndSettle();
+    expect(index, 0);
+    // A short, slow drag is not a swipe.
+    await tester.drag(find.byType(TabSwipe), const Offset(-30, 0));
+    await tester.pumpAndSettle();
+    expect(index, 0);
+  });
+
+  testWidgets('the pill stretches towards the next tab with the swipe', (
+    tester,
+  ) async {
+    final swipe = ValueNotifier<double>(0);
+    addTearDown(swipe.dispose);
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 400,
+          child: AppSegmentedTabs(
+            labels: const ['Requests', 'Suggested'],
+            selected: 0,
+            onChanged: (_) {},
+            swipe: swipe,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Rect pill() => tester.getRect(
+      find.descendant(
+        of: find.byType(AnimatedPositioned),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final rest = pill();
+    swipe.value = -0.12;
+    await tester.pump();
+    final pulled = pill();
+    // Its front edge goes ahead, its back edge lags: it stretches.
+    expect(pulled.right, greaterThan(rest.right));
+    expect(pulled.width, greaterThan(rest.width));
+    // Even a long swipe only reaches for the next tab, never covers it.
+    swipe.value = -0.9;
+    await tester.pump();
+    final next = tester.getRect(find.text('Suggested'));
+    expect(pill().right, lessThan(next.center.dx));
+    expect(pill().left, lessThan(rest.left + 10));
+    swipe.value = 0;
+    await tester.pumpAndSettle();
+    expect(pill(), rest);
+  });
+
+  testWidgets('a swipe that switches leaves the old tab where it was', (
+    tester,
+  ) async {
+    final swipe = ValueNotifier<double>(0);
+    addTearDown(swipe.dispose);
+    Widget page(int index) => _app(
+      SizedBox(
+        width: 400,
+        height: 300,
+        child: AppTabSwitcher(
+          index: index,
+          lean: swipe,
+          count: 2,
+          child: Text('tab $index'),
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(0));
+    swipe.value = -0.2; // 80 dp to the left
+    await tester.pump();
+    final leaned = tester.getTopLeft(find.text('tab 0')).dx;
+    // Let go: the tab switches; the lean is not animated back.
+    swipe.value = 0;
+    await tester.pumpWidget(page(1));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(
+      tester.getTopLeft(find.text('tab 0')).dx,
+      lessThanOrEqualTo(leaned + 1),
+      reason: 'the old tab goes on from where the finger left it',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('tab 0'), findsNothing);
   });
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../v2/card_v2.dart';
@@ -82,36 +81,40 @@ class OptionsInputField extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final words = AppTextStyles.body.copyWith(
-      fontSize: 17,
+      fontSize: 16,
       color: palette.textPrimary,
     );
+    final small = AppTextStyles.body.copyWith(
+      fontSize: 12,
+      height: 1.2,
+      color: palette.textSecondary,
+    );
+    // Compact and steady (owner, 3 Dec: the fields had room all around and
+    // grew when typing began): the label is always there, the counter on
+    // its line, the status under the words only when there is one.
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
       builder: (context, value, _) {
-        final typed = value.text.isNotEmpty;
         final max = maxLength;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AnimatedSize(
-                duration: AppMotion.of(context, AppMotion.fast),
-                curve: AppMotion.standardCurve,
-                alignment: Alignment.topLeft,
-                child: typed
-                    ? Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
-                        child: Text(
-                          label ?? hintText,
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 12,
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                      )
-                    : const SizedBox(width: double.infinity),
+              Row(
+                children: [
+                  Expanded(child: Text(label ?? hintText, style: small)),
+                  if (max != null)
+                    Text(
+                      context.l10n.commonCharCounter(
+                        value.text.characters.length,
+                        max,
+                      ),
+                      style: small.copyWith(color: palette.textTertiary),
+                    ),
+                ],
               ),
+              const SizedBox(height: 2),
               Row(
                 children: [
                   if (prefix case final prefix?)
@@ -140,36 +143,18 @@ class OptionsInputField extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: hintText,
                         hintStyle: words.copyWith(color: palette.textMuted),
-                        // The counter is drawn under the field instead.
+                        // The counter is drawn on the label's line instead.
                         counterText: '',
                         isCollapsed: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 3),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 2),
                         border: InputBorder.none,
                       ),
                     ),
                   ),
                 ],
               ),
-              if (status != null || max != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: Row(
-                    children: [
-                      Expanded(child: status ?? const SizedBox.shrink()),
-                      if (max != null)
-                        Text(
-                          context.l10n.commonCharCounter(
-                            value.text.characters.length,
-                            max,
-                          ),
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 12,
-                            color: palette.textTertiary,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+              if (status case final status?)
+                Padding(padding: const EdgeInsets.only(top: 3), child: status),
             ],
           ),
         );

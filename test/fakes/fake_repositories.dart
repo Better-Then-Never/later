@@ -21,8 +21,17 @@ class FakeAuthRepository implements AuthRepository {
   final Map<String, String> accounts = {}; // email -> password
   final Map<String, String> uidsByEmail = {};
   SocialSignInResult? googleResult;
-  int deletedUsers = 0;
   int signOuts = 0;
+
+  /// Thrown by the next call of that name, once ("create", "reset",
+  /// "verify", "displayName").
+  final Map<String, Object> failNext = {};
+
+  void _mayFail(String call) {
+    final failure = failNext.remove(call);
+    if (failure != null) throw failure;
+  }
+
   final List<String> calls = [];
 
   void emit(String? uid) {
@@ -42,6 +51,21 @@ class FakeAuthRepository implements AuthRepository {
       : uidsByEmail.entries.firstWhere((e) => e.value == _current).key;
 
   @override
+  String? currentDisplayName;
+
+  @override
+  bool emailVerified = false;
+
+  @override
+  Future<void> sendEmailVerification() async {
+    calls.add('verify');
+    _mayFail('verify');
+  }
+
+  @override
+  Future<bool> refreshEmailVerified() async => emailVerified;
+
+  @override
   Future<void> signInWithEmail(String email, String password) async {
     calls.add('signIn:$email');
     if (accounts[email] != password) {
@@ -53,6 +77,7 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<String> createAccount(String email, String password) async {
     calls.add('create:$email');
+    _mayFail('create');
     if (accounts.containsKey(email)) {
       throw const AuthFailure('The account already exists for that email.');
     }
@@ -65,21 +90,25 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<SocialSignInResult?> signInWithGoogle() async {
-    if (googleResult != null) emit(googleResult!.uid);
-    return googleResult;
+    final result = googleResult;
+    if (result != null) {
+      uidsByEmail[result.email] = result.uid;
+      currentDisplayName = result.displayName;
+      emit(result.uid);
+    }
+    return result;
   }
 
   @override
-  Future<void> sendPasswordReset(String email) async =>
-      calls.add('reset:$email');
+  Future<void> sendPasswordReset(String email) async {
+    calls.add('reset:$email');
+    _mayFail('reset');
+  }
 
   @override
-  Future<void> updateDisplayName(String name) async {}
-
-  @override
-  Future<void> deleteCurrentUser() async {
-    deletedUsers++;
-    emit(null);
+  Future<void> updateDisplayName(String name) async {
+    _mayFail('displayName');
+    currentDisplayName = name;
   }
 
   @override
@@ -1329,8 +1358,12 @@ class FakeSocialRepository implements SocialRepository {
 
   final Map<String, WorldSummary> worlds = {};
 
+  /// A stream of a test's own for a user (a summary that arrives late).
+  final Map<String, Stream<WorldSummary>> worldStreams = {};
+
   @override
   Stream<WorldSummary> watchWorld(String uid) =>
+      worldStreams[uid] ??
       seeded(() => worlds[uid] ?? WorldSummary.empty, _changes.stream);
 
   /// "uid/capsuleId" of every marker written.

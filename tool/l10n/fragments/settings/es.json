@@ -34,9 +34,6 @@
   "settingsDeletedAccount": "Cuenta eliminada",
   "settingsUnblock": "Desbloquear",
   "settingsUnblocking": "Desbloqueando...",
-  "settingsCompleteProfileTitle": "Ya casi está",
-  "settingsCompleteProfileDescription": "Elige cómo te verán tus amigos",
-  "settingsCompleteProfileNoProfile": "Tu cuenta {email} aún no tiene perfil.",
   "settingsDeleteConfirm": "¿Eliminar tu cuenta? No se puede deshacer.",
   "settingsDeleteDescription": "Elimina tu cuenta y todo lo que contiene",
   "settingsDeleteButton": "Eliminar mi cuenta",
@@ -251,5 +248,6 @@
   "settingsUsernameAvailable": "{username} está libre",
   "settingsUsernameTaken": "{username} está ocupado",
   "settingsMapData": "Datos del mapa y licencias",
-  "settingsPlacesThisPhoneOnly": "Solo este teléfono"
+  "settingsPlacesThisPhoneOnly": "Solo este teléfono",
+  "settingsSoon": "Pronto"
 }

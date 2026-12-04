@@ -17,6 +17,8 @@ import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/profile_stamp.dart';
 import '../profile_image_editor.dart';
+import '../sheets/profile_sheet.dart';
+import '../viewer/profile_photo_viewer.dart';
 import '../widgets/edit_profile_image.dart';
 import 'any_colour_sheet.dart';
 
@@ -24,9 +26,13 @@ import 'any_colour_sheet.dart';
 /// colour of your photo's stamp, and a way to change the photo itself.
 /// Saves when closed with Done.
 class StampSheet extends StatefulWidget {
-  const StampSheet({super.key, required this.initial});
+  const StampSheet({super.key, required this.initial, this.actions = true});
 
   final ProfileStampStyle initial;
+
+  /// View full and Change photo; off where the page has them already (Edit
+  /// profile; owner, 3 Dec).
+  final bool actions;
 
   static String shapeName(BuildContext context, StampShape s) {
     final l = context.l10n;
@@ -57,7 +63,7 @@ class StampSheet extends StatefulWidget {
   }
 
   /// Opens the sheet for the signed-in user and saves what they choose.
-  static Future<void> show(BuildContext context) async {
+  static Future<void> show(BuildContext context, {bool actions = true}) async {
     final session = context.read<SessionController>();
     final uid = session.uid;
     if (uid == null) return;
@@ -65,9 +71,18 @@ class StampSheet extends StatefulWidget {
     final initial = session.profile?.stamp ?? const ProfileStampStyle();
     final result = await showEdgeSheet<_StampResult>(
       context,
-      (_) => StampSheet(initial: initial),
+      (_) => StampSheet(initial: initial, actions: actions),
     );
     if (result == null || !context.mounted) return;
+    if (result.view) {
+      await ProfilePhotoViewer.show(
+        context,
+        uid: uid,
+        photo: ViewerPhoto.stamp,
+        onChange: () => StampSheet.show(context),
+      );
+      return;
+    }
     if (result.changePhoto) {
       final editor = ProfileImageEditor(
         uid: uid,
@@ -106,7 +121,11 @@ class StampSheet extends StatefulWidget {
   State<StampSheet> createState() => _StampSheetState();
 }
 
-typedef _StampResult = ({ProfileStampStyle? style, bool changePhoto});
+typedef _StampResult = ({
+  ProfileStampStyle? style,
+  bool changePhoto,
+  bool view,
+});
 
 class _StampSheetState extends State<StampSheet> {
   late ProfileStampStyle _style = widget.initial;
@@ -124,7 +143,6 @@ class _StampSheetState extends State<StampSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final l10n = context.l10n;
     final uid = context.read<SessionController>().uid;
     final url = uid == null
@@ -140,140 +158,104 @@ class _StampSheetState extends State<StampSheet> {
       (s) => (s.profile?.name ?? '').split(' ').first.toLowerCase(),
     );
     final custom = _style.color.isCustom ? _style.color : null;
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+    void close({bool changePhoto = false, bool view = false}) =>
+        Navigator.pop<_StampResult>(context, (
+          style: changePhoto || view ? null : _style,
+          changePhoto: changePhoto,
+          view: view,
+        ));
+    // Figma page 18, option 2A (owner, 3 Dec): the stamp on top, View full
+    // and Change photo as tiles, then the shape and the paper.
+    return ProfileSheet(
+      preview: ProfileSheetPreview(
+        leading: ProfileStamp(
+          style: _style,
+          size: 84,
+          photo: photo,
+          initial: initial,
+          caption: first,
+          tilt: -4,
+        ),
+        title: l10n.stampTitle,
+        lines: [
+          '${StampSheet.shapeName(context, _style.shape)} · '
+              '${StampSheet.colourName(context, _style.color)}',
+        ],
+        note: l10n.stampSeenWhere,
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+      tiles: [
+        if (widget.actions) ...[
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.view(context),
+            label: l10n.profileViewFull,
+            onTap: () => close(view: true),
+          ),
+          ProfileSheetTile(
+            icon: ProfileSheetIcons.photo(context),
+            label: l10n.stampChangePhoto,
+            onTap: () => close(changePhoto: true),
+          ),
+        ],
+      ],
+      below: [
+        ProfileSheetLabel(l10n.stampShapeLabel),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (final shape in StampShape.values)
+              _ShapeTile(
+                key: ValueKey('stamp-shape-${shape.name}'),
+                label: StampSheet.shapeName(context, shape),
+                selected: _style.shape == shape,
+                onTap: () =>
+                    setState(() => _style = _style.copyWith(shape: shape)),
+                child: ProfileStamp(
+                  style: _style.copyWith(shape: shape),
+                  size: shape == StampShape.polaroid ? 34 : 38,
+                  photo: photo,
+                  initial: initial,
+                ),
+              ),
+          ],
+        ),
+        ProfileSheetLabel(l10n.stampColour),
+        // One row that scrolls sideways (owner, 3 Dec: a second line with
+        // two colours on it looked off).
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
             children: [
-              const Center(child: SheetHandle.v2()),
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.stampTitle,
-                          style: AppTextStyles.sectionTitle.copyWith(
-                            color: palette.textPrimary,
-                            height: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n.stampSubtitle,
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 14,
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+              for (final name in StampColor.names)
+                _Swatch(
+                  key: ValueKey('stamp-colour-$name'),
+                  color: ProfileStamp.paperColor(StampColor.named(name)),
+                  label: StampSheet.colourName(context, StampColor.named(name)),
+                  selected: _style.color.value == name,
+                  onTap: () => setState(
+                    () =>
+                        _style = _style.copyWith(color: StampColor.named(name)),
                   ),
-                  PillV2(
-                    label: l10n.stampChangePhoto,
-                    kind: PillV2Kind.outline,
-                    size: PillV2Size.small,
-                    onTap: () => Navigator.pop<_StampResult>(context, (
-                      style: null,
-                      changePhoto: true,
-                    )),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 0.82,
-                children: [
-                  for (final s in StampShape.values)
-                    _ShapeTile(
-                      key: ValueKey('stamp-shape-${s.name}'),
-                      label: StampSheet.shapeName(context, s),
-                      selected: _style.shape == s,
-                      onTap: () =>
-                          setState(() => _style = _style.copyWith(shape: s)),
-                      child: ProfileStamp(
-                        style: _style.copyWith(shape: s),
-                        size: s == StampShape.polaroid ? 62 : 70,
-                        photo: photo,
-                        initial: initial,
-                        caption: first,
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.stampColour,
-                style: AppTextStyles.body.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: palette.textPrimary,
                 ),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 6,
-                runSpacing: 8,
-                children: [
-                  for (final name in StampColor.names)
-                    _Swatch(
-                      key: ValueKey('stamp-colour-$name'),
-                      color: ProfileStamp.paperColor(StampColor.named(name)),
-                      label: StampSheet.colourName(
-                        context,
-                        StampColor.named(name),
-                      ),
-                      selected: _style.color.value == name,
-                      onTap: () => setState(
-                        () => _style = _style.copyWith(
-                          color: StampColor.named(name),
-                        ),
-                      ),
-                    ),
-                  if (custom != null)
-                    _Swatch(
-                      color: ProfileStamp.paperColor(custom),
-                      label: custom.value,
-                      selected: true,
-                      onTap: _anyColour,
-                    ),
-                  _Swatch(
-                    label: l10n.stampColourAny,
-                    selected: false,
-                    rainbow: true,
-                    onTap: _anyColour,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: PillV2(
-                  label: l10n.stampDone,
-                  onTap: () => Navigator.pop<_StampResult>(context, (
-                    style: _style,
-                    changePhoto: false,
-                  )),
+              if (custom != null)
+                _Swatch(
+                  color: ProfileStamp.paperColor(custom),
+                  label: custom.value,
+                  selected: true,
+                  onTap: _anyColour,
                 ),
+              _Swatch(
+                label: l10n.stampColourAny,
+                selected: false,
+                rainbow: true,
+                onTap: _anyColour,
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 18),
+        PillV2(label: l10n.stampDone, onTap: close),
+      ],
     );
   }
 }
@@ -294,7 +276,6 @@ class _ShapeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     return Semantics(
       button: true,
       selected: selected,
@@ -313,23 +294,12 @@ class _ShapeTile extends StatelessWidget {
               width: 2,
             ),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              child,
-              const SizedBox(height: 8),
-              ExcludeSemantics(
-                child: Text(
-                  label,
-                  style: AppTextStyles.body.copyWith(
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-                    color: palette.textPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          // Small, no words: the six fit in one row (the shape's name is
+          // under the stamp at the top, and read out).
+          width: 50,
+          height: 54,
+          alignment: Alignment.center,
+          child: child,
         ),
       ),
     );
@@ -363,8 +333,9 @@ class _Swatch extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 34,
-          height: 34,
+          width: 40,
+          height: 40,
+          margin: const EdgeInsets.only(right: 6),
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             shape: BoxShape.circle,

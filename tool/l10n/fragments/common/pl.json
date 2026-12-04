@@ -31,5 +31,8 @@
   "navMessages": "Wiadomości",
   "navProfile": "Profil",
   "commonNewCount": "{count, plural, one{{count} nowe} few{{count} nowe} many{{count} nowych} other{{count} nowego}}",
-  "commonCharCounter": "{count} / {max}"
+  "commonCharCounter": "{count} / {max}",
+  "commonUndo": "Cofnij",
+  "commonTapToRetry": "Dotknij, aby ponowić",
+  "commonSlowLoading": "Wciąż się ładuje. Połączenie wydaje się wolne."
 }

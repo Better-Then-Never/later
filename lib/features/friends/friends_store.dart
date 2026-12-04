@@ -59,6 +59,10 @@ class FriendsStore extends ChangeNotifier implements SessionScoped {
   /// Users this user follows (notifications about their capsules), live.
   Set<String> get following => _following;
 
+  /// Whether [following] has had its first answer.
+  bool get isFollowingLoaded => _followingLoaded;
+  bool _followingLoaded = false;
+
   /// Suggestions the user hid in this session.
   Set<String> get dismissed => _dismissed;
 
@@ -108,6 +112,7 @@ class FriendsStore extends ChangeNotifier implements SessionScoped {
       ..add(
         _friends.watchFollowing(uid).listen((ids) {
           _following = ids.toSet();
+          _followingLoaded = true;
           notifyListeners();
         }, onError: onError),
       );
@@ -126,6 +131,7 @@ class FriendsStore extends ChangeNotifier implements SessionScoped {
     _receivedFrom = const {};
     _blocked = const {};
     _following = const {};
+    _followingLoaded = false;
     _dismissed.clear();
     _busy.clear();
     _loaded = false;

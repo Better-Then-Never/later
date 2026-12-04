@@ -148,6 +148,7 @@ class SettingsChoiceRow extends StatelessWidget {
     required this.onTap,
     this.subtitle,
     this.withDivider = true,
+    this.soon = false,
   });
 
   final String title;
@@ -158,6 +159,9 @@ class SettingsChoiceRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool withDivider;
 
+  /// Not yet: "Soon" instead of the tick, and no tap.
+  final bool soon;
+
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -166,9 +170,10 @@ class SettingsChoiceRow extends StatelessWidget {
         child: RowV2(
           title: title,
           subtitle: subtitle,
-          onTap: onTap,
+          onTap: soon ? null : onTap,
           arrow: false,
-          trailing: selected
+          value: soon ? context.l10n.settingsSoon : null,
+          trailing: selected && !soon
               ? Image.asset(
                   AppIcons.profileDone,
                   width: 22,

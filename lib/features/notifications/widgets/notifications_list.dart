@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +23,8 @@ import '../notification_router.dart';
 import '../notifications_selection_controller.dart';
 import '../notifications_store.dart';
 import 'friend_requests_card.dart';
+import '../../../shared/loading/later_loading.dart';
+import '../../../shared/widgets/popup/popup_notification_service.dart';
 import 'notification_item.dart';
 import 'notification_leading.dart';
 import 'notification_timestamp.dart';
@@ -54,6 +57,9 @@ class NotificationsList extends StatefulWidget {
     required this.filter,
     required this.selection,
     this.onOpenRequests,
+    this.bottomInset = 0,
+    this.news,
+    this.stagger = true,
   });
 
   final NotificationFilter filter;
@@ -61,6 +67,17 @@ class NotificationsList extends StatefulWidget {
 
   /// Instead of opening the friend requests page (tests).
   final VoidCallback? onOpenRequests;
+
+  /// Room under the last row (the selection bar floats there).
+  final double bottomInset;
+
+  /// The team's announcements, kept by the page so that switching tabs
+  /// neither listens again nor builds the list twice; listened to here
+  /// when null.
+  final ValueListenable<List<Announcement>>? news;
+
+  /// Rows come in one after another (the first time the page shows).
+  final bool stagger;
 
   @override
   State<NotificationsList> createState() => _NotificationsListState();
@@ -73,6 +90,8 @@ class _NotificationsListState extends State<NotificationsList> {
   late final Stream<List<Announcement>> _news = context
       .read<SocialRepository>()
       .watchAnnouncements(limit: 10);
+
+  static final _noNews = ValueNotifier<List<Announcement>>(const []);
 
   /// [notes] and [news] in their day's group, newest first.
   static Map<NotificationDay, List<_Entry>> _groups(
@@ -100,6 +119,12 @@ class _NotificationsListState extends State<NotificationsList> {
     final showNews =
         filter == NotificationFilter.all &&
         context.select<SettingsStore, bool>((s) => s.notifications.news);
+    if (widget.news case final news?) {
+      return ValueListenableBuilder<List<Announcement>>(
+        valueListenable: showNews ? news : _noNews,
+        builder: (context, items, _) => _list(context, store, items),
+      );
+    }
     return StreamBuilder<List<Announcement>>(
       stream: _news,
       builder: (context, snapshot) => _list(
@@ -119,12 +144,12 @@ class _NotificationsListState extends State<NotificationsList> {
     final requests = _showsRequests
         ? FriendRequestsCard(onTap: widget.onOpenRequests)
         : null;
-    const padding = EdgeInsets.fromLTRB(16, 8, 16, 24);
+    final padding = EdgeInsets.fromLTRB(16, 8, 16, 24 + widget.bottomInset);
 
     // The list is live; pulling listens again from scratch (a fresh read,
     // and the way out of a failed stream).
-    Widget refreshable(Widget child) => RefreshIndicator(
-      color: context.palette.icon,
+    // The Later loader in a white disc (Figma "Loading states", rule 5).
+    Widget refreshable(Widget child) => LaterRefresh(
       onRefresh: () => context.read<NotificationsStore>().refresh(),
       child: child,
     );
@@ -153,6 +178,7 @@ class _NotificationsListState extends State<NotificationsList> {
       listenable: selection,
       builder: (context, _) => refreshable(
         AppStaggerScope(
+          enabled: widget.stagger,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: padding,
@@ -306,7 +332,8 @@ class _Swipe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
+    // Always the same widget (only its direction changes): taking it away
+    // while selecting rebuilt every row from scratch, stamps and all.
     final l10n = context.l10n;
     Widget side(String text, Color color, Alignment alignment) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -323,7 +350,9 @@ class _Swipe extends StatelessWidget {
     );
     return Dismissible(
       key: ValueKey('swipe-${notification.id}'),
-      direction: notification.isRead
+      direction: !enabled
+          ? DismissDirection.none
+          : notification.isRead
           ? DismissDirection.endToStart
           : DismissDirection.horizontal,
       background: side(
@@ -345,8 +374,24 @@ class _Swipe extends StatelessWidget {
         }
         return true;
       },
-      onDismissed: (_) =>
-          context.read<NotificationsStore>().delete([notification.id]),
+      // Gone at once, deleted only once the Undo toast has gone (owner,
+      // 3 Dec: a swipe deleted with no way back).
+      onDismissed: (_) {
+        final store = context.read<NotificationsStore>();
+        final id = notification.id;
+        store.deleteLater(
+          [id],
+          delay:
+              PopupNotificationService.undoDuration +
+              const Duration(milliseconds: 500),
+        );
+        PopupNotificationService.showUndo(
+          context: context,
+          message: context.l10n.notificationsDeleted(1),
+          actionLabel: context.l10n.commonUndo,
+          onAction: () => store.undoDelete([id]),
+        );
+      },
       child: child,
     );
   }

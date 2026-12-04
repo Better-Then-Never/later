@@ -5,9 +5,11 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../shared/widgets/user/user_row_skeleton.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../../shared/widgets/page_header.dart';
+import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../users/user_directory.dart';
@@ -30,8 +32,12 @@ class FriendRequestsPage extends StatefulWidget {
 class _FriendRequestsPageState extends State<FriendRequestsPage> {
   bool _showReceived = true;
 
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
+
   @override
   void dispose() {
+    _swipe.dispose();
     PopupNotificationService.hide();
     super.dispose();
   }
@@ -75,7 +81,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
               for (final uid in uids)
                 if (directory.profile(uid) == null &&
                     !directory.isResolved(uid))
-                  const SizedBox(height: 70)
+                  UserRowSkeleton(screenWidth: MediaQuery.sizeOf(context).width)
                 else
                   _row(context, store, directory, actions, uid),
             ],
@@ -94,6 +100,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             backLabel: l10n.commonBack,
             // The switch inside the header card (owner, 2 Nov).
             bottom: AppSegmentedTabs(
+              swipe: _swipe,
               labels: [
                 l10n.friendsRequestsReceivedTabCount(store.incomingCount),
                 l10n.friendsRequestsSentTabCount(store.sentTo.length),
@@ -102,7 +109,21 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
               onChanged: (i) => setState(() => _showReceived = i == 0),
             ),
           ),
-          Expanded(child: list),
+          Expanded(
+            child: TabSwipe(
+              lean: false,
+              progress: _swipe,
+              index: _showReceived ? 0 : 1,
+              count: 2,
+              onChanged: (i) => setState(() => _showReceived = i == 0),
+              child: AppTabSwitcher(
+                lean: _swipe,
+                count: 2,
+                index: _showReceived ? 0 : 1,
+                child: list,
+              ),
+            ),
+          ),
         ],
       ),
     );

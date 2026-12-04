@@ -253,24 +253,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appName => 'Later';
 
   @override
+  String get authBackToLogin => 'Zurück zur Anmeldung';
+
+  @override
   String get authContinueWithGoogle => 'Weiter mit Google';
+
+  @override
+  String get authCreateAccount => 'Konto erstellen';
 
   @override
   String get authEmailHint => 'E-Mail';
 
   @override
-  String get authEnterEmail => 'Bitte gib deine E-Mail-Adresse ein';
+  String get authEnterEmail => 'Gib deine E-Mail-Adresse ein.';
+
+  @override
+  String get authEnterPassword => 'Gib dein Passwort ein.';
+
+  @override
+  String get authEntering => 'Deine Karte wird vorbereitet…';
 
   @override
   String get authErrorEmailInUse =>
-      'Für diese E-Mail-Adresse gibt es bereits ein Konto.';
+      'Zu dieser E-Mail gibt es schon ein Konto. Melde dich an.';
 
   @override
   String get authErrorEmailTaken =>
       'Diese E-Mail-Adresse wird schon von einem anderen Konto verwendet.';
 
   @override
-  String get authErrorInvalidCredential => 'E-Mail oder Passwort ist falsch.';
+  String get authErrorInvalidCredential =>
+      'E-Mail oder Passwort stimmt nicht. Versuch es noch einmal oder wähle ein neues Passwort.';
 
   @override
   String get authErrorInvalidEmail => 'Die E-Mail-Adresse ist ungültig.';
@@ -295,54 +308,63 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authErrorUserDisabled => 'Dieses Konto wurde deaktiviert.';
 
   @override
-  String get authErrorUserNotFound =>
-      'Kein Nutzer mit dieser E-Mail-Adresse gefunden.';
-
-  @override
   String get authErrorWeakPassword => 'Das Passwort ist zu schwach.';
-
-  @override
-  String authErrorWithMessage(String message) {
-    return 'Fehler: $message';
-  }
 
   @override
   String get authErrorWrongPassword => 'Falsches Passwort.';
 
   @override
-  String get authErrorWrongPasswordProvided => 'Das Passwort ist falsch.';
-
-  @override
-  String get authFacebookSoon => 'Facebook (bald verfügbar)';
-
-  @override
-  String get authFillAllFields => 'Bitte fülle alle Felder aus';
-
-  @override
   String get authForgotPassword => 'Passwort vergessen?';
-
-  @override
-  String get authGetStarted => 'Los geht\'s';
 
   @override
   String get authGoToLogIn => 'Anmelden';
 
   @override
-  String get authGoToSignUp => 'Registrieren';
+  String get authGoToSignUp => 'Konto erstellen';
 
   @override
   String get authGoogleFailed =>
       'Anmeldung mit Google fehlgeschlagen. Bitte versuche es erneut.';
 
   @override
-  String get authHaveAccount => 'Du hast schon ein Konto?';
+  String get authHaveAccount => 'Schon ein Konto?';
 
   @override
   String get authHidePassword => 'Passwort verbergen';
 
   @override
+  String get authIntroLeaveCaption => 'Krakau, 4. Dez.';
+
+  @override
+  String get authIntroLeaveText =>
+      'Mach ein Foto, hefte es an den Ort und wähle, wer es öffnen darf.';
+
+  @override
+  String get authIntroLeaveTitle => 'Lass einen Moment\ndort, wo er war';
+
+  @override
+  String get authIntroOpenCaption => 'Wartet hier auf dich';
+
+  @override
+  String get authIntroOpenFriend => 'Bob ist 350 m entfernt';
+
+  @override
+  String get authIntroOpenText =>
+      'Eine Kapsel wartet an ihrem Ort, bis zu einem Datum oder beides. Du entscheidest.';
+
+  @override
+  String get authIntroOpenTitle => 'Freunde öffnen ihn,\nwenn sie dort sind';
+
+  @override
+  String get authIntroPassportText =>
+      'Hinterlasse Kapseln auf Reisen und sieh zu, wie sich dein Pass füllt.';
+
+  @override
+  String get authIntroPassportTitle => 'Jede Stadt ist ein\nStempel im Pass';
+
+  @override
   String authLegalNotice(String terms, String privacy) {
-    return 'Mit der Registrierung stimmst du den $terms und der $privacy zu';
+    return 'Mit dem Fortfahren akzeptierst du die $terms und die $privacy';
   }
 
   @override
@@ -352,77 +374,122 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authLogInButton => 'Anmelden';
 
   @override
-  String get authLoginSubtitle => 'Melde dich an, um die App weiter zu nutzen';
+  String get authLoginSubtitle =>
+      'Melde dich an, um deine Kapseln und die deiner Freunde zu sehen.';
 
   @override
-  String get authLoginTitle => 'Jetzt anmelden';
+  String get authLoginTitle => 'Willkommen zurück';
 
   @override
-  String get authNameHint => 'Name';
+  String get authMailOpenFailed => 'Die E-Mail-App ließ sich nicht öffnen.';
 
   @override
-  String get authNoAccount => 'Noch kein Konto?';
+  String get authNoAccount => 'Neu bei Later?';
 
   @override
-  String get authNoFreeUsername =>
-      'Wir konnten keinen Benutzernamen wählen. Bitte registriere dich.';
+  String get authOpenMail => 'E-Mails öffnen';
 
   @override
-  String get authOrConnectWith => 'Oder weiter mit';
+  String get authOr => 'oder';
+
+  @override
+  String authPasswordHelp(int count) {
+    return 'Mindestens $count Zeichen. Ein paar Wörter hintereinander eignen sich gut.';
+  }
 
   @override
   String get authPasswordHint => 'Passwort';
 
   @override
+  String get authPasswordTooCommon =>
+      'Dieses Passwort ist zu leicht zu erraten. Wähle ein anderes.';
+
+  @override
+  String authPasswordTooShort(int count) {
+    return 'Verwende mindestens $count Zeichen.';
+  }
+
+  @override
+  String get authPermissionCameraAllow => 'Kamera erlauben';
+
+  @override
   String get authPermissionCameraText =>
-      'Dann kannst du Zeitkapseln erstellen!';
+      'Later nutzt die Kamera für die Fotos und Videos, die du hinterlässt.';
 
   @override
-  String get authPermissionCameraTitle => 'Gib Later Zugriff auf die Kamera';
+  String get authPermissionCameraTitle => 'Kapseln beginnen\nmit einem Foto';
 
   @override
-  String get authPermissionEnable => 'Erlauben';
+  String get authPermissionLocationAllow => 'Standort erlauben';
 
   @override
   String get authPermissionLocationText =>
-      'Dann findest du Kapseln in deiner Nähe!';
+      'Dein Standort heftet eine Kapsel dort an, wo du bist, und findet die in der Nähe. Nur während du Later nutzt.';
 
   @override
-  String get authPermissionLocationTitle => 'Teile deinen Standort mit uns';
+  String get authPermissionLocationTitle => 'Eine Kapsel lebt\nan einem Ort';
 
   @override
   String get authPermissionNotNow => 'Nicht jetzt';
 
   @override
-  String get authPermissionNotificationsText =>
-      'Erfahre von neuen Followern und Kapseln!';
+  String get authPermissionNotificationsAllow => 'Mitteilungen erlauben';
 
   @override
-  String get authPermissionNotificationsTitle => 'Aktiviere Benachrichtigungen';
+  String get authPermissionNotificationsText =>
+      'Eine Nachricht, wenn dir ein Freund eine Kapsel hinterlässt, schreibt oder folgt.';
+
+  @override
+  String get authPermissionNotificationsTitle =>
+      'Erfahre, wenn eine\nKapsel auf dich wartet';
 
   @override
   String get authPrivacyPolicy => 'Datenschutzerklärung';
 
   @override
-  String get authResetDescription =>
-      'Gib deine E-Mail-Adresse ein, dann schicken wir dir einen Link zum Zurücksetzen';
+  String get authProfileChangeLater => 'Beides kannst du später ändern.';
 
   @override
-  String get authResetInvalidEmail => 'Ungültige E-Mail-Adresse';
+  String get authProfileSubtitle =>
+      'Wähle, wie deine Freunde dich sehen und finden.';
+
+  @override
+  String get authProfileTitle => 'Fast geschafft';
+
+  @override
+  String get authResetDescription =>
+      'Gib deine E-Mail ein und wir schicken dir einen Link für ein neues.';
+
+  @override
+  String get authResetNoEmail =>
+      'Keine E-Mail? Schau im Spam nach oder sende sie erneut';
+
+  @override
+  String authResetNoEmailIn(String time) {
+    return 'Keine E-Mail? Schau im Spam nach oder sende sie in $time erneut';
+  }
 
   @override
   String get authResetSend => 'Link senden';
 
   @override
-  String get authResetSent =>
-      'E-Mail zum Zurücksetzen gesendet! Schau in dein Postfach.';
+  String authResetSentText(String email) {
+    return 'Falls es für $email ein Later-Konto gibt, ist ein Link für ein neues Passwort unterwegs.';
+  }
 
   @override
-  String get authResetTitle => 'Passwort zurücksetzen';
+  String get authResetSentTitle => 'Schau in dein Postfach';
 
   @override
-  String get authResetUserNotFound =>
-      'Kein Konto mit dieser E-Mail-Adresse gefunden';
+  String get authResetTitle => 'Passwort vergessen?';
+
+  @override
+  String get authSendAgain => 'Erneut senden';
+
+  @override
+  String authSendAgainIn(String time) {
+    return 'Erneut senden in $time';
+  }
 
   @override
   String get authShowPassword => 'Passwort anzeigen';
@@ -431,27 +498,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authSignInAgain => 'Bitte melde dich erneut an.';
 
   @override
-  String get authSignUpButton => 'Registrieren';
+  String get authSignupSubtitle => 'Das dauert eine Minute.';
 
   @override
-  String get authSignupSubtitle =>
-      'Gib deine Daten ein, um dein Konto zu erstellen';
+  String get authSignupTitle => 'Konto erstellen';
 
   @override
-  String get authSignupTitle => 'Jetzt registrieren';
+  String authStepOf(int step, int total) {
+    return 'Schritt $step von $total';
+  }
+
+  @override
+  String get authStrengthCommon => 'Leicht zu erraten';
+
+  @override
+  String get authStrengthFair => 'Passables Passwort';
+
+  @override
+  String get authStrengthGood => 'Gutes Passwort';
+
+  @override
+  String get authStrengthShort => 'Zu kurz';
+
+  @override
+  String get authStrengthStrong => 'Starkes Passwort';
 
   @override
   String get authTermsOfUse => 'Nutzungsbedingungen';
 
   @override
-  String get authUsernameHint => 'Benutzername';
+  String get authVerifyDone => 'Deine E-Mail ist bestätigt.';
 
   @override
-  String get authWelcomeSubtitle =>
-      'Erstelle ein Konto, um deine Kapseln\nund die deiner Freunde zu sehen';
+  String get authVerifyLater => 'Das mache ich später';
 
   @override
-  String get authWelcomeTo => 'Willkommen bei';
+  String get authVerifySent => 'Gesendet. Schau in deinen Posteingang.';
+
+  @override
+  String authVerifyText(String email) {
+    return 'Wir haben einen Link an $email geschickt. Öffne ihn, um zu bestätigen, dass du es bist.';
+  }
+
+  @override
+  String get authVerifyTitle => 'Bestätige deine E-Mail';
 
   @override
   String get capsulesAdjust => 'Anpassen';
@@ -1109,6 +1199,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get commonSlowLoading =>
+      'Lädt noch. Die Verbindung scheint langsam zu sein.';
+
+  @override
+  String get commonTapToRetry => 'Zum Wiederholen tippen';
+
+  @override
+  String get commonUndo => 'Rückgängig';
+
+  @override
   String get commonUnknownUser => 'Unbekannter Nutzer';
 
   @override
@@ -1137,14 +1237,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editProfileChange => 'Ändern';
 
   @override
-  String get editProfileChangeCover => 'Titelbild ändern';
-
-  @override
   String get editProfileCover => 'Titelbild';
-
-  @override
-  String get editProfileHint =>
-      'Tippe auf das Titelbild oder die Briefmarke, um sie zu ändern.';
 
   @override
   String get editProfileHomeTown => 'Heimatort';
@@ -1154,8 +1247,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Heimatort konnte nicht gespeichert werden. Bitte versuche es erneut.';
 
   @override
+  String get editProfileHomeTownHint => 'Warschau';
+
+  @override
   String get editProfileHomeTownNote =>
       'Steht auf deiner Postkarte und in deinem Reisepass.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Heimatstadt aktualisiert';
 
   @override
   String get editProfilePhoto => 'Dein Foto';
@@ -1548,9 +1647,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get friendsUnfollowed => 'Du folgst dieser Person nicht mehr';
-
-  @override
-  String get friendsUnpinFromProfile => 'Von meinem Profil lösen';
 
   @override
   String get friendsViewProfile => 'Profil ansehen';
@@ -2793,32 +2889,64 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get passportBothLabel => 'BEIDE';
+  String get passportBothNote => 'beide:';
+
+  @override
+  String get passportCapsShort => 'KAPS.';
 
   @override
   String get passportCapsulesLabel => 'KAPSELN';
 
   @override
-  String get passportCountriesLabel => 'LÄNDER';
-
-  @override
-  String get passportCoverBrand => 'LATER';
-
-  @override
-  String passportCoverFriend(String name) {
-    return 'Orte, an denen $name eine Kapsel hinterlassen hat';
+  String passportCapsulesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kapseln hinterlassen',
+      one: '1 Kapsel hinterlassen',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get passportCoverOwn =>
-      'Orte, an denen du eine Kapsel hinterlassen hast';
+  String passportCapsulesThereNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dort gerade $count Kapseln',
+      one: 'Dort gerade 1 Kapsel',
+      zero: 'Dort gerade keine Kapseln',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passportCountriesInCommon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gemeinsame Länder',
+      one: '1 gemeinsames Land',
+      zero: 'Noch keine gemeinsamen Länder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passportCountriesLabel => 'LÄNDER';
+
+  @override
+  String get passportCountryLabel => 'LAND';
+
+  @override
+  String get passportCoverBrand => 'LATER';
 
   @override
   String get passportCoverTitle => 'REISEPASS';
 
   @override
   String get passportEmptyBody =>
-      'Hinterlasse irgendwo eine Kapsel und ihr Ort wird hier gestempelt.';
+      'Hinterlasse eine Kapsel in einer Stadt und ihr Stempel landet genau hier.';
 
   @override
   String passportEmptyFriend(String name) {
@@ -2826,10 +2954,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get passportEmptyHint => 'Dein Pass wächst Seite um Seite';
+
+  @override
+  String get passportEmptySub =>
+      'Jede Stadt bekommt ihren Stempel. Jedes Land ein Visum.';
+
+  @override
   String get passportEmptyTitle => 'Dein erster Stempel';
 
   @override
   String get passportFirstEntry => 'ERSTE EINREISE';
+
+  @override
+  String get passportFirstStamp => 'ERSTER STEMPEL';
+
+  @override
+  String get passportFirstVisitLabel => 'ERSTER BESUCH';
+
+  @override
+  String passportFirstVisitOn(String date) {
+    return 'erster Besuch $date';
+  }
 
   @override
   String passportFriendHint(String name) {
@@ -2843,10 +2989,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passportHomeTown => 'HEIMATORT';
 
   @override
-  String get passportInLater => 'IN LATER';
+  String get passportLastVisit => 'LETZTER BESUCH';
 
   @override
-  String get passportMakeCapsule => 'Kapsel erstellen';
+  String get passportMakeCapsule => 'Kapsel hinterlassen';
+
+  @override
+  String get passportMostInOneTown => 'DIE MEISTEN KAPSELN IN EINER STADT';
 
   @override
   String get passportName => 'NAME';
@@ -2855,25 +3004,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passportNewLabel => 'NEU';
 
   @override
-  String get passportNewThisYear => 'NEU IN DIESEM JAHR';
-
-  @override
-  String get passportNone => 'Noch keine';
+  String get passportNewStamp => 'neu!';
 
   @override
   String get passportNothingShared => 'Noch keine gemeinsamen Orte';
 
   @override
-  String passportOnlyThem(String name) {
-    return 'NUR $name';
-  }
+  String get passportOpenCapsules => 'Kapseln öffnen';
 
   @override
-  String get passportOnlyYou => 'NUR DU';
+  String get passportPhotoLabel => 'PASSPORT · REISEPASS';
 
   @override
-  String get passportPhotoLabel =>
-      'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+  String get passportSeeOnMap => 'Auf der Karte';
 
   @override
   String get passportShare => 'Diese Seite teilen';
@@ -2882,9 +3025,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passportShareText => 'Eine Seite aus einem Later-Pass';
 
   @override
-  String passportStampFirstHere(String date) {
-    return 'Erste Kapsel hier am $date';
-  }
+  String get passportSignature => 'UNTERSCHRIFT';
 
   @override
   String passportStampFirstIn(String country, String date) {
@@ -2892,12 +3033,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get passportStampsHint => 'Tippe auf einen Stempel für mehr';
-
-  @override
-  String passportStampsSince(String date) {
-    return 'Stempel seit $date';
-  }
+  String get passportStampsHint => 'Stempel antippen · wischen zum Blättern';
 
   @override
   String get passportSurname => 'NACHNAME';
@@ -2906,16 +3042,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passportSwipeHint => 'Wische, um umzublättern';
 
   @override
-  String get passportTapToOpen => 'Zum Öffnen tippen';
+  String get passportTapToOpen => 'Tippen oder wischen zum Öffnen';
 
   @override
-  String passportTogetherBoth(String countries, String towns) {
-    return 'Ihr beide: $countries, $towns';
-  }
+  String get passportTiltHint =>
+      'Neigen: das Laminat glänzt · wischen zum Blättern';
 
   @override
   String passportTogetherLabel(String name) {
-    return 'DU UND $name';
+    return 'DU & $name';
   }
 
   @override
@@ -2934,11 +3069,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get passportVisasLabel => 'VISA';
 
   @override
+  String get passportYearInLater => 'EIN JAHR IN LATER';
+
+  @override
   String get passportYearLabel => 'DEIN JAHR';
 
   @override
-  String get passportYearMonthsNote =>
-      'Jedes Land beim letzten Besuch in diesem Jahr';
+  String get passportYou => 'DU';
 
   @override
   String get placeNoLocation => 'Kein Standort';
@@ -3034,6 +3171,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Alle, die dein Profil öffnen, sehen es';
+
+  @override
   String get profileErrorCopyLink => 'Link konnte nicht kopiert werden';
 
   @override
@@ -3112,12 +3252,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileNewCapsule => 'Neue Kapsel';
-
-  @override
-  String get profileNewForEveryone => 'Für alle';
-
-  @override
-  String get profileNewForFriends => 'Für Freunde';
 
   @override
   String get profileNoCapsules => 'Noch keine Kapseln';
@@ -3205,9 +3339,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Lösen';
-
-  @override
   String profileUnpinned(String name) {
     return '$name gelöst';
   }
@@ -3217,6 +3348,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileVerified => 'Verifiziertes Konto';
+
+  @override
+  String get profileViewFull => 'Ganz ansehen';
+
+  @override
+  String get profileViewPhoto => 'Foto ansehen';
 
   @override
   String get profileViewProfile => 'Profil ansehen';
@@ -3307,18 +3444,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsCameraFront => 'Frontkamera';
-
-  @override
-  String get settingsCompleteProfileDescription =>
-      'Wähle, wie deine Freunde dich sehen';
-
-  @override
-  String settingsCompleteProfileNoProfile(String email) {
-    return 'Dein Konto $email hat noch kein Profil.';
-  }
-
-  @override
-  String get settingsCompleteProfileTitle => 'Fast geschafft';
 
   @override
   String get settingsDataAndStorage => 'Daten und Speicher';
@@ -3982,6 +4107,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSizeStandard => 'Standard';
 
   @override
+  String get settingsSoon => 'Bald';
+
+  @override
   String get settingsStorageCache => 'Cache';
 
   @override
@@ -4163,7 +4291,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Briefmarke konnte nicht gespeichert werden. Bitte versuche es erneut.';
 
   @override
+  String get stampSeenWhere =>
+      'Freunde sehen sie auf deiner Postkarte und in ihrer Freunde-Karte';
+
+  @override
   String get stampShapeClassic => 'Klassisch';
+
+  @override
+  String get stampShapeLabel => 'Form';
 
   @override
   String get stampShapePolaroid => 'Polaroid';
@@ -4181,9 +4316,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stampShapeTicket => 'Ticket';
 
   @override
-  String get stampSubtitle => 'So sitzt dein Foto auf deiner Postkarte.';
-
-  @override
   String get stampTitle => 'Deine Briefmarke';
 
   @override
@@ -4196,7 +4328,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stampsOpenPassport => 'Pass öffnen';
 
   @override
-  String get stampsPageLabel => 'STAMPS · PIECZĘCIE';
+  String get stampsPageLabel => 'STEMPEL';
 
   @override
   String stampsTownNumber(String town, String ordinal) {
@@ -4297,6 +4429,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get streakThisWeek => 'Diese Woche';
 
   @override
+  String get viewerChange => 'Ändern';
+
+  @override
+  String get viewerCoverPhoto => 'Titelbild';
+
+  @override
+  String get viewerStamp => 'Briefmarke';
+
+  @override
+  String get viewerSwipeDown => 'Zum Schließen nach unten wischen';
+
+  @override
   String worldCapsules(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4306,9 +4450,6 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get worldNote => 'Stempel gibt es für Kapseln ab diesem Update.';
 
   @override
   String get worldTitle => 'Reisepass';

@@ -107,3 +107,22 @@ a not-a-friend, chat, passport) showed no other Flutter errors.
   glyph is a Material placeholder on the token allowlist until the owner draws it. Blocked users and Followers use
   `EmptyStateV2` (2ef5940).
 - Not done: the Data and storage row on Settings home does not show the cache size (measuring it is file IO).
+
+## Owner feedback, 3 Dec 2026 (branch fix/profile-feedback)
+
+1. Postcard buttons: 24 dp from the photo's top and side on the card (room around them), easing to 14/20 dp in the
+   strip (`PostcardMorph.buttonInset/buttonTop`); they now ride in the header.
+2. The fold: everything moves with the page (`PostcardMorph.shrink`, dp) and docks in the strip; the photo rides up and
+   widens, the words go under the strip, the stamp lifts first. No settle under a finger (`_pointers`), so a settle
+   cut short by a finger settles again when it lets go. The polaroid stamp keeps its caption (bottom-anchored).
+3. No About me: `AboutPrompt` is the About bubble in soft green with a pencil.
+4. My capsules: a `RowV2` (opens My capsules) and two half-width new-capsule buttons under a hairline.
+5. The countries on a postcard open the Passport (a friend's at "You and").
+6. The Passport rows' pin is brand green (profile and friend page).
+7. Later card: the front sizes the card, the back fills it; turning it no longer changes its size.
+8. `FeatureFlags.darkTheme = false`: always light; Appearance lists Light, then Dark and Same as phone as "Soon". The
+   dark palette, icons and launch screen stay.
+9. Add friends: the search is an icon in the title row; open, it replaces the tabs (Cancel closes it).
+10. Pinned on your profile: the five places spread over the whole width, stamps 56 dp.
+11. Friend menu: `pin_color.png`, the bell outline / filled with a ringing stroke each side, the black friends icon
+    (`my_friends_black.png`, the owner's file), Remove friend in red.

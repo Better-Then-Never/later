@@ -15,6 +15,9 @@ class DefaultSearchBar extends StatelessWidget {
   final void Function(String value)? onChanged;
   final FocusNode? searchFocusNode;
 
+  /// Room under the bar.
+  final double bottomGap;
+
   const DefaultSearchBar({
     super.key,
     required this.controller,
@@ -23,6 +26,7 @@ class DefaultSearchBar extends StatelessWidget {
     this.color,
     this.searchFocusNode,
     this.onChanged,
+    this.bottomGap = 8,
   });
 
   @override
@@ -30,7 +34,7 @@ class DefaultSearchBar extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: EdgeInsets.only(bottom: bottomGap),
       child: Container(
         // A full tap target (D-24): the field itself is 44 dp tall.
         constraints: const BoxConstraints(minHeight: 44),
@@ -56,7 +60,10 @@ class DefaultSearchBar extends StatelessWidget {
                   hintText: hintText ?? context.l10n.commonSearchHint,
                   border: InputBorder.none,
                   isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  // 44 dp in all (as tall as the tabs it can replace).
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: bottomGap == 0 ? 10 : 12,
+                  ),
                 ),
                 // Body size (F-31: it was 22 sp, bigger than the titles of
                 // the rows it searches).

@@ -37,6 +37,19 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
+  String? get currentDisplayName {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final own = user.displayName;
+    if (own != null && own.trim().isNotEmpty) return own.trim();
+    for (final provider in user.providerData) {
+      final name = provider.displayName;
+      if (name != null && name.trim().isNotEmpty) return name.trim();
+    }
+    return null;
+  }
+
+  @override
   Future<void> signInWithEmail(String email, String password) async {
     try {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
@@ -90,31 +103,47 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       await _auth.sendPasswordResetEmail(email: email);
     } on FirebaseAuthException catch (e) {
-      throw AuthFailure(switch (e.code) {
-        'user-not-found' => AppL10n.current.authResetUserNotFound,
-        'invalid-email' => AppL10n.current.authResetInvalidEmail,
-        _ => messageFor(e.code),
-      }, cause: e);
+      // Never says whether an account exists for this email: the page
+      // shows "if there is an account, a link is on its way" either way.
+      if (e.code == 'user-not-found') return;
+      throw AuthFailure(messageFor(e.code), cause: e);
     }
+  }
+
+  @override
+  bool get emailVerified {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    return user.emailVerified ||
+        user.providerData.any(
+          (p) => p.providerId == GoogleAuthProvider.PROVIDER_ID,
+        );
+  }
+
+  @override
+  Future<void> sendEmailVerification() async {
+    try {
+      await _auth.currentUser?.sendEmailVerification();
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(messageFor(e.code), cause: e);
+    }
+  }
+
+  @override
+  Future<bool> refreshEmailVerified() async {
+    try {
+      await _auth.currentUser?.reload();
+    } on FirebaseAuthException catch (e) {
+      // Offline: what was last known stands. A removed or disabled
+      // account is signed out by the SDK itself.
+      AppLogger.warning('Could not refresh the account', error: e);
+    }
+    return emailVerified;
   }
 
   @override
   Future<void> updateDisplayName(String name) async {
     await _auth.currentUser?.updateDisplayName(name);
-  }
-
-  @override
-  Future<void> deleteCurrentUser() async {
-    try {
-      await _auth.currentUser?.delete();
-    } catch (e, st) {
-      AppLogger.warning(
-        'Rollback of new account failed',
-        error: e,
-        stackTrace: st,
-      );
-      await _auth.signOut();
-    }
   }
 
   @override
@@ -222,12 +251,14 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   /// User-facing messages for Firebase Auth error codes, in the app's
-  /// language. The first five keep the original English wording.
+  /// language.
   static String messageFor(String code) {
     final l10n = AppL10n.current;
     return switch (code) {
-      'user-not-found' => l10n.authErrorUserNotFound,
-      'wrong-password' => l10n.authErrorWrongPasswordProvided,
+      // One message for all three: which of the email and the password
+      // is wrong is never told (it would say who has an account).
+      'user-not-found' ||
+      'wrong-password' ||
       'invalid-credential' ||
       'INVALID_LOGIN_CREDENTIALS' => l10n.authErrorInvalidCredential,
       'email-already-in-use' => l10n.authErrorEmailInUse,
@@ -235,7 +266,11 @@ class FirebaseAuthRepository implements AuthRepository {
       'invalid-email' => l10n.authErrorInvalidEmail,
       'user-disabled' => l10n.authErrorUserDisabled,
       'too-many-requests' => l10n.authErrorTooManyRequests,
-      'network-request-failed' => l10n.commonNoConnection,
+      // The server could not be reached or did not answer properly.
+      'network-request-failed' ||
+      'internal-error' ||
+      'unknown' ||
+      'timeout' => l10n.commonNoConnection,
       'operation-not-allowed' => l10n.authErrorMethodDisabled,
       _ => l10n.commonErrorGeneric,
     };

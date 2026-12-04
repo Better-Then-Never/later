@@ -145,8 +145,8 @@ function nextWorld(world, country, city, when) {
   const known = countries[country];
   if (!known && Object.keys(countries).length >= MAX_COUNTRIES) return null;
   const entry = known
-    ? { ...known, cities: { ...(known.cities || {}) } }
-    : { capsules: 0, cities: {}, first: when, last: when };
+    ? { ...known, cities: { ...(known.cities || {}) }, firsts: { ...(known.firsts || {}) } }
+    : { capsules: 0, cities: {}, firsts: {}, first: when, last: when };
   entry.capsules = (entry.capsules || 0) + 1;
   const first = toDate(entry.first);
   const last = toDate(entry.last);
@@ -158,6 +158,11 @@ function nextWorld(world, country, city, when) {
     else if (Object.keys(entry.cities).length < MAX_CITIES_PER_COUNTRY) {
       entry.cities[city] = 1;
       newCity = true;
+    }
+    // The town's first visit, for its stamp's date (owner, 3 Dec).
+    if (typeof entry.cities[city] === 'number') {
+      const firstHere = toDate(entry.firsts[city]);
+      if (!firstHere || when < firstHere) entry.firsts[city] = when;
     }
   }
   countries[country] = entry;
@@ -254,6 +259,57 @@ async function onCapsuleCreated(services, capsuleId, capsule) {
       fresh,
       world: world && { country, newCountry: world.newCountry, newCity: world.newCity },
     };
+  });
+}
+
+// ---- capsule deleted: the counts follow ------------------------------------------
+
+/**
+ * The summary after [capsule] was deleted: its country and town count one
+ * capsule less (never below 0), but the town and the country stay, so the
+ * Passport keeps the stamp. Null when the summary doesn't know the country.
+ */
+function worldWithout(world, country, city) {
+  const known = world && world.countries && world.countries[country];
+  if (!known) return null;
+  const entry = { ...known, cities: { ...(known.cities || {}) } };
+  entry.capsules = Math.max(0, (entry.capsules || 0) - 1);
+  if (city && typeof entry.cities[city] === 'number') {
+    entry.cities[city] = Math.max(0, entry.cities[city] - 1);
+  }
+  return { ...world, countries: { ...world.countries, [country]: entry } };
+}
+
+/**
+ * capsules/{id} deleted: the owner's capsule totals and the world summary's
+ * counts show only the capsules that still exist (owner, 3 Dec: the
+ * Passport said 16 while the profile said 8). Stamps, countries, towns,
+ * streaks and achievements stay.
+ */
+async function onCapsuleDeleted(services, capsuleId, capsule) {
+  const { db } = services;
+  const ownerId = capsule && capsule.ownerId;
+  if (!ownerId) return null;
+  const userRef = db.collection('users').doc(ownerId);
+  const worldRef = userRef.collection('world').doc('summary');
+  const country = countryOf(capsule);
+  return db.runTransaction(async (tx) => {
+    const [user, saved] = await Promise.all([
+      tx.get(userRef),
+      country ? tx.get(worldRef) : null,
+    ]);
+    if (!user.exists) return { counted: false };
+    const stats = user.get('stats') || {};
+    const update = { 'stats.capsules': Math.max(0, (stats.capsules || 0) - 1) };
+    if (capsule.privacy === 'public') {
+      update['stats.publicCapsules'] = Math.max(0, (stats.publicCapsules || 0) - 1);
+    }
+    const world = saved && saved.exists
+      ? worldWithout(saved.data(), country, cityOf(capsule))
+      : null;
+    if (world) tx.set(worldRef, world);
+    tx.update(userRef, update);
+    return { counted: true, world: Boolean(world) };
   });
 }
 
@@ -417,7 +473,9 @@ module.exports = {
   countryOf,
   cityOf,
   nextWorld,
+  worldWithout,
   onCapsuleCreated,
+  onCapsuleDeleted,
   onUserUpdated,
   checkAchievements,
   onCapsuleViewed,

@@ -33,6 +33,11 @@ class ProfileImageEditor extends ChangeNotifier {
 
   bool get isBusy => _busy;
 
+  /// The picture being uploaded right now: shown at once, under the
+  /// "updating" light, instead of an empty box (owner, 4 Dec).
+  Uint8List? get pending => _pending;
+  Uint8List? _pending;
+
   /// The picture just uploaded, shown until the new URL has loaded.
   Uint8List? get preview => _preview;
 
@@ -44,6 +49,8 @@ class ProfileImageEditor extends ChangeNotifier {
         ? AppL10n.current.profileErrorUploadPicture
         : AppL10n.current.profileErrorUploadBackground,
     () async {
+      _pending = bytes;
+      notifyListeners();
       if (kind == ProfileImageKind.profile) {
         await _images.uploadProfileImage(uid, bytes);
       } else {
@@ -84,6 +91,7 @@ class ProfileImageEditor extends ChangeNotifier {
       return AppFailure.from(e, fallbackMessage: fallbackMessage);
     } finally {
       _cache.invalidate(uid, kind: kind);
+      _pending = null;
       _busy = false;
       if (!_disposed) notifyListeners();
     }

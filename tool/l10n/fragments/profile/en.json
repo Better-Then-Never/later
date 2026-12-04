@@ -143,10 +143,6 @@
   "@profilePin": {
     "description": "Quick action: pin the friend at the start of the profile's friends."
   },
-  "profileUnpin": "Unpin",
-  "@profileUnpin": {
-    "description": "Quick action: unpin the friend."
-  },
   "profilePinned": "{name} pinned",
   "@profilePinned": {
     "description": "Toast after pinning a friend.",
@@ -171,14 +167,6 @@
   "@profileNewCapsule": {
     "description": "Screen reader start of the new-capsule buttons on the profile (\"New capsule: For friends\")."
   },
-  "profileNewForFriends": "For friends",
-  "@profileNewForFriends": {
-    "description": "Profile button: a new capsule for friends."
-  },
-  "profileNewForEveryone": "For everyone",
-  "@profileNewForEveryone": {
-    "description": "Profile button: a new capsule for everyone."
-  },
   "worldTitle": "Passport",
   "@worldTitle": {
     "description": "The world view (B7): a passport of the countries where the user left capsules."
@@ -191,10 +179,6 @@
         "type": "int"
       }
     }
-  },
-  "worldNote": "Stamps come from capsules made since this update.",
-  "@worldNote": {
-    "description": "Footnote: older capsules have no country, so they are not in the passport."
   },
   "profileAddCover": "Add a cover photo",
   "@profileAddCover": {
@@ -268,10 +252,6 @@
   "stampTitle": "Your stamp",
   "@stampTitle": {
     "description": "Title of the sheet where you choose your stamp's shape and colour (your photo as a postage stamp on your postcard)."
-  },
-  "stampSubtitle": "How your photo sits on your postcard.",
-  "@stampSubtitle": {
-    "description": "Under \"Your stamp\"."
   },
   "stampChangePhoto": "Change photo",
   "@stampChangePhoto": {
@@ -368,10 +348,6 @@
   "editProfileTitle": "Edit profile",
   "@editProfileTitle": {
     "description": "Title of the page where the user edits their postcard and details."
-  },
-  "editProfileHint": "Tap the cover or the stamp to change them.",
-  "@editProfileHint": {
-    "description": "Under the live postcard on Edit profile."
   },
   "editProfileAboutYou": "About you",
   "@editProfileAboutYou": {
@@ -515,8 +491,48 @@
       }
     }
   },
-  "editProfileChangeCover": "Change cover",
-  "@editProfileChangeCover": {
-    "description": "Chip on the cover photo in Edit profile: tap to change the cover."
+  "profileViewFull": "View full",
+  "@profileViewFull": {
+    "description": "Pop-up action on your own cover or profile picture: opens it in the full-photo viewer."
+  },
+  "profileViewPhoto": "View photo",
+  "@profileViewPhoto": {
+    "description": "Pop-up action on a friend: opens their profile picture in the full-photo viewer."
+  },
+  "profileCoverSeenBy": "Everyone who opens your profile sees it",
+  "@profileCoverSeenBy": {
+    "description": "Under 'Background picture' in its pop-up: who sees it."
+  },
+  "stampSeenWhere": "Friends see it on your postcard and in their Friends card",
+  "@stampSeenWhere": {
+    "description": "In the 'Your stamp' pop-up: where the stamp shows."
+  },
+  "stampShapeLabel": "Shape",
+  "@stampShapeLabel": {
+    "description": "Small caps label over the stamp shape choices."
+  },
+  "viewerCoverPhoto": "Cover photo",
+  "@viewerCoverPhoto": {
+    "description": "Full-photo viewer: what is shown (a cover photo)."
+  },
+  "viewerStamp": "Stamp",
+  "@viewerStamp": {
+    "description": "Full-photo viewer: what is shown (the profile picture as a stamp), before its shape and paper."
+  },
+  "viewerSwipeDown": "Swipe down to close",
+  "@viewerSwipeDown": {
+    "description": "Hint at the bottom of the full-photo viewer."
+  },
+  "viewerChange": "Change",
+  "@viewerChange": {
+    "description": "Full-photo viewer button on your own photo: change it."
+  },
+  "editProfileHomeTownUpdated": "Home town updated",
+  "@editProfileHomeTownUpdated": {
+    "description": "Toast after the home town was saved on its settings page."
+  },
+  "editProfileHomeTownHint": "Warsaw",
+  "@editProfileHomeTownHint": {
+    "description": "Placeholder in the empty home town field."
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -70,6 +71,8 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
       return;
     }
     setState(() => _height = height);
+    // A card that grew or shrank under a resting page (the photo closing).
+    _settleSoon();
   }
 
   void _buttonsMeasured(Size size) {
@@ -85,33 +88,52 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     super.dispose();
   }
 
-  /// The page is settling by itself (its end must not settle it again).
-  bool _settling = false;
+  /// Fingers on the page: it never settles under one.
+  final _fingers = <int>{};
 
-  /// Let go between the postcard and the strip: on to the nearer end, once.
-  void _settle(double pixels, double range) {
-    if (_settling) {
-      _settling = false;
-      return;
-    }
-    if (pixels <= 0.5 || pixels >= range - 0.5) return;
+  /// How far the page scrolls before the postcard is the strip.
+  double _range = 0;
+
+  /// Whether a settle is already waiting for the next frame.
+  bool _settleQueued = false;
+
+  /// After the page stops, the last finger lifts, or the card changes
+  /// height: if the postcard rests between the card and the strip, on to
+  /// the nearer end. A finger that stops a fling (or a settle) and lifts
+  /// without dragging ends no scroll, so the lift is checked too (owner,
+  /// 3 Dec: it stayed half folded).
+  void _settleSoon() {
+    if (_settleQueued) return;
+    _settleQueued = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
+      _settleQueued = false;
+      if (!mounted || !_scroll.hasClients || _fingers.isNotEmpty) return;
       final position = _scroll.position;
+      // Still moving (a fling): its end checks again.
+      if (position.isScrollingNotifier.value) return;
+      final pixels = position.pixels;
+      if (pixels <= 0.5 || pixels >= _range - 0.5) return;
       // Never past the page's end: a target it cannot reach would end
       // short of it and settle again, every frame.
       final target = math.min(
-        position.pixels < range / 2 ? 0.0 : range,
+        pixels < _range / 2 ? 0.0 : _range,
         position.maxScrollExtent,
       );
-      if ((target - position.pixels).abs() < 0.5) return;
-      _settling = true;
+      if ((target - pixels).abs() < 0.5) return;
       _scroll.animateTo(
         target,
         duration: AppMotion.of(context, AppMotion.slow),
         curve: AppMotion.emphasizedCurve,
       );
     });
+    // A page that has just stopped draws no more frames by itself: without
+    // asking for one the check waited for the next touch (owner, 3 Dec).
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _lifted(PointerEvent event) {
+    _fingers.remove(event.pointer);
+    if (_fingers.isEmpty) _settleSoon();
   }
 
   void _toTop() => _scroll.animateTo(
@@ -125,108 +147,154 @@ class _PostcardScaffoldState extends State<PostcardScaffold> {
     final top = MediaQuery.paddingOf(context).top;
     final min = top + PostcardMorph.stripHeight;
     final max = math.max(min + 1, _height ?? top + 8 + _guess);
+    _range = max - min;
     final slot = widget.leading == null ? 0.0 : 50.0;
-    return Scaffold(
-      backgroundColor: context.palette.background,
-      body: Stack(
+    // The postcard for how far the page has scrolled into it (dp) and its
+    // height now.
+    Widget header(double shrink, double extent) {
+      final range = max - min;
+      final inset = PostcardMorph.buttonInset(shrink);
+      final buttonsTop = top + PostcardMorph.buttonTop(shrink);
+      return Stack(
         children: [
-          NotificationListener<ScrollNotification>(
-            onNotification: (n) {
-              _postcard.onScroll(n);
-              if (n is ScrollEndNotification && n.depth == 0) {
-                _settle(n.metrics.pixels, max - min);
-              }
-              return false;
-            },
-            child: CustomScrollView(
-              controller: _scroll,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: _PostcardHeader(
-                    min: min,
-                    max: max,
-                    builder: (context, collapse, extent) => widget.postcard(
-                      context,
-                      _postcard.open,
-                      PostcardMorph(
-                        collapse: collapse,
-                        extent: extent,
-                        onHeight: _measured,
-                        leadingSlot: slot,
-                        trailingRoom: 14 + _buttons + 8,
-                        onStripTap: _toTop,
-                      ),
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, widget.bottomPadding),
-                  sliver: SliverList.list(children: widget.body),
-                ),
-                // A short page (a friend with little on it) still scrolls
-                // far enough for the postcard to become the strip.
-                SliverLayoutBuilder(
-                  builder: (context, constraints) {
-                    final short =
-                        constraints.viewportMainAxisExtent +
-                        (max - min) -
-                        constraints.precedingScrollExtent;
-                    return SliverToBoxAdapter(
-                      child: SizedBox(height: math.max(0, short)),
-                    );
-                  },
-                ),
-              ],
+          Positioned.fill(
+            child: widget.postcard(
+              context,
+              _postcard.open,
+              PostcardMorph(
+                collapse: range <= 0 ? 1.0 : (shrink / range).clamp(0.0, 1.0),
+                shrink: math.min(shrink, range),
+                range: range,
+                extent: extent,
+                onHeight: _measured,
+                leadingSlot: slot,
+                trailingRoom: 14 + _buttons + 8,
+                onStripTap: _toTop,
+              ),
             ),
           ),
+          // The buttons ride in the photo's corner.
           if (widget.leading != null)
-            Positioned(top: top + 14, left: 14, child: widget.leading!),
+            Positioned(top: buttonsTop, left: inset, child: widget.leading!),
           Positioned(
-            top: top + 14,
-            right: 14,
+            top: buttonsTop,
+            right: inset,
             child: ReportSize(onSize: _buttonsMeasured, child: widget.buttons),
           ),
         ],
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: context.palette.background,
+      body: Listener(
+        onPointerDown: (event) => _fingers.add(event.pointer),
+        onPointerUp: _lifted,
+        onPointerCancel: _lifted,
+        child: Stack(
+          children: [
+            NotificationListener<ScrollNotification>(
+              onNotification: (n) {
+                _postcard.onScroll(n);
+                if (n is ScrollEndNotification && n.depth == 0) {
+                  _settleSoon();
+                }
+                return false;
+              },
+              child: CustomScrollView(
+                controller: _scroll,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  // The postcard's room; the postcard itself is drawn
+                  // above the page (below), so the page's overscroll
+                  // stretch never stretches it (owner, 3 Dec).
+                  SliverToBoxAdapter(child: SizedBox(height: max)),
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      widget.bottomPadding,
+                    ),
+                    sliver: SliverList.list(children: widget.body),
+                  ),
+                  // A short page (a friend with little on it) still scrolls
+                  // far enough for the postcard to become the strip.
+                  SliverLayoutBuilder(
+                    builder: (context, constraints) {
+                      final short =
+                          constraints.viewportMainAxisExtent +
+                          (max - min) -
+                          constraints.precedingScrollExtent;
+                      return SliverToBoxAdapter(
+                        child: SizedBox(height: math.max(0, short)),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            // The postcard: the whole card at rest, the strip once the page
+            // has scrolled by the difference; pinned on top.
+            AnimatedBuilder(
+              animation: _scroll,
+              builder: (context, _) {
+                // The newest position (a rebuild can briefly attach two).
+                final pixels = _scroll.positions.isEmpty
+                    ? 0.0
+                    : _scroll.positions.last.pixels;
+                final shrink = math.max(0.0, pixels);
+                final extent = (max - shrink).clamp(min, max);
+                return Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: extent,
+                  child: _DragThrough(
+                    controller: _scroll,
+                    child: header(shrink, extent),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-/// The pinned header: the whole postcard at rest, the strip once scrolled
-/// by the difference.
-class _PostcardHeader extends SliverPersistentHeaderDelegate {
-  _PostcardHeader({
-    required this.min,
-    required this.max,
-    required this.builder,
-  });
+/// Drags that start on the postcard scroll the page under it, as when the
+/// postcard was part of the page.
+class _DragThrough extends StatefulWidget {
+  const _DragThrough({required this.controller, required this.child});
 
-  final double min;
-  final double max;
-  final Widget Function(BuildContext context, double collapse, double extent)
-  builder;
+  final ScrollController controller;
+  final Widget child;
 
   @override
-  double get minExtent => min;
+  State<_DragThrough> createState() => _DragThroughState();
+}
+
+class _DragThroughState extends State<_DragThrough> {
+  ScrollHoldController? _hold;
+  Drag? _drag;
+
+  ScrollPosition? get _position => widget.controller.positions.isEmpty
+      ? null
+      : widget.controller.positions.last;
 
   @override
-  double get maxExtent => max;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    final range = max - min;
-    final collapse = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
-    final extent = (max - shrinkOffset).clamp(min, max);
-    return builder(context, collapse, extent);
-  }
-
-  // The builder reads the page's state: always build again.
-  @override
-  bool shouldRebuild(_PostcardHeader oldDelegate) => true;
+  Widget build(BuildContext context) => GestureDetector(
+    onVerticalDragDown: (_) => _hold = _position?.hold(() => _hold = null),
+    onVerticalDragStart: (details) =>
+        _drag = _position?.drag(details, () => _drag = null),
+    onVerticalDragUpdate: (details) => _drag?.update(details),
+    onVerticalDragEnd: (details) => _drag?.end(details),
+    onVerticalDragCancel: () {
+      _hold?.cancel();
+      _drag?.cancel();
+    },
+    child: widget.child,
+  );
 }

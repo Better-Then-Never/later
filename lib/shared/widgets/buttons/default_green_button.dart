@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/shared/motion/app_motion_widgets.dart';
 import 'package:later/shared/widgets/default_text.dart';
 import 'package:later/core/theme/app_colors.dart';
@@ -53,15 +54,9 @@ class DefaultGreenButton extends StatelessWidget {
               height ?? screenHeight * 0.06,
             ),
           ),
+          // Busy: the Later dots (Figma "Loading states", rule 4).
           child: loading
-              ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    color: AppColors.onAccent,
-                    strokeWidth: 2,
-                  ),
-                )
+              ? const LoaderDots(color: AppColors.onAccent)
               : FittedBox(
                   fit: BoxFit.scaleDown,
                   child: DefaultText(

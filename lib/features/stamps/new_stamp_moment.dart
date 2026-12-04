@@ -5,29 +5,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/router/app_page_route.dart';
 import '../../app/session/session_controller.dart';
-import '../../core/l10n/app_dates.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
+import '../../data/repositories/repositories.dart';
 import '../../data/services/country_names.dart';
 import '../../shared/widgets/app_sheets.dart';
 import '../../shared/widgets/pill_v2.dart';
-import '../capsules/opening/capsule_wrap.dart';
+import '../passport/passport_data.dart';
+import '../passport/passport_paper.dart';
+import '../passport/passport_stamp.dart';
 import '../world/world_page.dart';
-import 'guilloche.dart';
-import 'ink_stamp.dart';
 import 'stamps.dart';
 
-/// The moment a capsule lands in a new town (Figma "Passport / New stamp"
-/// 7039:1165, capsule v3 E1): a passport page with the town's stamp in the
-/// capsule's pin colour, "New stamp", "Gdańsk, your 22nd town", and Open
-/// passport (at its stamps) or Later. The stamp drops from 1.4×
-/// and lands with a small wobble (280 ms), its ink darkening as it settles,
-/// with one medium haptic.
+/// The moment a capsule lands in a new town (capsule v3 E1, in the
+/// Passport's light paper, docs/passport/SPEC.md): a passport page with
+/// the town's stamp in its country's outline and ink, "New stamp",
+/// "Gdańsk, your 22nd town", and Open passport (where the stamp is then
+/// pressed onto its page) or Later. The stamp drops from 1.4× and lands
+/// with a small wobble (280 ms), its ink darkening as it settles, with one
+/// medium haptic.
 class NewStampMoment extends StatefulWidget {
   const NewStampMoment({
     super.key,
@@ -79,9 +79,13 @@ class _NewStampMomentState extends State<NewStampMoment>
   );
   String? _country;
 
+  /// How the town's country stamps in the user's Passport.
+  PassportStampStyle _style = PassportStampStyle.at(0);
+
   @override
   void initState() {
     super.initState();
+    unawaited(_findStyle());
     // Lands once the page is up.
     Future<void>.delayed(AppMotion.emphasized, () {
       if (!mounted) return;
@@ -108,6 +112,27 @@ class _NewStampMomentState extends State<NewStampMoment>
     );
   }
 
+  /// The country's outline and ink: its place among the countries of the
+  /// user's Passport (a new country takes the next).
+  Future<void> _findStyle() async {
+    final code = widget.countryCode;
+    if (code == null) return;
+    try {
+      final uid = context.read<SessionController>().uid;
+      if (uid == null) return;
+      final world = await context
+          .read<SocialRepository>()
+          .watchWorld(uid)
+          .first
+          .timeout(const Duration(seconds: 2));
+      if (mounted) {
+        setState(() => _style = PassportData.styleOf(world, code));
+      }
+    } catch (_) {
+      // Offline, or no Passport at hand: the first style.
+    }
+  }
+
   @override
   void dispose() {
     _land.dispose();
@@ -119,15 +144,12 @@ class _NewStampMomentState extends State<NewStampMoment>
     Navigator.of(context).pop();
     if (uid == null) return;
     final root = Navigator.of(context, rootNavigator: true);
-    unawaited(
-      root.push(appRoute<void>(WorldPage(uid: uid, focusTown: widget.town))),
-    );
+    unawaited(root.push(WorldPage.route(uid: uid, focusTown: widget.town)));
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ink = CapsuleWrap.pinColorOf(widget.color);
     final page = 2 + (widget.number - 1) ~/ NewStampMoment.stampsPerPage;
     return Material(
       type: MaterialType.transparency,
@@ -136,7 +158,7 @@ class _NewStampMomentState extends State<NewStampMoment>
         height: 330,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.passportPaper,
+          color: AppColors.passportPaperLight,
           borderRadius: BorderRadius.circular(20),
           boxShadow: const [
             BoxShadow(
@@ -148,16 +170,20 @@ class _NewStampMomentState extends State<NewStampMoment>
         ),
         child: Stack(
           children: [
-            // The security print, faint behind the page.
+            // The security print along the page's edges.
             const Positioned(
-              left: -10,
-              top: 15,
-              width: 300,
-              height: 300,
-              child: Opacity(
-                opacity: 0.12,
-                child: CustomPaint(painter: GuillochePainter()),
-              ),
+              left: 18,
+              right: 18,
+              top: 7.2,
+              height: 9.6,
+              child: CustomPaint(painter: PassportMicroLines()),
+            ),
+            const Positioned(
+              left: 18,
+              right: 18,
+              bottom: 7.2,
+              height: 9.6,
+              child: CustomPaint(painter: PassportMicroLines()),
             ),
             // The spine's shade.
             Positioned(
@@ -169,7 +195,7 @@ class _NewStampMomentState extends State<NewStampMoment>
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AppColors.mediaBlack.withValues(alpha: 0.22),
+                      AppColors.mediaBlack.withValues(alpha: 0.14),
                       AppColors.mediaBlack.withValues(alpha: 0),
                     ],
                   ),
@@ -177,39 +203,25 @@ class _NewStampMomentState extends State<NewStampMoment>
               ),
             ),
             Positioned(
-              left: 16,
-              right: 16,
-              top: 14,
-              child: Text(
-                l10n.stampsPageLabel,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: kAppFontFamily,
-                  fontSize: 9,
-                  height: 1.1,
-                  letterSpacing: 0.72,
-                  color: AppColors.passportInk,
-                ),
-              ),
+              left: 26,
+              top: 24,
+              child: Text(l10n.stampsPageLabel, style: PassportStyles.label),
             ),
             Positioned(
-              left: 254,
-              top: 304,
-              child: Text(
-                '$page',
-                style: const TextStyle(
-                  fontFamily: kAppFontFamily,
-                  fontSize: 13,
-                  height: 1.25,
-                  color: AppColors.passportInk,
+              right: 18,
+              top: 22,
+              child: ExcludeSemantics(
+                child: CustomPaint(
+                  size: PassportPerforation.sizeOf(page),
+                  painter: PassportPerforation(page),
                 ),
               ),
             ),
             Positioned(
               left: 38.22,
-              top: 60,
+              top: 52,
               width: 186.9,
-              height: 136.35,
+              height: 150,
               child: AnimatedBuilder(
                 animation: _land,
                 builder: (context, child) {
@@ -225,7 +237,7 @@ class _NewStampMomentState extends State<NewStampMoment>
                   final wobble = math.sin(t * math.pi * 2) * (1 - t) * 0.05;
                   return Opacity(
                     // Hidden until it drops; the ink darkens as it lands.
-                    opacity: t == 0 ? 0 : 0.55 + 0.35 * t,
+                    opacity: t == 0 ? 0 : 0.6 + 0.4 * t,
                     child: Transform.rotate(
                       angle: 8 * math.pi / 180 + wobble,
                       child: Transform.scale(scale: scale, child: child),
@@ -233,14 +245,16 @@ class _NewStampMomentState extends State<NewStampMoment>
                   );
                 },
                 child: Center(
-                  child: InkStamp(
-                    ink: ink,
-                    top: widget.town.toUpperCase(),
-                    middle: AppDates.medium(
-                      widget.day,
-                      l10n.localeName,
-                    ).toUpperCase(),
-                    bottom: (_country ?? '').toUpperCase(),
+                  child: Semantics(
+                    container: true,
+                    image: true,
+                    label: [widget.town, ?_country].join('. '),
+                    child: PassportStamp(
+                      style: _style,
+                      town: widget.town,
+                      date: PassportData.day(widget.day, l10n.localeName),
+                      count: l10n.passportNewStamp,
+                    ),
                   ),
                 ),
               ),
@@ -255,7 +269,7 @@ class _NewStampMomentState extends State<NewStampMoment>
                     l10n.stampsNew,
                     style: AppTextStyles.sectionTitle.copyWith(
                       height: 1.2,
-                      color: AppColors.passportText,
+                      color: AppColors.passportPrint,
                     ),
                   ),
                   const SizedBox(height: 4),

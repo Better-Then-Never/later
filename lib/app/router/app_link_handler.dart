@@ -54,8 +54,11 @@ class AppLinkHandler {
     } else if (uri.scheme == 'https' && uri.host == _webHost) {
       id = uri.queryParameters['userId'];
     }
-    return id == null || id.isEmpty ? null : id;
+    // Only what an account id can be: never a path into the database.
+    return id != null && _userId.hasMatch(id) ? id : null;
   }
+
+  static final _userId = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
 
   static bool isProfileLink(String link) => profileUserId(link) != null;
 

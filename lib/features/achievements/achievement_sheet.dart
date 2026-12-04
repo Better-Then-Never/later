@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../app/router/app_page_route.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
@@ -68,6 +67,9 @@ class AchievementSheet extends StatelessWidget {
       color: palette.textSecondary,
     );
     return Container(
+      // The screen's width always (owner, 3 Dec: an achievement already
+      // earned, with no progress bar, shrank to its words).
+      width: double.infinity,
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
@@ -152,7 +154,7 @@ class AchievementSheet extends StatelessWidget {
                     onTap: () {
                       final navigator = Navigator.of(context);
                       navigator.pop();
-                      navigator.push(appRoute<void>(WorldPage(uid: passport)));
+                      navigator.push(WorldPage.route(uid: passport));
                     },
                   ),
                 ),

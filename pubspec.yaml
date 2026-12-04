@@ -60,6 +60,9 @@ dependencies:
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.5
   maplibre_gl: 0.27.1
+  sensors_plus: ^7.1.1
+  audioplayers: ^6.7.1
+  android_intent_plus: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -86,6 +89,14 @@ flutter:
   # Typed accessors: lib/core/assets/app_assets.dart
   assets:
     - assets/images/
+    # The Passport's stamp (tool/make_stamp_sound.py).
+    - assets/sounds/
+    # The fonts' licenses (lib/app/font_licenses.dart).
+    - assets/fonts/pt_sans/OFL.txt
+    - assets/fonts/inria_serif/OFL.txt
+    - assets/fonts/courier_prime/OFL.txt
+    - assets/fonts/space_mono/OFL.txt
+    - assets/fonts/caveat/OFL.txt
     # Achievement artwork: <id>.png replaces the Material icon (ACHIEVEMENTS.md).
     - assets/achievements/
     - assets/animations/
@@ -129,3 +140,21 @@ flutter:
           weight: 700
         - asset: assets/fonts/pt_sans/PTSans-Italic.ttf
           style: italic
+    # The Passport's print (Figma page 19, P2; OFL, OFL.txt beside each):
+    # Inria Serif for titles, Courier Prime for the typed fields, Space Mono
+    # for the machine-readable lines, Caveat for the signature.
+    - family: InriaSerif
+      fonts:
+        - asset: assets/fonts/inria_serif/InriaSerif-Bold.ttf
+          weight: 700
+    - family: CourierPrime
+      fonts:
+        - asset: assets/fonts/courier_prime/CourierPrime-Regular.ttf
+        - asset: assets/fonts/courier_prime/CourierPrime-Bold.ttf
+          weight: 700
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/space_mono/SpaceMono-Regular.ttf
+    - family: Caveat
+      fonts:
+        - asset: assets/fonts/caveat/Caveat.ttf

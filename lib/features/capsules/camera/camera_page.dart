@@ -18,6 +18,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/perf_marks.dart';
 import '../../../data/models/capsule.dart';
 import '../../settings/device_settings_store.dart';
+import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
 import 'package:later/core/theme/app_text_styles.dart';
@@ -523,8 +524,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       );
     }
     final controller = _controller;
+    // Starting the camera: nothing for 300 ms, then the Later loader
+    // (Figma "Loading states", rules 1 and 3).
     if (controller == null || !controller.value.isInitialized) {
-      return const Center();
+      return const Center(child: LaterLoader());
     }
 
     return SafeArea(

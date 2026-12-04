@@ -7,6 +7,7 @@ import 'package:later/data/models/capsule.dart';
 import 'package:later/data/models/geo_position.dart';
 import 'package:later/data/models/user_profile.dart';
 import 'package:later/data/models/user_settings.dart';
+import 'package:later/features/history/own_capsules_store.dart';
 import 'package:later/features/profile/widgets/profile_capsules_card.dart';
 import 'package:later/features/settings/account_settings.dart';
 import 'package:later/features/settings/settings_store.dart';
@@ -74,6 +75,41 @@ void main() {
       await AccountSettings.saveAbout(users, 'me', 'x' * 101),
       isA<ValidationFailure>(),
     );
+  });
+
+  testWidgets('the capsules card: a stack, the count, one New capsule', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository()..emit('me');
+    final users = FakeUserRepository();
+    final session = SessionController(auth: auth, users: users)..start();
+    final store = OwnCapsulesStore(FakeCapsuleRepository())..attach('me');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SessionController>.value(value: session),
+          ChangeNotifierProvider<OwnCapsulesStore>.value(value: store),
+        ],
+        child: testApp(
+          home: const Scaffold(
+            body: SizedBox(width: 400, child: ProfileCapsulesCard()),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // Figma page 18, 1C: the stack of postcards, the count and one
+    // "New capsule" pill (no capsules yet: the empty words).
+    expect(find.text('+  New capsule'), findsOneWidget);
+    expect(
+      find.textContaining('No capsules yet', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('For friends'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('others see the "about me" line; nothing when there is none', (

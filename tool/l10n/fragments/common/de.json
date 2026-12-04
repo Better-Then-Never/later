@@ -31,5 +31,8 @@
   "navMessages": "Nachrichten",
   "navProfile": "Profil",
   "commonNewCount": "{count, plural, one{{count} neu} other{{count} neu}}",
-  "commonCharCounter": "{count} / {max}"
+  "commonCharCounter": "{count} / {max}",
+  "commonUndo": "Rückgängig",
+  "commonTapToRetry": "Zum Wiederholen tippen",
+  "commonSlowLoading": "Lädt noch. Die Verbindung scheint langsam zu sein."
 }

@@ -158,7 +158,7 @@
   "capsulesCreationLeftTodayOpensHere": "Оставлена сегодня · откроется {date}, здесь",
   "capsulesApproxOffForHere": "Выключено: чтобы открыть только здесь, нужно точное место",
   "capsulesErrorHereUnavailable": "Открытие только здесь пока недоступно. Выберите «Где угодно» и попробуйте снова.",
-  "stampsPageLabel": "STAMPS · PIECZĘCIE",
+  "stampsPageLabel": "ШТАМПЫ",
   "stampsNew": "Новый штамп",
   "stampsTownNumber": "{town} — ваш {ordinal} город",
   "stampsOpenPassport": "Открыть паспорт",

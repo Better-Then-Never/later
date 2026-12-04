@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:later/shared/widgets/user/user_round_avatar.dart';
 import 'package:later/core/errors/app_failure.dart';
 import 'package:later/data/models/capsule.dart';
 import 'package:later/shared/widgets/capsule/capsule_author_row.dart';
@@ -81,6 +82,35 @@ void main() {
       coAuthors: ['ben', 'carl'],
     );
     expect(CapsuleAuthorRow.coAuthorsShown(shown, 'someone'), ['ben', 'carl']);
+
+    // The row of pictures (owner, 4 Dec): everyone who made it is seen,
+    // the viewer first.
+    expect(CapsuleAuthorRow.peopleShown(together, 'someone'), isEmpty);
+    expect(CapsuleAuthorRow.peopleShown(together, 'owner'), [
+      'owner',
+      'ben',
+      'carl',
+    ]);
+    expect(CapsuleAuthorRow.peopleShown(together, 'carl'), [
+      'carl',
+      'owner',
+      'ben',
+    ]);
+    expect(CapsuleAuthorRow.peopleShown(shown, 'someone'), [
+      'owner',
+      'ben',
+      'carl',
+    ]);
+    // Yours alone: nobody to name.
+    const alone = Capsule(
+      id: 'cap5',
+      ownerId: 'owner',
+      title: 'Alone',
+      privacy: CapsulePrivacy.public,
+      color: CapsuleColor.blue,
+    );
+    expect(CapsuleAuthorRow.peopleShown(alone, 'owner'), isEmpty);
+    expect(CapsuleAuthorRow.peopleShown(alone, 'someone'), ['owner']);
   });
 
   group('CapsuleSocialController', () {
@@ -260,6 +290,63 @@ void main() {
         ),
       ),
     );
+
+    testWidgets('an opened capsule names everyone who made it (4 Dec)', (
+      tester,
+    ) async {
+      const people = [
+        UserProfile(uid: 'me', name: 'Me', username: 'me'),
+        UserProfile(uid: 'zoe', name: 'Zoe', username: 'zoe'),
+        UserProfile(uid: 'owner', name: 'Olga', username: 'olga'),
+      ];
+      Widget opened(Capsule capsule) => capsuleHost(
+        social: social,
+        people: people,
+        child: testApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: CapsuleSheet(capsule: capsule),
+            ),
+          ),
+        ),
+      );
+      // Mine, made with Zoe: both of us, not only me.
+      await tester.pumpWidget(
+        opened(
+          const Capsule(
+            id: 'mine',
+            ownerId: 'me',
+            title: 'Ours',
+            privacy: CapsulePrivacy.friends,
+            color: CapsuleColor.blue,
+            coAuthors: ['zoe'],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('You with Zoe', findRichText: true), findsOneWidget);
+      expect(find.byType(UserRoundAvatar), findsNWidgets(2));
+      // Olga's, made with me and Zoe.
+      await tester.pumpWidget(
+        opened(
+          const Capsule(
+            id: 'theirs',
+            ownerId: 'owner',
+            title: 'Theirs',
+            privacy: CapsulePrivacy.friends,
+            color: CapsuleColor.blue,
+            coAuthors: ['me', 'zoe'],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('You with Olga, Zoe', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.byType(UserRoundAvatar), findsNWidgets(3));
+    });
 
     testWidgets('the sheet reacts and opens the comments', (tester) async {
       social.comments['cap'] = [

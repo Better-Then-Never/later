@@ -2,6 +2,11 @@
 /// entry points and notification switches go with them). A feature is only
 /// switched on once it is finished and verified; see docs/ux/FEATURES.md.
 abstract final class FeatureFlags {
+  /// The dark theme and "Same as phone" (Settings > Appearance). Off (the
+  /// owner, 3 Dec 2026): the app is always light and both show "Soon"; the
+  /// dark palette, icons and launch screen stay for when it comes back.
+  static const darkTheme = false;
+
   /// Emoji reactions on capsules.
   static const reactions = true;
 

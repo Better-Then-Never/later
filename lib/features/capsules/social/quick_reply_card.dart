@@ -1,3 +1,4 @@
+import '../../../shared/loading/later_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -198,10 +199,7 @@ class _QuickReplyCardState extends State<QuickReplyCard> {
                   _sending
                       ? const SizedBox.square(
                           dimension: 44,
-                          child: Padding(
-                            padding: EdgeInsets.all(10),
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
+                          child: Center(child: LoaderDots(dot: 5)),
                         )
                       : SendCircle(
                           tooltip: l10n.messagesSend,

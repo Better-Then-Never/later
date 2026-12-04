@@ -1,3 +1,4 @@
+import '../../shared/loading/later_loading.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -653,10 +654,8 @@ class _ChatViewState extends State<_ChatView> {
     String title,
   ) {
     if (!controller.isLoaded) {
-      return const Center(
-        key: ValueKey('loading'),
-        child: CircularProgressIndicator(color: AppColors.brandGreen),
-      );
+      // Bubbles in the chat's shape (Figma "Loading states", rule 2).
+      return const ChatSkeleton(key: ValueKey('loading'));
     }
     final l10n = context.l10n;
     if (controller.hasError) {
@@ -709,15 +708,7 @@ class _ChatViewState extends State<_ChatView> {
         if (index == messages.length) {
           return const Padding(
             padding: EdgeInsets.all(12),
-            child: Center(
-              child: SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.brandGreen,
-                ),
-              ),
-            ),
+            child: Center(child: LaterLoader(size: LaterLoaderSize.refresh)),
           );
         }
         // Reversed: index 0 is the newest message.

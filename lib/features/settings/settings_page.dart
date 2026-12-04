@@ -109,11 +109,7 @@ class SettingsPage extends StatelessWidget {
                 if (hasPassword) l10n.settingsSignInEmail,
                 if (auth.hasGoogle) 'Google',
               ].join(' · '),
-            ),
-            OptionsSettingsRow(
-              title: l10n.editProfileTitle,
               withDivider: false,
-              navigateTo: const EditProfilePage(),
             ),
           ],
         ),
@@ -216,6 +212,12 @@ class SettingsPage extends StatelessWidget {
                 );
               },
             ),
+          ],
+        ),
+        // Apart from Log out: one can't be tapped for the other (owner,
+        // 3 Dec).
+        OptionsSection(
+          children: [
             OptionsSettingsRow(
               title: l10n.settingsDeleteAccount,
               danger: true,

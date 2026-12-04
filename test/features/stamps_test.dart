@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:later/features/passport/passport_paper.dart';
 import 'package:later/data/models/capsule.dart';
 import 'package:later/data/models/world.dart';
 import 'package:later/features/stamps/new_stamp_moment.dart';
@@ -126,10 +127,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New stamp'), findsOneWidget);
     expect(find.text('Gdańsk, your 22nd town'), findsOneWidget);
-    expect(find.text('GDAŃSK'), findsOneWidget);
+    // The stamp is drawn in ink (no text widgets): it says its town.
+    expect(find.bySemanticsLabel(RegExp('^Gdańsk')), findsOneWidget);
     expect(find.text('Open passport'), findsOneWidget);
-    // Page 2 holds stamps 1-7, page 3 8-14, page 4 15-21: the 22nd is on 5.
-    expect(find.text('5'), findsOneWidget);
+    // Page 2 holds stamps 1-7, page 3 8-14, page 4 15-21: the 22nd is on
+    // 5, punched in the corner.
+    expect(
+      tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((p) => p.painter)
+          .whereType<PassportPerforation>()
+          .single
+          .number,
+      5,
+    );
     await tester.tap(find.text('Later'));
     await tester.pumpAndSettle();
     expect(find.text('New stamp'), findsNothing);

@@ -30,7 +30,10 @@ abstract final class AppMapStyles {
 abstract final class AppAnimations {
   static const laterLogoLoading = 'assets/animations/later_logo_loading.gif';
 
-  static const all = [laterLogoLoading];
+  /// The loader's first frame, still (pull to refresh before letting go).
+  static const laterLogoStill = 'assets/animations/later_logo_still.png';
+
+  static const all = [laterLogoLoading, laterLogoStill];
 }
 
 abstract final class AppIcons {
@@ -72,6 +75,18 @@ abstract final class AppIcons {
     final name = colorName.toLowerCase();
     return 'assets/icons/capsule/pin_${_capsulePinColors.contains(name) ? name : 'red'}.png';
   }
+
+  /// The push pins of the friends pinned on a profile, one colour each in
+  /// this order (owner, 3 Dec): the capsule pins and a pink one.
+  static const pinnedFriendPins = [
+    'assets/icons/capsule/pin_red.png',
+    'assets/icons/capsule/pin_yellow.png',
+    'assets/icons/capsule/pin_blue.png',
+    'assets/icons/capsule/pin_green.png',
+    'assets/icons/capsule/pin_orange.png',
+    'assets/icons/capsule/pin_pink.png',
+    'assets/icons/capsule/pin_purple.png',
+  ];
 
   // Friends
   static const friendsDeleteReset = 'assets/icons/friends/delete_reset.png';
@@ -118,6 +133,8 @@ abstract final class AppIcons {
   static const profileFriendSearch = 'assets/icons/profile/friend_search.png';
   static const profileMyCapsules = 'assets/icons/profile/my_capsules.png';
   static const profileMyFriends = 'assets/icons/profile/my_friends.png';
+  static const profileMyFriendsBlack =
+      'assets/icons/profile/my_friends_black.png';
   static const profileNoPhoto = 'assets/icons/profile/no_photo.png';
   static const goBack = 'assets/icons/profile/go_back.png';
   static const goBackCircle = 'assets/icons/profile/go_back_circle.png';
@@ -163,6 +180,7 @@ abstract final class AppIcons {
     capsuleSendArrow,
     capsuleFavorites,
     for (final c in _capsulePinColors) capsulePin(c),
+    ...pinnedFriendPins,
     friendsDeleteReset,
     friendsBook,
     friendsRequest,
@@ -189,6 +207,7 @@ abstract final class AppIcons {
     profileFriendSearch,
     profileMyCapsules,
     profileMyFriends,
+    profileMyFriendsBlack,
     profileNoPhoto,
     goBack,
     goBackCircle,
@@ -207,4 +226,21 @@ abstract final class AppIcons {
     share,
     shareBlack,
   ];
+}
+
+/// The bundled fonts' licenses (SIL Open Font License), as (name, file).
+abstract final class AppFontLicenses {
+  static const all = [
+    ('PT Sans', 'assets/fonts/pt_sans/OFL.txt'),
+    ('Inria Serif', 'assets/fonts/inria_serif/OFL.txt'),
+    ('Courier Prime', 'assets/fonts/courier_prime/OFL.txt'),
+    ('Space Mono', 'assets/fonts/space_mono/OFL.txt'),
+    ('Caveat', 'assets/fonts/caveat/OFL.txt'),
+  ];
+}
+
+/// Sounds (played with audioplayers, whose paths start under assets/).
+abstract final class AppSounds {
+  /// A rubber stamp pressed on paper (tool/make_stamp_sound.py).
+  static const stampThud = 'sounds/stamp_thud.wav';
 }

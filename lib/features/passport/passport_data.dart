@@ -1,4 +1,7 @@
+import 'package:intl/intl.dart';
+
 import '../../data/models/world.dart';
+import 'passport_stamp.dart';
 
 /// The Passport's data, shaped from the world summary the functions keep
 /// (`users/{uid}/world/summary`): towns with their country, the pages they
@@ -12,23 +15,44 @@ abstract final class PassportData {
   static const stampsPerPage = 7;
 
   /// Visas on one page.
-  static const visasPerPage = 3;
+  static const visasPerPage = 2;
 
-  /// Every town as a stamp: countries first visited first, in a country the
-  /// town with most capsules first.
+  /// Every town as a stamp, in the order they were stamped: countries first
+  /// visited first, in a country by the town's first visit (towns without
+  /// one after, the one with most capsules first).
   static List<PassportTown> towns(WorldSummary world) => [
     for (final country in world.countries)
-      for (final town in country.towns)
+      for (final town in _byVisit(country))
         PassportTown(
           town: town,
           countryCode: country.code,
           capsules: country.cities[town] ?? 0,
-          // The country's first visit is the town's only when the country
-          // has just this town.
-          first: country.cities.length == 1 ? country.first : null,
+          // Older towns have no date of their own: the country's first
+          // visit is the town's when the country has just this town.
+          first:
+              country.cityFirst[town] ??
+              (country.cities.length == 1 ? country.first : null),
           countryFirst: country.first,
         ),
   ];
+
+  static List<String> _byVisit(CountryVisit country) {
+    final never = DateTime(9999);
+    final towns = country.towns;
+    // A stable sort: towns with the same (or no) date keep [CountryVisit.towns]' order.
+    final order = {for (final (i, t) in towns.indexed) t: i};
+    return towns..sort((a, b) {
+      final byDate = (country.cityFirst[a] ?? never).compareTo(
+        country.cityFirst[b] ?? never,
+      );
+      return byDate != 0 ? byDate : order[a]!.compareTo(order[b]!);
+    });
+  }
+
+  /// [day] as a passport prints it: "02 MAY 2026" (two digits, the month's
+  /// short name in the app's language).
+  static String day(DateTime day, String locale) =>
+      DateFormat('dd MMM yyyy', locale).format(day).toUpperCase();
 
   /// [items] cut into pages of [perPage] (the last one may be short).
   static List<List<T>> pages<T>(List<T> items, int perPage) => [
@@ -85,6 +109,7 @@ abstract final class PassportData {
     List<PassportLeaf> leaves,
     List<PassportTown> towns, {
     String? focusTown,
+    bool together = true,
   }) {
     if (focusTown != null) {
       final at = towns.indexWhere((t) => t.town == focusTown);
@@ -98,10 +123,16 @@ abstract final class PassportData {
       }
       if (last >= 0) return last;
     }
-    final together = leaves.indexWhere(
-      (l) => l.kind == PassportLeafKind.together,
-    );
-    return together >= 0 ? together : 0;
+    if (!together) return 0;
+    final at = leaves.indexWhere((l) => l.kind == PassportLeafKind.together);
+    return at >= 0 ? at : 0;
+  }
+
+  /// How [code] stamps in [world]: one outline and ink per country, in the
+  /// order the countries were first visited (owner, 3 Dec).
+  static PassportStampStyle styleOf(WorldSummary world, String code) {
+    final i = world.countries.indexWhere((c) => c.code == code);
+    return PassportStampStyle.at(i < 0 ? world.countries.length : i);
   }
 
   /// The first stamp's day: the earliest first visit of any country.
@@ -159,7 +190,9 @@ abstract final class PassportData {
             town: town,
             countryCode: country.code,
             capsules: theirCount,
-            first: other.cities.length == 1 ? other.first : null,
+            first:
+                other.cityFirst[town] ??
+                (other.cities.length == 1 ? other.first : null),
             countryFirst: other.first,
           ),
         );

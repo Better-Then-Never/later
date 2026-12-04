@@ -109,7 +109,13 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     unawaited(
       c.setLayerProperties(
         _pinsLayer,
-        _Props({'icon-size': _pinPose(_poses(), _lifeT)['icon-size']!}),
+        _Props({
+          'icon-size': _pinPose(
+            _poses(),
+            _lifeT,
+            _stage.groups.fanOf,
+          )['icon-size']!,
+        }),
       ),
     );
     unawaited(
@@ -346,7 +352,12 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
 
   /// Full: every pin of this start drawn, and no longer covered.
   void _maybeFull() {
-    if (_fullDrawn && _revealing) StartupReport.fullyDrawn();
+    if (_fullDrawn && _revealing) {
+      StartupReport.fullyDrawn();
+      // Every time, not once per process: the way in after a sign-in
+      // waits for it (HomeEntry).
+      HomeReady.mapDrawn.value = true;
+    }
   }
 
   /// Start-up marks waiting for the map's next idle (it has drawn them).
@@ -462,7 +473,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     // The zoom's opacity (no piece is ever see-through on its own:
     // GroupMotion).
     final opacity = MapZoomVisuals.markerOpacityExpression();
-    final pose = _pinPose(_poses(), _lifeT);
+    final pose = _pinPose(_poses(), _lifeT, _stage.groups.fanOf);
     added.add(
       c.addSymbolLayer(
         _capsulesSource,
@@ -557,12 +568,14 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
   /// capsule's id) grown, floating and leaning, on top of the others; every
   /// other pin as it is. One layer, one update: the selected pin is the
   /// same marker as when it rests, so it is never drawn twice or missing
-  /// (docs/map/FLASH_FIX.md).
+  /// (docs/map/FLASH_FIX.md). Pins on a spot they share stand on a ring
+  /// around it ([fanOf], each feature's 'o'), posed or not (owner, 3 Dec).
   static Map<String, Object> _pinPose(
     Map<String, SelectedPinPose> poses,
     int lifeT,
+    (double, double)? Function(String id) fanOf,
   ) {
-    Object pick(Object Function(SelectedPinPose) of, Object rest) =>
+    Object pick(Object Function(String, SelectedPinPose) of, Object rest) =>
         poses.isEmpty
         ? rest
         : [
@@ -573,7 +586,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
                 ['get', 'id'],
                 key,
               ],
-              of(pose),
+              of(key, pose),
             ],
             rest,
           ];
@@ -581,23 +594,73 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
       'icon-size': [
         '*',
         _pieceScale,
-        pick((p) => p.scale, 1),
+        pick((_, p) => p.scale, 1),
         _lifeScale(lifeT),
       ],
-      // In the icon's own units: its size multiplies the offset.
-      'icon-offset': pick(
-        (p) => [
+      // In the icon's own units: its size multiplies the offset (so a pin
+      // on a ring grows out of its spot and shrinks back into it).
+      'icon-offset': pick((id, p) {
+        final (fx, fy) = fanOf(id) ?? (0.0, 0.0);
+        return [
           'literal',
-          [0, -p.lift / p.scale],
+          [fx / p.scale, (fy - p.lift) / p.scale],
+        ];
+      }, _fanOffset),
+      'icon-rotate': pick((_, p) => p.degrees, 0),
+      'symbol-sort-key': pick((_, _) => 1, 0),
+    };
+  }
+
+  /// A resting pin's offset: its place on the ring around a spot it shares
+  /// ('o', dp), else none.
+  static const _fanOffset = [
+    'case',
+    ['has', 'o'],
+    [
+      'array',
+      'number',
+      2,
+      ['get', 'o'],
+    ],
+    [
+      'literal',
+      [0, 0],
+    ],
+  ];
+
+  /// The shadows' offset: under each posed pin, on its ring when it has one.
+  static Object _shadowOffset(
+    Iterable<String> ids,
+    (double, double)? Function(String id) fanOf,
+  ) {
+    final fanned = [
+      for (final id in ids)
+        if (fanOf(id) case (final fx, final fy)) (id, fx, fy),
+    ];
+    if (fanned.isEmpty) {
+      return const [
+        'literal',
+        [0, 0],
+      ];
+    }
+    return [
+      'case',
+      for (final (id, fx, fy) in fanned) ...[
+        [
+          '==',
+          ['get', 'id'],
+          id,
         ],
         [
           'literal',
-          [0, 0],
+          [fx, fy],
         ],
-      ),
-      'icon-rotate': pick((p) => p.degrees, 0),
-      'symbol-sort-key': pick((_) => 1, 0),
-    };
+      ],
+      [
+        'literal',
+        [0, 0],
+      ],
+    ];
   }
 
   /// The posed pins' ids, as a filter (the shadow's).
@@ -810,12 +873,16 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
       unawaited(c.setFilter(_shadowLayer, _posedFilter(ids)));
     }
     unawaited(
-      c.setLayerProperties(_pinsLayer, _Props(_pinPose(poses, _lifeT))),
+      c.setLayerProperties(
+        _pinsLayer,
+        _Props(_pinPose(poses, _lifeT, _stage.groups.fanOf)),
+      ),
     );
     unawaited(
       c.setLayerProperties(
         _shadowLayer,
         _Props({
+          'icon-offset': _shadowOffset(poses.keys, _stage.groups.fanOf),
           'icon-opacity': poses.isEmpty
               ? 0
               : [

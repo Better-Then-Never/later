@@ -139,8 +139,13 @@ abstract final class FirestoreMappers {
             capsules: _count(_map(e.value)['capsules']),
             cities: {
               for (final t in _map(_map(e.value)['cities']).entries)
-                if (t.key.isNotEmpty && t.value is num && (t.value as num) > 0)
+                // 0: its capsules were deleted; the stamp stays.
+                if (t.key.isNotEmpty && t.value is num && (t.value as num) >= 0)
                   t.key: (t.value as num).toInt(),
+            },
+            cityFirst: {
+              for (final t in _map(_map(e.value)['firsts']).entries)
+                if (_date(t.value) case final day?) t.key: day,
             },
             first: _date(_map(e.value)['first']),
             last: _date(_map(e.value)['last']),

@@ -29,16 +29,28 @@ abstract interface class AuthRepository {
   String? get currentUid;
   String? get currentEmail;
 
+  /// The name the sign-in provider knows the user by (Google's), to
+  /// suggest on the profile step; null when there is none.
+  String? get currentDisplayName;
+
   Future<void> signInWithEmail(String email, String password);
   Future<String> createAccount(String email, String password);
   Future<SocialSignInResult?> signInWithGoogle();
   Future<void> sendPasswordReset(String email);
   Future<void> updateDisplayName(String name);
 
-  /// Deletes the account that was just created when the profile could not be
-  /// written (signup rollback).
-  Future<void> deleteCurrentUser();
   Future<void> signOut();
+
+  /// Whether the account's email is confirmed (Google's always is), as
+  /// last heard from the server; see [refreshEmailVerified].
+  bool get emailVerified;
+
+  /// Sends the "confirm your email" link to the signed-in account.
+  Future<void> sendEmailVerification();
+
+  /// Asks the server again whether the email is confirmed (the user may
+  /// have opened the link in the mail app meanwhile).
+  Future<bool> refreshEmailVerified();
 
   /// Whether the signed-in user has a password (email accounts). Google-only
   /// accounts confirm their identity with Google instead.

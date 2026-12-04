@@ -4,7 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../motion/app_motion_widgets.dart';
-import 'white_circular_progress_indicator.dart';
+import '../loading/later_loading.dart';
 
 /// How a [PillV2] is filled: solid green for the one main action, soft
 /// green for a secondary one, outlined for the rest.
@@ -62,11 +62,19 @@ class PillV2 extends StatelessWidget {
       ),
       // As wide as its words (a Container with an alignment would fill
       // the room it is given).
+      // Busy: the Later dots in the words' colour, the pill keeping the
+      // words' width (Figma "Loading states", rule 4).
       child: Center(
         widthFactor: 1,
-        child: busy
-            ? WhiteCircularProgressIndicator(size: small ? 12 : 16)
-            : Text(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Visibility(
+              visible: !busy,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -78,6 +86,10 @@ class PillV2 extends StatelessWidget {
                   color: color,
                 ),
               ),
+            ),
+            if (busy) LoaderDots(color: color, dot: small ? 4 : 5),
+          ],
+        ),
       ),
     );
     final tap = onTap;

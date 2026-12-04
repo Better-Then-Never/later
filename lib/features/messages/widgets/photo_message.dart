@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/theme/app_palette.dart';
 import '../../../data/models/chat.dart';
 import '../../../data/services/app_image_cache.dart';
+import '../../../shared/loading/later_loading.dart';
 
 /// The picture of a photo message, in its own shape (from the size the
 /// message carries, so nothing jumps when it arrives). A photo sent from
@@ -78,14 +78,12 @@ class PhotoMessage extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  ColoredBox(color: context.palette.skeleton),
+                  // Loading and failing as every photo (Figma "Loading
+                  // states").
                   if (image != null)
-                    Image(
-                      image: image,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
+                    LaterPhoto(image: image)
+                  else
+                    const PhotoWaiting(),
                   if (sending)
                     Center(
                       child: Container(
@@ -96,9 +94,10 @@ class PhotoMessage extends StatelessWidget {
                           color: AppColors.mediaScrim,
                           shape: BoxShape.circle,
                         ),
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2.5,
+                        alignment: Alignment.center,
+                        child: const LoaderDots(
                           color: AppColors.onMedia,
+                          dot: 4,
                         ),
                       ),
                     ),

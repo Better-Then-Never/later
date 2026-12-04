@@ -275,23 +275,37 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'Later';
 
   @override
-  String get authContinueWithGoogle => 'Войти через Google';
+  String get authBackToLogin => 'Назад ко входу';
+
+  @override
+  String get authContinueWithGoogle => 'Продолжить с Google';
+
+  @override
+  String get authCreateAccount => 'Создать аккаунт';
 
   @override
   String get authEmailHint => 'Электронная почта';
 
   @override
-  String get authEnterEmail => 'Введите адрес электронной почты';
+  String get authEnterEmail => 'Введите почту.';
 
   @override
-  String get authErrorEmailInUse => 'Аккаунт с этим адресом уже существует.';
+  String get authEnterPassword => 'Введите пароль.';
+
+  @override
+  String get authEntering => 'Готовим вашу карту…';
+
+  @override
+  String get authErrorEmailInUse =>
+      'С этой почтой уже есть аккаунт. Просто войдите.';
 
   @override
   String get authErrorEmailTaken =>
       'Этот адрес уже используется другим аккаунтом.';
 
   @override
-  String get authErrorInvalidCredential => 'Неверная почта или пароль.';
+  String get authErrorInvalidCredential =>
+      'Почта или пароль не подходят. Попробуйте ещё раз или задайте новый пароль.';
 
   @override
   String get authErrorInvalidEmail => 'Некорректный адрес электронной почты.';
@@ -315,39 +329,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authErrorUserDisabled => 'Этот аккаунт отключён.';
 
   @override
-  String get authErrorUserNotFound => 'Пользователь с этим адресом не найден.';
-
-  @override
   String get authErrorWeakPassword => 'Слишком простой пароль.';
-
-  @override
-  String authErrorWithMessage(String message) {
-    return 'Ошибка: $message';
-  }
 
   @override
   String get authErrorWrongPassword => 'Неверный пароль.';
 
   @override
-  String get authErrorWrongPasswordProvided => 'Неверный пароль.';
-
-  @override
-  String get authFacebookSoon => 'Facebook (скоро)';
-
-  @override
-  String get authFillAllFields => 'Заполните все поля';
-
-  @override
   String get authForgotPassword => 'Забыли пароль?';
-
-  @override
-  String get authGetStarted => 'Начать';
 
   @override
   String get authGoToLogIn => 'Войти';
 
   @override
-  String get authGoToSignUp => 'Регистрация';
+  String get authGoToSignUp => 'Создать аккаунт';
 
   @override
   String get authGoogleFailed =>
@@ -360,8 +354,38 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authHidePassword => 'Скрыть пароль';
 
   @override
+  String get authIntroLeaveCaption => 'Краков, 4 дек.';
+
+  @override
+  String get authIntroLeaveText =>
+      'Сделайте фото, прикрепите к месту и выберите, кто сможет его открыть.';
+
+  @override
+  String get authIntroLeaveTitle => 'Оставьте момент там,\nгде он случился';
+
+  @override
+  String get authIntroOpenCaption => 'Ждёт вас здесь';
+
+  @override
+  String get authIntroOpenFriend => 'Bob в 350 м отсюда';
+
+  @override
+  String get authIntroOpenText =>
+      'Капсула может ждать в своём месте, до даты или и так, и так. Решаете вы.';
+
+  @override
+  String get authIntroOpenTitle => 'Друзья откроют,\nкогда придут туда';
+
+  @override
+  String get authIntroPassportText =>
+      'Оставляйте капсулы в поездках и смотрите, как заполняется Паспорт.';
+
+  @override
+  String get authIntroPassportTitle => 'Каждый город —\nштамп в Паспорте';
+
+  @override
   String authLegalNotice(String terms, String privacy) {
-    return 'Регистрируясь, вы принимаете $terms и $privacy';
+    return 'Продолжая, вы принимаете $terms и $privacy';
   }
 
   @override
@@ -371,76 +395,122 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authLogInButton => 'Войти';
 
   @override
-  String get authLoginSubtitle => 'Войдите в аккаунт, чтобы продолжить';
+  String get authLoginSubtitle =>
+      'Войдите, чтобы увидеть свои капсулы и капсулы друзей.';
 
   @override
-  String get authLoginTitle => 'Вход';
+  String get authLoginTitle => 'С возвращением';
 
   @override
-  String get authNameHint => 'Имя';
+  String get authMailOpenFailed => 'Не удалось открыть почтовое приложение.';
 
   @override
-  String get authNoAccount => 'Нет аккаунта?';
+  String get authNoAccount => 'Впервые в Later?';
 
   @override
-  String get authNoFreeUsername =>
-      'Не удалось подобрать имя пользователя. Пожалуйста, зарегистрируйтесь.';
+  String get authOpenMail => 'Открыть почту';
 
   @override
-  String get authOrConnectWith => 'Или войдите через';
+  String get authOr => 'или';
+
+  @override
+  String authPasswordHelp(int count) {
+    return 'Не меньше $count символов. Хорошо подходят несколько слов подряд.';
+  }
 
   @override
   String get authPasswordHint => 'Пароль';
 
   @override
+  String get authPasswordTooCommon =>
+      'Этот пароль слишком легко угадать. Выберите другой.';
+
+  @override
+  String authPasswordTooShort(int count) {
+    return 'Нужно не меньше $count символов.';
+  }
+
+  @override
+  String get authPermissionCameraAllow => 'Разрешить камеру';
+
+  @override
   String get authPermissionCameraText =>
-      'И вы сможете создавать капсулы времени!';
+      'Later использует камеру для фото и видео, которые вы оставляете.';
 
   @override
-  String get authPermissionCameraTitle => 'Дайте Later доступ к камере';
+  String get authPermissionCameraTitle => 'Капсула начинается\nс фото';
 
   @override
-  String get authPermissionEnable => 'Разрешить';
+  String get authPermissionLocationAllow => 'Разрешить геопозицию';
 
   @override
   String get authPermissionLocationText =>
-      'И вы сможете находить капсулы рядом с собой!';
+      'По геопозиции капсула прикрепляется там, где вы, и находятся те, что ждут рядом. Только пока вы в Later.';
 
   @override
-  String get authPermissionLocationTitle => 'Поделитесь с нами геопозицией';
+  String get authPermissionLocationTitle => 'Капсула живёт\nв своём месте';
 
   @override
   String get authPermissionNotNow => 'Не сейчас';
 
   @override
-  String get authPermissionNotificationsText =>
-      'Узнавайте о новых подписчиках и капсулах!';
+  String get authPermissionNotificationsAllow => 'Разрешить уведомления';
 
   @override
-  String get authPermissionNotificationsTitle => 'Включите уведомления';
+  String get authPermissionNotificationsText =>
+      'Уведомление, когда друг оставит вам капсулу, напишет или подпишется.';
+
+  @override
+  String get authPermissionNotificationsTitle =>
+      'Узнавайте, когда\nвас ждёт капсула';
 
   @override
   String get authPrivacyPolicy => 'Политику конфиденциальности';
 
   @override
-  String get authResetDescription =>
-      'Введите адрес электронной почты, и мы пришлём ссылку для сброса пароля';
+  String get authProfileChangeLater => 'И то, и другое можно изменить позже.';
 
   @override
-  String get authResetInvalidEmail => 'Некорректный адрес электронной почты';
+  String get authProfileSubtitle =>
+      'Выберите, как друзья будут вас видеть и находить.';
+
+  @override
+  String get authProfileTitle => 'Почти готово';
+
+  @override
+  String get authResetDescription =>
+      'Введите почту, и мы пришлём ссылку, чтобы задать новый.';
+
+  @override
+  String get authResetNoEmail =>
+      'Нет письма? Проверьте спам или отправьте ещё раз';
+
+  @override
+  String authResetNoEmailIn(String time) {
+    return 'Нет письма? Проверьте спам или отправьте ещё раз через $time';
+  }
 
   @override
   String get authResetSend => 'Отправить ссылку';
 
   @override
-  String get authResetSent =>
-      'Письмо для сброса пароля отправлено! Проверьте почту.';
+  String authResetSentText(String email) {
+    return 'Если для $email есть аккаунт Later, ссылка для нового пароля уже в пути.';
+  }
 
   @override
-  String get authResetTitle => 'Сброс пароля';
+  String get authResetSentTitle => 'Проверьте почту';
 
   @override
-  String get authResetUserNotFound => 'Аккаунт с этим адресом не найден';
+  String get authResetTitle => 'Забыли пароль?';
+
+  @override
+  String get authSendAgain => 'Отправить ещё раз';
+
+  @override
+  String authSendAgainIn(String time) {
+    return 'Отправить ещё раз через $time';
+  }
 
   @override
   String get authShowPassword => 'Показать пароль';
@@ -449,26 +519,50 @@ class AppLocalizationsRu extends AppLocalizations {
   String get authSignInAgain => 'Войдите в аккаунт ещё раз.';
 
   @override
-  String get authSignUpButton => 'Создать аккаунт';
+  String get authSignupSubtitle => 'Это займёт минуту.';
 
   @override
-  String get authSignupSubtitle => 'Заполните данные, чтобы создать аккаунт';
+  String get authSignupTitle => 'Создайте аккаунт';
 
   @override
-  String get authSignupTitle => 'Регистрация';
+  String authStepOf(int step, int total) {
+    return 'Шаг $step из $total';
+  }
+
+  @override
+  String get authStrengthCommon => 'Легко угадать';
+
+  @override
+  String get authStrengthFair => 'Неплохой пароль';
+
+  @override
+  String get authStrengthGood => 'Хороший пароль';
+
+  @override
+  String get authStrengthShort => 'Слишком короткий';
+
+  @override
+  String get authStrengthStrong => 'Надёжный пароль';
 
   @override
   String get authTermsOfUse => 'Условия использования';
 
   @override
-  String get authUsernameHint => 'Имя пользователя';
+  String get authVerifyDone => 'Почта подтверждена.';
 
   @override
-  String get authWelcomeSubtitle =>
-      'Создайте аккаунт и смотрите\nсвои капсулы и капсулы друзей';
+  String get authVerifyLater => 'Сделаю позже';
 
   @override
-  String get authWelcomeTo => 'Добро пожаловать в';
+  String get authVerifySent => 'Отправили. Проверьте входящие.';
+
+  @override
+  String authVerifyText(String email) {
+    return 'Мы отправили ссылку на $email. Откройте её, чтобы подтвердить, что это вы.';
+  }
+
+  @override
+  String get authVerifyTitle => 'Подтвердите почту';
 
   @override
   String get capsulesAdjust => 'Кадр';
@@ -1125,6 +1219,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get commonSlowLoading =>
+      'Всё ещё загружается. Похоже, соединение медленное.';
+
+  @override
+  String get commonTapToRetry => 'Нажмите, чтобы повторить';
+
+  @override
+  String get commonUndo => 'Отменить';
+
+  @override
   String get commonUnknownUser => 'Неизвестный пользователь';
 
   @override
@@ -1153,14 +1257,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get editProfileChange => 'Изменить';
 
   @override
-  String get editProfileChangeCover => 'Сменить обложку';
-
-  @override
   String get editProfileCover => 'Обложка';
-
-  @override
-  String get editProfileHint =>
-      'Нажми на обложку или марку, чтобы их изменить.';
 
   @override
   String get editProfileHomeTown => 'Родной город';
@@ -1170,7 +1267,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить город. Попробуй ещё раз.';
 
   @override
+  String get editProfileHomeTownHint => 'Варшава';
+
+  @override
   String get editProfileHomeTownNote => 'Видно на открытке и в паспорте.';
+
+  @override
+  String get editProfileHomeTownUpdated => 'Родной город обновлён';
 
   @override
   String get editProfilePhoto => 'Твоё фото';
@@ -1560,9 +1663,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get friendsUnfollowed => 'Вы отписались';
-
-  @override
-  String get friendsUnpinFromProfile => 'Открепить от профиля';
 
   @override
   String get friendsViewProfile => 'Открыть профиль';
@@ -2835,31 +2935,70 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passportBothLabel => 'ОБА';
+  String get passportBothNote => 'оба:';
+
+  @override
+  String get passportCapsShort => 'КАПС.';
 
   @override
   String get passportCapsulesLabel => 'КАПСУЛЫ';
 
   @override
-  String get passportCountriesLabel => 'СТРАНЫ';
-
-  @override
-  String get passportCoverBrand => 'LATER';
-
-  @override
-  String passportCoverFriend(String name) {
-    return 'Места, где $name оставляет капсулы';
+  String passportCapsulesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'оставлено $count капсулы',
+      many: 'оставлено $count капсул',
+      few: 'оставлено $count капсулы',
+      one: 'оставлена $count капсула',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get passportCoverOwn => 'Места, где ты оставляешь капсулы';
+  String passportCapsulesThereNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сейчас там $count капсулы',
+      many: 'Сейчас там $count капсул',
+      few: 'Сейчас там $count капсулы',
+      one: 'Сейчас там $count капсула',
+      zero: 'Сейчас там нет капсул',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passportCountriesInCommon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count общие страны',
+      many: '$count общих стран',
+      few: '$count общие страны',
+      one: '$count общая страна',
+      zero: 'Пока нет общих стран',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get passportCountriesLabel => 'СТРАНЫ';
+
+  @override
+  String get passportCountryLabel => 'СТРАНА';
+
+  @override
+  String get passportCoverBrand => 'LATER';
 
   @override
   String get passportCoverTitle => 'ПАСПОРТ';
 
   @override
   String get passportEmptyBody =>
-      'Оставь где-нибудь капсулу, и её город появится здесь штампом.';
+      'Оставьте капсулу в городе — и его штамп появится прямо здесь.';
 
   @override
   String passportEmptyFriend(String name) {
@@ -2867,10 +3006,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get passportEmptyHint => 'Паспорт растёт страница за страницей';
+
+  @override
+  String get passportEmptySub =>
+      'У каждого города свой штамп. У каждой страны — виза.';
+
+  @override
   String get passportEmptyTitle => 'Твой первый штамп';
 
   @override
   String get passportFirstEntry => 'ПЕРВЫЙ ВЪЕЗД';
+
+  @override
+  String get passportFirstStamp => 'ПЕРВЫЙ ШТАМП';
+
+  @override
+  String get passportFirstVisitLabel => 'ПЕРВЫЙ ВИЗИТ';
+
+  @override
+  String passportFirstVisitOn(String date) {
+    return 'впервые $date';
+  }
 
   @override
   String passportFriendHint(String name) {
@@ -2884,10 +3041,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportHomeTown => 'РОДНОЙ ГОРОД';
 
   @override
-  String get passportInLater => 'В LATER';
+  String get passportLastVisit => 'ПОСЛЕДНИЙ ВИЗИТ';
 
   @override
-  String get passportMakeCapsule => 'Создать капсулу';
+  String get passportMakeCapsule => 'Оставить капсулу';
+
+  @override
+  String get passportMostInOneTown => 'БОЛЬШЕ ВСЕГО КАПСУЛ В ОДНОМ ГОРОДЕ';
 
   @override
   String get passportName => 'ИМЯ';
@@ -2896,25 +3056,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportNewLabel => 'НОВЫЕ';
 
   @override
-  String get passportNewThisYear => 'НОВЫЕ В ЭТОМ ГОДУ';
-
-  @override
-  String get passportNone => 'Пока нет';
+  String get passportNewStamp => 'новый!';
 
   @override
   String get passportNothingShared => 'Пока нет общих городов';
 
   @override
-  String passportOnlyThem(String name) {
-    return 'ТОЛЬКО $name';
-  }
+  String get passportOpenCapsules => 'Открыть капсулы';
 
   @override
-  String get passportOnlyYou => 'ТОЛЬКО ТЫ';
+  String get passportPhotoLabel => 'PASSPORT · ПАСПОРТ';
 
   @override
-  String get passportPhotoLabel =>
-      'PASSPORT · PASZPORT · REISEPASS · PASAPORTE · ПАСПОРТ';
+  String get passportSeeOnMap => 'На карте';
 
   @override
   String get passportShare => 'Поделиться страницей';
@@ -2923,9 +3077,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportShareText => 'Страница из паспорта Later';
 
   @override
-  String passportStampFirstHere(String date) {
-    return 'Первая капсула здесь: $date';
-  }
+  String get passportSignature => 'ПОДПИСЬ ВЛАДЕЛЬЦА';
 
   @override
   String passportStampFirstIn(String country, String date) {
@@ -2933,12 +3085,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get passportStampsHint => 'Нажми на штамп, чтобы узнать больше';
-
-  @override
-  String passportStampsSince(String date) {
-    return 'штампы с $date';
-  }
+  String get passportStampsHint => 'Нажмите на штамп · смахните, чтобы листать';
 
   @override
   String get passportSurname => 'ФАМИЛИЯ';
@@ -2947,16 +3094,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportSwipeHint => 'Листай, чтобы перевернуть страницу';
 
   @override
-  String get passportTapToOpen => 'Нажми, чтобы открыть';
+  String get passportTapToOpen => 'Нажмите или смахните, чтобы открыть';
 
   @override
-  String passportTogetherBoth(String countries, String towns) {
-    return 'Вы оба: $countries, $towns';
-  }
+  String get passportTiltHint =>
+      'Наклоните: ламинат блестит · смахните, чтобы листать';
 
   @override
   String passportTogetherLabel(String name) {
-    return 'ТЫ И $name';
+    return 'ВЫ И $name';
   }
 
   @override
@@ -2975,11 +3121,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get passportVisasLabel => 'ВИЗЫ';
 
   @override
+  String get passportYearInLater => 'ГОД В LATER';
+
+  @override
   String get passportYearLabel => 'ТВОЙ ГОД';
 
   @override
-  String get passportYearMonthsNote =>
-      'Каждая страна в месяце последнего визита в этом году';
+  String get passportYou => 'ВЫ';
 
   @override
   String get placeNoLocation => 'Нет геопозиции';
@@ -3080,6 +3228,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get profileCoverSeenBy => 'Его видят все, кто открывает ваш профиль';
+
+  @override
   String get profileErrorCopyLink => 'Не удалось скопировать ссылку';
 
   @override
@@ -3168,12 +3319,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get profileNewCapsule => 'Новая капсула';
 
   @override
-  String get profileNewForEveryone => 'Для всех';
-
-  @override
-  String get profileNewForFriends => 'Для друзей';
-
-  @override
   String get profileNoCapsules => 'Пока нет капсул';
 
   @override
@@ -3260,9 +3405,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get profileUnpin => 'Открепить';
-
-  @override
   String profileUnpinned(String name) {
     return '$name: откреплено';
   }
@@ -3272,6 +3414,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileVerified => 'Подтверждённый аккаунт';
+
+  @override
+  String get profileViewFull => 'Открыть целиком';
+
+  @override
+  String get profileViewPhoto => 'Открыть фото';
 
   @override
   String get profileViewProfile => 'Открыть профиль';
@@ -3364,18 +3512,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsCameraFront => 'Фронтальная камера';
-
-  @override
-  String get settingsCompleteProfileDescription =>
-      'Выберите, как вас будут видеть друзья';
-
-  @override
-  String settingsCompleteProfileNoProfile(String email) {
-    return 'У аккаунта $email ещё нет профиля.';
-  }
-
-  @override
-  String get settingsCompleteProfileTitle => 'Почти готово';
 
   @override
   String get settingsDataAndStorage => 'Данные и память';
@@ -4031,6 +4167,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSizeStandard => 'Обычный';
 
   @override
+  String get settingsSoon => 'Скоро';
+
+  @override
   String get settingsStorageCache => 'Кэш';
 
   @override
@@ -4211,7 +4350,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stampSaveFailed => 'Не удалось сохранить марку. Попробуй ещё раз.';
 
   @override
+  String get stampSeenWhere =>
+      'Друзья видят её на вашей открытке и в карточке друзей';
+
+  @override
   String get stampShapeClassic => 'Классика';
+
+  @override
+  String get stampShapeLabel => 'Форма';
 
   @override
   String get stampShapePolaroid => 'Полароид';
@@ -4229,9 +4375,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stampShapeTicket => 'Билет';
 
   @override
-  String get stampSubtitle => 'Как твоё фото выглядит на открытке.';
-
-  @override
   String get stampTitle => 'Твоя марка';
 
   @override
@@ -4244,7 +4387,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stampsOpenPassport => 'Открыть паспорт';
 
   @override
-  String get stampsPageLabel => 'STAMPS · PIECZĘCIE';
+  String get stampsPageLabel => 'ШТАМПЫ';
 
   @override
   String stampsTownNumber(String town, String ordinal) {
@@ -4354,6 +4497,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get streakThisWeek => 'Эта неделя';
 
   @override
+  String get viewerChange => 'Изменить';
+
+  @override
+  String get viewerCoverPhoto => 'Обложка';
+
+  @override
+  String get viewerStamp => 'Марка';
+
+  @override
+  String get viewerSwipeDown => 'Смахните вниз, чтобы закрыть';
+
+  @override
   String worldCapsules(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4365,10 +4520,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get worldNote =>
-      'Штампы получают капсулы, созданные после этого обновления.';
 
   @override
   String get worldTitle => 'Паспорт';

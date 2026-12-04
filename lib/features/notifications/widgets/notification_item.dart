@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/app_notification.dart';
 import '../../../data/models/friend_request.dart';
+import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../friends/friend_actions.dart';
@@ -19,7 +21,8 @@ import 'notification_unread_indicator.dart';
 
 /// One row of a notifications card (Profile v4): who or what it is about,
 /// the sentence with the name in bold, the time, the capsule's photo on the
-/// right. Unread rows are tinted and carry a blue dot.
+/// right. Unread rows carry a green dot and a green time (no tint: the
+/// hairlines stay on white, owner 3 Dec); while selecting, a round check.
 class NotificationItem extends StatelessWidget {
   final AppNotification notification;
   final bool isSelected;
@@ -45,19 +48,13 @@ class NotificationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
     final n = notification;
     final thumbnail = n.thumbnailImageUrl;
     final followBack =
-        !selectionMode &&
         n.type == NotificationType.follow &&
         (n.fromUserId?.isNotEmpty ?? false);
     return Material(
-      color: isSelected
-          ? palette.selectedHighlight
-          : n.isRead
-          ? Colors.transparent
-          : palette.unreadHighlight,
+      color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -65,7 +62,32 @@ class NotificationItem extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
           child: Row(
             children: [
-              NotificationLeading(notification: n, tilt: index.isEven ? -4 : 3),
+              // While selecting, a round check on the stamp's corner: no
+              // row changes size, so nothing jumps (owner, 3 Dec).
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  NotificationLeading(
+                    notification: n,
+                    tilt: index.isEven ? -4 : 3,
+                  ),
+                  Positioned(
+                    right: -6,
+                    bottom: -4,
+                    child: AppSwap(
+                      child: selectionMode
+                          ? NotificationSelectCheck(
+                              key: const ValueKey('check'),
+                              selected: isSelected,
+                            )
+                          : const SizedBox.square(
+                              key: ValueKey('none'),
+                              dimension: 24,
+                            ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -76,34 +98,70 @@ class NotificationItem extends StatelessWidget {
                     NotificationTimestamp(
                       // Null only while the server timestamp is pending.
                       timestamp: n.timestamp ?? DateTime.now(),
+                      unread: !n.isRead,
                     ),
-                    // A friend request: answered right here (B6).
-                    if (!selectionMode &&
-                        n.type == NotificationType.friendRequest &&
+                    // A friend request: answered right here (B6); greyed
+                    // while selecting, keeping its place.
+                    if (n.type == NotificationType.friendRequest &&
                         n.fromUserId != null)
-                      _RequestAnswer(from: n.fromUserId!),
+                      _Quiet(
+                        quiet: selectionMode,
+                        fade: 0.35,
+                        child: _RequestAnswer(from: n.fromUserId!),
+                      ),
                   ],
                 ),
               ),
-              if (followBack) ...[
-                const SizedBox(width: 8),
-                _FollowBack(userId: n.fromUserId!),
-              ] else if (thumbnail != null &&
-                  thumbnail.isNotEmpty &&
-                  !NotificationLeading.showsCapsulePhoto(n)) ...[
-                const SizedBox(width: 12),
-                NotificationThumbnail(thumbnailImage: thumbnail, size: 40),
-              ],
-              if (selectionMode)
-                const SizedBox(width: 8)
-              else
-                NotificationUnreadIndicator(isRead: n.isRead),
+              // Follow back, the photo, the dot: fade while selecting, in
+              // their place.
+              _Quiet(
+                quiet: selectionMode,
+                fade: 0,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (followBack) ...[
+                      const SizedBox(width: 8),
+                      _FollowBack(userId: n.fromUserId!),
+                    ] else if (thumbnail != null &&
+                        thumbnail.isNotEmpty &&
+                        !NotificationLeading.showsCapsulePhoto(n)) ...[
+                      const SizedBox(width: 12),
+                      NotificationThumbnail(
+                        thumbnailImage: thumbnail,
+                        size: 40,
+                      ),
+                    ],
+                    NotificationUnreadIndicator(isRead: n.isRead),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// [child] faded to [fade] and not tappable while [quiet], in its place.
+class _Quiet extends StatelessWidget {
+  const _Quiet({required this.quiet, required this.fade, required this.child});
+
+  final bool quiet;
+  final double fade;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: quiet,
+    child: AnimatedOpacity(
+      opacity: quiet ? fade : 1,
+      duration: AppMotion.of(context, AppMotion.emphasized),
+      curve: AppMotion.emphasizedCurve,
+      child: child,
+    ),
+  );
 }
 
 /// The sentence in the app's language with the sender's name in bold
@@ -158,22 +216,7 @@ class _FollowBack extends StatefulWidget {
 }
 
 class _FollowBackState extends State<_FollowBack> {
-  /// Null until known.
-  bool? _following;
   bool _followedHere = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _check();
-  }
-
-  Future<void> _check() async {
-    final following = await context.read<FriendsStore>().isFollowing(
-      widget.userId,
-    );
-    if (mounted) setState(() => _following = following);
-  }
 
   Future<void> _follow() async {
     final store = context.read<FriendsStore>();
@@ -187,15 +230,17 @@ class _FollowBackState extends State<_FollowBack> {
       );
       return;
     }
-    setState(() {
-      _following = true;
-      _followedHere = true;
-    });
+    setState(() => _followedHere = true);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // From the live list of whom this user follows (no lookup per row: a
+    // row rebuilt never waits for it).
+    final (loaded, following) = context.select<FriendsStore, (bool, bool)>(
+      (s) => (s.isFollowingLoaded, s.following.contains(widget.userId)),
+    );
     if (_followedHere) {
       return PillV2(
         label: l10n.friendsFollowing,
@@ -203,7 +248,7 @@ class _FollowBackState extends State<_FollowBack> {
         size: PillV2Size.small,
       );
     }
-    if (_following != false) return const SizedBox.shrink();
+    if (!loaded || following) return const SizedBox.shrink();
     return PillV2(
       label: l10n.notificationsFollowBack,
       kind: PillV2Kind.soft,

@@ -124,6 +124,46 @@ void main() {
     );
   });
 
+  testWidgets('the countries are a button (they open the Passport)', (
+    tester,
+  ) async {
+    const alice = UserProfile(
+      uid: 'alice',
+      name: 'Alice',
+      username: 'alice',
+      stats: UserStats(countries: 16),
+    );
+    await tester.pumpWidget(
+      testApp(
+        home: const Scaffold(body: PostcardCounts(profile: alice)),
+      ),
+    );
+    final tap = tester.widget<GestureDetector>(
+      find
+          .ancestor(
+            of: find.text('16 countries'),
+            matching: find.byType(GestureDetector),
+          )
+          .first,
+    );
+    expect(tap.onTap, isNotNull);
+  });
+
+  testWidgets('no About me: a green bubble with a pencil that opens it', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      testApp(
+        home: Scaffold(body: AboutPrompt(onTap: () => taps++)),
+      ),
+    );
+    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+    expect(find.byType(StampSpeechBubble), findsOneWidget);
+    await tester.tap(find.text('Add a few words about you'));
+    expect(taps, 1);
+  });
+
   testWidgets('the counts wrap in Russian instead of ending in an ellipsis', (
     tester,
   ) async {
@@ -159,7 +199,11 @@ void main() {
   });
 
   group('The postcard turns into the strip (version 1, shared morph)', () {
-    Future<void> pumpPage(WidgetTester tester, {int rows = 12}) async {
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      int rows = 12,
+      bool opens = false,
+    }) async {
       tester.view
         ..physicalSize = const Size(1080, 2400)
         ..devicePixelRatio = 1080 / 411;
@@ -169,7 +213,9 @@ void main() {
           home: PostcardScaffold(
             postcard: (context, open, morph) => ProfilePostcard(
               morph: morph,
-              photoHeight: ProfilePostcard.photoDefault,
+              photoHeight: opens && open
+                  ? ProfilePostcard.photoOpen
+                  : ProfilePostcard.photoDefault,
               stampTilt: 4,
               stripName: 'Alice Walker',
               stripUsername: 'alice',
@@ -188,7 +234,11 @@ void main() {
               about: const Text('Collecting small moments'),
               counts: const Text('30 followers'),
             ),
-            buttons: const SizedBox(),
+            buttons: const SizedBox(
+              key: ValueKey('buttons'),
+              width: 40,
+              height: 40,
+            ),
             body: [for (var i = 0; i < rows; i++) const SizedBox(height: 120)],
           ),
         ),
@@ -199,21 +249,24 @@ void main() {
     Rect cover(WidgetTester tester) =>
         tester.getRect(find.byKey(const ValueKey('cover')));
 
-    double wordsOpacity(WidgetTester tester) => tester
-        .widgetList<Opacity>(
-          find.ancestor(
-            of: find.text('Collecting small moments'),
-            matching: find.byType(Opacity),
-          ),
-        )
-        .first
-        .opacity;
+    double wordsTop(WidgetTester tester) =>
+        tester.getTopLeft(find.text('Collecting small moments')).dy;
+
+    double scrolled(WidgetTester tester) => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .pixels;
+
+    Offset buttons(WidgetTester tester) =>
+        tester.getTopRight(find.byKey(const ValueKey('buttons')));
 
     testWidgets('at rest: the whole postcard', (tester) async {
       await pumpPage(tester);
       expect(cover(tester), const Rect.fromLTWH(16, 16, 411 - 32, 200));
       expect(find.text('@alice'), findsNothing);
-      expect(wordsOpacity(tester), 1);
+      expect(wordsTop(tester), greaterThan(cover(tester).bottom));
+      // Room around the buttons inside the photo's corner (owner, 3 Dec).
+      expect(buttons(tester), const Offset(411 - 24, 24));
       final header = tester.getSize(find.byType(MorphingPostcard)).height;
       expect(header, greaterThan(300), reason: 'the measured card');
     });
@@ -229,9 +282,11 @@ void main() {
       );
       final stamp = tester.getCenter(find.byKey(const ValueKey('stamp')));
       expect(stamp.dx, closeTo(16 + PostcardMorph.stripStamp / 2, 1));
-      expect(stamp.dy, closeTo(10 + 29, 1));
+      expect(stamp.dy, closeTo(14 + 29, 1));
       expect(find.text('@alice'), findsOneWidget);
-      expect(wordsOpacity(tester), 0);
+      // The words went up under the strip with the page.
+      expect(wordsTop(tester), lessThan(PostcardMorph.stripHeight));
+      expect(buttons(tester), const Offset(411 - 14, 20));
 
       // A tap on the strip goes back to the top.
       await tester.tapAt(const Offset(200, 70));
@@ -288,10 +343,13 @@ void main() {
 
     testWidgets('half way: the parts are between their places', (tester) async {
       await pumpPage(tester);
+      final rest = wordsTop(tester);
       final gesture = await tester.startGesture(const Offset(200, 600));
       await gesture.moveBy(const Offset(0, -20));
-      await gesture.moveBy(const Offset(0, -120));
+      await gesture.moveBy(const Offset(0, -60));
       await tester.pump();
+      // The words move with the page: nothing waits behind (owner, 3 Dec).
+      expect(rest - wordsTop(tester), closeTo(scrolled(tester), 0.5));
       final c = cover(tester);
       expect(c.left, inExclusiveRange(0, 16));
       expect(c.height, inExclusiveRange(80, 200));
@@ -299,6 +357,93 @@ void main() {
       expect(stamp.dx, inExclusiveRange(44, 411 - 24 - 58));
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('closing the big photo while scrolling still settles', (
+      tester,
+    ) async {
+      // The photo shrinks after the page has stopped: the card's height
+      // changes under it (owner, 3 Dec: left half folded).
+      await pumpPage(tester, opens: true);
+      final list = find.byType(CustomScrollView);
+      await tester.timedDrag(
+        list,
+        const Offset(0, 200),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(cover(tester).height, ProfilePostcard.photoOpen, reason: 'open');
+      for (final dy in [-60.0, -110.0, -160.0, -220.0]) {
+        await tester.timedDrag(
+          list,
+          Offset(0, dy),
+          const Duration(milliseconds: 400),
+        );
+        await tester.pumpAndSettle();
+        final range =
+            tester.getSize(find.byType(MorphingPostcard)).height -
+            PostcardMorph.stripHeight;
+        final at = scrolled(tester);
+        expect(
+          at <= 0.5 || (at - range).abs() <= 0.5 || at > range,
+          isTrue,
+          reason: 'after $dy: rests at $at of $range',
+        );
+        await tester.timedDrag(
+          list,
+          const Offset(0, 600),
+          const Duration(milliseconds: 400),
+        );
+        await tester.pumpAndSettle();
+        await tester.timedDrag(
+          list,
+          const Offset(0, 200),
+          const Duration(seconds: 1),
+        );
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('a fling stopped by a finger still settles when it lifts', (
+      tester,
+    ) async {
+      // A touch that stops the page and lifts without dragging ends no
+      // scroll: it was left half folded (owner, 3 Dec).
+      await pumpPage(tester);
+      final range =
+          tester.getSize(find.byType(MorphingPostcard)).height -
+          PostcardMorph.stripHeight;
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -60),
+        900,
+      );
+      await tester.pump(const Duration(milliseconds: 40));
+      final stop = await tester.startGesture(const Offset(200, 700));
+      await tester.pump(const Duration(milliseconds: 100));
+      final held = scrolled(tester);
+      expect(held, inExclusiveRange(0.5, range - 0.5), reason: 'stopped');
+      await stop.up();
+      await tester.pumpAndSettle();
+      expect(scrolled(tester), anyOf(0, closeTo(range, 0.5)));
+    });
+
+    testWidgets('never settles under a finger, settles when it lets go', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      final gesture = await tester.startGesture(const Offset(200, 600));
+      await gesture.moveBy(const Offset(0, -20));
+      await gesture.moveBy(const Offset(0, -40));
+      await tester.pump();
+      final held = scrolled(tester);
+      // A pause with the finger down: the page stays where it is.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(scrolled(tester), held);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(scrolled(tester), 0, reason: 'nearer the postcard');
     });
   });
 }
