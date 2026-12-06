@@ -9,7 +9,67 @@ Future<void> _setSource(
   ml.MapLibreMapController c,
   String id,
   Map<String, dynamic> data,
-) => c.editGeoJsonSource(id, jsonEncode(data));
+) => _editSource(
+  c,
+  id,
+  jsonEncode((data['features'] as List).isEmpty ? _nothingToDraw : data),
+);
+
+/// A source is never made or left empty: an iPhone's map does not take a
+/// collection with nothing in it (the source was not made, so its layers
+/// were not either: no pin, no heat, the position pin only when the
+/// position was known at the start; owner, 6 Dec). In its place, one
+/// thing no layer draws: a line (the heat and the symbols take points),
+/// with a kind no pin or bubble has and an id nothing is posed by.
+const _nothingToDraw = <String, dynamic>{
+  'type': 'FeatureCollection',
+  'features': [
+    {
+      'type': 'Feature',
+      'properties': {'k': -1, 'id': '-'},
+      'geometry': {
+        'type': 'LineString',
+        'coordinates': [
+          [0, 0],
+          [0, 0.0001],
+        ],
+      },
+    },
+  ],
+};
+
+/// [_nothingToDraw] as the map takes it.
+const _nothingToDrawJson =
+    '{"type":"FeatureCollection","features":[{"type":"Feature",'
+    '"properties":{"k":-1,"id":"-"},"geometry":{"type":"LineString",'
+    '"coordinates":[[0,0],[0,0.0001]]}}]}';
+
+/// Sources the map refused new data for, each said once (on an iPhone the
+/// pins and the heat never came although their layers were there; owner,
+/// 6 Dec).
+final _refusedSources = <String>{};
+
+/// Gives source [id] its new [json]. The map answers whether it took it:
+/// a refusal, or no answer in five seconds, is reported under the source's
+/// name instead of passing unseen.
+Future<void> _editSource(
+  ml.MapLibreMapController c,
+  String id,
+  String json,
+) async {
+  try {
+    final taken = await c
+        .editGeoJsonSource(id, json)
+        .timeout(const Duration(seconds: 5));
+    if (!taken && _refusedSources.add(id)) {
+      AppLogger.error('Map source not updated: $id (refused)');
+    }
+  } on Object catch (e, st) {
+    if (_refusedSources.add(id)) {
+      AppLogger.error('Map source not updated: $id', error: e, stackTrace: st);
+    }
+  }
+}
 
 /// The MapLibre map's pins and bubbles (mission 2, §2.1): grouped here
 /// ([CapsuleGroups]) rather than by the map, so a bubble knows what it splits

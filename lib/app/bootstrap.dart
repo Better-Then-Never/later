@@ -39,7 +39,8 @@ Future<void> bootstrap() async {
   var reportCrashes = false;
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    AppLogger.error(
+    // Logged as a warning here: the report below is the one that counts.
+    AppLogger.warning(
       // In debug builds the full report names the widget that failed (e.g.
       // the creator of an overflowing Flex); release builds stay terse.
       kDebugMode ? 'Flutter error\n$details' : 'Flutter error',
@@ -51,10 +52,16 @@ Future<void> bootstrap() async {
     }
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    AppLogger.error('Uncaught error', error: error, stackTrace: stack);
+    AppLogger.warning('Uncaught error', error: error, stackTrace: stack);
     if (reportCrashes) {
+      // Not "fatal": the app goes on after it, and a fatal report hides
+      // behind the build's symbols until they are uploaded.
       unawaited(
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true),
+        FirebaseCrashlytics.instance.recordError(
+          error,
+          stack,
+          reason: 'Uncaught error',
+        ),
       );
     }
     return true;
@@ -72,6 +79,16 @@ Future<void> bootstrap() async {
     AchievementIcon.preloadArt(),
   ]);
   reportCrashes = kReleaseMode && !useFirebaseEmulator;
+  if (reportCrashes) {
+    // What the app logs as an error goes along, under its own words.
+    AppLogger.onError = (message, error, stack) => unawaited(
+      FirebaseCrashlytics.instance.recordError(
+        error ?? message,
+        stack ?? StackTrace.current,
+        reason: message,
+      ),
+    );
+  }
   unawaited(
     FirebaseCrashlytics.instance
         .setCrashlyticsCollectionEnabled(reportCrashes)

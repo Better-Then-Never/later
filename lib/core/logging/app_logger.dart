@@ -44,12 +44,18 @@ abstract final class AppLogger {
     );
   }
 
+  /// Told every [error] (bootstrap sends them on as crash reports that did
+  /// not close the app); null in tests and debug builds.
+  static void Function(String message, Object? error, StackTrace? stack)?
+  onError;
+
   static void error(
     String message, {
     Object? error,
     StackTrace? stackTrace,
     String tag = 'later',
   }) {
+    onError?.call(message, error, stackTrace);
     _console('E', tag, message, error);
     developer.log(
       message,

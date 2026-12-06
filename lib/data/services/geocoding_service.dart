@@ -51,6 +51,7 @@ class GeocodingService {
   }
 
   static final _countryCode = RegExp(r'^[A-Z]{2}$');
+  static bool _reported = false;
 
   Future<GeoPlace?> _lookup(GeoPosition position) async {
     try {
@@ -72,8 +73,16 @@ class GeocodingService {
       final country = code != null && _countryCode.hasMatch(code) ? code : null;
       if (name == null && country == null) return null;
       return GeoPlace(name: name, countryCode: country);
-    } catch (e) {
-      AppLogger.debug('Reverse geocoding failed: $e');
+    } catch (e, st) {
+      // Once per run of the app as an error (a capsule saved without its
+      // place shows "Unknown location"; on an iPhone every one did,
+      // owner 6 Dec); offline it simply fails each time.
+      if (!_reported) {
+        _reported = true;
+        AppLogger.error('Place name lookup', error: e, stackTrace: st);
+      } else {
+        AppLogger.debug('Reverse geocoding failed: $e');
+      }
       return null;
     }
   }

@@ -406,6 +406,25 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
 
   // ---------------------------------------------------------------- style
 
+  /// A step of the map's set-up may take this long before the rest goes on
+  /// without it.
+  static const _stepAtMost = Duration(seconds: 8);
+
+  /// Waits for the set-up [steps] together; one that fails or never
+  /// answers is reported by its name and the rest still counts. On an
+  /// iPhone one failing step left the whole map without its capsules, the
+  /// position pin there only by chance (owner, 6 Dec): everything after
+  /// the set-up waited for all of it.
+  Future<void> _setUp(List<String> names, List<Future<void>> steps) {
+    assert(names.length == steps.length);
+    return Future.wait([
+      for (final (i, step) in steps.indexed)
+        step.timeout(_stepAtMost).catchError((Object e, StackTrace st) {
+          AppLogger.error('Map set-up: ${names[i]}', error: e, stackTrace: st);
+        }),
+    ]);
+  }
+
   Future<void> _onStyleLoaded() async {
     final c = _controller;
     if (c == null || !mounted) return;
@@ -416,24 +435,48 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     final images = await _markerImages(ratio, dark);
     StartupReport.mark('images_made');
     // All at once, not one after another each waiting for its answer.
+    // Each by itself: a picture the map does not take (an iPhone gives no
+    // answer for one it cannot read) is named, with its size.
+    final refused = <String>[];
     await Future.wait([
       for (final MapEntry(:key, :value) in images.entries)
-        c.addImage(key, value),
+        c.addImage(key, value).timeout(_stepAtMost).catchError((Object e) {
+          refused.add('$key (${value.length} B)');
+        }),
     ]);
+    if (refused.isNotEmpty) {
+      AppLogger.error(
+        'Map set-up: ${refused.length} of ${images.length} pictures not '
+        'taken: ${refused.take(6).join(', ')}',
+      );
+    }
     StartupReport.mark('images_added');
     // The data as read here: capsules that arrive while the layers are being
     // added are sent by [_syncData] once the style is ready.
     final version = map.capsulesVersion;
     final me = map.myPosition;
-    // Sent in this order (the channel keeps it) and waited for together:
-    // each waited for alone, they took 0.2 to 0.3 s of a cold start.
-    final added = <Future<void>>[
-      // Empty first, filled as a string (_setSource): off the main thread.
-      c.addGeoJsonSource(_heatSource, _features(const [])),
-      // Pins and bubbles, at rest and moving: one source ([_GroupStage]).
-      c.addGeoJsonSource(_capsulesSource, _features(const [])),
-      c.addGeoJsonSource(_meSource, _point(me)),
-    ];
+    // The sources first, and waited for before any layer is sent. The map
+    // package sends a new source a moment after it is asked to (it writes
+    // the data out first) and a layer at once, so sent together the layers
+    // arrived before their sources: an iPhone's map refuses such a layer
+    // ("Source with id capsules not found": no pins, no heat, no position
+    // pin; owner, 6 Dec), an Android one takes it.
+    await _setUp(
+      ['heat source', 'capsules source', if (me != null) 'position source'],
+      [
+        // Nothing to draw first (never empty: _nothingToDraw), filled as a
+        // string (_setSource): off the main thread.
+        c.addGeoJsonSource(_heatSource, _nothingToDraw),
+        // Pins and bubbles, at rest and moving: one source ([_GroupStage]).
+        c.addGeoJsonSource(_capsulesSource, _nothingToDraw),
+        // The position pin's, only once there is a position (_remakeMe
+        // makes it with the first one).
+        if (me != null) c.addGeoJsonSource(_meSource, _point(me)),
+      ],
+    );
+    // The layers: sent in this order (the channel keeps it) and waited for
+    // together, not each alone (0.2 to 0.3 s of a cold start).
+    final added = <Future<void>>[];
     added.add(
       c.addHeatmapLayer(
         _heatSource,
@@ -526,8 +569,14 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         ],
       ),
     );
-    added.add(_addMeLayer(c));
-    await Future.wait(added);
+    if (me != null) added.add(_addMeLayer(c));
+    await _setUp([
+      'heat layer',
+      'shadow layer',
+      'pins layer',
+      'bubbles layer',
+      if (me != null) 'position layer',
+    ], added);
     _dataVersion = version;
     _meAt = me;
     _meDrawn = me != null;
@@ -671,23 +720,6 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     ],
   ];
 
-  static Map<String, dynamic> _features(Iterable<Capsule> capsules) => {
-    'type': 'FeatureCollection',
-    'features': [
-      for (final c in capsules)
-        if (c.location case final at?)
-          {
-            'type': 'Feature',
-            'id': c.id,
-            'properties': {'id': c.id, 'color': c.color.name},
-            'geometry': {
-              'type': 'Point',
-              'coordinates': [at.longitude, at.latitude],
-            },
-          },
-    ],
-  };
-
   /// The heat's points, written as GeoJSON in a background isolate from a
   /// flat list of coordinates: built here for 2,000 capsules it held up a
   /// frame of a pinch (20 ms) when new capsules arrived.
@@ -700,7 +732,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         if (capsule.location case final p?) ...[p.longitude, p.latitude],
     ];
     final json = await compute(_pointsJson, Float64List.fromList(at));
-    await c.editGeoJsonSource(_heatSource, json);
+    await _editSource(c, _heatSource, json);
   }
 
   static String _pointsJson(Float64List at) {
@@ -716,7 +748,8 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         ..write(']}}');
     }
     out.write(']}');
-    return out.toString();
+    // Never empty (_nothingToDraw).
+    return at.length < 2 ? _nothingToDrawJson : out.toString();
   }
 
   static Map<String, dynamic> _point(GeoPosition? at) => {
@@ -776,8 +809,8 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         // not ready to take it now.
         _meAgainAtRest = true;
         unawaited(_remakeMe(c, _meAt));
-      } else {
-        unawaited(_setSource(c, _meSource, _point(map.myPosition)));
+      } else if (_meAt != null) {
+        unawaited(_setSource(c, _meSource, _point(_meAt)));
       }
     }
   }
