@@ -119,6 +119,14 @@ jobs:
       - name: Build iOS
         run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
 
+      # Crash reports name the place in the code only with the build's
+      # debug symbols (Crashlytics: "Missing dSYM"). Never fails the build.
+      - name: Upload debug symbols to Crashlytics
+        continue-on-error: true
+        run: |
+          find build/ios -maxdepth 3 -name "*.dSYM" -print0 |
+            xargs -0 ios/Pods/FirebaseCrashlytics/upload-symbols -gsp ios/Runner/GoogleService-Info.plist -p ios
+
       # The same unsigned IPA the release makes, kept with the run (like
       # the APK), so an iPhone build can be tried before a merge.
       - name: Package the IPA
