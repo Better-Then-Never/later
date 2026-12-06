@@ -406,6 +406,25 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
 
   // ---------------------------------------------------------------- style
 
+  /// A step of the map's set-up may take this long before the rest goes on
+  /// without it.
+  static const _stepAtMost = Duration(seconds: 8);
+
+  /// Waits for the set-up [steps] together; one that fails or never
+  /// answers is reported by its name and the rest still counts. On an
+  /// iPhone one failing step left the whole map without its capsules, the
+  /// position pin there only by chance (owner, 6 Dec): everything after
+  /// the set-up waited for all of it.
+  Future<void> _setUp(List<String> names, List<Future<void>> steps) {
+    assert(names.length == steps.length);
+    return Future.wait([
+      for (final (i, step) in steps.indexed)
+        step.timeout(_stepAtMost).catchError((Object e, StackTrace st) {
+          AppLogger.error('Map set-up: ${names[i]}', error: e, stackTrace: st);
+        }),
+    ]);
+  }
+
   Future<void> _onStyleLoaded() async {
     final c = _controller;
     if (c == null || !mounted) return;
@@ -416,10 +435,15 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     final images = await _markerImages(ratio, dark);
     StartupReport.mark('images_made');
     // All at once, not one after another each waiting for its answer.
-    await Future.wait([
-      for (final MapEntry(:key, :value) in images.entries)
-        c.addImage(key, value),
-    ]);
+    await _setUp(
+      const ['pictures'],
+      [
+        Future.wait([
+          for (final MapEntry(:key, :value) in images.entries)
+            c.addImage(key, value),
+        ]),
+      ],
+    );
     StartupReport.mark('images_added');
     // The data as read here: capsules that arrive while the layers are being
     // added are sent by [_syncData] once the style is ready.
@@ -527,7 +551,16 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
       ),
     );
     added.add(_addMeLayer(c));
-    await Future.wait(added);
+    await _setUp(const [
+      'heat source',
+      'capsules source',
+      'position source',
+      'heat layer',
+      'shadow layer',
+      'pins layer',
+      'bubbles layer',
+      'position layer',
+    ], added);
     _dataVersion = version;
     _meAt = me;
     _meDrawn = me != null;
