@@ -9,7 +9,34 @@ Future<void> _setSource(
   ml.MapLibreMapController c,
   String id,
   Map<String, dynamic> data,
-) => c.editGeoJsonSource(id, jsonEncode(data));
+) => _editSource(c, id, jsonEncode(data));
+
+/// Sources the map refused new data for, each said once (on an iPhone the
+/// pins and the heat never came although their layers were there; owner,
+/// 6 Dec).
+final _refusedSources = <String>{};
+
+/// Gives source [id] its new [json]. The map answers whether it took it:
+/// a refusal, or no answer in five seconds, is reported under the source's
+/// name instead of passing unseen.
+Future<void> _editSource(
+  ml.MapLibreMapController c,
+  String id,
+  String json,
+) async {
+  try {
+    final taken = await c
+        .editGeoJsonSource(id, json)
+        .timeout(const Duration(seconds: 5));
+    if (!taken && _refusedSources.add(id)) {
+      AppLogger.error('Map source not updated: $id (refused)');
+    }
+  } on Object catch (e, st) {
+    if (_refusedSources.add(id)) {
+      AppLogger.error('Map source not updated: $id', error: e, stackTrace: st);
+    }
+  }
+}
 
 /// The MapLibre map's pins and bubbles (mission 2, §2.1): grouped here
 /// ([CapsuleGroups]) rather than by the map, so a bubble knows what it splits

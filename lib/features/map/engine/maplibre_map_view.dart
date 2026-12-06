@@ -435,15 +435,21 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     final images = await _markerImages(ratio, dark);
     StartupReport.mark('images_made');
     // All at once, not one after another each waiting for its answer.
-    await _setUp(
-      const ['pictures'],
-      [
-        Future.wait([
-          for (final MapEntry(:key, :value) in images.entries)
-            c.addImage(key, value),
-        ]),
-      ],
-    );
+    // Each by itself: a picture the map does not take (an iPhone gives no
+    // answer for one it cannot read) is named, with its size.
+    final refused = <String>[];
+    await Future.wait([
+      for (final MapEntry(:key, :value) in images.entries)
+        c.addImage(key, value).timeout(_stepAtMost).catchError((Object e) {
+          refused.add('$key (${value.length} B)');
+        }),
+    ]);
+    if (refused.isNotEmpty) {
+      AppLogger.error(
+        'Map set-up: ${refused.length} of ${images.length} pictures not '
+        'taken: ${refused.take(6).join(', ')}',
+      );
+    }
     StartupReport.mark('images_added');
     // The data as read here: capsules that arrive while the layers are being
     // added are sent by [_syncData] once the style is ready.
@@ -733,7 +739,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         if (capsule.location case final p?) ...[p.longitude, p.latitude],
     ];
     final json = await compute(_pointsJson, Float64List.fromList(at));
-    await c.editGeoJsonSource(_heatSource, json);
+    await _editSource(c, _heatSource, json);
   }
 
   static String _pointsJson(Float64List at) {
