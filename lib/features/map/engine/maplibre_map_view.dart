@@ -455,18 +455,28 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     // added are sent by [_syncData] once the style is ready.
     final version = map.capsulesVersion;
     final me = map.myPosition;
-    // Sent in this order (the channel keeps it) and waited for together:
-    // each waited for alone, they took 0.2 to 0.3 s of a cold start.
-    final added = <Future<void>>[
-      // Nothing to draw first (never empty: _nothingToDraw), filled as a
-      // string (_setSource): off the main thread.
-      c.addGeoJsonSource(_heatSource, _nothingToDraw),
-      // Pins and bubbles, at rest and moving: one source ([_GroupStage]).
-      c.addGeoJsonSource(_capsulesSource, _nothingToDraw),
-      // The position pin's, only once there is a position (_remakeMe
-      // makes it with the first one).
-      if (me != null) c.addGeoJsonSource(_meSource, _point(me)),
-    ];
+    // The sources first, and waited for before any layer is sent. The map
+    // package sends a new source a moment after it is asked to (it writes
+    // the data out first) and a layer at once, so sent together the layers
+    // arrived before their sources: an iPhone's map refuses such a layer
+    // ("Source with id capsules not found": no pins, no heat, no position
+    // pin; owner, 6 Dec), an Android one takes it.
+    await _setUp(
+      ['heat source', 'capsules source', if (me != null) 'position source'],
+      [
+        // Nothing to draw first (never empty: _nothingToDraw), filled as a
+        // string (_setSource): off the main thread.
+        c.addGeoJsonSource(_heatSource, _nothingToDraw),
+        // Pins and bubbles, at rest and moving: one source ([_GroupStage]).
+        c.addGeoJsonSource(_capsulesSource, _nothingToDraw),
+        // The position pin's, only once there is a position (_remakeMe
+        // makes it with the first one).
+        if (me != null) c.addGeoJsonSource(_meSource, _point(me)),
+      ],
+    );
+    // The layers: sent in this order (the channel keeps it) and waited for
+    // together, not each alone (0.2 to 0.3 s of a cold start).
+    final added = <Future<void>>[];
     added.add(
       c.addHeatmapLayer(
         _heatSource,
@@ -561,9 +571,6 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     );
     if (me != null) added.add(_addMeLayer(c));
     await _setUp([
-      'heat source',
-      'capsules source',
-      if (me != null) 'position source',
       'heat layer',
       'shadow layer',
       'pins layer',
