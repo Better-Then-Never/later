@@ -9,7 +9,40 @@ Future<void> _setSource(
   ml.MapLibreMapController c,
   String id,
   Map<String, dynamic> data,
-) => _editSource(c, id, jsonEncode(data));
+) => _editSource(
+  c,
+  id,
+  jsonEncode((data['features'] as List).isEmpty ? _nothingToDraw : data),
+);
+
+/// A source is never made or left empty: an iPhone's map does not take a
+/// collection with nothing in it (the source was not made, so its layers
+/// were not either: no pin, no heat, the position pin only when the
+/// position was known at the start; owner, 6 Dec). In its place, one
+/// thing no layer draws: a line (the heat and the symbols take points),
+/// with a kind no pin or bubble has and an id nothing is posed by.
+const _nothingToDraw = <String, dynamic>{
+  'type': 'FeatureCollection',
+  'features': [
+    {
+      'type': 'Feature',
+      'properties': {'k': -1, 'id': '-'},
+      'geometry': {
+        'type': 'LineString',
+        'coordinates': [
+          [0, 0],
+          [0, 0.0001],
+        ],
+      },
+    },
+  ],
+};
+
+/// [_nothingToDraw] as the map takes it.
+const _nothingToDrawJson =
+    '{"type":"FeatureCollection","features":[{"type":"Feature",'
+    '"properties":{"k":-1,"id":"-"},"geometry":{"type":"LineString",'
+    '"coordinates":[[0,0],[0,0.0001]]}}]}';
 
 /// Sources the map refused new data for, each said once (on an iPhone the
 /// pins and the heat never came although their layers were there; owner,

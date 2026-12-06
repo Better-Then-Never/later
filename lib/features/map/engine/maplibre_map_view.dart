@@ -458,11 +458,14 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     // Sent in this order (the channel keeps it) and waited for together:
     // each waited for alone, they took 0.2 to 0.3 s of a cold start.
     final added = <Future<void>>[
-      // Empty first, filled as a string (_setSource): off the main thread.
-      c.addGeoJsonSource(_heatSource, _features(const [])),
+      // Nothing to draw first (never empty: _nothingToDraw), filled as a
+      // string (_setSource): off the main thread.
+      c.addGeoJsonSource(_heatSource, _nothingToDraw),
       // Pins and bubbles, at rest and moving: one source ([_GroupStage]).
-      c.addGeoJsonSource(_capsulesSource, _features(const [])),
-      c.addGeoJsonSource(_meSource, _point(me)),
+      c.addGeoJsonSource(_capsulesSource, _nothingToDraw),
+      // The position pin's, only once there is a position (_remakeMe
+      // makes it with the first one).
+      if (me != null) c.addGeoJsonSource(_meSource, _point(me)),
     ];
     added.add(
       c.addHeatmapLayer(
@@ -556,16 +559,16 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         ],
       ),
     );
-    added.add(_addMeLayer(c));
-    await _setUp(const [
+    if (me != null) added.add(_addMeLayer(c));
+    await _setUp([
       'heat source',
       'capsules source',
-      'position source',
+      if (me != null) 'position source',
       'heat layer',
       'shadow layer',
       'pins layer',
       'bubbles layer',
-      'position layer',
+      if (me != null) 'position layer',
     ], added);
     _dataVersion = version;
     _meAt = me;
@@ -710,23 +713,6 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     ],
   ];
 
-  static Map<String, dynamic> _features(Iterable<Capsule> capsules) => {
-    'type': 'FeatureCollection',
-    'features': [
-      for (final c in capsules)
-        if (c.location case final at?)
-          {
-            'type': 'Feature',
-            'id': c.id,
-            'properties': {'id': c.id, 'color': c.color.name},
-            'geometry': {
-              'type': 'Point',
-              'coordinates': [at.longitude, at.latitude],
-            },
-          },
-    ],
-  };
-
   /// The heat's points, written as GeoJSON in a background isolate from a
   /// flat list of coordinates: built here for 2,000 capsules it held up a
   /// frame of a pinch (20 ms) when new capsules arrived.
@@ -755,7 +741,8 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         ..write(']}}');
     }
     out.write(']}');
-    return out.toString();
+    // Never empty (_nothingToDraw).
+    return at.length < 2 ? _nothingToDrawJson : out.toString();
   }
 
   static Map<String, dynamic> _point(GeoPosition? at) => {
@@ -815,8 +802,8 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         // not ready to take it now.
         _meAgainAtRest = true;
         unawaited(_remakeMe(c, _meAt));
-      } else {
-        unawaited(_setSource(c, _meSource, _point(map.myPosition)));
+      } else if (_meAt != null) {
+        unawaited(_setSource(c, _meSource, _point(_meAt)));
       }
     }
   }
