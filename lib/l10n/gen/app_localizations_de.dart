@@ -2166,10 +2166,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get historyTakeAgain => 'Noch einmal aufnehmen';
+  String get historyTakeAgain => 'Neu aufnehmen';
 
   @override
-  String get historyTakeYearPhoto => 'Foto dieses Jahres aufnehmen';
+  String get historyTakeYearPhoto => 'Foto für dieses Jahr';
 
   @override
   String get historyTapMonth => 'Tippe auf einen Monat, um ihn zu öffnen';

@@ -551,7 +551,7 @@
   "historyStillWaiting": "{count} jeszcze czeka",
   "historyStoodHere": "{count, plural, =1{Zdjęcie stąd sprzed roku} other{Zdjęcie stąd sprzed {count} lat}}",
   "historyTakeAgain": "Zrób je znowu",
-  "historyTakeYearPhoto": "Zrób zdjęcie z tego roku",
+  "historyTakeYearPhoto": "Zdjęcie z tego roku",
   "historyTapMonth": "Dotknij miesiąca, aby go otworzyć",
   "historyTitle": "Moje kapsuły",
   "historyTodayLabel": "Dziś",

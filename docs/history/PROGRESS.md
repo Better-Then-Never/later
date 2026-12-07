@@ -18,7 +18,7 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 | E | Search results, sort and filter sheet, filter chips, the hold menu and its kinds, choosing several, delete, toasts | done (this commit, with D) |
 | F | By place: My places, one town, places of a month; a place = capsules within 150 m, named by street or district from the phone geocoder and remembered on the phone | done (this commit) |
 | G | Today's extras: "Near you", "Then and now" and "Take it again" (camera with the old photo as a guide), the year in squares and its share picture | done |
-| H | Gates, dark theme, five languages, the phone side by side with Figma, docs | |
+| H | Gates, dark theme, five languages, the phone side by side with Figma, docs | done |
 
 Each phase is one or more commits and leaves the app working: until C lands the old page stays.
 
@@ -82,8 +82,14 @@ Each phase is one or more commits and leaves the app working: until C lands the 
 - **The year's picture (G).** "Share it" on a year's card of Other years opens the picture (sixteen open photos
   spread over the year, the counts, "Later · photos left at places", always light) with one button that sends it as
   a PNG. Waiting capsules are never in it; a year with fewer than four open photos has no "Share it".
-- **Left for H:** the fast scroll of the year page (the sticky month, the year rail), and the thread's taps (a town
-  and "+N" open the place pages of F).
+- **A long year (H).** On the year's page the month at the top stays as a small pill ("2025 · NOVEMBER") once its
+  label has gone under the header. While the page moves, and for a moment after, a rail of the years shows at the
+  right (only when the year is longer than a screen and a half): dragging it runs through the whole year with the
+  month named in a green bubble beside the finger and a tick at each month; a tap on another year opens it.
+- **Checked on the phone (H):** every page in the dark theme (the year's picture stays light paper), and German
+  and Russian for length; the words of the "Near you" card and its sheet were shortened where they were cut.
+- **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
+  for its menu rather than choosing at once. Not built: landmark names for places.
 
 ## Not in this work
 

@@ -2086,7 +2086,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get historyShowTheWay => 'Ver el camino';
+  String get historyShowTheWay => 'Cómo llegar';
 
   @override
   String get historySoonestFirst => 'primero las próximas';
@@ -2139,8 +2139,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Estuviste aquí hace $count años',
-      one: 'Estuviste aquí hace 1 año',
+      other: 'Aquí hace $count años',
+      one: 'Aquí hace 1 año',
     );
     return '$_temp0';
   }
@@ -2149,7 +2149,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyTakeAgain => 'Hazla otra vez';
 
   @override
-  String get historyTakeYearPhoto => 'Hacer la foto de este año';
+  String get historyTakeYearPhoto => 'Foto de este año';
 
   @override
   String get historyTapMonth => 'Toca un mes para abrirlo';

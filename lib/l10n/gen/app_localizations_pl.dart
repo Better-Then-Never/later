@@ -2205,7 +2205,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyTakeAgain => 'Zrób je znowu';
 
   @override
-  String get historyTakeYearPhoto => 'Zrób zdjęcie z tego roku';
+  String get historyTakeYearPhoto => 'Zdjęcie z tego roku';
 
   @override
   String get historyTapMonth => 'Dotknij miesiąca, aby go otworzyć';

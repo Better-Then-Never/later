@@ -7,6 +7,7 @@ import 'package:later/data/models/user_profile.dart';
 import 'package:later/data/services/geocoding_service.dart';
 import 'package:later/features/history/favorites_store.dart';
 import 'package:later/features/history/history_page.dart';
+import 'package:later/features/history/pages/year_page.dart';
 import 'package:later/features/history/history_controller.dart';
 import 'package:later/features/history/own_capsules_store.dart';
 import 'package:later/features/map/current_location.dart';
@@ -271,6 +272,68 @@ void main() {
     expect(find.text('Beach'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a long year: the month stays at the top, the years at the '
+      'side, and dragging them names the month', (tester) async {
+    tester.view
+      ..physicalSize = const Size(411, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeCapsuleRepository();
+    final store = OwnCapsulesStore(repo)..attach('me');
+    final favorites = FavoritesStore(FakeUserRepository())..attach('me');
+    addTearDown(() {
+      store
+        ..detach()
+        ..dispose();
+      favorites
+        ..detach()
+        ..dispose();
+    });
+    repo.emitOwn([
+      for (var month = 12; month >= 1; month--)
+        for (var i = 0; i < 12; i++)
+          _c('c$month-$i', createdAt: DateTime(2024, month, 20 - i)),
+      _c('older', createdAt: DateTime(2023, 5, 5)),
+    ]);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: store),
+          ChangeNotifierProvider.value(value: favorites),
+          ChangeNotifierProvider(create: (_) => CurrentLocation()),
+          ChangeNotifierProvider(create: (_) => MapFocus()),
+        ],
+        child: testApp(home: const Scaffold(body: YearPage(year: 2024))),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('DECEMBER · 12'), findsOneWidget);
+
+    // Scrolled into November: its name stays at the top; the rail shows.
+    await tester.drag(find.text('DECEMBER · 12'), const Offset(0, -340));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('2024 · NOVEMBER'), findsOneWidget);
+    expect(find.text('2023'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Dragging the rail runs through the year and names the month.
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('2024').last),
+    );
+    await gesture.moveBy(const Offset(0, 30));
+    await gesture.moveBy(const Offset(0, 300));
+    await tester.pump();
+    expect(find.textContaining(' 2024'), findsWidgets);
+    expect(find.text('2024 · NOVEMBER'), findsNothing);
+    await gesture.up();
+    // The rail goes a moment after the page stops.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('the page: waiting apart, months as lists, chips narrow it', (

@@ -809,7 +809,7 @@
   },
   "historyStoodHere": "{count, plural, =1{You stood here 1 year ago} other{You stood here {count} years ago}}",
   "@historyStoodHere": {
-    "description": "Grey line on a Today card of a place near the phone where the user took a photo in an earlier year.",
+    "description": "Grey line on a Today card of a place near the phone where the user took a photo in an earlier year. Short: about 26 characters fit.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -818,7 +818,7 @@
   },
   "historyTakeAgain": "Take it again",
   "@historyTakeAgain": {
-    "description": "Green action on a Today card: take a new photo at the same place."
+    "description": "Green action on a Today card: take a new photo at the same place. Short: about 16 characters fit."
   },
   "historyAgainSubtitle": "{place} · one place, year after year",
   "@historyAgainSubtitle": {
@@ -844,11 +844,11 @@
   },
   "historyShowTheWay": "Show the way",
   "@historyShowTheWay": {
-    "description": "Button of the 'Take it again' sheet: shows the place on the map."
+    "description": "Button of the 'Take it again' sheet: shows the place on the map. Short."
   },
   "historyTakeYearPhoto": "Take this year's photo",
   "@historyTakeYearPhoto": {
-    "description": "Green button of the 'Take it again' sheet: opens the camera."
+    "description": "Green button of the 'Take it again' sheet: opens the camera. Short: about 20 characters fit."
   },
   "historyOldPhoto": "Old photo",
   "@historyOldPhoto": {

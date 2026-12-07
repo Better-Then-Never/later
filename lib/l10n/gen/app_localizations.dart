@@ -3308,7 +3308,7 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Show 1 more place} other{Show {count} more places}}'**
   String historyShowMorePlaces(int count);
 
-  /// Button of the 'Take it again' sheet: shows the place on the map.
+  /// Button of the 'Take it again' sheet: shows the place on the map. Short.
   ///
   /// In en, this message translates to:
   /// **'Show the way'**
@@ -3398,19 +3398,19 @@ abstract class AppLocalizations {
   /// **'{count} still waiting'**
   String historyStillWaiting(int count);
 
-  /// Grey line on a Today card of a place near the phone where the user took a photo in an earlier year.
+  /// Grey line on a Today card of a place near the phone where the user took a photo in an earlier year. Short: about 26 characters fit.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{You stood here 1 year ago} other{You stood here {count} years ago}}'**
   String historyStoodHere(int count);
 
-  /// Green action on a Today card: take a new photo at the same place.
+  /// Green action on a Today card: take a new photo at the same place. Short: about 16 characters fit.
   ///
   /// In en, this message translates to:
   /// **'Take it again'**
   String get historyTakeAgain;
 
-  /// Green button of the 'Take it again' sheet: opens the camera.
+  /// Green button of the 'Take it again' sheet: opens the camera. Short: about 20 characters fit.
   ///
   /// In en, this message translates to:
   /// **'Take this year\'s photo'**

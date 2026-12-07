@@ -2140,7 +2140,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get historyShowTheWay => 'Показать путь';
+  String get historyShowTheWay => 'На карте';
 
   @override
   String get historySoonestFirst => 'сначала ближайшие';
@@ -2193,10 +2193,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Вы были здесь $count года назад',
-      many: 'Вы были здесь $count лет назад',
-      few: 'Вы были здесь $count года назад',
-      one: 'Вы были здесь $count год назад',
+      other: 'Здесь $count года назад',
+      many: 'Здесь $count лет назад',
+      few: 'Здесь $count года назад',
+      one: 'Здесь $count год назад',
     );
     return '$_temp0';
   }
@@ -2205,7 +2205,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyTakeAgain => 'Снять снова';
 
   @override
-  String get historyTakeYearPhoto => 'Снять фото этого года';
+  String get historyTakeYearPhoto => 'Фото этого года';
 
   @override
   String get historyTapMonth => 'Нажмите на месяц, чтобы открыть';
