@@ -1796,6 +1796,10 @@
   "@historyAddToFavorites": {
     "description": "Accessibility label of the heart on a capsule that is not a favourite."
   },
+  "historyByTime": "By time",
+  "@historyByTime": {
+    "description": "Label of the clock button on My places: back to the capsules by time."
+  },
   "historyCapsulesCount": "{count, plural, =1{1 capsule} other{{count} capsules}}",
   "@historyCapsulesCount": {
     "description": "How many capsules, in labels of My capsules (\"December 2026 · 9 capsules, 3 towns\").",
@@ -1827,6 +1831,10 @@
   "historyChipFavourites": "Favourites",
   "@historyChipFavourites": {
     "description": "Chip under the title of My capsules: the capsules with a heart. One short word."
+  },
+  "historyChipNearMe": "Near me",
+  "@historyChipNearMe": {
+    "description": "Chip of My places: only what is close to the user."
   },
   "historyChipOpened": "Opened",
   "@historyChipOpened": {
@@ -1901,10 +1909,34 @@
       }
     }
   },
+  "historyDistanceKm": "{km} km",
+  "@historyDistanceKm": {
+    "description": "Distance to a town, in kilometres.",
+    "placeholders": {
+      "km": {
+        "type": "String",
+        "example": "18"
+      }
+    }
+  },
+  "historyDistanceMetres": "{metres} m",
+  "@historyDistanceMetres": {
+    "description": "Distance to a town, in metres.",
+    "placeholders": {
+      "metres": {
+        "type": "int",
+        "example": "350"
+      }
+    }
+  },
   "historyEmpty": "No capsules yet",
   "historyEmptySubtitle": "Take a photo, leave it at a place and choose when it opens.",
   "historyErrorDelete": "Could not delete capsules",
   "historyErrorFavorites": "Could not update favorites",
+  "historyFartherAway": "Farther away",
+  "@historyFartherAway": {
+    "description": "Label above the list of the towns that are not shown as cards on My places, when the towns are in order of distance."
+  },
   "historyFavoriteAdded": "{title} added to favorites",
   "@historyFavoriteAdded": {
     "description": "Toast after the heart is tapped.",
@@ -1990,6 +2022,14 @@
     "description": "Red row of the menu of a friend's capsule the user co-authored: takes the user off it."
   },
   "historyLoadError": "Your capsules could not be loaded",
+  "historyLocationOff": "Location is off",
+  "@historyLocationOff": {
+    "description": "Title of a card on My places when the phone's location is unknown."
+  },
+  "historyLocationOffHint": "Turn it on to see what is near you",
+  "@historyLocationOffHint": {
+    "description": "Under the title of the location card on My places."
+  },
   "historyMadeAlone": "By me alone",
   "@historyMadeAlone": {
     "description": "Filter choice: capsules the user made alone."
@@ -2046,15 +2086,27 @@
       }
     }
   },
+  "historyMostFirst": "Most capsules first",
+  "@historyMostFirst": {
+    "description": "Start of the label above the towns of My places when the phone's location is unknown."
+  },
   "historyNearestFirst": "nearest first",
   "@historyNearestFirst": {
     "description": "Green note beside the label of the capsules that wait for the user to be there."
+  },
+  "historyNewestFirst": "newest first",
+  "@historyNewestFirst": {
+    "description": "End of the grey line of the sheet with the places of one month."
   },
   "historyNoMatches": "No capsules match your search",
   "historyNoMatchesSubtitle": "Try another word, or reset the filters.",
   "historyNone": "none",
   "@historyNone": {
     "description": "Under a month of the month picker that has no capsules."
+  },
+  "historyNothingNear": "Nothing here",
+  "@historyNothingNear": {
+    "description": "Title of the empty card of My places when a chip leaves no capsules."
   },
   "historyOnThisDay": "On this day",
   "@historyOnThisDay": {
@@ -2110,6 +2162,10 @@
       }
     }
   },
+  "historyOtherTowns": "Other towns",
+  "@historyOtherTowns": {
+    "description": "Label above the list of the towns that are not shown as cards on My places, when the phone's location is unknown."
+  },
   "historyOtherYears": "Other years",
   "@historyOtherYears": {
     "description": "Small button at the bottom of My capsules: opens the page with the earlier years. Two words."
@@ -2117,6 +2173,20 @@
   "historyPickMonth": "Pick a month",
   "@historyPickMonth": {
     "description": "Title of the sheet with years and their months."
+  },
+  "historyPlacesCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@historyPlacesCount": {
+    "description": "How many places (spots inside towns) there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyPlacesTitle": "My places",
+  "@historyPlacesTitle": {
+    "description": "Title of the page of My capsules that lays the capsules out by where they were left, and the label of the pin button that opens it."
   },
   "historyPrivacyFriends": "Friends",
   "@historyPrivacyFriends": {
@@ -2243,9 +2313,43 @@
       }
     }
   },
+  "historyShowAllIn": "Show all {count} from {town}",
+  "@historyShowAllIn": {
+    "description": "Row under a town's card on My places: opens the town's page.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "town": {
+        "type": "String",
+        "example": "Warszawa"
+      }
+    }
+  },
+  "historyShowAllTowns": "Show all {count} towns",
+  "@historyShowAllTowns": {
+    "description": "Row under the first towns of the list on My places: shows them all.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "historyShowCount": "{count, plural, =1{Show 1 capsule} other{Show {count} capsules}}",
   "@historyShowCount": {
     "description": "Green button of the sort and filter sheet: closes it and shows the capsules that match.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyShowMorePlaces": "{count, plural, =1{Show 1 more place} other{Show {count} more places}}",
+  "@historyShowMorePlaces": {
+    "description": "Green row at the end of the first places of a month: shows the rest.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -2365,6 +2469,10 @@
       }
     }
   },
+  "historyTurnOn": "Turn on",
+  "@historyTurnOn": {
+    "description": "Button of the location card on My places: opens the phone's location settings."
+  },
   "historyUploadingLabel": "Not sent yet",
   "@historyUploadingLabel": {
     "description": "Small grey label above the capsules saved on the phone that are not sent yet, in My capsules."
@@ -2374,6 +2482,16 @@
   "historyVisibilityPublic": "Public visibility",
   "@historyVisibilityPublic": {
     "description": "Info row of a capsule in the list, next to a privacy icon. One short line."
+  },
+  "historyWaitingCount": "{count} waiting",
+  "@historyWaitingCount": {
+    "description": "Part of a town's grey line: how many of its capsules still wait.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "historyWaitingLabel": "Waiting · {count}",
   "@historyWaitingLabel": {
@@ -2409,6 +2527,16 @@
   "historyWaitingWifi": "Waiting for Wi-Fi",
   "@historyWaitingWifi": {
     "description": "Label of a capsule waiting on the phone because uploads are Wi-Fi only."
+  },
+  "historyWhereYouWere": "Where you were in {month}",
+  "@historyWhereYouWere": {
+    "description": "Title of the sheet with the places of one month. {month} is the month's name on its own.",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "November"
+      }
+    }
   },
   "historyWholeYear": "The whole of {year}",
   "@historyWholeYear": {
@@ -2458,6 +2586,10 @@
         "example": "5"
       }
     }
+  },
+  "historyYouAreHere": "You are here",
+  "@historyYouAreHere": {
+    "description": "Green pill on the card of the town the user is in."
   },
   "laterCardBack": "The back of your card: your words, your stamp and your code",
   "@laterCardBack": {

@@ -1641,6 +1641,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyAddToFavorites => 'Añadir a favoritos';
 
   @override
+  String get historyByTime => 'Por fecha';
+
+  @override
   String historyCapsulesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1661,6 +1664,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyChipFavourites => 'Favoritas';
+
+  @override
+  String get historyChipNearMe => 'Cerca';
 
   @override
   String get historyChipOpened => 'Abiertas';
@@ -1736,6 +1742,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String historyDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String historyDistanceMetres(int metres) {
+    return '$metres m';
+  }
+
+  @override
   String get historyEmpty => 'Aún no tienes cápsulas';
 
   @override
@@ -1747,6 +1763,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyErrorFavorites => 'No se pudieron actualizar los favoritos';
+
+  @override
+  String get historyFartherAway => 'Más lejos';
 
   @override
   String historyFavoriteAdded(String title) {
@@ -1811,6 +1830,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyLoadError => 'No se pudieron cargar tus cápsulas';
 
   @override
+  String get historyLocationOff => 'La ubicación está desactivada';
+
+  @override
+  String get historyLocationOffHint => 'Actívala para ver qué hay cerca';
+
+  @override
   String get historyMadeAlone => 'Solo por mí';
 
   @override
@@ -1855,7 +1880,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get historyMostFirst => 'Primero con más cápsulas';
+
+  @override
   String get historyNearestFirst => 'primero las cercanas';
+
+  @override
+  String get historyNewestFirst => 'primero las recientes';
 
   @override
   String get historyNoMatches => 'Ninguna cápsula coincide con tu búsqueda';
@@ -1866,6 +1897,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyNone => 'ninguna';
+
+  @override
+  String get historyNothingNear => 'Aquí no hay nada';
 
   @override
   String get historyOnThisDay => 'Un día como hoy';
@@ -1898,10 +1932,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get historyOtherTowns => 'Otras ciudades';
+
+  @override
   String get historyOtherYears => 'Otros años';
 
   @override
   String get historyPickMonth => 'Elige un mes';
+
+  @override
+  String historyPlacesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares',
+      one: '1 lugar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyPlacesTitle => 'Mis lugares';
 
   @override
   String get historyPrivacyFriends => 'Amigos';
@@ -1981,6 +2032,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String historyShowAllIn(int count, String town) {
+    return 'Ver las $count de $town';
+  }
+
+  @override
+  String historyShowAllTowns(int count) {
+    return 'Ver las $count ciudades';
+  }
+
+  @override
   String historyShowCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1989,6 +2050,11 @@ class AppLocalizationsEs extends AppLocalizations {
       one: 'Ver 1 cápsula',
     );
     return '$_temp0';
+  }
+
+  @override
+  String historyShowMorePlaces(int count) {
+    return 'Ver $count más';
   }
 
   @override
@@ -2085,6 +2151,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get historyTurnOn => 'Activar';
+
+  @override
   String get historyUploadingLabel => 'Aún sin enviar';
 
   @override
@@ -2095,6 +2164,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyVisibilityPublic => 'Pública';
+
+  @override
+  String historyWaitingCount(int count) {
+    return '$count esperan';
+  }
 
   @override
   String historyWaitingLabel(int count) {
@@ -2121,6 +2195,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyWaitingWifi => 'Esperando Wi-Fi';
+
+  @override
+  String historyWhereYouWere(String month) {
+    return 'Dónde estuviste · $month';
+  }
 
   @override
   String historyWholeYear(String year) {
@@ -2158,6 +2237,9 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyYouAreHere => 'Estás aquí';
 
   @override
   String get laterCardBack =>

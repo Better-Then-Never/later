@@ -108,10 +108,13 @@ class CapsuleRowsCard extends StatelessWidget {
 
 /// "Show all 31 from November →": the green row that ends a card.
 class MoreRow extends StatelessWidget {
-  const MoreRow(this.words, {super.key, this.onTap});
+  const MoreRow(this.words, {super.key, this.onTap, this.arrow = true});
 
   final String words;
   final VoidCallback? onTap;
+
+  /// False for a row that shows more in place, not another page.
+  final bool arrow;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -138,13 +141,15 @@ class MoreRow extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
-              Image.asset(
-                AppIcons.goHere,
-                width: 16,
-                height: 16,
-                excludeFromSemantics: true,
-              ),
+              if (arrow) ...[
+                const SizedBox(width: 6),
+                Image.asset(
+                  AppIcons.goHere,
+                  width: 16,
+                  height: 16,
+                  excludeFromSemantics: true,
+                ),
+              ],
             ],
           ),
         ),
@@ -157,9 +162,20 @@ class MoreRow extends StatelessWidget {
 /// came to them, each with its name under it. At most [maxStops] stops;
 /// with more towns the last stop says how many more there are.
 class MonthThread extends StatelessWidget {
-  const MonthThread({super.key, required this.towns, this.onTown, this.onMore});
+  const MonthThread({
+    super.key,
+    required this.towns,
+    this.onTown,
+    this.onMore,
+    this.more,
+  });
 
   final List<HistoryTown> towns;
+
+  /// What the last stop counts ("+15": the month's other places); the
+  /// thread then ends with it even when every town fits. Null: the towns
+  /// that do not fit.
+  final int? more;
   final void Function(HistoryTown town)? onTown;
   final VoidCallback? onMore;
 
@@ -169,7 +185,7 @@ class MonthThread extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final crowded = towns.length > maxStops;
+    final crowded = towns.length > maxStops || (more ?? 0) > 0;
     final shown = crowded ? towns.take(maxStops - 1).toList() : towns;
     final stops = shown.length + (crowded ? 1 : 0);
     final label = AppTextStyles.body.copyWith(
@@ -282,7 +298,7 @@ class MonthThread extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '+${towns.length - shown.length}',
+                        '+${more ?? towns.length - shown.length}',
                         textScaler: TextScaler.noScaling,
                         style: label.copyWith(
                           fontSize: 13,
@@ -599,4 +615,30 @@ class YearPill extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A pin on a small grey circle: the mark of a town or a place.
+class PinCircle extends StatelessWidget {
+  const PinCircle({super.key, required this.color, this.size = 40});
+
+  /// The capsule colour whose pin shows.
+  final CapsuleColor color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: context.palette.background,
+      shape: BoxShape.circle,
+    ),
+    child: Image.asset(
+      AppIcons.capsulePin(color.name),
+      width: size * 0.55,
+      height: size * 0.55,
+      excludeFromSemantics: true,
+    ),
+  );
 }

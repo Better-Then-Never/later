@@ -2708,6 +2708,12 @@ abstract class AppLocalizations {
   /// **'Add to favorites'**
   String get historyAddToFavorites;
 
+  /// Label of the clock button on My places: back to the capsules by time.
+  ///
+  /// In en, this message translates to:
+  /// **'By time'**
+  String get historyByTime;
+
   /// How many capsules, in labels of My capsules ("December 2026 · 9 capsules, 3 towns").
   ///
   /// In en, this message translates to:
@@ -2731,6 +2737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Favourites'**
   String get historyChipFavourites;
+
+  /// Chip of My places: only what is close to the user.
+  ///
+  /// In en, this message translates to:
+  /// **'Near me'**
+  String get historyChipNearMe;
 
   /// Chip under the title of My capsules: the capsules that can be opened. One short word.
   ///
@@ -2822,6 +2834,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} capsule deleted} other{{count} capsules deleted}}'**
   String historyDeleted(int count);
 
+  /// Distance to a town, in kilometres.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String historyDistanceKm(String km);
+
+  /// Distance to a town, in metres.
+  ///
+  /// In en, this message translates to:
+  /// **'{metres} m'**
+  String historyDistanceMetres(int metres);
+
   /// No description provided for @historyEmpty.
   ///
   /// In en, this message translates to:
@@ -2845,6 +2869,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update favorites'**
   String get historyErrorFavorites;
+
+  /// Label above the list of the towns that are not shown as cards on My places, when the towns are in order of distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Farther away'**
+  String get historyFartherAway;
 
   /// Toast after the heart is tapped.
   ///
@@ -2942,6 +2972,18 @@ abstract class AppLocalizations {
   /// **'Your capsules could not be loaded'**
   String get historyLoadError;
 
+  /// Title of a card on My places when the phone's location is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off'**
+  String get historyLocationOff;
+
+  /// Under the title of the location card on My places.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on to see what is near you'**
+  String get historyLocationOffHint;
+
   /// Filter choice: capsules the user made alone.
   ///
   /// In en, this message translates to:
@@ -2978,11 +3020,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 month} other{{count} months}}'**
   String historyMonthsCount(int count);
 
+  /// Start of the label above the towns of My places when the phone's location is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Most capsules first'**
+  String get historyMostFirst;
+
   /// Green note beside the label of the capsules that wait for the user to be there.
   ///
   /// In en, this message translates to:
   /// **'nearest first'**
   String get historyNearestFirst;
+
+  /// End of the grey line of the sheet with the places of one month.
+  ///
+  /// In en, this message translates to:
+  /// **'newest first'**
+  String get historyNewestFirst;
 
   /// No description provided for @historyNoMatches.
   ///
@@ -3001,6 +3055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'none'**
   String get historyNone;
+
+  /// Title of the empty card of My places when a chip leaves no capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get historyNothingNear;
 
   /// Title above the user's capsules made on today's date in earlier years
   ///
@@ -3050,6 +3110,12 @@ abstract class AppLocalizations {
   /// **'Other months of {year}'**
   String historyOtherMonths(String year);
 
+  /// Label above the list of the towns that are not shown as cards on My places, when the phone's location is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Other towns'**
+  String get historyOtherTowns;
+
   /// Small button at the bottom of My capsules: opens the page with the earlier years. Two words.
   ///
   /// In en, this message translates to:
@@ -3061,6 +3127,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a month'**
   String get historyPickMonth;
+
+  /// How many places (spots inside towns) there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place} other{{count} places}}'**
+  String historyPlacesCount(int count);
+
+  /// Title of the page of My capsules that lays the capsules out by where they were left, and the label of the pin button that opens it.
+  ///
+  /// In en, this message translates to:
+  /// **'My places'**
+  String get historyPlacesTitle;
 
   /// Capsule visibility: only friends can see it.
   ///
@@ -3164,11 +3242,29 @@ abstract class AppLocalizations {
   /// **'Show all {count} from {month}'**
   String historyShowAllFrom(int count, String month);
 
+  /// Row under a town's card on My places: opens the town's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} from {town}'**
+  String historyShowAllIn(int count, String town);
+
+  /// Row under the first towns of the list on My places: shows them all.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} towns'**
+  String historyShowAllTowns(int count);
+
   /// Green button of the sort and filter sheet: closes it and shows the capsules that match.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Show 1 capsule} other{Show {count} capsules}}'**
   String historyShowCount(int count);
+
+  /// Green row at the end of the first places of a month: shows the rest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 more place} other{Show {count} more places}}'**
+  String historyShowMorePlaces(int count);
 
   /// Small green note at the right of the Waiting label: the order of the list. Lower case, two words.
   ///
@@ -3296,6 +3392,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 town} other{{count} towns}}'**
   String historyTownsCount(int count);
 
+  /// Button of the location card on My places: opens the phone's location settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get historyTurnOn;
+
   /// Small grey label above the capsules saved on the phone that are not sent yet, in My capsules.
   ///
   /// In en, this message translates to:
@@ -3319,6 +3421,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Public visibility'**
   String get historyVisibilityPublic;
+
+  /// Part of a town's grey line: how many of its capsules still wait.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String historyWaitingCount(int count);
 
   /// Small grey label above the waiting capsules in My capsules, with how many there are.
   ///
@@ -3368,6 +3476,12 @@ abstract class AppLocalizations {
   /// **'Waiting for Wi-Fi'**
   String get historyWaitingWifi;
 
+  /// Title of the sheet with the places of one month. {month} is the month's name on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you were in {month}'**
+  String historyWhereYouWere(String month);
+
   /// Row in My capsules that opens the page with every capsule of the year.
   ///
   /// In en, this message translates to:
@@ -3397,6 +3511,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 year} other{{count} years}}'**
   String historyYearsCount(int count);
+
+  /// Green pill on the card of the town the user is in.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get historyYouAreHere;
 
   /// Screen reader label of the back of the Later card.
   ///

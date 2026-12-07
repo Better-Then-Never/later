@@ -665,5 +665,137 @@
         "example": "5"
       }
     }
+  },
+  "historyPlacesTitle": "My places",
+  "@historyPlacesTitle": {
+    "description": "Title of the page of My capsules that lays the capsules out by where they were left, and the label of the pin button that opens it."
+  },
+  "historyByTime": "By time",
+  "@historyByTime": {
+    "description": "Label of the clock button on My places: back to the capsules by time."
+  },
+  "historyChipNearMe": "Near me",
+  "@historyChipNearMe": {
+    "description": "Chip of My places: only what is close to the user."
+  },
+  "historyPlacesCount": "{count, plural, =1{1 place} other{{count} places}}",
+  "@historyPlacesCount": {
+    "description": "How many places (spots inside towns) there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyWaitingCount": "{count} waiting",
+  "@historyWaitingCount": {
+    "description": "Part of a town's grey line: how many of its capsules still wait.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyMostFirst": "Most capsules first",
+  "@historyMostFirst": {
+    "description": "Start of the label above the towns of My places when the phone's location is unknown."
+  },
+  "historyYouAreHere": "You are here",
+  "@historyYouAreHere": {
+    "description": "Green pill on the card of the town the user is in."
+  },
+  "historyDistanceKm": "{km} km",
+  "@historyDistanceKm": {
+    "description": "Distance to a town, in kilometres.",
+    "placeholders": {
+      "km": {
+        "type": "String",
+        "example": "18"
+      }
+    }
+  },
+  "historyDistanceMetres": "{metres} m",
+  "@historyDistanceMetres": {
+    "description": "Distance to a town, in metres.",
+    "placeholders": {
+      "metres": {
+        "type": "int",
+        "example": "350"
+      }
+    }
+  },
+  "historyShowAllIn": "Show all {count} from {town}",
+  "@historyShowAllIn": {
+    "description": "Row under a town's card on My places: opens the town's page.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "town": {
+        "type": "String",
+        "example": "Warszawa"
+      }
+    }
+  },
+  "historyFartherAway": "Farther away",
+  "@historyFartherAway": {
+    "description": "Label above the list of the towns that are not shown as cards on My places, when the towns are in order of distance."
+  },
+  "historyOtherTowns": "Other towns",
+  "@historyOtherTowns": {
+    "description": "Label above the list of the towns that are not shown as cards on My places, when the phone's location is unknown."
+  },
+  "historyShowAllTowns": "Show all {count} towns",
+  "@historyShowAllTowns": {
+    "description": "Row under the first towns of the list on My places: shows them all.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyLocationOff": "Location is off",
+  "@historyLocationOff": {
+    "description": "Title of a card on My places when the phone's location is unknown."
+  },
+  "historyLocationOffHint": "Turn it on to see what is near you",
+  "@historyLocationOffHint": {
+    "description": "Under the title of the location card on My places."
+  },
+  "historyTurnOn": "Turn on",
+  "@historyTurnOn": {
+    "description": "Button of the location card on My places: opens the phone's location settings."
+  },
+  "historyWhereYouWere": "Where you were in {month}",
+  "@historyWhereYouWere": {
+    "description": "Title of the sheet with the places of one month. {month} is the month's name on its own.",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "November"
+      }
+    }
+  },
+  "historyNewestFirst": "newest first",
+  "@historyNewestFirst": {
+    "description": "End of the grey line of the sheet with the places of one month."
+  },
+  "historyShowMorePlaces": "{count, plural, =1{Show 1 more place} other{Show {count} more places}}",
+  "@historyShowMorePlaces": {
+    "description": "Green row at the end of the first places of a month: shows the rest.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyNothingNear": "Nothing here",
+  "@historyNothingNear": {
+    "description": "Title of the empty card of My places when a chip leaves no capsules."
   }
 }

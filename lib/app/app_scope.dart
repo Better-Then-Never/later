@@ -20,6 +20,7 @@ import '../data/services/location_service.dart';
 import '../data/services/network_service.dart';
 import '../features/capsules/opening/capsule_locks.dart';
 import '../features/capsules/opening/capsule_openings.dart';
+import '../features/history/places/place_names.dart';
 import '../features/capsules/outbox/background_uploads.dart';
 import '../data/services/preferences_store.dart';
 import '../data/services/voice_service.dart';
@@ -98,6 +99,7 @@ class _AppScopeState extends State<AppScope> {
   final _push = PushMessagingService();
   final _mapFocus = MapFocus();
   late final _openings = CapsuleOpenings(_prefs);
+  late final _placeNames = PlaceNames(_geocoding, _prefs);
   late final _locks = CapsuleLocks(_capsules);
   final _currentLocation = CurrentLocation();
   late final _imageCache = ProfileImageCache(_images, prefs: _prefs);
@@ -208,6 +210,7 @@ class _AppScopeState extends State<AppScope> {
     _moments.dispose();
     _streakReminder.dispose();
     _session.dispose();
+    _placeNames.dispose();
     _notificationRouter.dispose();
     _push.dispose();
     super.dispose();
@@ -247,6 +250,7 @@ class _AppScopeState extends State<AppScope> {
         ),
         ChangeNotifierProvider<MapFocus>.value(value: _mapFocus),
         ChangeNotifierProvider<CapsuleOpenings>.value(value: _openings),
+        ChangeNotifierProvider<PlaceNames>.value(value: _placeNames),
         ChangeNotifierProvider<CapsuleLocks>.value(value: _locks),
         ChangeNotifierProvider<OwnCapsulesStore>.value(value: _ownCapsules),
         Provider<MapPinStore>.value(value: _mapPins),

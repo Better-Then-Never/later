@@ -33,6 +33,8 @@ import 'history_actions.dart';
 import 'history_controller.dart';
 import 'history_index.dart';
 import 'own_capsules_store.dart';
+import 'places/history_places.dart';
+import 'places/place_names.dart';
 import 'sheets/capsule_menu_sheet.dart';
 import 'sheets/sort_filter_sheet.dart';
 import 'widgets/capsule_rows_sliver.dart';
@@ -46,7 +48,7 @@ import 'widgets/trash_mark.dart';
 /// out, the time, and the rows and squares that already know what a tap
 /// and a hold do.
 class HistoryView {
-  const HistoryView({
+  HistoryView({
     required this.index,
     required this.now,
     required this.store,
@@ -59,6 +61,7 @@ class HistoryView {
     required this.tile,
     required this.push,
     required this.padding,
+    this.placeNames,
   });
 
   final HistoryIndex index;
@@ -74,8 +77,20 @@ class HistoryView {
   final Capsule Function(Capsule capsule) shown;
   final CapsuleStanding Function(Capsule capsule) standing;
 
-  /// The capsule's row of a list.
-  final Widget Function(Capsule capsule) row;
+  /// The capsule's row of a list; [where] in place of its town.
+  final Widget Function(Capsule capsule, {String? where}) row;
+
+  /// The names the phone has for places (none in tests).
+  final PlaceNames? placeNames;
+
+  /// The capsules by town and place; the phone is asked for the names of
+  /// the places it has not named yet.
+  late final PlacesIndex places = () {
+    final names = placeNames;
+    final built = PlacesIndex.of(index.capsules, nameOf: names?.nameOf);
+    if (names != null) scheduleMicrotask(() => names.want(built.centers));
+    return built;
+  }();
 
   /// The capsule's square of a grid, [size] dp wide.
   final Widget Function(Capsule capsule, double size, {double radius}) tile;
@@ -117,6 +132,7 @@ class HistoryScaffold extends StatefulWidget {
     this.canGoBack = true,
     this.searchRequest,
     this.skeletonToday = false,
+    this.leading,
   });
 
   final String title;
@@ -133,6 +149,10 @@ class HistoryScaffold extends StatefulWidget {
 
   /// False on the tab's first page.
   final bool canGoBack;
+
+  /// On the left of the header of a page one cannot go back from (the
+  /// places pin, the clock).
+  final Widget Function(BuildContext context, HistoryView? view)? leading;
 
   /// A search to show when it is set (a town's capsules, from the
   /// Passport).
@@ -324,7 +344,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     );
   }
 
-  Widget _row(Capsule capsule, HistoryView Function() view) {
+  Widget _row(Capsule capsule, HistoryView Function() view, String? where) {
     final live = view();
     return HistoryCapsuleRow(
       key: ValueKey(capsule.id),
@@ -336,6 +356,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       onTap: () => _onTap(capsule),
       onLongPress: () => _onHold(capsule, live),
       waitingForWifi: live.store.waitingForWifi,
+      where: where,
     );
   }
 
@@ -399,6 +420,12 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       } on ProviderNotFoundException {
         openings = null;
       }
+      PlaceNames? placeNames;
+      try {
+        placeNames = context.watch<PlaceNames>();
+      } on ProviderNotFoundException {
+        placeNames = null;
+      }
       HistoryView? view;
       if (store.isLoaded) {
         late final HistoryView built;
@@ -422,7 +449,8 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
                   (openings?.isWrapped(c, uid, now) ?? false),
             );
           },
-          row: (c) => _row(c, () => built),
+          row: (c, {where}) => _row(c, () => built, where),
+          placeNames: placeNames,
           tile: (c, size, {radius = 14}) => _tile(c, size, radius, () => built),
           push: (page) => Navigator.of(context).push(appRoute<void>(page)),
           padding: EdgeInsets.fromLTRB(
@@ -501,7 +529,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
                 height: 22,
               ),
             )
-          : null,
+          : widget.leading?.call(context, view),
       trailing: AnimatedSwitcher(
         duration: duration,
         child: selecting

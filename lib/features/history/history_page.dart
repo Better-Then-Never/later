@@ -24,6 +24,8 @@ import 'history_scaffold.dart';
 import 'on_this_day.dart';
 import 'pages/month_page.dart';
 import 'pages/other_years_page.dart';
+import 'pages/places_page.dart';
+import 'pages/town_page.dart';
 import 'pages/waiting_page.dart';
 import 'pages/year_page.dart';
 import 'sheets/month_picker_sheet.dart';
@@ -125,6 +127,11 @@ class _HistoryHomeState extends State<HistoryHome> {
       canGoBack: false,
       skeletonToday: true,
       searchRequest: HistoryPage.searchRequest,
+      leading: (context, view) => HistoryHeaderIcon(
+        label: l10n.historyPlacesTitle,
+        onTap: view == null ? null : () => view.push(const PlacesPage()),
+        child: Image.asset(AppIcons.capsuleLocation, width: 24, height: 24),
+      ),
       scope: (view) => view.store.capsules,
       chips: (context, view) {
         final controller = view?.controller;
@@ -217,7 +224,12 @@ class _HistoryHomeState extends State<HistoryHome> {
             '${HistoryWords.monthCounts(month, l10n)}',
           ),
           if (month.towns.length > 1) ...[
-            MonthThread(towns: month.towns),
+            MonthThread(
+              towns: month.towns,
+              onTown: (town) => push(TownPage(town: town.name)),
+              onMore: () =>
+                  push(MonthPage(year: month.year, month: month.month)),
+            ),
             const SizedBox(height: 8),
           ],
           CapsuleRowsCard(
@@ -326,6 +338,9 @@ class _HistoryHomeState extends State<HistoryHome> {
         Text(
           [
             l10n.historyCapsulesCount(index.capsules.length),
+            // "in 212 places in 34 towns" once a town has several places.
+            if (view.places.placeCount > index.townCount)
+              '· ${l10n.historyPlacesCount(view.places.placeCount)}',
             if (index.townCount > 0) l10n.historyInTowns(index.townCount),
           ].join(' '),
           textAlign: TextAlign.center,

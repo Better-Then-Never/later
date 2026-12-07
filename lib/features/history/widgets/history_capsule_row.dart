@@ -64,6 +64,7 @@ class HistoryCapsuleRow extends StatelessWidget {
     this.onLongPress,
     this.isSelected = false,
     this.waitingForWifi = false,
+    this.where,
   });
 
   final Capsule capsule;
@@ -76,6 +77,9 @@ class HistoryCapsuleRow extends StatelessWidget {
 
   /// An uploading capsule waits for Wi-Fi, not for any connection.
   final bool waitingForWifi;
+
+  /// In place of the town in the grey line (the place, on a town's page).
+  final String? where;
 
   static const double square = 68;
   static const double padding = 12;
@@ -124,7 +128,7 @@ class HistoryCapsuleRow extends StatelessWidget {
                             style: _style(16, palette.textPrimary, bold: true),
                           ),
                           const SizedBox(height: 2),
-                          _FitLine(
+                          FitLine(
                             _metaOf(context, standing),
                             style: _style(12, palette.textSecondary),
                           ),
@@ -139,7 +143,7 @@ class HistoryCapsuleRow extends StatelessWidget {
                               ),
                               const SizedBox(width: 5),
                               Expanded(
-                                child: _FitLine(
+                                child: FitLine(
                                   state.words,
                                   style: _style(
                                     13,
@@ -223,7 +227,7 @@ class HistoryCapsuleRow extends StatelessWidget {
   List<String> _metaOf(BuildContext context, CapsuleStanding standing) {
     final l10n = context.l10n;
     final locale = l10n.localeName;
-    final town = capsule.placeName?.trim();
+    final town = where ?? capsule.placeName?.trim();
     final made = HistoryIndex.momentOf(capsule);
     final who = capsule.privacy.whoLabel(l10n);
     final long = made == null ? null : AppDates.medium(made, locale);
@@ -467,8 +471,8 @@ class _HeartFill extends CustomPainter {
 
 /// One line of a row: the first of [candidates] that fits (they go from
 /// the longest to the shortest), or the last one with an ellipsis.
-class _FitLine extends StatelessWidget {
-  const _FitLine(this.candidates, {required this.style});
+class FitLine extends StatelessWidget {
+  const FitLine(this.candidates, {super.key, required this.style});
 
   final List<String> candidates;
   final TextStyle style;

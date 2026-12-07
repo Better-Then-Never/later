@@ -16,7 +16,7 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 | C | The main page: header (places pin, search behind an icon, filter with its dot, chips All / Waiting / Opened / Favourites), Today (opens today with hold to open, on this day), Waiting block, the two newest months with the thread of towns, "Other months" dropdown, "The whole of the year", "Other years", the footer; loading, empty, error, nothing matches | done `1efbd1e`, see notes |
 | D | Inner pages: one month, all waiting, the whole year, other years, the month and year picker | done (this commit, with E) |
 | E | Search results, sort and filter sheet, filter chips, the hold menu and its kinds, choosing several, delete, toasts | done (this commit, with D) |
-| F | By place: My places, one town, places of a month; a place = capsules within 150 m, named by street or district from the phone geocoder (needs a one-time fill-in for old capsules) | |
+| F | By place: My places, one town, places of a month; a place = capsules within 150 m, named by street or district from the phone geocoder and remembered on the phone | done (this commit) |
 | G | Today's extras: "Near you", "Then and now" and "Take it again" (camera with the old photo as a guide), the year in squares and its share picture | |
 | H | Gates, dark theme, five languages, the phone side by side with Figma, docs | |
 
@@ -59,6 +59,20 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   "Share it" come with the share picture in G.
 - **The bin is drawn in code** (no such icon in the app's set), in the icons' rounded stroke.
 - **Chosen rows are light green** (the palette's `selectedCapsule` was light blue).
+- **Places need nothing from the server (F).** A capsule stores its town only. A place is found on the phone:
+  capsules of one town within 150 m of the first of them (`PlacesIndex`); the phone's geocoder is then asked for
+  the district, else the street, of each spot, one at a time, and the answers are kept on the phone
+  (`PlaceNames`, device preferences), so old capsules get their places with no fill-in on the server. Spots with
+  the same name in a town are one place ("Stare Miasto 64"). Until a spot is named it shows its town's name; the
+  counts of places settle as names arrive. The geocoder answers in the phone's language and sometimes mixes
+  scripts for the same district; that is left as it comes.
+- **My places** opens from the pin on the left of the header and closes with the clock there. Towns go nearest
+  first when the phone knows where it is, else the ones with the most capsules, and a card offers to turn location
+  on. "Near me" is 5 km. "You are here" is the town the geocoder names for the phone, or a capsule within 1.5 km.
+- **A town's page** lists its capsules by month; its chips are its named places; rows name the place instead of
+  the town. A month whose towns have several places says "20 places in 6 towns", ends its thread with "+N" and
+  opens "Where you were in November" from it; a stop of the thread opens the town.
+- **The footer** says "N capsules · P places in T towns" once a town has more than one place.
 - **Left for H:** the fast scroll of the year page (the sticky month, the year rail), and the thread's taps (a town
   and "+N" open the place pages of F).
 

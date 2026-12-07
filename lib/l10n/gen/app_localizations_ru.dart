@@ -1675,6 +1675,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyAddToFavorites => 'Добавить в избранное';
 
   @override
+  String get historyByTime => 'По времени';
+
+  @override
   String historyCapsulesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1697,6 +1700,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyChipFavourites => 'Избранное';
+
+  @override
+  String get historyChipNearMe => 'Рядом';
 
   @override
   String get historyChipOpened => 'Открытые';
@@ -1776,6 +1782,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyDistanceKm(String km) {
+    return '$km км';
+  }
+
+  @override
+  String historyDistanceMetres(int metres) {
+    return '$metres м';
+  }
+
+  @override
   String get historyEmpty => 'Пока нет капсул';
 
   @override
@@ -1787,6 +1803,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyErrorFavorites => 'Не удалось обновить избранное';
+
+  @override
+  String get historyFartherAway => 'Дальше';
 
   @override
   String historyFavoriteAdded(String title) {
@@ -1853,6 +1872,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyLoadError => 'Не удалось загрузить ваши капсулы';
 
   @override
+  String get historyLocationOff => 'Геолокация выключена';
+
+  @override
+  String get historyLocationOffHint => 'Включите её, чтобы увидеть, что рядом';
+
+  @override
   String get historyMadeAlone => 'Только мной';
 
   @override
@@ -1903,7 +1928,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyMostFirst => 'Сначала где больше капсул';
+
+  @override
   String get historyNearestFirst => 'сначала ближние';
+
+  @override
+  String get historyNewestFirst => 'сначала новые';
 
   @override
   String get historyNoMatches => 'По вашему запросу капсул нет';
@@ -1914,6 +1945,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyNone => 'нет';
+
+  @override
+  String get historyNothingNear => 'Здесь ничего нет';
 
   @override
   String get historyOnThisDay => 'В этот день';
@@ -1946,10 +1980,29 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyOtherTowns => 'Другие города';
+
+  @override
   String get historyOtherYears => 'Другие годы';
 
   @override
   String get historyPickMonth => 'Выберите месяц';
+
+  @override
+  String historyPlacesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count места',
+      many: '$count мест',
+      few: '$count места',
+      one: '$count место',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyPlacesTitle => 'Мои места';
 
   @override
   String get historyPrivacyFriends => 'Для друзей';
@@ -2031,6 +2084,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyShowAllIn(int count, String town) {
+    return 'Показать все $count · $town';
+  }
+
+  @override
+  String historyShowAllTowns(int count) {
+    return 'Показать все города: $count';
+  }
+
+  @override
   String historyShowCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2041,6 +2104,11 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'Показать $count капсулу',
     );
     return '$_temp0';
+  }
+
+  @override
+  String historyShowMorePlaces(int count) {
+    return 'Показать ещё: $count';
   }
 
   @override
@@ -2143,6 +2211,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyTurnOn => 'Включить';
+
+  @override
   String get historyUploadingLabel => 'Ещё не отправлены';
 
   @override
@@ -2153,6 +2224,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyVisibilityPublic => 'Публичная';
+
+  @override
+  String historyWaitingCount(int count) {
+    return '$count ждут';
+  }
 
   @override
   String historyWaitingLabel(int count) {
@@ -2179,6 +2255,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyWaitingWifi => 'Ждёт Wi-Fi';
+
+  @override
+  String historyWhereYouWere(String month) {
+    return 'Где вы были · $month';
+  }
 
   @override
   String historyWholeYear(String year) {
@@ -2220,6 +2301,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyYouAreHere => 'Вы здесь';
 
   @override
   String get laterCardBack =>
