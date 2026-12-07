@@ -271,12 +271,24 @@ class MonthThread extends StatelessWidget {
               if (crowded)
                 stop(
                   stops - 1,
-                  Text(
-                    '+${towns.length - shown.length}',
-                    textScaler: TextScaler.noScaling,
-                    style: label.copyWith(
-                      fontSize: 11,
-                      color: palette.textPrimary,
+                  OverflowBox(
+                    maxWidth: 48,
+                    child: Container(
+                      height: 24,
+                      padding: const EdgeInsets.symmetric(horizontal: 7),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '+${towns.length - shown.length}',
+                        textScaler: TextScaler.noScaling,
+                        style: label.copyWith(
+                          fontSize: 13,
+                          color: palette.accentText,
+                        ),
+                      ),
                     ),
                   ),
                   '',
@@ -423,7 +435,13 @@ class MonthGrid extends StatelessWidget {
     required this.now,
     required this.cover,
     required this.onMonth,
+    this.sayNone = false,
+    this.padding = const EdgeInsets.fromLTRB(12, 4, 12, 14),
   });
+
+  /// "none" beside the name of a month without capsules (the picker).
+  final bool sayNone;
+  final EdgeInsets padding;
 
   final HistoryYear year;
   final DateTime now;
@@ -441,7 +459,7 @@ class MonthGrid extends StatelessWidget {
     final palette = context.palette;
     final locale = context.l10n.localeName;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+      padding: padding,
       child: LayoutBuilder(
         builder: (context, box) {
           const gap = 9.0;
@@ -467,10 +485,10 @@ class MonthGrid extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (month != null) ...[
+                if (month != null || sayNone) ...[
                   const SizedBox(width: 4),
                   Text(
-                    '${month.count}',
+                    month == null ? context.l10n.historyNone : '${month.count}',
                     style: AppTextStyles.body.copyWith(
                       fontSize: 12,
                       height: 1.2,
@@ -486,7 +504,7 @@ class MonthGrid extends StatelessWidget {
                 width: side,
                 height: side,
                 decoration: BoxDecoration(
-                  color: palette.surfaceMuted,
+                  color: palette.surfaceMuted.withValues(alpha: 0.6),
                   borderRadius: BorderRadius.circular(14),
                 ),
               );

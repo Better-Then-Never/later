@@ -1673,6 +1673,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyChipAll => 'Alle';
 
   @override
+  String historyChipCount(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
   String get historyChipFavourites => 'Favoriten';
 
   @override
@@ -1688,6 +1693,12 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyChooseSeveral => 'Mehrere auswählen';
+
+  @override
+  String get historyClear => 'Löschen';
 
   @override
   String get historyColorBlue => 'Blau';
@@ -1709,6 +1720,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyCreateFirst => 'Kapsel erstellen';
+
+  @override
+  String historyDayRange(String from, String to) {
+    return '$from. bis $to';
+  }
 
   @override
   String historyDeleteConfirm(int count) {
@@ -1762,19 +1778,39 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get historyFavouritesOnly => 'Nur Favoriten';
+
+  @override
+  String get historyFilterAny => 'Alle';
+
+  @override
   String get historyFilterButton => 'Sortieren und filtern';
 
   @override
   String get historyFilterBy => 'Filtern';
 
   @override
-  String get historyFilterColor => 'Farbe';
-
-  @override
   String get historyFilterFavorite => 'Favoriten';
 
   @override
-  String get historyFilterVisibility => 'Sichtbarkeit';
+  String get historyFilterMade => 'Gemacht';
+
+  @override
+  String get historyFilterOpens => 'Öffnet sich';
+
+  @override
+  String get historyFilterPinColour => 'Farbe der Nadel';
+
+  @override
+  String get historyFilterState => 'Zustand';
+
+  @override
+  String get historyFilterWho => 'Wer sie sieht';
+
+  @override
+  String historyFirstOneIn(String month) {
+    return 'die erste war im $month';
+  }
 
   @override
   String historyInTowns(int count) {
@@ -1788,7 +1824,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get historyLeaveCapsule => 'Kapsel verlassen';
+
+  @override
   String get historyLoadError => 'Deine Kapseln konnten nicht geladen werden';
+
+  @override
+  String get historyMadeAlone => 'Von mir allein';
+
+  @override
+  String get historyMadeWithFriends => 'Mit Freunden';
 
   @override
   String historyMatches(int count) {
@@ -1802,9 +1847,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String historyMatchesFor(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kapseln für „$query“',
+      one: '1 Kapsel für „$query“',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String historyMonthRange(String from, String to) {
     return '$from bis $to';
   }
+
+  @override
+  String historyMonthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Monate',
+      one: '1 Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyNearestFirst => 'nächste zuerst';
 
   @override
   String get historyNoMatches => 'Keine Kapsel passt zu deiner Suche';
@@ -1812,6 +1882,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get historyNoMatchesSubtitle =>
       'Versuche ein anderes Wort oder setze die Filter zurück.';
+
+  @override
+  String get historyNone => 'keine';
 
   @override
   String get historyOnThisDay => 'An diesem Tag';
@@ -1822,12 +1895,32 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String historyOpenYear(String year) {
+    return '$year öffnen';
+  }
+
+  @override
+  String get historyOpensAtOnce => 'Sofort';
+
+  @override
+  String get historyOpensAtPlace => 'An einem Ort';
+
+  @override
+  String get historyOpensBoth => 'Beides';
+
+  @override
+  String get historyOpensOnDay => 'An einem Tag';
+
+  @override
   String historyOtherMonths(String year) {
     return 'Andere Monate $year';
   }
 
   @override
   String get historyOtherYears => 'Andere Jahre';
+
+  @override
+  String get historyPickMonth => 'Monat wählen';
 
   @override
   String get historyPrivacyFriends => 'Freunde';
@@ -1837,6 +1930,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get historyPrivacyPublic => 'Öffentlich';
+
+  @override
+  String historyRemoveFilter(String filter) {
+    return '$filter entfernen';
+  }
 
   @override
   String get historyRemoveFromFavorites => 'Aus Favoriten entfernen';
@@ -1873,6 +1971,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String historySeeWholeYear(String year) {
+    return 'Das ganze Jahr $year ansehen';
+  }
+
+  @override
+  String get historySelectHint => 'Tippe auf Kapseln, um mehr zu wählen';
+
+  @override
   String historySelectedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1884,8 +1990,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String historyShowAll(int count) {
+    return 'Alle $count zeigen';
+  }
+
+  @override
   String historyShowAllFrom(int count, String month) {
     return 'Alle $count im $month zeigen';
+  }
+
+  @override
+  String historyShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Kapseln zeigen',
+      one: '1 Kapsel zeigen',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1907,11 +2029,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historySortOldest => 'Älteste zuerst';
 
   @override
+  String get historySortShortFarthest => 'Fernste';
+
+  @override
+  String get historySortShortNearest => 'Nächste';
+
+  @override
+  String get historySortShortNewest => 'Neueste';
+
+  @override
+  String get historySortShortOldest => 'Älteste';
+
+  @override
+  String get historySortTitle => 'Sortieren und filtern';
+
+  @override
   String get historyStateOpen => 'Offen';
 
   @override
   String historyStateOpensInOn(String time, String date) {
     return 'In $time · am $date';
+  }
+
+  @override
+  String historyStillWaiting(int count) {
+    return '$count warten noch';
   }
 
   @override
@@ -2010,12 +2152,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String historyYearInSquares(String year) {
+    return '$year in Quadraten';
+  }
+
+  @override
   String historyYearsAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: 'Vor $count Jahren',
       one: 'Vor einem Jahr',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyYearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Jahre',
+      one: '1 Jahr',
     );
     return '$_temp0';
   }

@@ -2720,6 +2720,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get historyChipAll;
 
+  /// A chip with a number after its word, on the Waiting and year pages.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} {count}'**
+  String historyChipCount(String label, int count);
+
   /// Chip under the title of My capsules: the capsules with a heart. One short word.
   ///
   /// In en, this message translates to:
@@ -2737,6 +2743,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Waiting} other{Waiting {count}}}'**
   String historyChipWaiting(int count);
+
+  /// Row of the menu of a capsule in My capsules: starts choosing several capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose several'**
+  String get historyChooseSeveral;
+
+  /// Green word after the chips of the filters that are on: turns them all off.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get historyClear;
 
   /// No description provided for @historyColorBlue.
   ///
@@ -2779,6 +2797,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create a capsule'**
   String get historyCreateFirst;
+
+  /// Label of several days in a row on a month's page, in capitals on screen. {from} is a day number, {to} a day with its month as the language writes it.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String historyDayRange(String from, String to);
 
   /// Title of the dialog that confirms deleting the selected capsules.
   ///
@@ -2834,6 +2858,18 @@ abstract class AppLocalizations {
   /// **'{title} removed from favorites'**
   String historyFavoriteRemoved(String title);
 
+  /// Switch at the end of the sort and filter sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites only'**
+  String get historyFavouritesOnly;
+
+  /// Filter choice that filters nothing, first in every row of the sort and filter sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get historyFilterAny;
+
   /// Screen reader label of the filter button in the header of My capsules, and the title of the sheet it opens.
   ///
   /// In en, this message translates to:
@@ -2846,23 +2882,47 @@ abstract class AppLocalizations {
   /// **'Filter By'**
   String get historyFilterBy;
 
-  /// Filter menu group: the colour of the capsule pin.
-  ///
-  /// In en, this message translates to:
-  /// **'Color'**
-  String get historyFilterColor;
-
   /// Filter option (also on the filter button): only capsules marked as favourite.
   ///
   /// In en, this message translates to:
   /// **'Favorite'**
   String get historyFilterFavorite;
 
-  /// Filter menu group: who can see the capsule (public, private, friends).
+  /// Label of a filter row: made alone or with friends.
   ///
   /// In en, this message translates to:
-  /// **'Visibility'**
-  String get historyFilterVisibility;
+  /// **'Made'**
+  String get historyFilterMade;
+
+  /// Label of a filter row: what keeps the capsule closed (a day, a place).
+  ///
+  /// In en, this message translates to:
+  /// **'It opens'**
+  String get historyFilterOpens;
+
+  /// Label of the filter row with the six pin colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin colour'**
+  String get historyFilterPinColour;
+
+  /// Label of a filter row: whether the capsule still waits or is opened.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get historyFilterState;
+
+  /// Label of a filter row: who can see the capsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get historyFilterWho;
+
+  /// End of the line under the years in the month picker, for the user's first year. {month} is the month's name on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'your first one was in {month}'**
+  String historyFirstOneIn(String month);
 
   /// The end of the last line of My capsules, after the number of capsules ("1 024 capsules in 212 towns").
   ///
@@ -2870,11 +2930,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{in 1 town} other{in {count} towns}}'**
   String historyInTowns(int count);
 
+  /// Red row of the menu of a friend's capsule the user co-authored: takes the user off it.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this capsule'**
+  String get historyLeaveCapsule;
+
   /// No description provided for @historyLoadError.
   ///
   /// In en, this message translates to:
   /// **'Your capsules could not be loaded'**
   String get historyLoadError;
+
+  /// Filter choice: capsules the user made alone.
+  ///
+  /// In en, this message translates to:
+  /// **'By me alone'**
+  String get historyMadeAlone;
+
+  /// Filter choice: capsules made with friends as co-authors.
+  ///
+  /// In en, this message translates to:
+  /// **'With friends'**
+  String get historyMadeWithFriends;
 
   /// Small grey label above the capsules a search, a chip or a filter found in My capsules.
   ///
@@ -2882,11 +2960,29 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 capsule found} other{{count} capsules found}}'**
   String historyMatches(int count);
 
+  /// Label above search results in My capsules. {query} is what the user typed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 capsule for “{query}”} other{{count} capsules for “{query}”}}'**
+  String historyMatchesFor(int count, String query);
+
   /// Under Other months: the first and the last of those months, by name.
   ///
   /// In en, this message translates to:
   /// **'{from} to {to}'**
   String historyMonthRange(String from, String to);
+
+  /// Part of the grey line of the row that opens a year.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String historyMonthsCount(int count);
+
+  /// Green note beside the label of the capsules that wait for the user to be there.
+  ///
+  /// In en, this message translates to:
+  /// **'nearest first'**
+  String get historyNearestFirst;
 
   /// No description provided for @historyNoMatches.
   ///
@@ -2900,6 +2996,12 @@ abstract class AppLocalizations {
   /// **'Try another word, or reset the filters.'**
   String get historyNoMatchesSubtitle;
 
+  /// Under a month of the month picker that has no capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get historyNone;
+
   /// Title above the user's capsules made on today's date in earlier years
   ///
   /// In en, this message translates to:
@@ -2912,6 +3014,36 @@ abstract class AppLocalizations {
   /// **'{ago}, {town}'**
   String historyOnThisDayWhere(String ago, String town);
 
+  /// Row on Other years: opens that year's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {year}'**
+  String historyOpenYear(String year);
+
+  /// Filter choice: capsules that could be opened at once.
+  ///
+  /// In en, this message translates to:
+  /// **'At once'**
+  String get historyOpensAtOnce;
+
+  /// Filter choice and chip: capsules that open at their place.
+  ///
+  /// In en, this message translates to:
+  /// **'At a place'**
+  String get historyOpensAtPlace;
+
+  /// Filter choice and chip: capsules that need both a day and the place.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get historyOpensBoth;
+
+  /// Filter choice and chip: capsules that open on a day.
+  ///
+  /// In en, this message translates to:
+  /// **'On a day'**
+  String get historyOpensOnDay;
+
   /// Row in My capsules that opens the grid of the year's earlier months.
   ///
   /// In en, this message translates to:
@@ -2923,6 +3055,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other years'**
   String get historyOtherYears;
+
+  /// Title of the sheet with years and their months.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a month'**
+  String get historyPickMonth;
 
   /// Capsule visibility: only friends can see it.
   ///
@@ -2941,6 +3079,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Public'**
   String get historyPrivacyPublic;
+
+  /// Screen reader label of the cross on a filter chip. {filter} is the chip's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {filter}'**
+  String historyRemoveFilter(String filter);
 
   /// Accessibility label of the heart on a favourite capsule.
   ///
@@ -2990,17 +3134,41 @@ abstract class AppLocalizations {
   /// **'See all {count} waiting'**
   String historySeeAllWaiting(int count);
 
+  /// Button at the bottom of the month picker: opens the year's page.
+  ///
+  /// In en, this message translates to:
+  /// **'See the whole of {year}'**
+  String historySeeWholeYear(String year);
+
+  /// Small line under the header while choosing several capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap capsules to choose more'**
+  String get historySelectHint;
+
   /// Selection bar: how many capsules are selected.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} selected} other{{count} selected}}'**
   String historySelectedCount(int count);
 
+  /// Green row under the first capsules of a group on the Waiting page: shows the rest in place.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String historyShowAll(int count);
+
   /// Row under the first capsules of a month in My capsules: opens that month's page. {month} is the month's name on its own, as the language writes it.
   ///
   /// In en, this message translates to:
   /// **'Show all {count} from {month}'**
   String historyShowAllFrom(int count, String month);
+
+  /// Green button of the sort and filter sheet: closes it and shows the capsules that match.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 capsule} other{Show {count} capsules}}'**
+  String historyShowCount(int count);
 
   /// Small green note at the right of the Waiting label: the order of the list. Lower case, two words.
   ///
@@ -3017,26 +3185,56 @@ abstract class AppLocalizations {
   /// Sort option: capsules closest to the user first.
   ///
   /// In en, this message translates to:
-  /// **'From Closest'**
+  /// **'Nearest first'**
   String get historySortClosest;
 
   /// No description provided for @historySortFarthest.
   ///
   /// In en, this message translates to:
-  /// **'From Farthest'**
+  /// **'Farthest first'**
   String get historySortFarthest;
 
   /// No description provided for @historySortNewest.
   ///
   /// In en, this message translates to:
-  /// **'From Newest'**
+  /// **'Newest first'**
   String get historySortNewest;
 
   /// Sort option (also shown on the sort button): oldest capsules first.
   ///
   /// In en, this message translates to:
-  /// **'From Oldest'**
+  /// **'Oldest first'**
   String get historySortOldest;
+
+  /// Sort choice in the sort and filter sheet: one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Farthest'**
+  String get historySortShortFarthest;
+
+  /// Sort choice in the sort and filter sheet: one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get historySortShortNearest;
+
+  /// Sort choice in the sort and filter sheet: one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get historySortShortNewest;
+
+  /// Sort choice in the sort and filter sheet: one short word.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get historySortShortOldest;
+
+  /// Title of the sort and filter sheet of My capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and filter'**
+  String get historySortTitle;
 
   /// State of a capsule in its row: it is open (it never waited for anything). An adjective about the capsule, not a button. Followed by who can see it ("Open · Friends").
   ///
@@ -3049,6 +3247,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Opens in {time} · on {date}'**
   String historyStateOpensInOn(String time, String date);
+
+  /// Part of the line under a year's title: how many of its capsules still wait.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} still waiting'**
+  String historyStillWaiting(int count);
 
   /// Small grey hint above the grid of a year's months in My capsules.
   ///
@@ -3176,11 +3380,23 @@ abstract class AppLocalizations {
   /// **'Every capsule of the year on one page · {count}'**
   String historyWholeYearHint(String count);
 
+  /// Title of a card on Other years: the year's capsules as small squares.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} in squares'**
+  String historyYearInSquares(String year);
+
   /// Under an 'On this day' capsule.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 year ago} other{{count} years ago}}'**
   String historyYearsAgo(int count);
+
+  /// Part of the line under the title of Other years.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String historyYearsCount(int count);
 
   /// Screen reader label of the back of the Later card.
   ///

@@ -27,6 +27,15 @@ enum HistorySort {
       HistorySort.farthest => strings.historySortFarthest,
     };
   }
+
+  /// One word for the sort and filter sheet ("Newest").
+  String? shortLabel(AppLocalizations l10n) => switch (this) {
+    HistorySort.none => null,
+    HistorySort.oldest => l10n.historySortShortOldest,
+    HistorySort.newest => l10n.historySortShortNewest,
+    HistorySort.closest => l10n.historySortShortNearest,
+    HistorySort.farthest => l10n.historySortShortFarthest,
+  };
 }
 
 /// The chips under the header of "My capsules".
@@ -85,6 +94,9 @@ class HistoryController extends ChangeNotifier {
       _chip != HistoryChip.all ||
       filterCount > 0 ||
       _sort != HistorySort.none;
+
+  /// The sort and filter sheet changed something (the dot on its icon).
+  bool get hasChoices => filterCount > 0 || _sort != HistorySort.none;
 
   bool get isSelectionMode => _selected.isNotEmpty;
 
@@ -157,12 +169,12 @@ class HistoryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setColorFilter(CapsuleColor color) {
+  void setColorFilter(CapsuleColor? color) {
     _colorFilter = color;
     notifyListeners();
   }
 
-  void setPrivacyFilter(CapsulePrivacy privacy) {
+  void setPrivacyFilter(CapsulePrivacy? privacy) {
     _privacyFilter = privacy;
     notifyListeners();
   }
@@ -173,6 +185,25 @@ class HistoryController extends ChangeNotifier {
   }
 
   void resetSort() => setSort(HistorySort.none);
+
+  /// Takes the sort and the filters of [other] (the sheet's draft, when its
+  /// button is pressed); the search, the chip and the selection stay.
+  void copyChoices(HistoryController other) {
+    _sort = other._sort;
+    _colorFilter = other._colorFilter;
+    _privacyFilter = other._privacyFilter;
+    _favoritesOnly = other._favoritesOnly;
+    _stateFilter = other._stateFilter;
+    _lockFilter = other._lockFilter;
+    _madeFilter = other._madeFilter;
+    notifyListeners();
+  }
+
+  /// A copy for the sheet to change: the same search, chip and choices.
+  HistoryController draft() => HistoryController()
+    .._query = _query
+    .._chip = _chip
+    ..copyChoices(this);
 
   void resetFilters() {
     _colorFilter = null;

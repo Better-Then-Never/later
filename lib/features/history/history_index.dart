@@ -152,6 +152,59 @@ class HistoryMonth {
     }
     return days;
   }
+
+  /// The days joined into outings, the newest first.
+  late final List<HistoryOuting> outings = _outings();
+
+  List<HistoryOuting> _outings() {
+    final outings = <HistoryOuting>[];
+    for (final day in days) {
+      final last = outings.isEmpty ? null : outings.last;
+      final date = day.date;
+      final from = last?.from;
+      // The day before the outing's first day (or the same) carries it on.
+      final next =
+          date != null &&
+          from != null &&
+          DateTime.utc(from.year, from.month, from.day)
+                  .difference(DateTime.utc(date.year, date.month, date.day))
+                  .inDays <=
+              1;
+      if (last != null && next) {
+        last
+          ..from = date
+          ..capsules.addAll(day.capsules);
+      } else {
+        outings.add(HistoryOuting(date, date, [...day.capsules]));
+      }
+    }
+    return outings;
+  }
+}
+
+/// Days in a row with capsules (a trip, a weekend): one group of a month's
+/// page. Days without a capsule between them start a new one.
+class HistoryOuting {
+  HistoryOuting(this.from, this.to, this.capsules);
+
+  /// The first and the last day (the same for one day; null: just made).
+  DateTime? from;
+  final DateTime? to;
+
+  /// Newest first.
+  final List<Capsule> capsules;
+
+  /// The towns of its capsules, in the order of the rows.
+  List<String> get towns {
+    final names = <String>[];
+    for (final capsule in capsules) {
+      final name = capsule.placeName?.trim();
+      if (name != null && name.isNotEmpty && !names.contains(name)) {
+        names.add(name);
+      }
+    }
+    return names;
+  }
 }
 
 /// The capsules of one calendar day (a null date: just made, no time yet).
@@ -183,6 +236,12 @@ class HistoryYear {
 
   /// Every capsule of the year, newest first.
   Iterable<Capsule> get capsules => months.expand((m) => m.capsules);
+
+  /// How many different towns its capsules name.
+  int get townCount => {
+    for (final m in months)
+      for (final t in m.towns) t.name,
+  }.length;
 }
 
 /// The user's capsules laid out for the "My capsules" page: by month and

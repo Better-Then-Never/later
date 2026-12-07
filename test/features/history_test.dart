@@ -90,7 +90,7 @@ void main() {
       expect(ids(c.apply(list)), ['a', 'b', 'n']);
       c.setSort(HistorySort.newest);
       expect(ids(c.apply(list)), ['n', 'b', 'a']);
-      expect(c.activeSortLabel(), 'From Newest');
+      expect(c.activeSortLabel(), 'Newest first');
     });
 
     test('distance sorts keep capsules without a location last', () {
@@ -115,7 +115,7 @@ void main() {
         ..setColorFilter(CapsuleColor.purple)
         ..setPrivacyFilter(CapsulePrivacy.friends)
         ..setFavoritesOnly(true);
-      expect(c.activeSortLabel(), 'From Farthest');
+      expect(c.activeSortLabel(), 'Farthest first');
       expect(c.activeFilterLabel(), 'Purple · Friends · Favorite');
       c.resetAll();
       expect(c.activeSortLabel(), 'Sort By');
@@ -335,15 +335,41 @@ void main() {
     expect(find.text('Waits'), findsOneWidget);
     expect(find.textContaining('This month '), findsNothing);
 
-    // Holding a capsule starts choosing; the header counts and offers
-    // delete.
+    // Holding a capsule opens its menu: a waiting one cannot be shared.
     await tester.longPress(find.text('Waits'));
     await tester.pumpAndSettle();
+    expect(find.text('Add to favorites'), findsOneWidget);
+    expect(find.text('Share'), findsNothing);
+    expect(find.text('Delete'), findsOneWidget);
+    // "Choose several" starts choosing; the header counts, says how to
+    // choose more and offers delete.
+    await tester.tap(find.text('Choose several'));
+    await tester.pumpAndSettle();
     expect(find.text('1 selected'), findsOneWidget);
-    expect(find.text('Delete (1)'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
+    expect(find.text('Tap capsules to choose more'), findsOneWidget);
+    expect(find.bySemanticsLabel('Delete (1)'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('My capsules'), findsOneWidget);
+
+    // The sort and filter sheet changes a draft; its button applies it.
+    await tester.tap(find.text('All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Sort and filter'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show 9 capsules'), findsOneWidget);
+    await tester.tap(find.text('Waiting').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Show 1 capsule'), findsOneWidget);
+    expect(find.text('1 CAPSULE FOUND'), findsNothing, reason: 'a draft');
+    await tester.tap(find.text('Show 1 capsule'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 CAPSULE FOUND'), findsOneWidget);
+    // Its chip takes the filter off again.
+    await tester.tap(find.bySemanticsLabel('Remove Waiting'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 CAPSULE FOUND'), findsNothing);
+    expect(find.text('Other years'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

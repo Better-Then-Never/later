@@ -166,10 +166,14 @@ class PageHeaderV2 extends StatelessWidget {
     this.trailing,
     this.bottom,
     this.leading,
+    this.subtitle,
     this.sideInset = titleInset,
   });
 
   final String title;
+
+  /// A small grey line under the title ("31 capsules · 6 towns").
+  final String? subtitle;
   final VoidCallback? onBack;
   final String backLabel;
   final Widget? trailing;
@@ -222,7 +226,9 @@ class PageHeaderV2 extends StatelessWidget {
           // around the title.
           SizedBox(
             width: double.infinity,
-            height: bottom == null ? rowHeight : compactRowHeight,
+            height: bottom == null && subtitle == null
+                ? rowHeight
+                : compactRowHeight,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -291,6 +297,25 @@ class PageHeaderV2 extends StatelessWidget {
               ],
             ),
           ),
+          if (subtitle case final words?)
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, 0, 24, bottom == null ? 2 : 6),
+              child: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.standard),
+                child: Text(
+                  words,
+                  key: ValueKey(words),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(
+                    fontSize: 13,
+                    height: 1.2,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ),
+            ),
           if (bottom != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),

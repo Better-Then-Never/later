@@ -1691,6 +1691,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyChipAll => 'Все';
 
   @override
+  String historyChipCount(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
   String get historyChipFavourites => 'Избранное';
 
   @override
@@ -1706,6 +1711,12 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyChooseSeveral => 'Выбрать несколько';
+
+  @override
+  String get historyClear => 'Сбросить';
 
   @override
   String get historyColorBlue => 'Синий';
@@ -1727,6 +1738,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyCreateFirst => 'Создать капсулу';
+
+  @override
+  String historyDayRange(String from, String to) {
+    return '$from–$to';
+  }
 
   @override
   String historyDeleteConfirm(int count) {
@@ -1783,19 +1799,39 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyFavouritesOnly => 'Только избранные';
+
+  @override
+  String get historyFilterAny => 'Любые';
+
+  @override
   String get historyFilterButton => 'Сортировка и фильтры';
 
   @override
   String get historyFilterBy => 'Фильтр';
 
   @override
-  String get historyFilterColor => 'Цвет';
-
-  @override
   String get historyFilterFavorite => 'Избранные';
 
   @override
-  String get historyFilterVisibility => 'Видимость';
+  String get historyFilterMade => 'Сделана';
+
+  @override
+  String get historyFilterOpens => 'Открывается';
+
+  @override
+  String get historyFilterPinColour => 'Цвет метки';
+
+  @override
+  String get historyFilterState => 'Состояние';
+
+  @override
+  String get historyFilterWho => 'Кто видит';
+
+  @override
+  String historyFirstOneIn(String month) {
+    return 'первая была в месяце: $month';
+  }
 
   @override
   String historyInTowns(int count) {
@@ -1811,7 +1847,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyLeaveCapsule => 'Покинуть капсулу';
+
+  @override
   String get historyLoadError => 'Не удалось загрузить ваши капсулы';
+
+  @override
+  String get historyMadeAlone => 'Только мной';
+
+  @override
+  String get historyMadeWithFriends => 'С друзьями';
 
   @override
   String historyMatches(int count) {
@@ -1827,9 +1872,38 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyMatchesFor(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count капсулы по «$query»',
+      many: '$count капсул по «$query»',
+      few: '$count капсулы по «$query»',
+      one: '$count капсула по «$query»',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String historyMonthRange(String from, String to) {
     return '$from – $to';
   }
+
+  @override
+  String historyMonthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count месяца',
+      many: '$count месяцев',
+      few: '$count месяца',
+      one: '$count месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyNearestFirst => 'сначала ближние';
 
   @override
   String get historyNoMatches => 'По вашему запросу капсул нет';
@@ -1837,6 +1911,9 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get historyNoMatchesSubtitle =>
       'Попробуйте другое слово или сбросьте фильтры.';
+
+  @override
+  String get historyNone => 'нет';
 
   @override
   String get historyOnThisDay => 'В этот день';
@@ -1847,12 +1924,32 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyOpenYear(String year) {
+    return 'Открыть $year';
+  }
+
+  @override
+  String get historyOpensAtOnce => 'Сразу';
+
+  @override
+  String get historyOpensAtPlace => 'На месте';
+
+  @override
+  String get historyOpensBoth => 'И то и то';
+
+  @override
+  String get historyOpensOnDay => 'В день';
+
+  @override
   String historyOtherMonths(String year) {
     return 'Другие месяцы $year года';
   }
 
   @override
   String get historyOtherYears => 'Другие годы';
+
+  @override
+  String get historyPickMonth => 'Выберите месяц';
 
   @override
   String get historyPrivacyFriends => 'Для друзей';
@@ -1862,6 +1959,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyPrivacyPublic => 'Публичная';
+
+  @override
+  String historyRemoveFilter(String filter) {
+    return 'Убрать: $filter';
+  }
 
   @override
   String get historyRemoveFromFavorites => 'Убрать из избранного';
@@ -1898,6 +2000,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historySeeWholeYear(String year) {
+    return 'Посмотреть весь $year год';
+  }
+
+  @override
+  String get historySelectHint => 'Нажимайте на капсулы, чтобы выбрать ещё';
+
+  @override
   String historySelectedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1911,8 +2021,26 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyShowAll(int count) {
+    return 'Показать все $count';
+  }
+
+  @override
   String historyShowAllFrom(int count, String month) {
     return 'Показать все $count за $month';
+  }
+
+  @override
+  String historyShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count капсулы',
+      many: 'Показать $count капсул',
+      few: 'Показать $count капсулы',
+      one: 'Показать $count капсулу',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1934,11 +2062,31 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historySortOldest => 'Сначала старые';
 
   @override
+  String get historySortShortFarthest => 'Дальние';
+
+  @override
+  String get historySortShortNearest => 'Ближние';
+
+  @override
+  String get historySortShortNewest => 'Новые';
+
+  @override
+  String get historySortShortOldest => 'Старые';
+
+  @override
+  String get historySortTitle => 'Порядок и фильтры';
+
+  @override
   String get historyStateOpen => 'Открыта';
 
   @override
   String historyStateOpensInOn(String time, String date) {
     return 'Через $time · $date';
+  }
+
+  @override
+  String historyStillWaiting(int count) {
+    return '$count ещё ждут';
   }
 
   @override
@@ -2043,6 +2191,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String historyYearInSquares(String year) {
+    return '$year в квадратах';
+  }
+
+  @override
   String historyYearsAgo(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2051,6 +2204,19 @@ class AppLocalizationsRu extends AppLocalizations {
       many: '$count лет назад',
       few: '$count года назад',
       one: '$count год назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyYearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count года',
+      many: '$count лет',
+      few: '$count года',
+      one: '$count год',
     );
     return '$_temp0';
   }

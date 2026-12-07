@@ -1810,6 +1810,20 @@
   "@historyChipAll": {
     "description": "Chip under the title of My capsules: every capsule. One short word."
   },
+  "historyChipCount": "{label} {count}",
+  "@historyChipCount": {
+    "description": "A chip with a number after its word, on the Waiting and year pages.",
+    "placeholders": {
+      "label": {
+        "type": "String",
+        "example": "All"
+      },
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "historyChipFavourites": "Favourites",
   "@historyChipFavourites": {
     "description": "Chip under the title of My capsules: the capsules with a heart. One short word."
@@ -1828,6 +1842,14 @@
       }
     }
   },
+  "historyChooseSeveral": "Choose several",
+  "@historyChooseSeveral": {
+    "description": "Row of the menu of a capsule in My capsules: starts choosing several capsules."
+  },
+  "historyClear": "Clear",
+  "@historyClear": {
+    "description": "Green word after the chips of the filters that are on: turns them all off."
+  },
   "historyColorBlue": "Blue",
   "historyColorGreen": "Green",
   "historyColorOrange": "Orange",
@@ -1838,6 +1860,20 @@
   },
   "historyColorYellow": "Yellow",
   "historyCreateFirst": "Create a capsule",
+  "historyDayRange": "{from} to {to}",
+  "@historyDayRange": {
+    "description": "Label of several days in a row on a month's page, in capitals on screen. {from} is a day number, {to} a day with its month as the language writes it.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "28"
+      },
+      "to": {
+        "type": "String",
+        "example": "30 November"
+      }
+    }
+  },
   "historyDeleteConfirm": "{count, plural, one{Delete {count} capsule?} other{Delete {count} capsules?}}",
   "@historyDeleteConfirm": {
     "description": "Title of the dialog that confirms deleting the selected capsules.",
@@ -1889,6 +1925,14 @@
       }
     }
   },
+  "historyFavouritesOnly": "Favourites only",
+  "@historyFavouritesOnly": {
+    "description": "Switch at the end of the sort and filter sheet."
+  },
+  "historyFilterAny": "Any",
+  "@historyFilterAny": {
+    "description": "Filter choice that filters nothing, first in every row of the sort and filter sheet."
+  },
   "historyFilterButton": "Sort and filter",
   "@historyFilterButton": {
     "description": "Screen reader label of the filter button in the header of My capsules, and the title of the sheet it opens."
@@ -1897,17 +1941,39 @@
   "@historyFilterBy": {
     "description": "Filter button (when no filter is chosen) and title of the filter menu. Short."
   },
-  "historyFilterColor": "Color",
-  "@historyFilterColor": {
-    "description": "Filter menu group: the colour of the capsule pin."
-  },
   "historyFilterFavorite": "Favorite",
   "@historyFilterFavorite": {
     "description": "Filter option (also on the filter button): only capsules marked as favourite."
   },
-  "historyFilterVisibility": "Visibility",
-  "@historyFilterVisibility": {
-    "description": "Filter menu group: who can see the capsule (public, private, friends)."
+  "historyFilterMade": "Made",
+  "@historyFilterMade": {
+    "description": "Label of a filter row: made alone or with friends."
+  },
+  "historyFilterOpens": "It opens",
+  "@historyFilterOpens": {
+    "description": "Label of a filter row: what keeps the capsule closed (a day, a place)."
+  },
+  "historyFilterPinColour": "Pin colour",
+  "@historyFilterPinColour": {
+    "description": "Label of the filter row with the six pin colours."
+  },
+  "historyFilterState": "State",
+  "@historyFilterState": {
+    "description": "Label of a filter row: whether the capsule still waits or is opened."
+  },
+  "historyFilterWho": "Who can see it",
+  "@historyFilterWho": {
+    "description": "Label of a filter row: who can see the capsule."
+  },
+  "historyFirstOneIn": "your first one was in {month}",
+  "@historyFirstOneIn": {
+    "description": "End of the line under the years in the month picker, for the user's first year. {month} is the month's name on its own.",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "March"
+      }
+    }
   },
   "historyInTowns": "{count, plural, =1{in 1 town} other{in {count} towns}}",
   "@historyInTowns": {
@@ -1919,7 +1985,19 @@
       }
     }
   },
+  "historyLeaveCapsule": "Leave this capsule",
+  "@historyLeaveCapsule": {
+    "description": "Red row of the menu of a friend's capsule the user co-authored: takes the user off it."
+  },
   "historyLoadError": "Your capsules could not be loaded",
+  "historyMadeAlone": "By me alone",
+  "@historyMadeAlone": {
+    "description": "Filter choice: capsules the user made alone."
+  },
+  "historyMadeWithFriends": "With friends",
+  "@historyMadeWithFriends": {
+    "description": "Filter choice: capsules made with friends as co-authors."
+  },
   "historyMatches": "{count, plural, =1{1 capsule found} other{{count} capsules found}}",
   "@historyMatches": {
     "description": "Small grey label above the capsules a search, a chip or a filter found in My capsules.",
@@ -1927,6 +2005,20 @@
       "count": {
         "type": "int",
         "example": "12"
+      }
+    }
+  },
+  "historyMatchesFor": "{count, plural, =1{1 capsule for “{query}”} other{{count} capsules for “{query}”}}",
+  "@historyMatchesFor": {
+    "description": "Label above search results in My capsules. {query} is what the user typed.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "query": {
+        "type": "String",
+        "example": "zako"
       }
     }
   },
@@ -1944,8 +2036,26 @@
       }
     }
   },
+  "historyMonthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@historyMonthsCount": {
+    "description": "Part of the grey line of the row that opens a year.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "historyNearestFirst": "nearest first",
+  "@historyNearestFirst": {
+    "description": "Green note beside the label of the capsules that wait for the user to be there."
+  },
   "historyNoMatches": "No capsules match your search",
   "historyNoMatchesSubtitle": "Try another word, or reset the filters.",
+  "historyNone": "none",
+  "@historyNone": {
+    "description": "Under a month of the month picker that has no capsules."
+  },
   "historyOnThisDay": "On this day",
   "@historyOnThisDay": {
     "description": "Title above the user's capsules made on today's date in earlier years"
@@ -1964,6 +2074,32 @@
       }
     }
   },
+  "historyOpenYear": "Open {year}",
+  "@historyOpenYear": {
+    "description": "Row on Other years: opens that year's page.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2025"
+      }
+    }
+  },
+  "historyOpensAtOnce": "At once",
+  "@historyOpensAtOnce": {
+    "description": "Filter choice: capsules that could be opened at once."
+  },
+  "historyOpensAtPlace": "At a place",
+  "@historyOpensAtPlace": {
+    "description": "Filter choice and chip: capsules that open at their place."
+  },
+  "historyOpensBoth": "Both",
+  "@historyOpensBoth": {
+    "description": "Filter choice and chip: capsules that need both a day and the place."
+  },
+  "historyOpensOnDay": "On a day",
+  "@historyOpensOnDay": {
+    "description": "Filter choice and chip: capsules that open on a day."
+  },
   "historyOtherMonths": "Other months of {year}",
   "@historyOtherMonths": {
     "description": "Row in My capsules that opens the grid of the year's earlier months.",
@@ -1978,6 +2114,10 @@
   "@historyOtherYears": {
     "description": "Small button at the bottom of My capsules: opens the page with the earlier years. Two words."
   },
+  "historyPickMonth": "Pick a month",
+  "@historyPickMonth": {
+    "description": "Title of the sheet with years and their months."
+  },
   "historyPrivacyFriends": "Friends",
   "@historyPrivacyFriends": {
     "description": "Capsule visibility: only friends can see it."
@@ -1986,6 +2126,16 @@
   "historyPrivacyPublic": "Public",
   "@historyPrivacyPublic": {
     "description": "Capsule visibility in the filter menu and on the filter button."
+  },
+  "historyRemoveFilter": "Remove {filter}",
+  "@historyRemoveFilter": {
+    "description": "Screen reader label of the cross on a filter chip. {filter} is the chip's words.",
+    "placeholders": {
+      "filter": {
+        "type": "String",
+        "example": "Nearest first"
+      }
+    }
   },
   "historyRemoveFromFavorites": "Remove from favorites",
   "@historyRemoveFromFavorites": {
@@ -2046,12 +2196,36 @@
       }
     }
   },
+  "historySeeWholeYear": "See the whole of {year}",
+  "@historySeeWholeYear": {
+    "description": "Button at the bottom of the month picker: opens the year's page.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2025"
+      }
+    }
+  },
+  "historySelectHint": "Tap capsules to choose more",
+  "@historySelectHint": {
+    "description": "Small line under the header while choosing several capsules."
+  },
   "historySelectedCount": "{count, plural, one{{count} selected} other{{count} selected}}",
   "@historySelectedCount": {
     "description": "Selection bar: how many capsules are selected.",
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "historyShowAll": "Show all {count}",
+  "@historyShowAll": {
+    "description": "Green row under the first capsules of a group on the Waiting page: shows the rest in place.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
       }
     }
   },
@@ -2069,6 +2243,16 @@
       }
     }
   },
+  "historyShowCount": "{count, plural, =1{Show 1 capsule} other{Show {count} capsules}}",
+  "@historyShowCount": {
+    "description": "Green button of the sort and filter sheet: closes it and shows the capsules that match.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
   "historySoonestFirst": "soonest first",
   "@historySoonestFirst": {
     "description": "Small green note at the right of the Waiting label: the order of the list. Lower case, two words."
@@ -2077,15 +2261,35 @@
   "@historySortBy": {
     "description": "Sort button (when no sort is chosen) and title of the sort menu. Short: the button is a third of the screen."
   },
-  "historySortClosest": "From Closest",
+  "historySortClosest": "Nearest first",
   "@historySortClosest": {
     "description": "Sort option: capsules closest to the user first."
   },
-  "historySortFarthest": "From Farthest",
-  "historySortNewest": "From Newest",
-  "historySortOldest": "From Oldest",
+  "historySortFarthest": "Farthest first",
+  "historySortNewest": "Newest first",
+  "historySortOldest": "Oldest first",
   "@historySortOldest": {
     "description": "Sort option (also shown on the sort button): oldest capsules first."
+  },
+  "historySortShortFarthest": "Farthest",
+  "@historySortShortFarthest": {
+    "description": "Sort choice in the sort and filter sheet: one short word."
+  },
+  "historySortShortNearest": "Nearest",
+  "@historySortShortNearest": {
+    "description": "Sort choice in the sort and filter sheet: one short word."
+  },
+  "historySortShortNewest": "Newest",
+  "@historySortShortNewest": {
+    "description": "Sort choice in the sort and filter sheet: one short word."
+  },
+  "historySortShortOldest": "Oldest",
+  "@historySortShortOldest": {
+    "description": "Sort choice in the sort and filter sheet: one short word."
+  },
+  "historySortTitle": "Sort and filter",
+  "@historySortTitle": {
+    "description": "Title of the sort and filter sheet of My capsules."
   },
   "historyStateOpen": "Open",
   "@historyStateOpen": {
@@ -2102,6 +2306,16 @@
       "date": {
         "type": "String",
         "example": "19 Dec 2026"
+      }
+    }
+  },
+  "historyStillWaiting": "{count} still waiting",
+  "@historyStillWaiting": {
+    "description": "Part of the line under a year's title: how many of its capsules still wait.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
       }
     }
   },
@@ -2216,12 +2430,32 @@
       }
     }
   },
+  "historyYearInSquares": "{year} in squares",
+  "@historyYearInSquares": {
+    "description": "Title of a card on Other years: the year's capsules as small squares.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2025"
+      }
+    }
+  },
   "historyYearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
   "@historyYearsAgo": {
     "description": "Under an 'On this day' capsule.",
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "historyYearsCount": "{count, plural, =1{1 year} other{{count} years}}",
+  "@historyYearsCount": {
+    "description": "Part of the line under the title of Other years.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
       }
     }
   },

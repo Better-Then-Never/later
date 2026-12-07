@@ -218,6 +218,60 @@ void main() {
       expect(c.lockFilter, isNull);
     });
   });
+  group('outings', () {
+    test('days in a row are one group, a gap starts another', () {
+      final index = HistoryIndex.of([
+        _c('a', at: DateTime(2026, 11, 30, 9), town: 'Zegrze'),
+        _c('b', at: DateTime(2026, 11, 29, 9), town: 'Warszawa'),
+        _c('c', at: DateTime(2026, 11, 28, 20), town: 'Zegrze'),
+        _c('d', at: DateTime(2026, 11, 16, 9), town: 'Zakopane'),
+        _c('e', at: DateTime(2026, 11, 3, 9)),
+      ], now: now);
+      final outings = index.monthOf(2026, 11)!.outings;
+      expect(
+        [for (final o in outings) _ids(o.capsules)],
+        [
+          ['a', 'b', 'c'],
+          ['d'],
+          ['e'],
+        ],
+      );
+      expect(outings.first.from, DateTime(2026, 11, 28));
+      expect(outings.first.to, DateTime(2026, 11, 30));
+      expect(outings.first.towns, ['Zegrze', 'Warszawa']);
+      expect(outings[1].from, outings[1].to);
+      expect(outings.last.towns, isEmpty);
+    });
+
+    test('a year counts its towns once', () {
+      final index = HistoryIndex.of([
+        _c('a', at: DateTime(2026, 11, 30), town: 'Zegrze'),
+        _c('b', at: DateTime(2026, 5, 2), town: 'Zegrze'),
+        _c('c', at: DateTime(2026, 5, 1), town: 'Sopot'),
+      ], now: now);
+      expect(index.yearOf(2026)!.townCount, 2);
+    });
+  });
+
+  group('the draft of the sheet', () {
+    test('changes nothing until it is copied back', () {
+      final page = HistoryController()..setChip(HistoryChip.opened);
+      final draft = page.draft()
+        ..setSort(HistorySort.closest)
+        ..setLockFilter(CapsuleLockKind.day)
+        ..setFavoritesOnly(true);
+      expect(draft.chip, HistoryChip.opened, reason: 'it counts as the page');
+      expect(page.hasChoices, isFalse);
+      page.copyChoices(draft);
+      expect(page.sort, HistorySort.closest);
+      expect(page.lockFilter, CapsuleLockKind.day);
+      expect(page.filterCount, 2);
+      expect(page.hasChoices, isTrue);
+      page.resetAll();
+      expect(page.hasChoices, isFalse);
+      expect(page.chip, HistoryChip.opened);
+    });
+  });
 }
 
 List<Capsule> _slice(List<Capsule> list) =>

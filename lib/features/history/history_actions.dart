@@ -17,6 +17,9 @@ class HistoryActions {
 
   final BuildContext context;
 
+  /// Dialogs and toasts go over the navbar, not inside the tab.
+  BuildContext get _over => Navigator.of(context, rootNavigator: true).context;
+
   /// The map, on the capsule: its card there opens it, says why it is
   /// locked or leads to its place. Nothing for a capsule without a place.
   void showOnMap(Capsule capsule) {
@@ -29,25 +32,26 @@ class HistoryActions {
 
   /// The opened capsule over the page.
   Future<void> open(Capsule capsule) =>
-      CapsuleDetailDialog.show(context, capsule);
+      CapsuleDetailDialog.show(_over, capsule);
 
   /// Adds or removes the heart, and says so on top.
   Future<void> toggleFavorite(Capsule capsule) async {
     final favorites = context.read<FavoritesStore>();
+    final over = _over;
     final failure = await favorites.toggle(capsule.id);
-    if (!context.mounted) return;
+    if (!over.mounted) return;
     if (failure != null) {
       PopupNotificationService.showError(
-        context: context,
+        context: over,
         message: failure.message,
       );
       return;
     }
     PopupNotificationService.showInfo(
-      context: context,
+      context: over,
       message: favorites.isFavorite(capsule.id)
-          ? context.l10n.historyFavoriteAdded(capsule.title)
-          : context.l10n.historyFavoriteRemoved(capsule.title),
+          ? over.l10n.historyFavoriteAdded(capsule.title)
+          : over.l10n.historyFavoriteRemoved(capsule.title),
     );
   }
 }
