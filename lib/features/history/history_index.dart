@@ -24,6 +24,47 @@ enum CapsuleLockKind {
   }
 }
 
+/// How a capsule stands for the user right now: what its row's square and
+/// state line show.
+enum CapsuleStanding {
+  /// Saved on this phone, not sent yet.
+  uploading,
+
+  /// It waits for its day.
+  waitsDay,
+
+  /// It waits for its day, and then must be opened at its place.
+  waitsDayThere,
+
+  /// Nothing but its place keeps it closed (its day came, or it had none).
+  waitsThere,
+
+  /// It may be opened and has not been unwrapped yet.
+  yours,
+
+  /// Open.
+  open;
+
+  /// [mayOpen]: CapsuleLocks' answer (its date came and, for a place
+  /// capsule, it was opened there). [wrapped]: CapsuleOpenings' answer.
+  static CapsuleStanding of(
+    Capsule capsule,
+    DateTime now, {
+    required bool mayOpen,
+    bool wrapped = false,
+  }) {
+    if (capsule.pending) return uploading;
+    if (mayOpen) return wrapped ? yours : open;
+    if (!capsule.isOpen(now)) {
+      return capsule.opensHere ? waitsDayThere : waitsDay;
+    }
+    return waitsThere;
+  }
+
+  bool get isWaiting =>
+      this == waitsDay || this == waitsDayThere || this == waitsThere;
+}
+
 /// Where a waiting capsule stands on the "All waiting" page.
 enum WaitingGroup {
   /// Its day is within seven days.

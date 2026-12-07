@@ -52,5 +52,11 @@
   "historyNoMatchesSubtitle": "Попробуйте другое слово или сбросьте фильтры.",
   "historyLoadError": "Не удалось загрузить ваши капсулы",
   "historyDistanceFromYouMiles": "{distance} миль от вас",
-  "historyWaitingWifi": "Ждёт Wi-Fi"
+  "historyWaitingWifi": "Ждёт Wi-Fi",
+  "historyRowLeft": "оставлена {date}",
+  "historyRowOpened": "открыта {date}",
+  "historyRowWith": "вместе с: {names}",
+  "historyRowToday": "сегодня, {time}",
+  "historyStateOpen": "Открыта",
+  "historyStateOpensInOn": "Через {time} · {date}"
 }

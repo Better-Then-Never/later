@@ -23,6 +23,13 @@ extension CapsulePrivacyL10n on CapsulePrivacy {
     CapsulePrivacy.friends => l10n.historyPrivacyFriends,
   };
 
+  /// "Only me", "Friends", "Everyone": who can see it, in a capsule's row.
+  String whoLabel(AppLocalizations l10n) => switch (this) {
+    CapsulePrivacy.public => l10n.capsulesWhoEveryone,
+    CapsulePrivacy.private => l10n.capsulesWhoOnlyMe,
+    CapsulePrivacy.friends => l10n.capsulesWhoFriends,
+  };
+
   /// "Public visibility" etc.: the info row of a capsule in the list.
   String visibilityLabel(AppLocalizations l10n) => switch (this) {
     CapsulePrivacy.public => l10n.historyVisibilityPublic,

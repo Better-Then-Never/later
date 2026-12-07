@@ -52,5 +52,11 @@
   "historyNoMatchesSubtitle": "Spróbuj innego słowa albo zresetuj filtry.",
   "historyLoadError": "Nie udało się wczytać twoich kapsuł",
   "historyDistanceFromYouMiles": "{distance} mil od ciebie",
-  "historyWaitingWifi": "Czeka na Wi-Fi"
+  "historyWaitingWifi": "Czeka na Wi-Fi",
+  "historyRowLeft": "zostawiona {date}",
+  "historyRowOpened": "otwarta {date}",
+  "historyRowWith": "razem z: {names}",
+  "historyRowToday": "dziś, {time}",
+  "historyStateOpen": "Otwarta",
+  "historyStateOpensInOn": "Za {time} · {date}"
 }

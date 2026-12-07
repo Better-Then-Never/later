@@ -1775,6 +1775,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyReset => 'Reset';
 
   @override
+  String historyRowLeft(String date) {
+    return 'left $date';
+  }
+
+  @override
+  String historyRowOpened(String date) {
+    return 'opened $date';
+  }
+
+  @override
+  String historyRowToday(String time) {
+    return 'today, $time';
+  }
+
+  @override
+  String historyRowWith(String names) {
+    return 'with $names';
+  }
+
+  @override
   String get historySearchHint => 'Find Capsules...';
 
   @override
@@ -1808,6 +1828,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historySortRelevance => 'Relevance';
+
+  @override
+  String get historyStateOpen => 'Open';
+
+  @override
+  String historyStateOpensInOn(String time, String date) {
+    return 'Opens in $time · on $date';
+  }
 
   @override
   String get historyTitle => 'My Capsules';

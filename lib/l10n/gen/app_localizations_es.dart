@@ -1784,6 +1784,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyReset => 'Restablecer';
 
   @override
+  String historyRowLeft(String date) {
+    return 'dejada el $date';
+  }
+
+  @override
+  String historyRowOpened(String date) {
+    return 'abierta el $date';
+  }
+
+  @override
+  String historyRowToday(String time) {
+    return 'hoy, $time';
+  }
+
+  @override
+  String historyRowWith(String names) {
+    return 'con $names';
+  }
+
+  @override
   String get historySearchHint => 'Buscar cápsulas...';
 
   @override
@@ -1817,6 +1837,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historySortRelevance => 'Relevancia';
+
+  @override
+  String get historyStateOpen => 'Abierta';
+
+  @override
+  String historyStateOpensInOn(String time, String date) {
+    return 'En $time · el $date';
+  }
 
   @override
   String get historyTitle => 'Mis cápsulas';

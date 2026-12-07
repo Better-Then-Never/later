@@ -52,5 +52,11 @@
   "historyNoMatchesSubtitle": "Versuche ein anderes Wort oder setze die Filter zurück.",
   "historyLoadError": "Deine Kapseln konnten nicht geladen werden",
   "historyDistanceFromYouMiles": "{distance} Meilen von dir",
-  "historyWaitingWifi": "Wartet auf WLAN"
+  "historyWaitingWifi": "Wartet auf WLAN",
+  "historyRowLeft": "hinterlassen am {date}",
+  "historyRowOpened": "geöffnet am {date}",
+  "historyRowWith": "mit {names}",
+  "historyRowToday": "heute, {time}",
+  "historyStateOpen": "Offen",
+  "historyStateOpensInOn": "In {time} · am {date}"
 }

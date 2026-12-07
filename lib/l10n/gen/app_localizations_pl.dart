@@ -1823,6 +1823,26 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyReset => 'Wyczyść';
 
   @override
+  String historyRowLeft(String date) {
+    return 'zostawiona $date';
+  }
+
+  @override
+  String historyRowOpened(String date) {
+    return 'otwarta $date';
+  }
+
+  @override
+  String historyRowToday(String time) {
+    return 'dziś, $time';
+  }
+
+  @override
+  String historyRowWith(String names) {
+    return 'razem z: $names';
+  }
+
+  @override
   String get historySearchHint => 'Szukaj kapsuł...';
 
   @override
@@ -1858,6 +1878,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historySortRelevance => 'Trafność';
+
+  @override
+  String get historyStateOpen => 'Otwarta';
+
+  @override
+  String historyStateOpensInOn(String time, String date) {
+    return 'Za $time · $date';
+  }
 
   @override
   String get historyTitle => 'Moje kapsuły';

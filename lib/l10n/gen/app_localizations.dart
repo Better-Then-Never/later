@@ -2930,6 +2930,30 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get historyReset;
 
+  /// In the grey line of a capsule's row, after the town: the day a waiting capsule was left. Lower case, it continues a line ("Kraków · left 12 Nov 2026").
+  ///
+  /// In en, this message translates to:
+  /// **'left {date}'**
+  String historyRowLeft(String date);
+
+  /// In the grey line of a capsule's row: the day a capsule that waited for a date opened. Lower case, it continues a line ("left 12 Nov · opened 6 Dec").
+  ///
+  /// In en, this message translates to:
+  /// **'opened {date}'**
+  String historyRowOpened(String date);
+
+  /// In the grey line of a capsule's row: a capsule made today, with the time ("today, 09:12"). Lower case.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {time}'**
+  String historyRowToday(String time);
+
+  /// In the grey line of a capsule's row: the friends it was made with. Lower case, it continues a line ("3 Dec 2026 · with Bob, Ola").
+  ///
+  /// In en, this message translates to:
+  /// **'with {names}'**
+  String historyRowWith(String names);
+
   /// No description provided for @historySearchHint.
   ///
   /// In en, this message translates to:
@@ -2983,6 +3007,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Relevance'**
   String get historySortRelevance;
+
+  /// State of a capsule in its row: it is open (it never waited for anything). An adjective about the capsule, not a button. Followed by who can see it ("Open · Friends").
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get historyStateOpen;
+
+  /// State of a capsule that waits for a day, in its row: how long is left and the day ("Opens in 12d 4h · on 19 Dec 2026"). One line, keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in {time} · on {date}'**
+  String historyStateOpensInOn(String time, String date);
 
   /// Title of the History tab: the user's own capsules.
   ///

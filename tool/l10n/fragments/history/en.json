@@ -239,5 +239,63 @@
   "historyWaitingWifi": "Waiting for Wi-Fi",
   "@historyWaitingWifi": {
     "description": "Label of a capsule waiting on the phone because uploads are Wi-Fi only."
+  },
+  "historyRowLeft": "left {date}",
+  "@historyRowLeft": {
+    "description": "In the grey line of a capsule's row, after the town: the day a waiting capsule was left. Lower case, it continues a line (\"Kraków · left 12 Nov 2026\").",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 Nov 2026"
+      }
+    }
+  },
+  "historyRowOpened": "opened {date}",
+  "@historyRowOpened": {
+    "description": "In the grey line of a capsule's row: the day a capsule that waited for a date opened. Lower case, it continues a line (\"left 12 Nov · opened 6 Dec\").",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "6 Dec"
+      }
+    }
+  },
+  "historyRowWith": "with {names}",
+  "@historyRowWith": {
+    "description": "In the grey line of a capsule's row: the friends it was made with. Lower case, it continues a line (\"3 Dec 2026 · with Bob, Ola\").",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "Bob, Ola"
+      }
+    }
+  },
+  "historyRowToday": "today, {time}",
+  "@historyRowToday": {
+    "description": "In the grey line of a capsule's row: a capsule made today, with the time (\"today, 09:12\"). Lower case.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:12"
+      }
+    }
+  },
+  "historyStateOpen": "Open",
+  "@historyStateOpen": {
+    "description": "State of a capsule in its row: it is open (it never waited for anything). An adjective about the capsule, not a button. Followed by who can see it (\"Open · Friends\")."
+  },
+  "historyStateOpensInOn": "Opens in {time} · on {date}",
+  "@historyStateOpensInOn": {
+    "description": "State of a capsule that waits for a day, in its row: how long is left and the day (\"Opens in 12d 4h · on 19 Dec 2026\"). One line, keep it short.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12d 4h"
+      },
+      "date": {
+        "type": "String",
+        "example": "19 Dec 2026"
+      }
+    }
   }
 }

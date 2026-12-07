@@ -255,7 +255,7 @@ class _CapsuleWrapState extends State<CapsuleWrap>
         _Hint.longer => l10n.capsulesWrapHoldLonger,
       },
     );
-    final pattern = _WrapPattern(
+    final pattern = CapsuleWrapPattern(
       cover: cover,
       pin: AppIcons.mapPin(widget.capsule.color.name),
       dark: dark,
@@ -369,20 +369,25 @@ class _HalfClipper extends CustomClipper<Path> {
 
 /// The cover pattern: the app's line icons scattered on the capsule's
 /// colour, as the profile covers are (a 4 × 4 tile of 60 dp cells, every
-/// other row shifted).
-class _WrapPattern extends StatelessWidget {
-  const _WrapPattern({
+/// other row shifted). [cell] makes it smaller for a list's square.
+class CapsuleWrapPattern extends StatelessWidget {
+  const CapsuleWrapPattern({
+    super.key,
     required this.cover,
     required this.pin,
     required this.dark,
+    this.cell = 60,
   });
 
   final Color cover;
   final String pin;
   final bool dark;
 
-  static const _cell = 60.0;
-  static const _icon = 24.0;
+  /// The side of one cell of the pattern; the icons are 0.4 of it.
+  final double cell;
+
+  double get _cell => cell;
+  double get _icon => cell * 0.4;
 
   @override
   Widget build(BuildContext context) {
@@ -423,8 +428,8 @@ class _WrapPattern extends StatelessWidget {
     final isPin = name == pin;
     final alpha = (isPin ? 0.24 : 0.17) * (dark ? 1.2 : 1);
     return Positioned(
-      left: col * _cell + (row.isOdd ? _cell / 2 : 0) + 8,
-      top: row * _cell + 12,
+      left: col * _cell + (row.isOdd ? _cell / 2 : 0) + _cell * 8 / 60,
+      top: row * _cell + _cell * 12 / 60,
       width: _icon,
       child: Transform.rotate(
         angle: ((r * 7 + c * 13) % 9 - 4) * 0.06,

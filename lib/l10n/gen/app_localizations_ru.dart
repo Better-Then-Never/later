@@ -1822,6 +1822,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyReset => 'Сбросить';
 
   @override
+  String historyRowLeft(String date) {
+    return 'оставлена $date';
+  }
+
+  @override
+  String historyRowOpened(String date) {
+    return 'открыта $date';
+  }
+
+  @override
+  String historyRowToday(String time) {
+    return 'сегодня, $time';
+  }
+
+  @override
+  String historyRowWith(String names) {
+    return 'вместе с: $names';
+  }
+
+  @override
   String get historySearchHint => 'Найти капсулы...';
 
   @override
@@ -1857,6 +1877,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historySortRelevance => 'Актуальность';
+
+  @override
+  String get historyStateOpen => 'Открыта';
+
+  @override
+  String historyStateOpensInOn(String time, String date) {
+    return 'Через $time · $date';
+  }
 
   @override
   String get historyTitle => 'Мои капсулы';

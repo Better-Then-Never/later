@@ -123,6 +123,20 @@ class CapsuleInfoPanel extends StatefulWidget {
     );
   }
 
+  /// "350 m away", "2.4 km away"; null when unknown.
+  static String? awayLabel(double? metres, AppLocalizations l10n) {
+    if (metres == null) return null;
+    if (metres < 1000) {
+      return l10n.mapCapsuleAwayMetres(((metres / 10).round() * 10).toInt());
+    }
+    final km = metres / 1000;
+    final format = NumberFormat(
+      km < 100 ? '#,##0.0' : '#,##0',
+      l10n.localeName,
+    );
+    return l10n.mapCapsuleAwayKm(format.format(km));
+  }
+
   @override
   State<CapsuleInfoPanel> createState() => _CapsuleInfoPanelState();
 }
@@ -143,20 +157,6 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
     } on ProviderNotFoundException {
       return null;
     }
-  }
-
-  /// "350 m away", "2.4 km away"; null when unknown.
-  static String? _away(double? metres, AppLocalizations l10n) {
-    if (metres == null) return null;
-    if (metres < 1000) {
-      return l10n.mapCapsuleAwayMetres(((metres / 10).round() * 10).toInt());
-    }
-    final km = metres / 1000;
-    final format = NumberFormat(
-      km < 100 ? '#,##0.0' : '#,##0',
-      l10n.localeName,
-    );
-    return l10n.mapCapsuleAwayKm(format.format(km));
   }
 
   /// Opens a place capsule here: a fresh fix, the server's check, then the
@@ -241,7 +241,7 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
     final metres = me == null || spot == null ? null : me.distanceTo(spot);
     final there = metres != null && metres <= CapsuleInfoPanel.openRadius;
     final l10n = context.l10n;
-    final away = _away(metres, l10n);
+    final away = CapsuleInfoPanel.awayLabel(metres, l10n);
     final palette = context.palette;
     final uid = context.select<SessionController, String?>((s) => s.uid);
     // Not unwrapped yet (D1): it waits for its first open.
