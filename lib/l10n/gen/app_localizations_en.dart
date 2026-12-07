@@ -1632,6 +1632,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyAddToFavorites => 'Add to favorites';
 
   @override
+  String historyAgainHint(String distance) {
+    return 'You are $distance away. Walk there and the camera opens with the old photo as a faint guide, so the new one lines up with it.';
+  }
+
+  @override
+  String get historyAgainHintHere =>
+      'You are right here. The camera opens with the old photo as a faint guide, so the new one lines up with it.';
+
+  @override
+  String historyAgainSubtitle(String place) {
+    return '$place · one place, year after year';
+  }
+
+  @override
   String get historyByTime => 'By time';
 
   @override
@@ -1874,6 +1888,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyMostFirst => 'Most capsules first';
 
   @override
+  String historyNearFromYou(String distance) {
+    return '$distance from you';
+  }
+
+  @override
   String get historyNearestFirst => 'nearest first';
 
   @override
@@ -1891,6 +1910,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyNothingNear => 'Nothing here';
+
+  @override
+  String get historyOldPhoto => 'Old photo';
 
   @override
   String get historyOnThisDay => 'On this day';
@@ -1927,6 +1949,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyOtherYears => 'Other years';
+
+  @override
+  String get historyPhotosLeftAtPlaces => 'photos left at places';
 
   @override
   String get historyPickMonth => 'Pick a month';
@@ -2013,6 +2038,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get historyShareIt => 'Share it';
+
+  @override
   String historyShowAll(int count) {
     return 'Show all $count';
   }
@@ -2053,6 +2081,9 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get historyShowTheWay => 'Show the way';
 
   @override
   String get historySoonestFirst => 'soonest first';
@@ -2099,6 +2130,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyStillWaiting(int count) {
     return '$count still waiting';
   }
+
+  @override
+  String historyStoodHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You stood here $count years ago',
+      one: 'You stood here 1 year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyTakeAgain => 'Take it again';
+
+  @override
+  String get historyTakeYearPhoto => 'Take this year\'s photo';
 
   @override
   String get historyTapMonth => 'Tap a month to open it';
@@ -2212,6 +2260,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyYearInSquares(String year) {
     return '$year in squares';
   }
+
+  @override
+  String historyYearShareText(String year) {
+    return 'My $year in Later';
+  }
+
+  @override
+  String get historyYearToKeep => 'Your year, to keep or to share';
 
   @override
   String historyYearsAgo(int count) {

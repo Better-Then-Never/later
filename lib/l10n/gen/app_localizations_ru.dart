@@ -1675,6 +1675,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyAddToFavorites => 'Добавить в избранное';
 
   @override
+  String historyAgainHint(String distance) {
+    return 'До места $distance. Дойдите туда: камера откроется со старым фото поверх кадра, чтобы новое совпало с ним.';
+  }
+
+  @override
+  String get historyAgainHintHere =>
+      'Вы на месте. Камера откроется со старым фото поверх кадра, чтобы новое совпало с ним.';
+
+  @override
+  String historyAgainSubtitle(String place) {
+    return '$place · одно место, год за годом';
+  }
+
+  @override
   String get historyByTime => 'По времени';
 
   @override
@@ -1931,6 +1945,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyMostFirst => 'Сначала где больше капсул';
 
   @override
+  String historyNearFromYou(String distance) {
+    return '$distance от вас';
+  }
+
+  @override
   String get historyNearestFirst => 'сначала ближние';
 
   @override
@@ -1948,6 +1967,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyNothingNear => 'Здесь ничего нет';
+
+  @override
+  String get historyOldPhoto => 'Старое фото';
 
   @override
   String get historyOnThisDay => 'В этот день';
@@ -1984,6 +2006,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyOtherYears => 'Другие годы';
+
+  @override
+  String get historyPhotosLeftAtPlaces => 'фото, оставленные в местах';
 
   @override
   String get historyPickMonth => 'Выберите месяц';
@@ -2074,6 +2099,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyShareIt => 'Поделиться';
+
+  @override
   String historyShowAll(int count) {
     return 'Показать все $count';
   }
@@ -2110,6 +2138,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String historyShowMorePlaces(int count) {
     return 'Показать ещё: $count';
   }
+
+  @override
+  String get historyShowTheWay => 'Показать путь';
 
   @override
   String get historySoonestFirst => 'сначала ближайшие';
@@ -2156,6 +2187,25 @@ class AppLocalizationsRu extends AppLocalizations {
   String historyStillWaiting(int count) {
     return '$count ещё ждут';
   }
+
+  @override
+  String historyStoodHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Вы были здесь $count года назад',
+      many: 'Вы были здесь $count лет назад',
+      few: 'Вы были здесь $count года назад',
+      one: 'Вы были здесь $count год назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyTakeAgain => 'Снять снова';
+
+  @override
+  String get historyTakeYearPhoto => 'Снять фото этого года';
 
   @override
   String get historyTapMonth => 'Нажмите на месяц, чтобы открыть';
@@ -2275,6 +2325,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String historyYearInSquares(String year) {
     return '$year в квадратах';
   }
+
+  @override
+  String historyYearShareText(String year) {
+    return 'Мой $year в Later';
+  }
+
+  @override
+  String get historyYearToKeep => 'Ваш год: сохранить или поделиться';
 
   @override
   String historyYearsAgo(int count) {

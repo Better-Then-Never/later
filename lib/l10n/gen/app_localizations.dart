@@ -2708,6 +2708,24 @@ abstract class AppLocalizations {
   /// **'Add to favorites'**
   String get historyAddToFavorites;
 
+  /// Text of the 'Take it again' sheet. {distance} is like '350 m'.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {distance} away. Walk there and the camera opens with the old photo as a faint guide, so the new one lines up with it.'**
+  String historyAgainHint(String distance);
+
+  /// Text of the 'Take it again' sheet when the user is at the place.
+  ///
+  /// In en, this message translates to:
+  /// **'You are right here. The camera opens with the old photo as a faint guide, so the new one lines up with it.'**
+  String get historyAgainHintHere;
+
+  /// Grey line under the title of the 'Take it again' sheet. {place} is a town or a district.
+  ///
+  /// In en, this message translates to:
+  /// **'{place} · one place, year after year'**
+  String historyAgainSubtitle(String place);
+
   /// Label of the clock button on My places: back to the capsules by time.
   ///
   /// In en, this message translates to:
@@ -3026,6 +3044,12 @@ abstract class AppLocalizations {
   /// **'Most capsules first'**
   String get historyMostFirst;
 
+  /// Green pill on a Today card of a place near the phone. {distance} is like '350 m'.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from you'**
+  String historyNearFromYou(String distance);
+
   /// Green note beside the label of the capsules that wait for the user to be there.
   ///
   /// In en, this message translates to:
@@ -3061,6 +3085,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here'**
   String get historyNothingNear;
+
+  /// Small switch on the camera that shows or hides the old photo of the place over the picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Old photo'**
+  String get historyOldPhoto;
 
   /// Title above the user's capsules made on today's date in earlier years
   ///
@@ -3121,6 +3151,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other years'**
   String get historyOtherYears;
+
+  /// Small grey words at the bottom of the shared picture of a year, beside the app's name: what Later is.
+  ///
+  /// In en, this message translates to:
+  /// **'photos left at places'**
+  String get historyPhotosLeftAtPlaces;
 
   /// Title of the sheet with years and their months.
   ///
@@ -3230,6 +3266,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} selected} other{{count} selected}}'**
   String historySelectedCount(int count);
 
+  /// Green action that shares the picture of a year.
+  ///
+  /// In en, this message translates to:
+  /// **'Share it'**
+  String get historyShareIt;
+
   /// Green row under the first capsules of a group on the Waiting page: shows the rest in place.
   ///
   /// In en, this message translates to:
@@ -3265,6 +3307,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Show 1 more place} other{Show {count} more places}}'**
   String historyShowMorePlaces(int count);
+
+  /// Button of the 'Take it again' sheet: shows the place on the map.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the way'**
+  String get historyShowTheWay;
 
   /// Small green note at the right of the Waiting label: the order of the list. Lower case, two words.
   ///
@@ -3349,6 +3397,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} still waiting'**
   String historyStillWaiting(int count);
+
+  /// Grey line on a Today card of a place near the phone where the user took a photo in an earlier year.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You stood here 1 year ago} other{You stood here {count} years ago}}'**
+  String historyStoodHere(int count);
+
+  /// Green action on a Today card: take a new photo at the same place.
+  ///
+  /// In en, this message translates to:
+  /// **'Take it again'**
+  String get historyTakeAgain;
+
+  /// Green button of the 'Take it again' sheet: opens the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this year\'s photo'**
+  String get historyTakeYearPhoto;
 
   /// Small grey hint above the grid of a year's months in My capsules.
   ///
@@ -3499,6 +3565,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{year} in squares'**
   String historyYearInSquares(String year);
+
+  /// Text sent with the picture of a year. {year} is like 2025.
+  ///
+  /// In en, this message translates to:
+  /// **'My {year} in Later'**
+  String historyYearShareText(String year);
+
+  /// Grey line under 'YEAR in squares': the year's picture can be saved or sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your year, to keep or to share'**
+  String get historyYearToKeep;
 
   /// Under an 'On this day' capsule.
   ///

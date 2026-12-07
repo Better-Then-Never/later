@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/widgets/app_sheets.dart';
@@ -75,6 +76,57 @@ class HistorySheet extends StatelessWidget {
             Flexible(child: SingleChildScrollView(child: child)),
             ?footer,
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A button at the bottom of the sheet, 48 dp: green, or white with a
+/// grey edge.
+class HistorySheetButton extends StatelessWidget {
+  const HistorySheetButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    required this.solid,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool solid;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: solid ? AppColors.brandGreen : palette.surface,
+        shape: StadiumBorder(
+          side: solid
+              ? BorderSide.none
+              : BorderSide(color: palette.divider, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            height: 48,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.body.copyWith(
+                fontSize: 14,
+                height: 1.2,
+                fontWeight: FontWeight.bold,
+                color: solid ? AppColors.onAccent : palette.textPrimary,
+              ),
+            ),
+          ),
         ),
       ),
     );

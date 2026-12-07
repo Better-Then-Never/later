@@ -17,7 +17,7 @@ Nothing is pushed, merged or deployed. Every commit keeps the gates green: `dart
 | D | Inner pages: one month, all waiting, the whole year, other years, the month and year picker | done (this commit, with E) |
 | E | Search results, sort and filter sheet, filter chips, the hold menu and its kinds, choosing several, delete, toasts | done (this commit, with D) |
 | F | By place: My places, one town, places of a month; a place = capsules within 150 m, named by street or district from the phone geocoder and remembered on the phone | done (this commit) |
-| G | Today's extras: "Near you", "Then and now" and "Take it again" (camera with the old photo as a guide), the year in squares and its share picture | |
+| G | Today's extras: "Near you", "Then and now" and "Take it again" (camera with the old photo as a guide), the year in squares and its share picture | done |
 | H | Gates, dark theme, five languages, the phone side by side with Figma, docs | |
 
 Each phase is one or more commits and leaves the app working: until C lands the old page stays.
@@ -73,6 +73,15 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   the town. A month whose towns have several places says "20 places in 6 towns", ends its thread with "+N" and
   opens "Where you were in November" from it; a stop of the thread opens the town.
 - **The footer** says "N capsules · P places in T towns" once a town has more than one place.
+- **"Near you" (G).** A Today card for a place within 1 km of the phone where the user's own open photos are from
+  earlier years and none is from this year, the nearest first, three at most: "350 m from you", "You stood here
+  2 years ago", "Take it again". It opens a sheet with the place's photo of each year and a dashed square for this
+  year; "Show the way" is the map on that capsule, a year's square opens its capsule, and "Take this year's photo"
+  opens the camera at once (not only at the place) with the first photo at 35 % over the picture and an "Old photo"
+  switch. The guide is not part of the photo taken. A place with a photo from this year has no card.
+- **The year's picture (G).** "Share it" on a year's card of Other years opens the picture (sixteen open photos
+  spread over the year, the counts, "Later · photos left at places", always light) with one button that sends it as
+  a PNG. Waiting capsules are never in it; a year with fewer than four open photos has no "Share it".
 - **Left for H:** the fast scroll of the year page (the sticky month, the year rail), and the thread's taps (a town
   and "+N" open the place pages of F).
 

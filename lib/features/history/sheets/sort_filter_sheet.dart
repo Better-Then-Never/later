@@ -72,14 +72,14 @@ class _SortFilterSheetState extends State<SortFilterSheet> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Row(
             children: [
-              _SheetButton(
+              HistorySheetButton(
                 label: l10n.historyReset,
                 onTap: d.resetAll,
                 solid: false,
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _SheetButton(
+                child: HistorySheetButton(
                   label: l10n.historyShowCount(widget.count(d)),
                   onTap: _apply,
                   solid: true,
@@ -281,54 +281,4 @@ class _PinChoice extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// A button at the bottom of the sheet, 48 dp: green, or white with a
-/// grey edge.
-class _SheetButton extends StatelessWidget {
-  const _SheetButton({
-    required this.label,
-    required this.onTap,
-    required this.solid,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool solid;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Semantics(
-      button: true,
-      child: Material(
-        color: solid ? AppColors.brandGreen : palette.surface,
-        shape: StadiumBorder(
-          side: solid
-              ? BorderSide.none
-              : BorderSide(color: palette.divider, width: 1.5),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            height: 48,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 14,
-                height: 1.2,
-                fontWeight: FontWeight.bold,
-                color: solid ? AppColors.onAccent : palette.textPrimary,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -7,6 +7,7 @@ import '../../../data/models/capsule.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../history_index.dart';
 import '../history_scaffold.dart';
+import '../sheets/year_picture_sheet.dart';
 import '../widgets/history_sections.dart';
 import 'month_page.dart';
 import 'year_page.dart';
@@ -28,6 +29,10 @@ class OtherYearsPage extends StatelessWidget {
     if (from.length <= count) return from;
     return [for (var i = 0; i < count; i++) from[i * from.length ~/ count]];
   }
+
+  /// A year has a picture to share once it has open photos to fill a row.
+  static bool _canShare(HistoryYear year, HistoryView view) =>
+      YearPicture.photos(view, year).length >= 4;
 
   static List<HistoryYear> _years(HistoryView view) =>
       view.index.years.skip(1).toList();
@@ -86,20 +91,34 @@ class OtherYearsPage extends StatelessWidget {
               ),
               CardV2(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-                        child: Text(
-                          l10n.historyYearInSquares('${year.year}'),
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 16,
-                            height: 1.2,
-                            fontWeight: FontWeight.bold,
-                            color: palette.textPrimary,
-                          ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.historyYearInSquares('${year.year}'),
+                              style: AppTextStyles.body.copyWith(
+                                fontSize: 16,
+                                height: 1.2,
+                                fontWeight: FontWeight.bold,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                            if (_canShare(year, view))
+                              Text(
+                                l10n.historyYearToKeep,
+                                style: AppTextStyles.body.copyWith(
+                                  fontSize: 12,
+                                  height: 1.3,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                       LayoutBuilder(
@@ -116,6 +135,35 @@ class OtherYearsPage extends StatelessWidget {
                           );
                         },
                       ),
+                      if (_canShare(year, view))
+                        Semantics(
+                          button: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => YearPictureSheet.show(
+                              Navigator.of(
+                                context,
+                                rootNavigator: true,
+                              ).context,
+                              view: view,
+                              year: year,
+                            ),
+                            child: Container(
+                              constraints: const BoxConstraints(minHeight: 40),
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                '${l10n.historyShareIt}  →',
+                                style: AppTextStyles.body.copyWith(
+                                  fontSize: 13,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.bold,
+                                  color: palette.accentText,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

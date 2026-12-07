@@ -17,6 +17,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/logging/perf_marks.dart';
 import '../../../data/models/capsule.dart';
+import '../../../data/services/app_image_cache.dart';
 import '../../settings/device_settings_store.dart';
 import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/core/theme/app_colors.dart';
@@ -48,6 +49,7 @@ class CameraPage extends StatefulWidget {
     this.initialPrivacy,
     this.recipientId,
     this.retake = false,
+    this.guideUrl,
   });
 
   final CapsulePrivacy? initialPrivacy;
@@ -59,6 +61,10 @@ class CameraPage extends StatefulWidget {
   /// a [CameraShot], so the title and words written there stay.
   final bool retake;
 
+  /// "Take it again": an older photo of this place, faint over the picture
+  /// so the new one lines up with it. Not part of the photo taken.
+  final String? guideUrl;
+
   @override
   State<CameraPage> createState() => _CameraPageState();
 }
@@ -67,6 +73,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   CameraController? _controller;
   List<CameraDescription> _cameras = const [];
   CameraLensDirection _lens = CameraLensDirection.back;
+
+  /// The old photo of [CameraPage.guideUrl] is shown over the picture.
+  bool _guide = true;
 
   /// Off, then automatic (fires when it is dark), then always.
   FlashMode _flash = FlashMode.off;
@@ -645,6 +654,65 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                   ),
                 ),
               ),
+              // Over the picture, outside what is frozen and kept.
+              if (widget.guideUrl case final guide? when guide.isNotEmpty) ...[
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(25),
+                      child: AnimatedOpacity(
+                        opacity: _guide && _frozen == null ? 0.35 : 0,
+                        duration: AppMotion.of(context, AppMotion.fast),
+                        child: Image(
+                          image: guide.startsWith('file:')
+                              ? FileImage(File.fromUri(Uri.parse(guide)))
+                              : AppImageCache.provider(guide),
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 12,
+                  bottom: 12,
+                  child: Semantics(
+                    button: true,
+                    toggled: _guide,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _guide = !_guide),
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        alignment: Alignment.center,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _guide
+                                ? AppColors.brandGreen
+                                : AppColors.mediaScrim,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            l10n.historyOldPhoto,
+                            style: AppTextStyles.body.copyWith(
+                              fontSize: 13,
+                              height: 1.2,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.onMedia,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8.0,

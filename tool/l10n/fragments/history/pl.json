@@ -134,5 +134,18 @@
   "historyWhereYouWere": "Gdzie byłeś · {month}",
   "historyNewestFirst": "od najnowszych",
   "historyShowMorePlaces": "Pokaż więcej: {count}",
-  "historyNothingNear": "Nic tu nie ma"
+  "historyNothingNear": "Nic tu nie ma",
+  "historyNearFromYou": "{distance} od Ciebie",
+  "historyStoodHere": "{count, plural, =1{Zdjęcie stąd sprzed roku} other{Zdjęcie stąd sprzed {count} lat}}",
+  "historyTakeAgain": "Zrób je znowu",
+  "historyAgainSubtitle": "{place} · jedno miejsce, rok po roku",
+  "historyAgainHint": "Jesteś {distance} stąd. Podejdź tam, a aparat otworzy się ze starym zdjęciem jako lekką podpowiedzią, żeby nowe do niego pasowało.",
+  "historyAgainHintHere": "Jesteś na miejscu. Aparat otworzy się ze starym zdjęciem jako lekką podpowiedzią, żeby nowe do niego pasowało.",
+  "historyShowTheWay": "Pokaż drogę",
+  "historyTakeYearPhoto": "Zrób zdjęcie z tego roku",
+  "historyOldPhoto": "Stare zdjęcie",
+  "historyYearToKeep": "Twój rok, do zachowania lub wysłania",
+  "historyShareIt": "Udostępnij",
+  "historyPhotosLeftAtPlaces": "zdjęcia zostawione w miejscach",
+  "historyYearShareText": "Mój {year} w Later"
 }

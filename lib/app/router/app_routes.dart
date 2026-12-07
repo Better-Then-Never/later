@@ -66,16 +66,22 @@ abstract final class AppRoutes {
 
   // Capsules
   /// Camera for a new capsule; with [recipientId] the capsule is sent to
-  /// that friend.
+  /// that friend. [guideUrl] is an older photo of the same place, shown
+  /// faintly over the picture so the new one lines up with it.
   static Future<void> toCamera(
     BuildContext context, {
     CapsulePrivacy? privacy,
     String? recipientId,
+    String? guideUrl,
     bool replace = false,
   }) {
     // The camera rises like a sheet over the tabs.
     final route = appSheetRoute<void>(
-      CameraPage(initialPrivacy: privacy, recipientId: recipientId),
+      CameraPage(
+        initialPrivacy: privacy,
+        recipientId: recipientId,
+        guideUrl: guideUrl,
+      ),
     );
     final nav = Navigator.of(context);
     return replace ? nav.pushReplacement(route) : nav.push(route);

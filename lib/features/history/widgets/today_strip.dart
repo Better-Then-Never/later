@@ -13,6 +13,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import '../history_index.dart';
+import '../near_you.dart';
 import '../on_this_day.dart';
 import 'capsule_square.dart';
 
@@ -28,6 +29,9 @@ class TodayStrip extends StatelessWidget {
     required this.shown,
     required this.onUnwrap,
     required this.onOpen,
+    this.near = const [],
+    this.onNear,
+    this.distance,
   });
 
   /// May be opened and never unwrapped, the newest first.
@@ -45,6 +49,14 @@ class TodayStrip extends StatelessWidget {
 
   /// A tap on a card.
   final void Function(Capsule capsule) onOpen;
+
+  /// Places close to the phone with a photo of an earlier year and none of
+  /// this one: "Take it again".
+  final List<NearSpot> near;
+  final void Function(NearSpot spot)? onNear;
+
+  /// Metres as words ("350 m").
+  final String Function(double metres)? distance;
 
   static const _photo = 152.0;
   static const _width = _photo + 16;
@@ -76,6 +88,25 @@ class TodayStrip extends StatelessWidget {
           now: now,
           onUnwrap: () => onUnwrap(capsule),
           onTap: () => onOpen(capsule),
+        ),
+      for (final spot in near)
+        _TodayCard(
+          key: ValueKey('near-${spot.first.id}'),
+          square: CapsuleSquare(
+            capsule: shown(spot.first),
+            standing: CapsuleStanding.open,
+            now: now,
+            size: _photo,
+            radius: 14,
+          ),
+          tag: l10n.historyNearFromYou(
+            distance?.call(spot.metres) ?? '${spot.metres.round()}',
+          ),
+          greenTag: true,
+          line: l10n.historyStoodHere(spot.yearsAgo(now)),
+          title: spot.first.title,
+          action: l10n.historyTakeAgain,
+          onTap: () => onNear?.call(spot),
         ),
       for (final capsule in memories)
         _TodayCard(
@@ -126,6 +157,7 @@ class _TodayCard extends StatelessWidget {
     required this.action,
     required this.onTap,
     this.tag,
+    this.greenTag = false,
     this.accent = false,
   });
 
@@ -137,6 +169,9 @@ class _TodayCard extends StatelessWidget {
 
   /// A white pill on the photo's corner ("On this day").
   final String? tag;
+
+  /// The pill is green with white words ("350 m from you").
+  final bool greenTag;
 
   /// A green edge and a green first line: it is yours to open.
   final bool accent;
@@ -183,13 +218,20 @@ class _TodayCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: palette.surface,
+                            color: greenTag
+                                ? AppColors.brandGreen
+                                : palette.surface,
                             borderRadius: BorderRadius.circular(AppRadii.s),
                           ),
                           child: Text(
                             words,
                             textScaler: TextScaler.noScaling,
-                            style: style(12, palette.textPrimary),
+                            style: style(
+                              12,
+                              greenTag
+                                  ? AppColors.onAccent
+                                  : palette.textPrimary,
+                            ),
                           ),
                         ),
                       ),

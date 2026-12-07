@@ -797,5 +797,82 @@
   "historyNothingNear": "Nothing here",
   "@historyNothingNear": {
     "description": "Title of the empty card of My places when a chip leaves no capsules."
+  },
+  "historyNearFromYou": "{distance} from you",
+  "@historyNearFromYou": {
+    "description": "Green pill on a Today card of a place near the phone. {distance} is like '350 m'.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "historyStoodHere": "{count, plural, =1{You stood here 1 year ago} other{You stood here {count} years ago}}",
+  "@historyStoodHere": {
+    "description": "Grey line on a Today card of a place near the phone where the user took a photo in an earlier year.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTakeAgain": "Take it again",
+  "@historyTakeAgain": {
+    "description": "Green action on a Today card: take a new photo at the same place."
+  },
+  "historyAgainSubtitle": "{place} · one place, year after year",
+  "@historyAgainSubtitle": {
+    "description": "Grey line under the title of the 'Take it again' sheet. {place} is a town or a district.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAgainHint": "You are {distance} away. Walk there and the camera opens with the old photo as a faint guide, so the new one lines up with it.",
+  "@historyAgainHint": {
+    "description": "Text of the 'Take it again' sheet. {distance} is like '350 m'.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAgainHintHere": "You are right here. The camera opens with the old photo as a faint guide, so the new one lines up with it.",
+  "@historyAgainHintHere": {
+    "description": "Text of the 'Take it again' sheet when the user is at the place."
+  },
+  "historyShowTheWay": "Show the way",
+  "@historyShowTheWay": {
+    "description": "Button of the 'Take it again' sheet: shows the place on the map."
+  },
+  "historyTakeYearPhoto": "Take this year's photo",
+  "@historyTakeYearPhoto": {
+    "description": "Green button of the 'Take it again' sheet: opens the camera."
+  },
+  "historyOldPhoto": "Old photo",
+  "@historyOldPhoto": {
+    "description": "Small switch on the camera that shows or hides the old photo of the place over the picture."
+  },
+  "historyYearToKeep": "Your year, to keep or to share",
+  "@historyYearToKeep": {
+    "description": "Grey line under 'YEAR in squares': the year's picture can be saved or sent."
+  },
+  "historyShareIt": "Share it",
+  "@historyShareIt": {
+    "description": "Green action that shares the picture of a year."
+  },
+  "historyPhotosLeftAtPlaces": "photos left at places",
+  "@historyPhotosLeftAtPlaces": {
+    "description": "Small grey words at the bottom of the shared picture of a year, beside the app's name: what Later is."
+  },
+  "historyYearShareText": "My {year} in Later",
+  "@historyYearShareText": {
+    "description": "Text sent with the picture of a year. {year} is like 2025.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
   }
 }

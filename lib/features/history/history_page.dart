@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/router/app_page_route.dart';
+import '../../app/router/app_routes.dart';
 import '../../app/session/session_controller.dart';
 import '../../app/shell/selected_page.dart';
 import '../../core/assets/app_assets.dart';
@@ -14,13 +15,16 @@ import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
+import '../../data/models/geo_position.dart';
 import '../../shared/widgets/app_segmented_tabs.dart';
 import '../../shared/widgets/v2/card_v2.dart';
 import '../capsules/opening/capsule_openings.dart';
+import '../map/current_location.dart';
 import 'history_actions.dart';
 import 'history_controller.dart';
 import 'history_index.dart';
 import 'history_scaffold.dart';
+import 'near_you.dart';
 import 'on_this_day.dart';
 import 'pages/month_page.dart';
 import 'pages/other_years_page.dart';
@@ -29,6 +33,7 @@ import 'pages/town_page.dart';
 import 'pages/waiting_page.dart';
 import 'pages/year_page.dart';
 import 'sheets/month_picker_sheet.dart';
+import 'sheets/take_again_sheet.dart';
 import 'widgets/history_sections.dart';
 import 'widgets/today_strip.dart';
 
@@ -114,6 +119,24 @@ class _HistoryHomeState extends State<HistoryHome> {
     unawaited(HistoryActions(context).open(capsule));
   }
 
+  /// A "Near you" card: the place's years, then the way there, a capsule
+  /// of it, or the camera with the first photo as a guide.
+  Future<void> _takeAgain(HistoryView view, NearSpot spot) async {
+    final choice = await TakeAgainSheet.show(_over, view: view, spot: spot);
+    if (choice == null || !mounted) return;
+    final actions = HistoryActions(context);
+    switch (choice.action) {
+      case TakeAgainAction.showWay:
+        actions.showOnMap(choice.capsule);
+      case TakeAgainAction.open:
+        unawaited(actions.open(choice.capsule));
+      case TakeAgainAction.takePhoto:
+        unawaited(
+          AppRoutes.toCamera(_over, guideUrl: view.shown(spot.first).imageUrl),
+        );
+    }
+  }
+
   Future<void> _pickMonth(HistoryView view, int year) async {
     final pick = await MonthPickerSheet.show(_over, view: view, year: year);
     if (mounted) YearPage.openPick(view, pick);
@@ -170,6 +193,23 @@ class _HistoryHomeState extends State<HistoryHome> {
     final memories = FeatureFlags.memories
         ? OnThisDay.from(index.capsules, now, open: mayOpen)
         : const <Capsule>[];
+    GeoPosition? here;
+    String? uid;
+    try {
+      here = context.select<CurrentLocation, GeoPosition?>((l) => l.position);
+      uid = context.select<SessionController, String?>((s) => s.uid);
+    } on ProviderNotFoundException {
+      here = null;
+    }
+    final near = here == null
+        ? const <NearSpot>[]
+        : NearYou.from(
+            view.places,
+            here,
+            now,
+            open: mayOpen,
+            mine: (c) => uid == null || c.ownerId == uid,
+          );
     final year = index.years.isEmpty ? null : index.years.first;
     // The two newest months of the newest year; older years have a page.
     final months = year == null
@@ -191,7 +231,7 @@ class _HistoryHomeState extends State<HistoryHome> {
           HistoryLabel(l10n.historyUploadingLabel),
           CapsuleRowsCard(rows: [for (final c in index.uploading) row(c)]),
         ],
-        if (yours.isNotEmpty || memories.isNotEmpty) ...[
+        if (yours.isNotEmpty || near.isNotEmpty || memories.isNotEmpty) ...[
           HistoryLabel(l10n.historyTodayLabel),
           TodayStrip(
             yours: yours,
@@ -200,6 +240,9 @@ class _HistoryHomeState extends State<HistoryHome> {
             shown: shown,
             onUnwrap: _unwrap,
             onOpen: (c) => HistoryActions(context).open(c),
+            near: near,
+            onNear: (spot) => _takeAgain(view, spot),
+            distance: (metres) => PlacesPage.distance(metres, l10n),
           ),
         ],
         if (index.waiting.isNotEmpty) ...[

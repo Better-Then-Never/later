@@ -1796,6 +1796,28 @@
   "@historyAddToFavorites": {
     "description": "Accessibility label of the heart on a capsule that is not a favourite."
   },
+  "historyAgainHint": "You are {distance} away. Walk there and the camera opens with the old photo as a faint guide, so the new one lines up with it.",
+  "@historyAgainHint": {
+    "description": "Text of the 'Take it again' sheet. {distance} is like '350 m'.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAgainHintHere": "You are right here. The camera opens with the old photo as a faint guide, so the new one lines up with it.",
+  "@historyAgainHintHere": {
+    "description": "Text of the 'Take it again' sheet when the user is at the place."
+  },
+  "historyAgainSubtitle": "{place} · one place, year after year",
+  "@historyAgainSubtitle": {
+    "description": "Grey line under the title of the 'Take it again' sheet. {place} is a town or a district.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
   "historyByTime": "By time",
   "@historyByTime": {
     "description": "Label of the clock button on My places: back to the capsules by time."
@@ -2090,6 +2112,15 @@
   "@historyMostFirst": {
     "description": "Start of the label above the towns of My places when the phone's location is unknown."
   },
+  "historyNearFromYou": "{distance} from you",
+  "@historyNearFromYou": {
+    "description": "Green pill on a Today card of a place near the phone. {distance} is like '350 m'.",
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "historyNearestFirst": "nearest first",
   "@historyNearestFirst": {
     "description": "Green note beside the label of the capsules that wait for the user to be there."
@@ -2107,6 +2138,10 @@
   "historyNothingNear": "Nothing here",
   "@historyNothingNear": {
     "description": "Title of the empty card of My places when a chip leaves no capsules."
+  },
+  "historyOldPhoto": "Old photo",
+  "@historyOldPhoto": {
+    "description": "Small switch on the camera that shows or hides the old photo of the place over the picture."
   },
   "historyOnThisDay": "On this day",
   "@historyOnThisDay": {
@@ -2169,6 +2204,10 @@
   "historyOtherYears": "Other years",
   "@historyOtherYears": {
     "description": "Small button at the bottom of My capsules: opens the page with the earlier years. Two words."
+  },
+  "historyPhotosLeftAtPlaces": "photos left at places",
+  "@historyPhotosLeftAtPlaces": {
+    "description": "Small grey words at the bottom of the shared picture of a year, beside the app's name: what Later is."
   },
   "historyPickMonth": "Pick a month",
   "@historyPickMonth": {
@@ -2289,6 +2328,10 @@
       }
     }
   },
+  "historyShareIt": "Share it",
+  "@historyShareIt": {
+    "description": "Green action that shares the picture of a year."
+  },
   "historyShowAll": "Show all {count}",
   "@historyShowAll": {
     "description": "Green row under the first capsules of a group on the Waiting page: shows the rest in place.",
@@ -2357,6 +2400,10 @@
       }
     }
   },
+  "historyShowTheWay": "Show the way",
+  "@historyShowTheWay": {
+    "description": "Button of the 'Take it again' sheet: shows the place on the map."
+  },
   "historySoonestFirst": "soonest first",
   "@historySoonestFirst": {
     "description": "Small green note at the right of the Waiting label: the order of the list. Lower case, two words."
@@ -2422,6 +2469,23 @@
         "example": "5"
       }
     }
+  },
+  "historyStoodHere": "{count, plural, =1{You stood here 1 year ago} other{You stood here {count} years ago}}",
+  "@historyStoodHere": {
+    "description": "Grey line on a Today card of a place near the phone where the user took a photo in an earlier year.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyTakeAgain": "Take it again",
+  "@historyTakeAgain": {
+    "description": "Green action on a Today card: take a new photo at the same place."
+  },
+  "historyTakeYearPhoto": "Take this year's photo",
+  "@historyTakeYearPhoto": {
+    "description": "Green button of the 'Take it again' sheet: opens the camera."
   },
   "historyTapMonth": "Tap a month to open it",
   "@historyTapMonth": {
@@ -2567,6 +2631,19 @@
         "example": "2025"
       }
     }
+  },
+  "historyYearShareText": "My {year} in Later",
+  "@historyYearShareText": {
+    "description": "Text sent with the picture of a year. {year} is like 2025.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "historyYearToKeep": "Your year, to keep or to share",
+  "@historyYearToKeep": {
+    "description": "Grey line under 'YEAR in squares': the year's picture can be saved or sent."
   },
   "historyYearsAgo": "{count, plural, =1{1 year ago} other{{count} years ago}}",
   "@historyYearsAgo": {
