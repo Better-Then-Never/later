@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:later/core/l10n/l10n.dart';
 import 'package:later/data/models/capsule.dart';
 import 'package:later/features/history/on_this_day.dart';
-import 'package:later/features/history/widgets/on_this_day_strip.dart';
+import 'package:later/features/history/widgets/today_strip.dart';
 
 import '../helpers/test_app.dart';
 
@@ -88,13 +88,18 @@ void main() {
                 textScaler: TextScaler.linear(scale),
               ),
               child: Scaffold(
-                body: OnThisDayStrip(
-                  capsules: [
+                body: TodayStrip(
+                  yours: [
+                    _c('Summer, do not peek', createdAt: DateTime(2026, 9, 22)),
+                  ],
+                  memories: [
                     _c('Lake picnic', createdAt: DateTime(2025, 10, 17)),
                     _c('First snow', createdAt: DateTime(2024, 10, 17)),
                   ],
                   now: now,
-                  onTap: (_) {},
+                  shown: (c) => c,
+                  onUnwrap: (_) {},
+                  onOpen: (_) {},
                 ),
               ),
             ),

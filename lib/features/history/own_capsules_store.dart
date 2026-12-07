@@ -107,6 +107,18 @@ class OwnCapsulesStore extends ChangeNotifier implements SessionScoped {
         );
   }
 
+  /// Reads the list again after it could not be read.
+  void retry() {
+    final uid = _uid;
+    if (uid == null) return;
+    unawaited(_sub?.cancel());
+    unawaited(_coSub?.cancel());
+    _loaded = false;
+    _error = null;
+    notifyListeners();
+    attach(uid);
+  }
+
   @override
   void detach() {
     unawaited(_sub?.cancel());

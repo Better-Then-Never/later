@@ -165,6 +165,8 @@ class PageHeaderV2 extends StatelessWidget {
     required this.backLabel,
     this.trailing,
     this.bottom,
+    this.leading,
+    this.sideInset = titleInset,
   });
 
   final String title;
@@ -172,6 +174,13 @@ class PageHeaderV2 extends StatelessWidget {
   final String backLabel;
   final Widget? trailing;
   final Widget? bottom;
+
+  /// On the left instead of the back arrow, on a page one cannot leave (the
+  /// places button of My capsules): 44 dp tall, 8 dp from the edge.
+  final Widget? leading;
+
+  /// Room the title leaves on either side (more for two icons).
+  final double sideInset;
 
   /// The title row (Figma: 56 dp, its buttons 44 dp tall in the middle).
   static const rowHeight = 56.0;
@@ -218,7 +227,7 @@ class PageHeaderV2 extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: titleInset),
+                  padding: EdgeInsets.symmetric(horizontal: sideInset),
                   // A new title (a count while selecting) cross-fades.
                   child: AnimatedSwitcher(
                     duration: AppMotion.of(context, AppMotion.standard),
@@ -259,6 +268,12 @@ class PageHeaderV2 extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ),
+                if (leading != null && onBack == null)
+                  Positioned(
+                    left: edgeInset,
+                    height: buttonHeight,
+                    child: leading!,
                   ),
                 if (trailing != null)
                   Positioned(

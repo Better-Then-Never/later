@@ -15,11 +15,15 @@ class EmptyStateV2 extends StatelessWidget {
     required this.iconPath,
     required this.title,
     this.hint,
+    this.action,
   });
 
   final String iconPath;
   final String title;
   final String? hint;
+
+  /// Under the hint: the one thing to do about it (a PillV2).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +54,10 @@ class EmptyStateV2 extends StatelessWidget {
                 color: palette.textSecondary,
               ),
             ),
+          ],
+          if (action case final action?) ...[
+            const SizedBox(height: 12),
+            action,
           ],
         ],
       ),

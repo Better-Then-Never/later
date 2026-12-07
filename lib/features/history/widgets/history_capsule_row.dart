@@ -124,10 +124,8 @@ class HistoryCapsuleRow extends StatelessWidget {
                             style: _style(16, palette.textPrimary, bold: true),
                           ),
                           const SizedBox(height: 2),
-                          Text(
+                          _FitLine(
                             _metaOf(context, standing),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: _style(12, palette.textSecondary),
                           ),
                           const SizedBox(height: 2),
@@ -140,11 +138,9 @@ class HistoryCapsuleRow extends StatelessWidget {
                                 excludeFromSemantics: true,
                               ),
                               const SizedBox(width: 5),
-                              Flexible(
-                                child: Text(
+                              Expanded(
+                                child: _FitLine(
                                   state.words,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
                                   style: _style(
                                     13,
                                     waiting ||
@@ -217,47 +213,65 @@ class HistoryCapsuleRow extends StatelessWidget {
         color: color,
       );
 
+  static String _join(List<String?> parts) => [
+    for (final part in parts)
+      if (part != null && part.isNotEmpty) part,
+  ].join(' · ');
+
   /// "Kraków · left 12 Nov 2026 · Friends", "Warszawa · 3 Dec 2026 · with
-  /// Bob, Ola".
-  String _metaOf(BuildContext context, CapsuleStanding standing) {
+  /// Bob, Ola": the longest first, then shorter ones for a narrow phone.
+  List<String> _metaOf(BuildContext context, CapsuleStanding standing) {
     final l10n = context.l10n;
     final locale = l10n.localeName;
     final town = capsule.placeName?.trim();
     final made = HistoryIndex.momentOf(capsule);
     final who = capsule.privacy.whoLabel(l10n);
-    final String? day;
-    final String? last;
+    final long = made == null ? null : AppDates.medium(made, locale);
+    final short = made == null ? null : AppDates.compact(made, locale, now);
     switch (standing) {
       case CapsuleStanding.uploading:
         final at = made ?? now;
-        day = DateUtils.isSameDay(at, now)
+        final day = DateUtils.isSameDay(at, now)
             ? l10n.historyRowToday(DateFormat.Hm(locale).format(at))
             : AppDates.medium(at, locale);
-        last = who;
+        return [
+          _join([town, day, who]),
+          _join([town, day]),
+        ];
       case CapsuleStanding.waitsDay ||
           CapsuleStanding.waitsDayThere ||
           CapsuleStanding.waitsThere ||
           CapsuleStanding.yours:
-        day = made == null
-            ? null
-            : l10n.historyRowLeft(AppDates.medium(made, locale));
-        last = who;
+        String? left(String? day) =>
+            day == null ? null : l10n.historyRowLeft(day);
+        return [
+          _join([town, left(long), who]),
+          _join([town, left(short), who]),
+          _join([town, left(short)]),
+        ];
       case CapsuleStanding.open:
         final openAt = capsule.openAt?.toLocal();
-        if (made != null &&
+        final kind = CapsuleLockKind.of(capsule);
+        if (short != null &&
             openAt != null &&
-            CapsuleLockKind.of(capsule) != CapsuleLockKind.none &&
-            CapsuleLockKind.of(capsule) != CapsuleLockKind.place) {
+            (kind == CapsuleLockKind.day || kind == CapsuleLockKind.both)) {
           // It waited for a day: both days, short.
-          day = l10n.historyRowLeft(AppDates.compact(made, locale, now));
-          last = l10n.historyRowOpened(AppDates.compact(openAt, locale, now));
-        } else {
-          day = made == null ? null : AppDates.medium(made, locale);
-          final names = _friendsOf(context);
-          last = names == null ? null : l10n.historyRowWith(names);
+          final opened = l10n.historyRowOpened(
+            AppDates.compact(openAt, locale, now),
+          );
+          return [
+            _join([town, l10n.historyRowLeft(short), opened]),
+            _join([town, opened]),
+          ];
         }
+        final names = _friendsOf(context);
+        final friends = names == null ? null : l10n.historyRowWith(names);
+        return [
+          _join([town, long, friends]),
+          _join([town, short, friends]),
+          _join([town, short]),
+        ];
     }
-    return [if (town != null && town.isNotEmpty) town, ?day, ?last].join(' · ');
   }
 
   /// The first names of the others who made it; null alone, or while the
@@ -287,7 +301,7 @@ class HistoryCapsuleRow extends StatelessWidget {
     }
   }
 
-  ({String icon, String words}) _stateOf(
+  ({String icon, List<String> words}) _stateOf(
     BuildContext context,
     CapsuleStanding standing,
   ) {
@@ -298,57 +312,84 @@ class HistoryCapsuleRow extends StatelessWidget {
       case CapsuleStanding.uploading:
         return (
           icon: AppIcons.friendsPending,
-          words: waitingForWifi
-              ? l10n.historyWaitingWifi
-              : l10n.historyWaitingUpload,
+          words: [
+            waitingForWifi
+                ? l10n.historyWaitingWifi
+                : l10n.historyWaitingUpload,
+          ],
         );
       case CapsuleStanding.waitsDay:
-        return (
-          icon: AppIcons.capsuleTimer,
-          words: l10n.historyStateOpensInOn(
-            CapsuleInfoPanel.formatDuration(capsule.timeUntilOpen(now), l10n),
-            AppDates.medium(capsule.openAt!.toLocal(), locale),
-          ),
+        final openAt = capsule.openAt!.toLocal();
+        final time = CapsuleInfoPanel.formatDuration(
+          capsule.timeUntilOpen(now),
+          l10n,
         );
-      case CapsuleStanding.waitsDayThere:
         return (
           icon: AppIcons.capsuleTimer,
           words: [
-            l10n.mapCapsuleOpensOnHere(
-              AppDates.medium(capsule.openAt!.toLocal(), locale),
+            l10n.historyStateOpensInOn(time, AppDates.medium(openAt, locale)),
+            l10n.historyStateOpensInOn(
+              time,
+              AppDates.compact(openAt, locale, now),
             ),
-            ?_away(context),
-          ].join(' · '),
+            l10n.mapCapsuleOpensIn(time),
+          ],
+        );
+      case CapsuleStanding.waitsDayThere:
+        final openAt = capsule.openAt!.toLocal();
+        final away = _away(context);
+        final short = l10n.mapCapsuleOpensOnHere(
+          AppDates.compact(openAt, locale, now),
+        );
+        return (
+          icon: AppIcons.capsuleTimer,
+          words: [
+            _join([
+              l10n.mapCapsuleOpensOnHere(AppDates.medium(openAt, locale)),
+              away,
+            ]),
+            _join([short, away]),
+            short,
+          ],
         );
       case CapsuleStanding.waitsThere:
         final metres = _metres(context);
         final there = metres != null && metres <= CapsuleInfoPanel.openRadius;
+        final headline = there
+            ? l10n.mapCapsuleYouAreHere
+            : capsule.openAt == null
+            ? l10n.mapCapsuleBeThere
+            : l10n.mapCapsuleReadyToOpen;
         return (
           icon: AppIcons.capsuleLocation,
           words: [
-            there
-                ? l10n.mapCapsuleYouAreHere
-                : capsule.openAt == null
-                ? l10n.mapCapsuleBeThere
-                : l10n.mapCapsuleReadyToOpen,
-            ?CapsuleInfoPanel.awayLabel(metres, l10n),
-          ].join(' · '),
+            _join([headline, CapsuleInfoPanel.awayLabel(metres, l10n)]),
+            headline,
+          ],
         );
       case CapsuleStanding.yours:
         return (
           icon: AppIcons.profileDone,
-          words: '${l10n.mapCapsuleYoursToOpen} · $who',
+          words: [
+            _join([l10n.mapCapsuleYoursToOpen, who]),
+            l10n.mapCapsuleYoursToOpen,
+          ],
         );
       case CapsuleStanding.open:
         final (label, day) = switch (CapsuleLockKind.of(capsule)) {
           CapsuleLockKind.none || CapsuleLockKind.place => (null, null),
           _ => CapsuleInfoPanel.openedLabel(capsule, now, l10n),
         };
+        // "Opened yesterday"; an older day is in the grey line already.
+        final words = label != null && day == null
+            ? label
+            : l10n.historyStateOpen;
         return (
           icon: AppIcons.profileDone,
-          // "Opened yesterday"; an older day is in the grey line already.
-          words:
-              '${label != null && day == null ? label : l10n.historyStateOpen} · $who',
+          words: [
+            _join([words, who]),
+            words,
+          ],
         );
     }
   }
@@ -422,4 +463,47 @@ class _HeartFill extends CustomPainter {
 
   @override
   bool shouldRepaint(_HeartFill old) => old.color != color;
+}
+
+/// One line of a row: the first of [candidates] that fits (they go from
+/// the longest to the shortest), or the last one with an ellipsis.
+class _FitLine extends StatelessWidget {
+  const _FitLine(this.candidates, {required this.style});
+
+  final List<String> candidates;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    return LayoutBuilder(
+      builder: (context, box) {
+        var words = candidates.last;
+        final seen = <String>{};
+        for (final candidate in candidates) {
+          if (!seen.add(candidate)) continue;
+          final painter = TextPainter(
+            text: TextSpan(text: candidate, style: base),
+            maxLines: 1,
+            textDirection: direction,
+            textScaler: scaler,
+          )..layout();
+          final fits = painter.width <= box.maxWidth;
+          painter.dispose();
+          if (fits) {
+            words = candidate;
+            break;
+          }
+        }
+        return Text(
+          words,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        );
+      },
+    );
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "historyTitle": "My Capsules",
+  "historyTitle": "My capsules",
   "@historyTitle": {
     "description": "Title of the History tab: the user's own capsules."
   },
@@ -15,14 +15,6 @@
   "historyReset": "Reset",
   "@historyReset": {
     "description": "Button and menu item that clear the sort and/or the filters. Short."
-  },
-  "historySortRelevance": "Relevance",
-  "@historySortRelevance": {
-    "description": "Sort menu group that holds 'From Oldest' and 'From Newest'."
-  },
-  "historySortDistance": "Distance",
-  "@historySortDistance": {
-    "description": "Sort menu group that holds 'From Closest' and 'From Farthest'."
   },
   "historySortOldest": "From Oldest",
   "@historySortOldest": {
@@ -42,17 +34,9 @@
   "@historyFilterVisibility": {
     "description": "Filter menu group: who can see the capsule (public, private, friends)."
   },
-  "historyFilterCapsule": "Capsule",
-  "@historyFilterCapsule": {
-    "description": "Filter menu group with 'Favorite' and 'Any'."
-  },
   "historyFilterFavorite": "Favorite",
   "@historyFilterFavorite": {
     "description": "Filter option (also on the filter button): only capsules marked as favourite."
-  },
-  "historyFilterAny": "Any",
-  "@historyFilterAny": {
-    "description": "Filter option: every capsule, favourite or not."
   },
   "historyColorRed": "Red",
   "@historyColorRed": {
@@ -80,68 +64,6 @@
   "historyVisibilityFriends": "Friends visibility",
   "historyEmpty": "No capsules yet",
   "historyNoMatches": "No capsules match your search",
-  "historyCapsuleOpened": "Capsule is opened!",
-  "@historyCapsuleOpened": {
-    "description": "Countdown row of a capsule whose opening time has passed."
-  },
-  "historyCountdown": "{days}d {hours}h {minutes}m {seconds}s",
-  "@historyCountdown": {
-    "description": "Time left until a capsule opens, ticking every second. One short line: use compact unit abbreviations.",
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "2"
-      },
-      "hours": {
-        "type": "int",
-        "example": "3"
-      },
-      "minutes": {
-        "type": "int",
-        "example": "4"
-      },
-      "seconds": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
-  "historyCountdownYears": "{years}y {days}d {hours}h {minutes}m",
-  "@historyCountdownYears": {
-    "description": "Time left until a capsule opens when it is a year or more away. One short line: compact unit abbreviations.",
-    "placeholders": {
-      "years": {
-        "type": "int",
-        "example": "1"
-      },
-      "days": {
-        "type": "int",
-        "example": "35"
-      },
-      "hours": {
-        "type": "int",
-        "example": "0"
-      },
-      "minutes": {
-        "type": "int",
-        "example": "0"
-      }
-    }
-  },
-  "historyDistanceFromYou": "{distance} km from you",
-  "@historyDistanceFromYou": {
-    "description": "Distance between the user and the capsule. One short line.",
-    "placeholders": {
-      "distance": {
-        "type": "String",
-        "example": "12.3"
-      }
-    }
-  },
-  "historyDistanceUnknown": "Distance unknown",
-  "@historyDistanceUnknown": {
-    "description": "Distance row when the capsule or the user has no location."
-  },
   "historyAddToFavorites": "Add to favorites",
   "@historyAddToFavorites": {
     "description": "Accessibility label of the heart on a capsule that is not a favourite."
@@ -226,16 +148,6 @@
   "historyCreateFirst": "Create a capsule",
   "historyNoMatchesSubtitle": "Try another word, or reset the filters.",
   "historyLoadError": "Your capsules could not be loaded",
-  "historyDistanceFromYouMiles": "{distance} mi from you",
-  "@historyDistanceFromYouMiles": {
-    "description": "Distance to a capsule in miles (Settings > Map and camera > Distances).",
-    "placeholders": {
-      "distance": {
-        "type": "String",
-        "example": "3.4"
-      }
-    }
-  },
   "historyWaitingWifi": "Waiting for Wi-Fi",
   "@historyWaitingWifi": {
     "description": "Label of a capsule waiting on the phone because uploads are Wi-Fi only."
@@ -297,5 +209,227 @@
         "example": "19 Dec 2026"
       }
     }
+  },
+  "historyChipAll": "All",
+  "@historyChipAll": {
+    "description": "Chip under the title of My capsules: every capsule. One short word."
+  },
+  "historyChipWaiting": "{count, plural, =0{Waiting} other{Waiting {count}}}",
+  "@historyChipWaiting": {
+    "description": "Chip under the title of My capsules: the capsules that cannot be opened yet, with how many. One short word and the number.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "37"
+      }
+    }
+  },
+  "historyChipOpened": "Opened",
+  "@historyChipOpened": {
+    "description": "Chip under the title of My capsules: the capsules that can be opened. One short word."
+  },
+  "historyChipFavourites": "Favourites",
+  "@historyChipFavourites": {
+    "description": "Chip under the title of My capsules: the capsules with a heart. One short word."
+  },
+  "historyFilterButton": "Sort and filter",
+  "@historyFilterButton": {
+    "description": "Screen reader label of the filter button in the header of My capsules, and the title of the sheet it opens."
+  },
+  "historyTodayLabel": "Today",
+  "@historyTodayLabel": {
+    "description": "Small grey label above the cards at the top of My capsules: what there is to do today."
+  },
+  "historyTodayOpens": "{count, plural, =0{Opens today} =1{Opens today · waited 1 day} other{Opens today · waited {count} days}}",
+  "@historyTodayOpens": {
+    "description": "On a card at the top of My capsules: this capsule's day has come today, and how many days it waited. Short, one line of about 28 characters.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "historyTodayYours": "{count, plural, =0{Yours to open} =1{Yours to open · waited 1 day} other{Yours to open · waited {count} days}}",
+  "@historyTodayYours": {
+    "description": "On a card at the top of My capsules: this capsule's day came on an earlier day and it has not been opened yet, and how many days it waited. Short, one line of about 28 characters.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "historyTodayOpenIt": "Open it",
+  "@historyTodayOpenIt": {
+    "description": "Green action at the bottom of an On this day card in My capsules: a tap opens that capsule. Two or three words."
+  },
+  "historyOnThisDayWhere": "{ago}, {town}",
+  "@historyOnThisDayWhere": {
+    "description": "On an On this day card: how long ago and the town (\"1 year ago, Zegrze\").",
+    "placeholders": {
+      "ago": {
+        "type": "String",
+        "example": "1 year ago"
+      },
+      "town": {
+        "type": "String",
+        "example": "Zegrze"
+      }
+    }
+  },
+  "historyWaitingLabel": "Waiting · {count}",
+  "@historyWaitingLabel": {
+    "description": "Small grey label above the waiting capsules in My capsules, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "37"
+      }
+    }
+  },
+  "historySoonestFirst": "soonest first",
+  "@historySoonestFirst": {
+    "description": "Small green note at the right of the Waiting label: the order of the list. Lower case, two words."
+  },
+  "historySeeAllWaiting": "See all {count} waiting",
+  "@historySeeAllWaiting": {
+    "description": "Row under the first waiting capsules in My capsules: opens the page with all of them.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "37"
+      }
+    }
+  },
+  "historyCapsulesCount": "{count, plural, =1{1 capsule} other{{count} capsules}}",
+  "@historyCapsulesCount": {
+    "description": "How many capsules, in labels of My capsules (\"December 2026 · 9 capsules, 3 towns\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      }
+    }
+  },
+  "historyTownsCount": "{count, plural, =1{1 town} other{{count} towns}}",
+  "@historyTownsCount": {
+    "description": "How many towns, after the number of capsules in a month's label (\"9 capsules, 3 towns\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "historyShowAllFrom": "Show all {count} from {month}",
+  "@historyShowAllFrom": {
+    "description": "Row under the first capsules of a month in My capsules: opens that month's page. {month} is the month's name on its own, as the language writes it.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "31"
+      },
+      "month": {
+        "type": "String",
+        "example": "November"
+      }
+    }
+  },
+  "historyOtherMonths": "Other months of {year}",
+  "@historyOtherMonths": {
+    "description": "Row in My capsules that opens the grid of the year's earlier months.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2026"
+      }
+    }
+  },
+  "historyMonthRange": "{from} to {to}",
+  "@historyMonthRange": {
+    "description": "Under Other months: the first and the last of those months, by name.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "January"
+      },
+      "to": {
+        "type": "String",
+        "example": "October"
+      }
+    }
+  },
+  "historyWholeYear": "The whole of {year}",
+  "@historyWholeYear": {
+    "description": "Row in My capsules that opens the page with every capsule of the year.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2026"
+      }
+    }
+  },
+  "historyWholeYearHint": "Every capsule of the year on one page · {count}",
+  "@historyWholeYearHint": {
+    "description": "Under The whole of the year: what the page shows, then the number of capsules.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "351"
+      }
+    }
+  },
+  "historyOtherYears": "Other years",
+  "@historyOtherYears": {
+    "description": "Small button at the bottom of My capsules: opens the page with the earlier years. Two words."
+  },
+  "historyInTowns": "{count, plural, =1{in 1 town} other{in {count} towns}}",
+  "@historyInTowns": {
+    "description": "The end of the last line of My capsules, after the number of capsules (\"1 024 capsules in 212 towns\").",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "212"
+      }
+    }
+  },
+  "historyMatches": "{count, plural, =1{1 capsule found} other{{count} capsules found}}",
+  "@historyMatches": {
+    "description": "Small grey label above the capsules a search, a chip or a filter found in My capsules.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "historyUploadingLabel": "Not sent yet",
+  "@historyUploadingLabel": {
+    "description": "Small grey label above the capsules saved on the phone that are not sent yet, in My capsules."
+  },
+  "historyTapMonth": "Tap a month to open it",
+  "@historyTapMonth": {
+    "description": "Small grey hint above the grid of a year's months in My capsules."
+  },
+  "historyWaitingTitle": "Waiting",
+  "@historyWaitingTitle": {
+    "description": "Title of the page with every capsule that cannot be opened yet. One word."
+  },
+  "historyWaitingThisWeek": "This week",
+  "@historyWaitingThisWeek": {
+    "description": "Small grey label on the Waiting page: capsules whose day is within seven days."
+  },
+  "historyWaitingThisMonth": "This month",
+  "@historyWaitingThisMonth": {
+    "description": "Small grey label on the Waiting page: capsules whose day is later this month."
+  },
+  "historyWaitingLater": "Later",
+  "@historyWaitingLater": {
+    "description": "Small grey label on the Waiting page: capsules whose day is after this month."
+  },
+  "historyWaitingWhenThere": "When you are there",
+  "@historyWaitingWhenThere": {
+    "description": "Small grey label on the Waiting page: capsules that open only when the user stands at their place."
   }
 }

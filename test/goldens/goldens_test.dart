@@ -19,7 +19,7 @@ import 'package:later/data/models/geo_position.dart';
 import 'package:later/data/services/geocoding_service.dart';
 import 'package:later/data/services/profile_image_cache.dart';
 import 'package:later/features/friends/widgets/requests/friend_requests_received_row.dart';
-import 'package:later/features/history/widgets/capsule_list_tile.dart';
+import 'package:later/features/history/widgets/history_capsule_row.dart';
 import 'package:later/features/map/current_location.dart';
 import 'package:later/features/profile/widgets/image_options_sheet.dart';
 import 'package:later/features/stamps/new_stamp_moment.dart';
@@ -133,11 +133,12 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('capsule list tile', (tester) async {
+  testWidgets('capsule row of My capsules', (tester) async {
     await phone(tester);
     await tester.pumpWidget(
       _app(
-        CapsuleListTile(
+        HistoryCapsuleRow(
+          now: DateTime(2026, 12, 7, 12),
           capsule: Capsule(
             id: 'c1',
             ownerId: 'me',
@@ -146,6 +147,8 @@ void main() {
             color: CapsuleColor.yellow,
             location: const GeoPosition(37.35, -121.95),
             createdAt: DateTime(2026, 10, 15),
+            openAt: DateTime(2026, 12, 19, 16),
+            placeName: 'Kraków',
           ),
           isFavorite: true,
           onFavoriteTap: () {},
@@ -154,8 +157,8 @@ void main() {
     );
     await _precacheImages(tester);
     await expectLater(
-      find.byType(CapsuleListTile),
-      matchesGoldenFile('capsule_list_tile.png'),
+      find.byType(HistoryCapsuleRow),
+      matchesGoldenFile('history_capsule_row.png'),
     );
   });
 

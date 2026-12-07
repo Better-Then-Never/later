@@ -28,7 +28,7 @@ Capsule _c({
   pending: pending,
 );
 
-Future<void> _pump(WidgetTester tester, Capsule capsule, {double width = 411}) {
+Future<void> _pump(WidgetTester tester, Capsule capsule, {double width = 900}) {
   tester.view.physicalSize = Size(width, 400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);

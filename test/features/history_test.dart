@@ -9,8 +9,6 @@ import 'package:later/features/history/favorites_store.dart';
 import 'package:later/features/history/history_page.dart';
 import 'package:later/features/history/history_controller.dart';
 import 'package:later/features/history/own_capsules_store.dart';
-import 'package:later/features/history/widgets/capsule_list_tile.dart';
-import 'package:later/features/history/widgets/capsule_selection_action_bar.dart';
 import 'package:later/features/map/current_location.dart';
 import 'package:later/features/map/map_focus.dart';
 import 'package:provider/provider.dart';
@@ -226,144 +224,6 @@ void main() {
     });
   });
 
-  group('CapsuleCountdown', () {
-    final now = DateTime(2025, 1, 1, 12);
-
-    test('opened or without a date', () {
-      expect(CapsuleCountdown.format(null, now), 'Capsule is opened!');
-      expect(
-        CapsuleCountdown.format(now.subtract(const Duration(days: 1)), now),
-        'Capsule is opened!',
-      );
-    });
-
-    test('days and seconds, years without seconds', () {
-      expect(
-        CapsuleCountdown.format(
-          now.add(const Duration(days: 2, hours: 3, minutes: 4, seconds: 5)),
-          now,
-        ),
-        '2d 3h 4m 5s',
-      );
-      expect(
-        CapsuleCountdown.format(now.add(const Duration(days: 400)), now),
-        '1y 35d 0h 0m',
-      );
-    });
-  });
-
-  testWidgets(
-    'a capsule without location, image or dates renders on a 320 dp phone '
-    '(BUG-060, BUG-064, BUG-065)',
-    (tester) async {
-      tester.view
-        ..physicalSize = const Size(320, 640)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            Provider(create: (_) => GeocodingService()),
-            ChangeNotifierProvider(
-              create: (_) => DeviceSettingsStore(PreferencesStore()),
-            ),
-            ChangeNotifierProvider(create: (_) => CurrentLocation()),
-          ],
-          child: testApp(
-            home: Scaffold(
-              body: CapsuleListTile(
-                capsule: _c(
-                  'x',
-                  title: 'A very long capsule title that does not fit',
-                  privacy: CapsulePrivacy.friends,
-                ),
-                isFavorite: false,
-                onFavoriteTap: () {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Capsule is opened!'), findsOneWidget);
-      expect(find.text('Friends visibility'), findsOneWidget);
-      expect(find.text('Distance unknown'), findsOneWidget);
-      expect(find.text('No location'), findsOneWidget);
-      expect(find.byIcon(Icons.lock_clock), findsOneWidget);
-    },
-  );
-
-  testWidgets('a capsule shows its countdown, distance and date', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider(create: (_) => GeocodingService()),
-          ChangeNotifierProvider(
-            create: (_) => DeviceSettingsStore(PreferencesStore()),
-          ),
-          ChangeNotifierProvider(
-            create: (_) => CurrentLocation()..update(const GeoPosition(0, 0)),
-          ),
-        ],
-        child: testApp(
-          home: Scaffold(
-            body: CapsuleListTile(
-              capsule: _c(
-                'x',
-                title: 'Trip',
-                privacy: CapsulePrivacy.private,
-                location: const GeoPosition(0, 0.1),
-                createdAt: DateTime(2026, 1, 5),
-                openAt: DateTime.now().add(
-                  const Duration(days: 3, hours: 1, minutes: 30),
-                ),
-              ),
-              isFavorite: true,
-              onFavoriteTap: () {},
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(find.textContaining(RegExp(r'^3d 1h \d+m \d+s$')), findsOneWidget);
-    expect(find.text('Private visibility'), findsOneWidget);
-    expect(find.text('11.1 km from you'), findsOneWidget);
-    expect(find.text('05.01.2026'), findsOneWidget);
-    // No geocoder in tests: the place pill says so instead of staying empty.
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
-    expect(find.text('Unknown location'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is Semantics && w.properties.label == 'Remove from favorites',
-      ),
-      findsOneWidget,
-    );
-    // Stop the countdown's timer before the test ends.
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('the selection bar counts the capsules', (tester) async {
-    await tester.pumpWidget(
-      testApp(
-        home: Scaffold(
-          body: SelectionActionBar(count: 2, onCancel: () {}, onDelete: () {}),
-        ),
-      ),
-    );
-
-    expect(find.text('2 selected'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Delete (2)'), findsOneWidget);
-  });
-
   testWidgets('empty: what a capsule is and a way to make one; no match: '
       'a way back to all of them', (tester) async {
     final repo = FakeCapsuleRepository();
@@ -396,15 +256,94 @@ void main() {
     expect(find.text('No capsules yet'), findsOneWidget);
     expect(find.text('Create a capsule'), findsOneWidget);
 
-    repo.emitOwn([_c('a', title: 'Beach')]);
+    repo.emitOwn([_c('a', title: 'Beach', createdAt: DateTime(2026, 5, 2))]);
     await tester.pump();
+    expect(find.text('Beach'), findsOneWidget);
+    // The search is behind its icon; open, it takes the chips' place.
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Find Capsules...'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump();
     expect(find.text('No capsules match your search'), findsOneWidget);
-    await tester.tap(find.text('Reset').last);
-    await tester.pump();
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
     expect(find.text('Beach'), findsOneWidget);
-    // Stop the tile's countdown before the test ends.
+    expect(find.byType(TextField), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the page: waiting apart, months as lists, chips narrow it', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(411, 2600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeCapsuleRepository();
+    final store = OwnCapsulesStore(repo)..attach('me');
+    final favorites = FavoritesStore(FakeUserRepository())..attach('me');
+    addTearDown(() {
+      store
+        ..detach()
+        ..dispose();
+      favorites
+        ..detach()
+        ..dispose();
+    });
+    final now = DateTime.now();
+    final thisMonth = DateTime(now.year, now.month, 1, 10);
+    repo.emitOwn([
+      for (var i = 0; i < 7; i++)
+        _c('m$i', title: 'This month $i', createdAt: thisMonth),
+      _c(
+        'w',
+        title: 'Waits',
+        createdAt: thisMonth.add(const Duration(hours: 1)),
+        openAt: now.add(const Duration(days: 40)),
+      ),
+      _c('old', title: 'Long ago', createdAt: DateTime(now.year - 2, 3, 3)),
+    ]);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: store),
+          ChangeNotifierProvider.value(value: favorites),
+          ChangeNotifierProvider(create: (_) => CurrentLocation()),
+          ChangeNotifierProvider(create: (_) => MapFocus()),
+        ],
+        child: testApp(home: const Scaffold(body: HistoryPage())),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('WAITING · 1'), findsOneWidget);
+    expect(find.text('Waiting 1'), findsOneWidget);
+    // In the Waiting block and in its month.
+    expect(find.text('Waits'), findsNWidgets(2));
+    // Five of the month's eight, and a way to the rest.
+    expect(find.textContaining('This month '), findsNWidgets(4));
+    expect(find.textContaining('Show all 8 from'), findsOneWidget);
+    expect(find.text('Other years'), findsOneWidget);
+    expect(find.text('Long ago'), findsNothing);
+    expect(find.text('9 capsules'), findsOneWidget);
+
+    await tester.tap(find.text('Waiting 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 CAPSULE FOUND'), findsOneWidget);
+    expect(find.text('Waits'), findsOneWidget);
+    expect(find.textContaining('This month '), findsNothing);
+
+    // Holding a capsule starts choosing; the header counts and offers
+    // delete.
+    await tester.longPress(find.text('Waits'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.text('Delete (1)'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('My capsules'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
