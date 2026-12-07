@@ -5,6 +5,7 @@ import '../../core/l10n/l10n.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
 import 'capsule_labels.dart';
+import 'history_index.dart';
 
 enum HistorySort {
   /// Repository order: newest first.
@@ -28,6 +29,21 @@ enum HistorySort {
   }
 }
 
+/// The chips under the header of "My capsules".
+enum HistoryChip { all, waiting, opened, favourites }
+
+/// The "State" choice of the sort and filter sheet.
+enum HistoryStateFilter { waiting, opened }
+
+/// The "Made" choice of the sort and filter sheet.
+enum HistoryMadeFilter {
+  /// By the user alone.
+  alone,
+
+  /// With friends as co-authors.
+  withFriends,
+}
+
 /// Search, sort, filter and selection state of the History page. The list
 /// itself lives in OwnCapsulesStore; [apply] derives what is shown.
 class HistoryController extends ChangeNotifier {
@@ -36,6 +52,10 @@ class HistoryController extends ChangeNotifier {
   CapsuleColor? _colorFilter;
   CapsulePrivacy? _privacyFilter;
   bool _favoritesOnly = false;
+  HistoryChip _chip = HistoryChip.all;
+  HistoryStateFilter? _stateFilter;
+  CapsuleLockKind? _lockFilter;
+  HistoryMadeFilter? _madeFilter;
   final Set<String> _selected = {};
 
   String get searchQuery => _query;
@@ -43,15 +63,34 @@ class HistoryController extends ChangeNotifier {
   CapsuleColor? get colorFilter => _colorFilter;
   CapsulePrivacy? get privacyFilter => _privacyFilter;
   bool get favoritesOnly => _favoritesOnly;
+  HistoryChip get chip => _chip;
+  HistoryStateFilter? get stateFilter => _stateFilter;
+  CapsuleLockKind? get lockFilter => _lockFilter;
+  HistoryMadeFilter? get madeFilter => _madeFilter;
+
+  /// How many choices of the sort and filter sheet narrow the list (its
+  /// dot on the header, and its chips).
+  int get filterCount =>
+      (_colorFilter != null ? 1 : 0) +
+      (_privacyFilter != null ? 1 : 0) +
+      (_favoritesOnly ? 1 : 0) +
+      (_stateFilter != null ? 1 : 0) +
+      (_lockFilter != null ? 1 : 0) +
+      (_madeFilter != null ? 1 : 0);
+
+  /// The page shows a flat list of matches instead of its months: a
+  /// search, a chip other than "All", a filter or a sort is on.
+  bool get isFlat =>
+      _query.isNotEmpty ||
+      _chip != HistoryChip.all ||
+      filterCount > 0 ||
+      _sort != HistorySort.none;
 
   bool get isSelectionMode => _selected.isNotEmpty;
 
   /// A search or filter narrows the list (sorting does not).
   bool get isNarrowed =>
-      _query.trim().isNotEmpty ||
-      _colorFilter != null ||
-      _privacyFilter != null ||
-      _favoritesOnly;
+      _query.trim().isNotEmpty || _chip != HistoryChip.all || filterCount > 0;
   int get selectedCount => _selected.length;
   Set<String> get selectedIds => Set.unmodifiable(_selected);
   bool isSelected(String id) => _selected.contains(id);
@@ -86,6 +125,38 @@ class HistoryController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setChip(HistoryChip chip) {
+    if (chip == _chip) return;
+    _chip = chip;
+    notifyListeners();
+  }
+
+  /// Null clears it (also for the three below).
+  void setStateFilter(HistoryStateFilter? state) {
+    _stateFilter = state;
+    notifyListeners();
+  }
+
+  void setLockFilter(CapsuleLockKind? kind) {
+    _lockFilter = kind;
+    notifyListeners();
+  }
+
+  void setMadeFilter(HistoryMadeFilter? made) {
+    _madeFilter = made;
+    notifyListeners();
+  }
+
+  void clearColorFilter() {
+    _colorFilter = null;
+    notifyListeners();
+  }
+
+  void clearPrivacyFilter() {
+    _privacyFilter = null;
+    notifyListeners();
+  }
+
   void setColorFilter(CapsuleColor color) {
     _colorFilter = color;
     notifyListeners();
@@ -107,9 +178,13 @@ class HistoryController extends ChangeNotifier {
     _colorFilter = null;
     _privacyFilter = null;
     _favoritesOnly = false;
+    _stateFilter = null;
+    _lockFilter = null;
+    _madeFilter = null;
     notifyListeners();
   }
 
+  /// The sort and the sheet's filters; the chip and the search stay.
   void resetAll() {
     _sort = HistorySort.none;
     resetFilters();
@@ -134,13 +209,44 @@ class HistoryController extends ChangeNotifier {
   }
 
   /// The capsules to show, given the live list, the favourite ids and the
-  /// user's position (needed for the distance sort only).
+  /// user's position (needed for the distance sort only). [mayOpen] says
+  /// whether a capsule may be opened now (the app passes CapsuleLocks; by
+  /// its date alone without), for the waiting and opened choices.
   List<Capsule> apply(
     List<Capsule> capsules, {
     Set<String> favorites = const {},
     GeoPosition? from,
+    bool Function(Capsule capsule)? mayOpen,
+    DateTime? now,
   }) {
+    final at = now ?? DateTime.now();
+    final open = mayOpen ?? (Capsule c) => c.isOpen(at) && !c.opensHere;
+    final wantOpen = switch ((_chip, _stateFilter)) {
+      (HistoryChip.waiting, HistoryStateFilter.opened) ||
+      (HistoryChip.opened, HistoryStateFilter.waiting) => null,
+      (HistoryChip.waiting, _) || (_, HistoryStateFilter.waiting) => false,
+      (HistoryChip.opened, _) || (_, HistoryStateFilter.opened) => true,
+      _ => null,
+    };
+    // The chip and the sheet ask for opposite states: nothing is both.
+    final neither =
+        wantOpen == null &&
+        _stateFilter != null &&
+        (_chip == HistoryChip.waiting || _chip == HistoryChip.opened);
+    if (neither) return [];
     final result = capsules.where((c) {
+      if (wantOpen != null && !c.pending && open(c) != wantOpen) return false;
+      if (wantOpen != null && c.pending) return false;
+      if (_chip == HistoryChip.favourites && !favorites.contains(c.id)) {
+        return false;
+      }
+      if (_lockFilter != null && CapsuleLockKind.of(c) != _lockFilter) {
+        return false;
+      }
+      if (_madeFilter != null &&
+          c.coAuthors.isEmpty != (_madeFilter == HistoryMadeFilter.alone)) {
+        return false;
+      }
       // The title, or the place (a town's capsules from the Passport).
       if (_query.isNotEmpty &&
           !c.title.toLowerCase().contains(_query) &&
