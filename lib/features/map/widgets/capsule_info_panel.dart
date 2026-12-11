@@ -440,40 +440,57 @@ class _PlaceStatus extends StatelessWidget {
 }
 
 /// An open capsule's state in green: the check with the words ("Opened
-/// today", "Opened on"), and the day on its own line under the words.
+/// today", "Opened on") and the day. On one line when they fit the card
+/// (a wide phone, a short language); else the day goes under the words.
 class _OpenedStatus extends StatelessWidget {
   const _OpenedStatus({required this.label, required this.style});
 
   final (String, String?) label;
   final TextStyle style;
 
+  /// The check and the gap after it.
+  static const _check = 18.0;
+
   @override
   Widget build(BuildContext context) {
     final (words, day) = label;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    Widget line(String text) => Row(
       children: [
-        Row(
+        Image.asset(AppIcons.profileDone, width: 14),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+    if (day == null) return line(words);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final whole = '$words $day';
+        final width = (TextPainter(
+          text: TextSpan(text: whole, style: style),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout()).width;
+        if (_check + width <= box.maxWidth) return line(whole);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.asset(AppIcons.profileDone, width: 14),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                words,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
+            line(words),
+            Padding(
+              // Under the words, not under the check.
+              padding: const EdgeInsets.only(left: _check),
+              child: _Fit(day, style: style),
             ),
           ],
-        ),
-        if (day != null)
-          Padding(
-            // Under the words, not under the check.
-            padding: const EdgeInsets.only(left: 18),
-            child: _Fit(day, style: style),
-          ),
-      ],
+        );
+      },
     );
   }
 }
