@@ -1,3 +1,4 @@
+import '../../app/router/icon_reveal_route.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -159,10 +160,21 @@ class _HistoryHomeState extends State<HistoryHome> {
       canGoBack: false,
       skeletonToday: true,
       searchRequest: HistoryPage.searchRequest,
-      leading: (context, view) => HistoryHeaderIcon(
-        label: l10n.historyPlacesTitle,
-        onTap: view == null ? null : () => view.push(const PlacesPage()),
-        child: Image.asset(AppIcons.capsuleLocation, width: 24, height: 24),
+      // My places is another view of the same capsules: it grows out of
+      // the pin (owner, 12 Dec), and closes back into its place.
+      leading: (context, view) => Builder(
+        builder: (context) => HistoryHeaderIcon(
+          label: l10n.historyPlacesTitle,
+          onTap: view == null
+              ? null
+              : () => Navigator.of(context).push(
+                  iconRevealRoute<void>(
+                    const PlacesPage(),
+                    origin: revealOrigin(context),
+                  ),
+                ),
+          child: Image.asset(AppIcons.capsuleLocation, width: 24, height: 24),
+        ),
       ),
       scope: (view) => view.store.capsules,
       tabs: (view) {
