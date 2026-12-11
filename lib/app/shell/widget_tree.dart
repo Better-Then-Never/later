@@ -6,7 +6,6 @@ import 'package:later/features/messages/messages_page.dart';
 import 'package:later/features/profile/profile_page.dart';
 import 'package:later/app/shell/navbar_widget.dart';
 import 'package:later/app/shell/tab_stack.dart';
-import 'package:later/core/theme/app_motion.dart';
 import 'package:later/core/theme/app_palette.dart';
 import 'package:later/shared/widgets/system_bar_fade.dart';
 
@@ -25,9 +24,12 @@ class WidgetTree extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: selectedPageNotifier,
       builder: (context, selectedPage, child) {
-        final typing =
-            (ModalRoute.isCurrentOf(context) ?? true) &&
-            MediaQuery.viewInsetsOf(context).bottom > 0;
+        // The navbar stays at the bottom of the screen, under a keyboard
+        // of the tabs' own fields: the keyboard covers it going up and
+        // uncovers it going down, with no wait (owner, 12 Dec).
+        final keyboard = (ModalRoute.isCurrentOf(context) ?? true)
+            ? MediaQuery.viewInsetsOf(context).bottom
+            : 0.0;
         return Scaffold(
           backgroundColor: context.palette.background,
           // Only a keyboard of the tabs' own fields resizes them: one opened
@@ -35,6 +37,7 @@ class WidgetTree extends StatelessWidget {
           // jumping about behind the scrim.
           resizeToAvoidBottomInset: ModalRoute.isCurrentOf(context) ?? true,
           body: Stack(
+            clipBehavior: Clip.none,
             children: [
               TabStack(index: selectedPage, children: pages),
               const Positioned(
@@ -46,24 +49,15 @@ class WidgetTree extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                bottom: 0,
-                // Gone while a keyboard of the tabs' own fields is open
-                // (owner, 12 Dec: the bar hovered over the keyboard).
-                child: IgnorePointer(
-                  ignoring: typing,
-                  child: AnimatedOpacity(
-                    opacity: typing ? 0 : 1,
-                    duration: AppMotion.of(context, AppMotion.fast),
-                    child: SafeArea(
-                      child: NavbarWidget(
-                        selectedIndex: selectedPage,
-                        onItemTapped: (index) {
-                          // The History icon always shows its first page.
-                          if (index == AppTabs.history) HistoryPage.showHome();
-                          selectedPageNotifier.value = index;
-                        },
-                      ),
-                    ),
+                bottom: -keyboard,
+                child: SafeArea(
+                  child: NavbarWidget(
+                    selectedIndex: selectedPage,
+                    onItemTapped: (index) {
+                      // The History icon always shows its first page.
+                      if (index == AppTabs.history) HistoryPage.showHome();
+                      selectedPageNotifier.value = index;
+                    },
                   ),
                 ),
               ),
