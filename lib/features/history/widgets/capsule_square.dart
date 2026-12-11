@@ -132,7 +132,8 @@ class CapsuleSquare extends StatelessWidget {
   Widget _wrapped(BuildContext context, {required bool place}) {
     final palette = context.palette;
     final ring = size * 46 / 68;
-    final badge = size * 26 / 68;
+    // Small and off the corner (owner, 12 Dec).
+    final badge = size * 20 / 68;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -169,8 +170,8 @@ class CapsuleSquare extends StatelessWidget {
         ),
         if (place)
           Positioned(
-            right: size * 2 / 68,
-            bottom: size * 2 / 68,
+            right: size * 5 / 68,
+            bottom: size * 5 / 68,
             child: Container(
               width: badge,
               height: badge,
