@@ -14,7 +14,6 @@ import '../../history/own_capsules_store.dart';
 import '../../history/widgets/capsule_square.dart';
 import '../../history/widgets/history_capsule_row.dart';
 import '../../../core/assets/app_assets.dart';
-import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../capsules/opening/capsule_wrap.dart';
 
@@ -77,7 +76,7 @@ class ProfileCapsulesCard extends StatelessWidget {
           ];
     // Figma page 18, option 1C (owner, 3 Dec): a little stack of the
     // newest capsules as postcards, the count, where and with whom, and
-    // one "New capsule" pill. The card opens My capsules.
+    // the next capsule as the stack's front square (12 Dec). The card opens My capsules.
     return CardV2(
       child: InkWell(
         onTap: () => selectedPageNotifier.value = AppTabs.history,
@@ -125,7 +124,6 @@ class ProfileCapsulesCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (own > 0) Image.asset(AppIcons.goHere, width: 20),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -138,22 +136,14 @@ class ProfileCapsulesCard extends StatelessWidget {
                           color: palette.textSecondary,
                         ),
                       ),
-                    const SizedBox(height: 10),
-                    Semantics(
-                      label: l10n.profileNewCapsule,
-                      excludeSemantics: true,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: PillV2(
-                          label: '+  ${l10n.profileNewCapsule}',
-                          kind: own == 0 ? PillV2Kind.solid : PillV2Kind.soft,
-                          onTap: () => AppRoutes.toCamera(context),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
+              // In the middle of the card's height (owner, 12 Dec).
+              if (own > 0) ...[
+                const SizedBox(width: 8),
+                Image.asset(AppIcons.goHere, width: 20),
+              ],
             ],
           ),
         ),
@@ -182,7 +172,9 @@ class _PostcardStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cards = capsules.reversed.toList();
+    // The front card is the next capsule to make; the three behind it
+    // are the newest ones, the newest nearest.
+    final cards = capsules.take(3).toList().reversed.toList();
     final n = _places.length;
     return SizedBox(
       width: _width,
@@ -196,19 +188,19 @@ class _PostcardStack extends StatelessWidget {
               top: _places[i].$1.dy,
               child: Transform.rotate(
                 angle: _places[i].$2 * math.pi / 180,
-                child: _Card(
-                  capsule: i < n - cards.length
-                      ? null
-                      : cards[i - (n - cards.length)],
-                  // Without capsules: soft colours.
-                  fallback: const [
-                    CapsuleColor.orange,
-                    CapsuleColor.yellow,
-                    CapsuleColor.green,
-                    CapsuleColor.blue,
-                  ][i],
-                  front: i == n - 1,
-                ),
+                child: i == n - 1
+                    ? const _NewCard()
+                    : _Card(
+                        capsule: i < n - 1 - cards.length
+                            ? null
+                            : cards[i - (n - 1 - cards.length)],
+                        // Without capsules: soft colours.
+                        fallback: const [
+                          CapsuleColor.orange,
+                          CapsuleColor.yellow,
+                          CapsuleColor.green,
+                        ][i],
+                      ),
               ),
             ),
         ],
@@ -218,17 +210,10 @@ class _PostcardStack extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({
-    required this.capsule,
-    required this.fallback,
-    this.front = false,
-  });
+  const _Card({required this.capsule, required this.fallback});
 
   final Capsule? capsule;
   final CapsuleColor fallback;
-
-  /// The card on top.
-  final bool front;
 
   /// The photo's square inside the white frame.
   static const _side = 64.0;
@@ -269,23 +254,61 @@ class _Card extends StatelessWidget {
             )
           : ClipRRect(
               borderRadius: BorderRadius.circular(5),
-              child: ColoredBox(
-                color: soft,
-                // No capsules yet: the front card waits for the first.
-                child: front
-                    ? Center(
-                        child: Text(
-                          '+',
-                          style: AppTextStyles.body.copyWith(
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
-                            color: context.palette.surface,
-                          ),
-                        ),
-                      )
-                    : null,
+              child: ColoredBox(color: soft),
+            ),
+    );
+  }
+}
+
+/// The next capsule to make, on top of the stack: an empty framed square
+/// with a plus; a tap opens the camera (owner, 12 Dec: instead of the
+/// "New capsule" pill).
+class _NewCard extends StatelessWidget {
+  const _NewCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: true,
+      label: context.l10n.profileNewCapsule,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => AppRoutes.toCamera(context),
+        child: Container(
+          width: _Card._side + 8,
+          height: _Card._side + 8,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: palette.shadowCard,
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: palette.accentSoft,
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Center(
+              child: Text(
+                '+',
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 34,
+                  height: 1,
+                  fontWeight: FontWeight.bold,
+                  color: palette.accentText,
+                ),
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }
