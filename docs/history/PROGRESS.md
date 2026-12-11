@@ -102,6 +102,12 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   Waiting; order notes are grey. "See all" rows are black from the left with the arrow at the right edge, as the
   page's other link rows. The Waiting page lists every capsule of a group (no "Show all" inside it); its tabs
   work as on My capsules, without counts, and show only when capsules have more than one kind of lock.
+- **Swiping between tabs (11 Dec, every page with these tabs).** Recorded frame by frame on the phone: the old
+  tab stayed whole under the finger and was swapped on release, and on long lists the new tab came whole after a
+  pause. Now the tab fades as the finger moves (about half where letting go switches) and goes on from there;
+  `AppTabSwitcher` runs its own change, started the frame after the new tab is built (that frame took 200 to
+  300 ms in debug and swallowed the 250 ms change); the new tab is drawn under the old one from the first frame;
+  each tab is its own layer under its cover. A tab no longer moves its neighbours when chosen (bold width kept).
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 

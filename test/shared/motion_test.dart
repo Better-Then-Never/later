@@ -203,6 +203,8 @@ void main() {
       final rest = tester.getTopLeft(find.text('page 0')).dx;
 
       await tester.pumpWidget(tabs(1));
+      // The change starts a frame later: the new tab is built first.
+      await tester.pump();
       await tester.pump(AppMotion.emphasized ~/ 4);
       expect(tester.getTopLeft(find.text('page 1')).dx, greaterThan(rest));
       expect(tester.getTopLeft(find.text('page 0')).dx, lessThan(rest));
@@ -211,6 +213,8 @@ void main() {
 
       // Back to the left one: it comes from the left.
       await tester.pumpWidget(tabs(0));
+      // The change starts a frame later: the new tab is built first.
+      await tester.pump();
       await tester.pump(AppMotion.emphasized ~/ 4);
       expect(tester.getTopLeft(find.text('page 0')).dx, lessThan(rest));
       await tester.pumpAndSettle();
