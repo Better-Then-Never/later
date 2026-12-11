@@ -37,27 +37,38 @@ class _WaitingPageState extends State<WaitingPage> {
 
   CapsuleLockKind? _kind;
 
-  List<Capsule> _of(HistoryView view) => [
+  List<Capsule> _of(HistoryView view, CapsuleLockKind? kind) => [
     for (final c in view.index.waiting)
-      if (_kind == null || CapsuleLockKind.of(c) == _kind) c,
+      if (kind == null || CapsuleLockKind.of(c) == kind) c,
   ];
+
+  /// The tabs: "All", and the kinds of lock that some capsule has.
+  List<CapsuleLockKind?> _tabs(HistoryView? view) {
+    final waiting = view?.index.waiting ?? const <Capsule>[];
+    return [
+      for (final kind in _kinds)
+        if (kind == null ||
+            kind == _kind ||
+            waiting.any((c) => CapsuleLockKind.of(c) == kind))
+          kind,
+    ];
+  }
+
+  CapsuleLockKind? _kindAt(HistoryView view, int tab) {
+    final kinds = _tabs(view);
+    return tab < kinds.length ? kinds[tab] : null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return HistoryScaffold(
       title: l10n.historyWaitingTitle,
-      scope: _of,
+      scope: (view) => _of(view, _kind),
+      tabScope: (view, tab) => _of(view, _kindAt(view, tab)),
+      tabBody: (context, view, tab) => _page(context, view, _kindAt(view, tab)),
       tabs: (view) {
-        final waiting = view?.index.waiting ?? const <Capsule>[];
-        // "All", and the kinds of lock that some capsule has.
-        final kinds = [
-          for (final kind in _kinds)
-            if (kind == null ||
-                kind == _kind ||
-                waiting.any((c) => CapsuleLockKind.of(c) == kind))
-              kind,
-        ];
+        final kinds = _tabs(view);
         // One kind only: "All" and it would be the same list.
         if (kinds.length < 3) return null;
         return HistoryTabs(
@@ -68,74 +79,77 @@ class _WaitingPageState extends State<WaitingPage> {
           onChanged: (i) => setState(() => _kind = kinds[i]),
         );
       },
-      body: (context, view) {
-        if (view.index.waiting.isEmpty) return const GoneFromHistory();
-        final here = context.select<CurrentLocation, GeoPosition?>(
-          (l) => l.position,
-        );
-        final waiting = _of(view);
-        List<Capsule> group(WaitingGroup group) {
-          final capsules = [
-            for (final c in waiting)
-              if (WaitingGroup.of(c, view.now) == group) c,
-          ];
-          if (group == WaitingGroup.whenThere && here != null) {
-            double far(Capsule c) =>
-                HistoryController.distanceMeters(here, c.location) ??
-                double.infinity;
-            capsules.sort((a, b) => far(a).compareTo(far(b)));
-          }
-          return capsules;
-        }
+      body: (context, view) => _page(context, view, _kind),
+    );
+  }
 
-        final sides = EdgeInsets.only(
-          left: view.padding.left,
-          right: view.padding.right,
-        );
-        return CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: SizedBox(height: view.padding.top)),
-            if (waiting.isEmpty)
-              SliverPadding(
-                padding: sides.copyWith(top: 12),
-                sliver: SliverToBoxAdapter(
-                  child: EmptyStateV2(
-                    iconPath: AppIcons.profileFriendSearch,
-                    title: l10n.historyNoMatches,
-                    hint: l10n.historyNoMatchesSubtitle,
-                  ),
+  Widget _page(BuildContext context, HistoryView view, CapsuleLockKind? lock) {
+    final l10n = context.l10n;
+    if (view.index.waiting.isEmpty) return const GoneFromHistory();
+    final here = context.select<CurrentLocation, GeoPosition?>(
+      (l) => l.position,
+    );
+    final waiting = _of(view, lock);
+    List<Capsule> group(WaitingGroup group) {
+      final capsules = [
+        for (final c in waiting)
+          if (WaitingGroup.of(c, view.now) == group) c,
+      ];
+      if (group == WaitingGroup.whenThere && here != null) {
+        double far(Capsule c) =>
+            HistoryController.distanceMeters(here, c.location) ??
+            double.infinity;
+        capsules.sort((a, b) => far(a).compareTo(far(b)));
+      }
+      return capsules;
+    }
+
+    final sides = EdgeInsets.only(
+      left: view.padding.left,
+      right: view.padding.right,
+    );
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: SizedBox(height: view.padding.top)),
+        if (waiting.isEmpty)
+          SliverPadding(
+            padding: sides.copyWith(top: 12),
+            sliver: SliverToBoxAdapter(
+              child: EmptyStateV2(
+                iconPath: AppIcons.profileFriendSearch,
+                title: l10n.historyNoMatches,
+                hint: l10n.historyNoMatchesSubtitle,
+              ),
+            ),
+          ),
+        for (final (kind, label) in [
+          (WaitingGroup.thisWeek, l10n.historyWaitingThisWeek),
+          (WaitingGroup.thisMonth, l10n.historyWaitingThisMonth),
+          (WaitingGroup.later, l10n.historyWaitingLater),
+          (WaitingGroup.whenThere, l10n.historyWaitingWhenThere),
+        ])
+          if (group(kind) case final capsules when capsules.isNotEmpty) ...[
+            SliverPadding(
+              padding: sides,
+              sliver: SliverToBoxAdapter(
+                child: HistoryLabel(
+                  '$label · ${capsules.length}',
+                  note: kind == WaitingGroup.whenThere && here != null
+                      ? l10n.historyNearestFirst
+                      : null,
                 ),
               ),
-            for (final (kind, label) in [
-              (WaitingGroup.thisWeek, l10n.historyWaitingThisWeek),
-              (WaitingGroup.thisMonth, l10n.historyWaitingThisMonth),
-              (WaitingGroup.later, l10n.historyWaitingLater),
-              (WaitingGroup.whenThere, l10n.historyWaitingWhenThere),
-            ])
-              if (group(kind) case final capsules when capsules.isNotEmpty) ...[
-                SliverPadding(
-                  padding: sides,
-                  sliver: SliverToBoxAdapter(
-                    child: HistoryLabel(
-                      '$label · ${capsules.length}',
-                      note: kind == WaitingGroup.whenThere && here != null
-                          ? l10n.historyNearestFirst
-                          : null,
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: sides,
-                  sliver: CapsuleRowsSliver(
-                    count: capsules.length,
-                    rowBuilder: (context, i) => view.row(capsules[i]),
-                  ),
-                ),
-              ],
-            SliverToBoxAdapter(child: SizedBox(height: view.padding.bottom)),
+            ),
+            SliverPadding(
+              padding: sides,
+              sliver: CapsuleRowsSliver(
+                count: capsules.length,
+                rowBuilder: (context, i) => view.row(capsules[i]),
+              ),
+            ),
           ],
-        );
-      },
+        SliverToBoxAdapter(child: SizedBox(height: view.padding.bottom)),
+      ],
     );
   }
 }

@@ -17,6 +17,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
 import '../../shared/motion/app_motion_widgets.dart';
+import '../../shared/motion/app_tab_pager.dart';
 import '../../shared/widgets/app_segmented_tabs.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/default_search_bar.dart';
@@ -123,11 +124,16 @@ class HistoryTabs {
     required this.labels,
     required this.selected,
     required this.onChanged,
+    this.chipAt,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
+
+  /// On "My capsules" a tab is a chip of the list (waiting, opened,
+  /// favourites): which one each tab is.
+  final HistoryChip Function(int tab)? chipAt;
 }
 
 /// The frame of every page under "My capsules" (Figma page 22): the white
@@ -144,6 +150,8 @@ class HistoryScaffold extends StatefulWidget {
     this.subtitle,
     this.chips,
     this.tabs,
+    this.tabScope,
+    this.tabBody,
     this.canGoBack = true,
     this.searchRequest,
     this.skeletonToday = false,
@@ -163,8 +171,15 @@ class HistoryScaffold extends StatefulWidget {
   final Widget Function(BuildContext context, HistoryView? view)? chips;
 
   /// Tabs under the title in place of [chips], as on Notifications: the
-  /// page swipes sideways between them and their pill follows the finger.
+  /// tabs lie side by side, the next one comes with the finger and their
+  /// pill goes with it (`AppTabPager`).
   final HistoryTabs? Function(HistoryView? view)? tabs;
+
+  /// [scope] and [body] of one tab, when the tabs differ in them: every
+  /// tab is built, not only the chosen one.
+  final List<Capsule> Function(HistoryView view, int tab)? tabScope;
+  final Widget Function(BuildContext context, HistoryView view, int tab)?
+  tabBody;
 
   /// False on the tab's first page.
   final bool canGoBack;
@@ -198,8 +213,8 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
   final _gone = <String>{};
   final _returning = <String>{};
 
-  /// How far a sideways swipe has gone: the tabs' pill follows it.
-  final _swipe = ValueNotifier<double>(0);
+  /// Where the tabs' pages are, in tabs: their pill follows.
+  final _position = ValueNotifier<double>(0);
 
   /// The time the rows count from; it moves twice a minute while shown.
   DateTime _now = DateTime.now();
@@ -227,7 +242,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     widget.searchRequest?.removeListener(_onSearchRequest);
     _searchController.dispose();
     _searchFocusNode.dispose();
-    _swipe.dispose();
+    _position.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -585,7 +600,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     final tabs = widget.tabs?.call(view);
     final chips = tabs != null
         ? (BuildContext _, HistoryView? _) => AppSegmentedTabs(
-            swipe: _swipe,
+            position: _position,
             labels: tabs.labels,
             selected: tabs.selected,
             onChanged: tabs.onChanged,
@@ -684,35 +699,33 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     );
   }
 
-  /// The body under [HistoryScaffold.tabs]: a sideways swipe changes the
-  /// tab and the new one slides in from its side. Not while searching or
-  /// choosing.
+  /// The body under [HistoryScaffold.tabs]: the tabs side by side, each
+  /// built on its own. No swipe while searching or choosing.
   Widget _swiped(BuildContext context, HistoryView view) {
     final tabs = widget.tabs?.call(view);
-    final body = _body(context, view);
-    if (tabs == null) return body;
-    final count = tabs.labels.length;
-    final switcher = AppTabSwitcher(
-      lean: _swipe,
-      count: count,
+    if (tabs == null) return _body(context, view);
+    return AppTabPager(
+      position: _position,
       index: tabs.selected,
-      child: body,
-    );
-    if (_searchOpen || _controller.isSelectionMode) return switcher;
-    return TabSwipe(
-      lean: false,
-      progress: _swipe,
-      index: tabs.selected,
-      count: count,
+      count: tabs.labels.length,
       onChanged: tabs.onChanged,
-      child: switcher,
+      swipe: !_searchOpen && !_controller.isSelectionMode,
+      // Its own context: the lists watch the phone's place.
+      builder: (context, tab) => Builder(
+        builder: (context) => _body(context, view, tab: tab, tabs: tabs),
+      ),
     );
   }
 
   Widget _state(HistoryView view, Widget card) =>
       ListView(padding: view.padding.copyWith(top: 16), children: [card]);
 
-  Widget _body(BuildContext context, HistoryView view) {
+  Widget _body(
+    BuildContext context,
+    HistoryView view, {
+    int? tab,
+    HistoryTabs? tabs,
+  }) {
     final l10n = context.l10n;
     final all = view.store.capsules;
     final error = view.store.error;
@@ -751,8 +764,23 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
         ),
       );
     }
-    return _controller.isFlat
-        ? _flat(context, view)
+    final chip = tab == null
+        ? _controller.chip
+        : tabs?.chipAt?.call(tab) ?? _controller.chip;
+    final tabScope = widget.tabScope;
+    final tabBody = widget.tabBody;
+    if (_controller.isFlatWith(chip)) {
+      return _flat(
+        context,
+        view,
+        chip: chip,
+        scope: tab != null && tabScope != null
+            ? tabScope(view, tab)
+            : widget.scope(view),
+      );
+    }
+    return tab != null && tabBody != null
+        ? tabBody(context, view, tab)
         : widget.body(context, view);
   }
 
@@ -787,13 +815,18 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
   }
 
   /// What a search, a chip, a filter or a sort found: one list.
-  Widget _flat(BuildContext context, HistoryView view) {
+  Widget _flat(
+    BuildContext context,
+    HistoryView view, {
+    required HistoryChip chip,
+    required List<Capsule> scope,
+  }) {
     final l10n = context.l10n;
     final here = context.select<CurrentLocation, GeoPosition?>(
       (l) => l.position,
     );
     var shown = _controller.apply(
-      widget.scope(view),
+      scope,
       // Those folding away are still in the list.
       favorites: _leaving.isEmpty
           ? view.favorites.favorites
@@ -801,10 +834,11 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       from: here,
       mayOpen: view.mayOpen,
       now: _now,
+      chip: chip,
     );
     if (_controller.sort == HistorySort.none) {
       final found = {for (final c in shown) c.id};
-      shown = _controller.chip == HistoryChip.waiting
+      shown = chip == HistoryChip.waiting
           // The soonest first, as the Waiting block has them.
           ? [
               for (final c in view.index.waiting)
@@ -911,6 +945,12 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
             rowBuilder: (context, i) {
               final id = shown[i].id;
               final row = view.row(shown[i]);
+              // Rows fold and unfold in a list of favourites only (the
+              // other tabs lie beside it and have the same capsules).
+              if (chip != HistoryChip.favourites &&
+                  !_controller.favoritesOnly) {
+                return row;
+              }
               if (_leaving.contains(id)) {
                 return _Folding(key: ValueKey('fold-$id'), child: row);
               }

@@ -89,9 +89,13 @@ class HistoryController extends ChangeNotifier {
 
   /// The page shows a flat list of matches instead of its months: a
   /// search, a chip other than "All", a filter or a sort is on.
-  bool get isFlat =>
+  bool get isFlat => isFlatWith(_chip);
+
+  /// The same for a tab that is not the chosen one (the tabs lie side by
+  /// side, each with its own list).
+  bool isFlatWith(HistoryChip chip) =>
       _query.isNotEmpty ||
-      _chip != HistoryChip.all ||
+      chip != HistoryChip.all ||
       filterCount > 0 ||
       _sort != HistorySort.none;
 
@@ -249,10 +253,13 @@ class HistoryController extends ChangeNotifier {
     GeoPosition? from,
     bool Function(Capsule capsule)? mayOpen,
     DateTime? now,
+    HistoryChip? chip,
   }) {
+    // Another tab's list when [chip] is given.
+    final chosen = chip ?? _chip;
     final at = now ?? DateTime.now();
     final open = mayOpen ?? (Capsule c) => c.isOpen(at) && !c.opensHere;
-    final wantOpen = switch ((_chip, _stateFilter)) {
+    final wantOpen = switch ((chosen, _stateFilter)) {
       (HistoryChip.waiting, HistoryStateFilter.opened) ||
       (HistoryChip.opened, HistoryStateFilter.waiting) => null,
       (HistoryChip.waiting, _) || (_, HistoryStateFilter.waiting) => false,
@@ -263,12 +270,12 @@ class HistoryController extends ChangeNotifier {
     final neither =
         wantOpen == null &&
         _stateFilter != null &&
-        (_chip == HistoryChip.waiting || _chip == HistoryChip.opened);
+        (chosen == HistoryChip.waiting || chosen == HistoryChip.opened);
     if (neither) return [];
     final result = capsules.where((c) {
       if (wantOpen != null && !c.pending && open(c) != wantOpen) return false;
       if (wantOpen != null && c.pending) return false;
-      if (_chip == HistoryChip.favourites && !favorites.contains(c.id)) {
+      if (chosen == HistoryChip.favourites && !favorites.contains(c.id)) {
         return false;
       }
       if (_lockFilter != null && CapsuleLockKind.of(c) != _lockFilter) {

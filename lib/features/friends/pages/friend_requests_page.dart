@@ -9,7 +9,7 @@ import '../../../shared/widgets/user/user_row_skeleton.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../../shared/widgets/page_header.dart';
-import '../../../shared/motion/app_motion_widgets.dart';
+import '../../../shared/motion/app_tab_pager.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../users/user_directory.dart';
@@ -32,12 +32,12 @@ class FriendRequestsPage extends StatefulWidget {
 class _FriendRequestsPageState extends State<FriendRequestsPage> {
   bool _showReceived = true;
 
-  /// How far a sideways swipe has gone: the tabs' pill follows it.
-  final _swipe = ValueNotifier<double>(0);
+  /// Where the tabs' pages are, in tabs: their pill follows.
+  final _position = ValueNotifier<double>(0);
 
   @override
   void dispose() {
-    _swipe.dispose();
+    _position.dispose();
     PopupNotificationService.hide();
     super.dispose();
   }
@@ -50,44 +50,52 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
     // Actions use the page context: rows disappear on success (BUG-084).
     final actions = FriendActions(context);
 
-    final uids = (_showReceived ? store.receivedFrom : store.sentTo).toList()
-      ..sort();
+    // One tab's list: both are built, side by side (`AppTabPager`).
+    Widget tab(bool showReceived) {
+      final uids = (showReceived ? store.receivedFrom : store.sentTo).toList()
+        ..sort();
 
-    Widget list;
-    if (uids.isEmpty) {
-      list = ListView(
-        padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
-        children: [
-          _showReceived
-              ? EmptyStateV2(
-                  iconPath: AppIcons.friendsRequestPage,
-                  title: l10n.friendsRequestsEmptyTitle,
-                  hint: l10n.friendsRequestsEmptySubtitle,
-                )
-              : EmptyStateV2(
-                  iconPath: AppIcons.friendsRequestPage,
-                  title: l10n.friendsSentEmptyTitle,
-                  hint: l10n.friendsSentEmptySubtitle,
-                ),
-        ],
-      );
-    } else {
-      list = ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          CardV2Rows(
-            indent: PersonRowV2.indentFor(FriendRequestsReceivedRow.stampSize),
-            children: [
-              for (final uid in uids)
-                if (directory.profile(uid) == null &&
-                    !directory.isResolved(uid))
-                  UserRowSkeleton(screenWidth: MediaQuery.sizeOf(context).width)
-                else
-                  _row(context, store, directory, actions, uid),
-            ],
-          ),
-        ],
-      );
+      Widget list;
+      if (uids.isEmpty) {
+        list = ListView(
+          padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
+          children: [
+            showReceived
+                ? EmptyStateV2(
+                    iconPath: AppIcons.friendsRequestPage,
+                    title: l10n.friendsRequestsEmptyTitle,
+                    hint: l10n.friendsRequestsEmptySubtitle,
+                  )
+                : EmptyStateV2(
+                    iconPath: AppIcons.friendsRequestPage,
+                    title: l10n.friendsSentEmptyTitle,
+                    hint: l10n.friendsSentEmptySubtitle,
+                  ),
+          ],
+        );
+      } else {
+        list = ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            CardV2Rows(
+              indent: PersonRowV2.indentFor(
+                FriendRequestsReceivedRow.stampSize,
+              ),
+              children: [
+                for (final uid in uids)
+                  if (directory.profile(uid) == null &&
+                      !directory.isResolved(uid))
+                    UserRowSkeleton(
+                      screenWidth: MediaQuery.sizeOf(context).width,
+                    )
+                  else
+                    _row(context, store, directory, actions, uid),
+              ],
+            ),
+          ],
+        );
+      }
+      return list;
     }
 
     return Scaffold(
@@ -100,7 +108,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             backLabel: l10n.commonBack,
             // The switch inside the header card (owner, 2 Nov).
             bottom: AppSegmentedTabs(
-              swipe: _swipe,
+              position: _position,
               labels: [
                 l10n.friendsRequestsReceivedTabCount(store.incomingCount),
                 l10n.friendsRequestsSentTabCount(store.sentTo.length),
@@ -110,18 +118,12 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
             ),
           ),
           Expanded(
-            child: TabSwipe(
-              lean: false,
-              progress: _swipe,
+            child: AppTabPager(
+              position: _position,
               index: _showReceived ? 0 : 1,
               count: 2,
               onChanged: (i) => setState(() => _showReceived = i == 0),
-              child: AppTabSwitcher(
-                lean: _swipe,
-                count: 2,
-                index: _showReceived ? 0 : 1,
-                child: list,
-              ),
+              builder: (context, i) => tab(i == 0),
             ),
           ),
         ],

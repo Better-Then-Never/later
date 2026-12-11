@@ -12,7 +12,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/page_header.dart';
-import '../../../shared/motion/app_motion_widgets.dart';
+import '../../../shared/motion/app_tab_pager.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/user_list_tile.dart';
@@ -43,8 +43,8 @@ class FollowersPage extends StatefulWidget {
 class _FollowersPageState extends State<FollowersPage> {
   late bool _showFollowing = widget.following;
 
-  /// How far a sideways swipe has gone: the tabs' pill follows it.
-  final _swipe = ValueNotifier<double>(0);
+  /// Where the tabs' pages are, in tabs: their pill follows.
+  late final _position = ValueNotifier<double>(_showFollowing ? 1 : 0);
 
   final List<StreamSubscription<Object?>> _subs = [];
 
@@ -99,7 +99,7 @@ class _FollowersPageState extends State<FollowersPage> {
 
   @override
   void dispose() {
-    _swipe.dispose();
+    _position.dispose();
     for (final sub in _subs) {
       unawaited(sub.cancel());
     }
@@ -127,73 +127,86 @@ class _FollowersPageState extends State<FollowersPage> {
     final directory = context.watch<UserDirectory>();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final profile = directory.profile(widget.uid);
-    final ids = _showFollowing ? _following : _followers;
-    final loading =
-        ids == null ||
-        ids.any((uid) {
-          directory.profile(uid);
-          return !directory.isResolved(uid);
-        });
     final indent = PersonRowV2.indentFor(44);
 
-    Widget body;
-    if (loading) {
-      final rows = ids?.length.clamp(1, _skeletonRows) ?? _skeletonRows;
-      body = CardV2Rows(
-        indent: indent,
-        children: [
-          for (var i = 0; i < rows; i++)
-            UserRowSkeleton(screenWidth: screenWidth),
-        ],
-      );
-    } else if (_showFollowing ? _followingFailed : _followersFailed) {
-      body = Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: EmptyStateV2(
-          iconPath: AppIcons.profileMyFriends,
-          title: l10n.commonErrorGeneric,
-        ),
-      );
-    } else if (ids.isEmpty) {
-      final own = widget.uid == store.uid;
-      body = Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: EmptyStateV2(
-          iconPath: AppIcons.profileMyFriends,
-          title: _showFollowing
-              ? l10n.followingEmptyTitle
-              : l10n.followersEmptyTitle,
-          hint: switch ((_showFollowing, own)) {
-            (true, true) => l10n.followingEmptyHint,
-            (true, false) => l10n.followingEmptyHintOther,
-            (false, true) => l10n.followersEmptyHint,
-            (false, false) => l10n.followersEmptyHintOther,
-          },
-        ),
-      );
-    } else {
-      body = Column(
-        children: [
-          CardV2Rows(
-            indent: indent,
-            children: [
-              for (final uid in ids) _row(store, directory, uid, screenWidth),
-            ],
+    // One tab's list: both are built, side by side (`AppTabPager`).
+    Widget tab(bool showFollowing) {
+      final ids = showFollowing ? _following : _followers;
+      final loading =
+          ids == null ||
+          ids.any((uid) {
+            directory.profile(uid);
+            return !directory.isResolved(uid);
+          });
+
+      Widget body;
+      if (loading) {
+        final rows = ids?.length.clamp(1, _skeletonRows) ?? _skeletonRows;
+        body = CardV2Rows(
+          indent: indent,
+          children: [
+            for (var i = 0; i < rows; i++)
+              UserRowSkeleton(screenWidth: screenWidth),
+          ],
+        );
+      } else if (showFollowing ? _followingFailed : _followersFailed) {
+        body = Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: EmptyStateV2(
+            iconPath: AppIcons.profileMyFriends,
+            title: l10n.commonErrorGeneric,
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Text(
-              _showFollowing
-                  ? l10n.profileFollowing(ids.length)
-                  : l10n.profileFollowers(ids.length),
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(
-                fontSize: 14,
-                color: palette.textSecondary,
+        );
+      } else if (ids.isEmpty) {
+        final own = widget.uid == store.uid;
+        body = Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: EmptyStateV2(
+            iconPath: AppIcons.profileMyFriends,
+            title: showFollowing
+                ? l10n.followingEmptyTitle
+                : l10n.followersEmptyTitle,
+            hint: switch ((showFollowing, own)) {
+              (true, true) => l10n.followingEmptyHint,
+              (true, false) => l10n.followingEmptyHintOther,
+              (false, true) => l10n.followersEmptyHint,
+              (false, false) => l10n.followersEmptyHintOther,
+            },
+          ),
+        );
+      } else {
+        body = Column(
+          children: [
+            CardV2Rows(
+              indent: indent,
+              children: [
+                for (final uid in ids) _row(store, directory, uid, screenWidth),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                showFollowing
+                    ? l10n.profileFollowing(ids.length)
+                    : l10n.profileFollowers(ids.length),
+                textAlign: TextAlign.center,
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 14,
+                  color: palette.textSecondary,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        );
+      }
+      return ListView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          24 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
+        children: [body],
       );
     }
 
@@ -211,7 +224,7 @@ class _FollowersPageState extends State<FollowersPage> {
             backLabel: l10n.commonBack,
             // The lists' own counts once they are in, the profile's before.
             bottom: AppSegmentedTabs(
-              swipe: _swipe,
+              position: _position,
               labels: [
                 l10n.profileFollowers(
                   (_followersFailed ? null : _followers?.length) ??
@@ -229,26 +242,12 @@ class _FollowersPageState extends State<FollowersPage> {
             ),
           ),
           Expanded(
-            child: TabSwipe(
-              lean: false,
-              progress: _swipe,
+            child: AppTabPager(
+              position: _position,
               index: _showFollowing ? 1 : 0,
               count: 2,
               onChanged: (i) => setState(() => _showFollowing = i == 1),
-              child: AppTabSwitcher(
-                lean: _swipe,
-                count: 2,
-                index: _showFollowing ? 1 : 0,
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    12,
-                    16,
-                    24 + MediaQuery.viewPaddingOf(context).bottom,
-                  ),
-                  children: [body],
-                ),
-              ),
+              builder: (context, i) => tab(i == 1),
             ),
           ),
         ],

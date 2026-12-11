@@ -166,6 +166,7 @@ class _HistoryHomeState extends State<HistoryHome> {
           ],
           selected: controller?.chip.index ?? 0,
           onChanged: (i) => controller?.setChip(HistoryChip.values[i]),
+          chipAt: (i) => HistoryChip.values[i],
         );
       },
       body: _sections,

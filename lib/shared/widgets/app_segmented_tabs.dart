@@ -1,6 +1,3 @@
-import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -13,24 +10,25 @@ import '../../core/theme/app_text_styles.dart';
 /// (F-41: the requests page had its own outlined pills): the chosen one is a
 /// green pill with white bold text, the others plain text. The green pill
 /// slides from the old choice to the new one (owner, 3 Dec: the same on
-/// every page with these tabs; the page under them uses `AppTabSwitcher`).
+/// every page with these tabs; the pages under them are an `AppTabPager`).
 class AppSegmentedTabs extends StatefulWidget {
   const AppSegmentedTabs({
     super.key,
     required this.labels,
     required this.selected,
     required this.onChanged,
-    this.swipe,
+    this.position,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onChanged;
 
-  /// How far a sideways swipe of the page has gone (a share of its width,
-  /// negative towards the next tab; see `TabSwipe`): the green pill
-  /// stretches towards that tab with the finger (owner, 3 Dec).
-  final ValueListenable<double>? swipe;
+  /// Where the pages under the tabs are, in tabs (from `AppTabPager`): the
+  /// pill is between two tabs as the pages are, and the tab it is nearest
+  /// is the one written as chosen. Given this, the pill never animates by
+  /// itself; the pages move it.
+  final ValueListenable<double>? position;
 
   @override
   State<AppSegmentedTabs> createState() => _AppSegmentedTabsState();
@@ -43,6 +41,49 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
   /// Each pill's place in the row, once laid out: the green one slides
   /// between them. Until then the chosen pill paints its own green.
   List<Rect>? _rects;
+
+  /// The tab the pages are nearest to ([AppSegmentedTabs.position]).
+  int? _near;
+
+  int get _chosen =>
+      (_near ?? widget.selected).clamp(0, widget.labels.length - 1);
+
+  void _moved() {
+    final near = widget.position?.value.round();
+    if (near != _near && mounted) setState(() => _near = near);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.position?.addListener(_moved);
+    _near = widget.position?.value.round();
+  }
+
+  @override
+  void didUpdateWidget(AppSegmentedTabs old) {
+    super.didUpdateWidget(old);
+    if (widget.position != old.position) {
+      old.position?.removeListener(_moved);
+      widget.position?.addListener(_moved);
+      _near = widget.position?.value.round();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.position?.removeListener(_moved);
+    super.dispose();
+  }
+
+  /// The pill between the two tabs the pages are between.
+  Rect _between(List<Rect> rects, double position) {
+    final last = rects.length - 1;
+    final at = position.clamp(0.0, last.toDouble());
+    final i = at.floor().clamp(0, last);
+    final j = (i + 1).clamp(0, last);
+    return Rect.lerp(rects[i], rects[j], at - i)!;
+  }
 
   void _measure() {
     if (!mounted) return;
@@ -89,16 +130,20 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
             child: Stack(
               key: _row,
               children: [
-                if (sliding)
+                if (sliding && widget.position != null)
                   ValueListenableBuilder<double>(
-                    valueListenable: widget.swipe ?? _still,
-                    builder: (context, swipe, _) => AnimatedPositioned.fromRect(
-                      rect: _stretched(rects, swipe),
-                      // Under the finger at once; animated otherwise.
-                      duration: swipe == 0 ? duration : Duration.zero,
-                      curve: AppMotion.emphasizedCurve,
+                    valueListenable: widget.position!,
+                    builder: (context, position, _) => Positioned.fromRect(
+                      rect: _between(rects, position),
                       child: const _GreenPill(),
                     ),
+                  )
+                else if (sliding)
+                  AnimatedPositioned.fromRect(
+                    rect: rects[_chosen],
+                    duration: duration,
+                    curve: AppMotion.emphasizedCurve,
+                    child: const _GreenPill(),
                   ),
                 _pillsRow(palette, duration, paintChosen: !sliding),
               ],
@@ -107,39 +152,6 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
         ),
       ),
     );
-  }
-
-  static final _still = ValueNotifier<double>(0);
-
-  /// The pill while the page is swiped by [swipe]: it stretches towards
-  /// the next tab without reaching it.
-  Rect _stretched(List<Rect> rects, double swipe) {
-    final here = rects[widget.selected];
-    if (swipe == 0) return here;
-    final step = swipe < 0 ? 1 : -1;
-    final there = widget.selected + step;
-    if (there < 0 || there >= rects.length) return here;
-    final to = rects[there];
-    // It reaches for the next tab and never gets there under the finger
-    // (owner, 3 Dec): the front edge stretches at most 40 % of the way,
-    // harder the further the swipe goes; the back edge hardly moves. It
-    // arrives only when the swipe is let go.
-    final pull = 1 - math.exp(-swipe.abs() / 0.18);
-    final front = 0.4 * pull;
-    final back = 0.06 * pull;
-    return step > 0
-        ? Rect.fromLTRB(
-            lerpDouble(here.left, to.left, back)!,
-            here.top,
-            lerpDouble(here.right, to.right, front)!,
-            here.bottom,
-          )
-        : Rect.fromLTRB(
-            lerpDouble(here.left, to.left, front)!,
-            here.top,
-            lerpDouble(here.right, to.right, back)!,
-            here.bottom,
-          );
   }
 
   /// How wide [label] is in bold, as the chosen tab writes it.
@@ -176,7 +188,7 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
             padding: const EdgeInsets.symmetric(horizontal: 1),
             child: Semantics(
               button: true,
-              selected: i == widget.selected,
+              selected: i == _chosen,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => widget.onChanged(i),
@@ -192,7 +204,7 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
                     height: 32,
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: paintChosen && i == widget.selected
+                    decoration: paintChosen && i == _chosen
                         ? const BoxDecoration(
                             color: AppColors.brandGreen,
                             borderRadius: BorderRadius.all(Radius.circular(25)),
@@ -210,10 +222,10 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
                           style: TextStyle(
                             fontFamily: kAppFontFamily,
                             fontSize: 14,
-                            fontWeight: i == widget.selected
+                            fontWeight: i == _chosen
                                 ? FontWeight.bold
                                 : FontWeight.normal,
-                            color: i == widget.selected
+                            color: i == _chosen
                                 ? AppColors.onAccent
                                 : palette.textPrimary,
                           ),

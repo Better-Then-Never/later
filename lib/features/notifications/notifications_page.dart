@@ -18,6 +18,7 @@ import 'package:provider/provider.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
 import 'package:later/shared/motion/app_motion_widgets.dart';
+import 'package:later/shared/motion/app_tab_pager.dart';
 
 /// The notifications (Profile v4, reached from the bell): the v2 header with
 /// the filter tabs inside its card (All / Friends / Capsules / Places, the
@@ -41,8 +42,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
   final _news = ValueNotifier<List<Announcement>>(const []);
   StreamSubscription<List<Announcement>>? _newsSub;
 
-  /// How far a sideways swipe has gone: the tabs' pill follows it.
-  final _swipe = ValueNotifier<double>(0);
+  /// Where the tabs' pages are, in tabs: their pill follows.
+  final _position = ValueNotifier<double>(0);
 
   @override
   void initState() {
@@ -58,7 +59,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void dispose() {
     unawaited(_newsSub?.cancel());
     _news.dispose();
-    _swipe.dispose();
+    _position.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -107,7 +108,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             : const SizedBox.shrink(key: ValueKey('none')),
                       ),
                       bottom: AppSegmentedTabs(
-                        swipe: _swipe,
+                        position: _position,
                         labels: [
                           for (final filter in NotificationFilter.values)
                             filter.label(l10n),
@@ -120,27 +121,23 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       ),
                     ),
                     Expanded(
-                      child: TabSwipe(
-                        lean: false,
-                        progress: _swipe,
+                      // The tabs side by side: the next one comes with
+                      // the finger (owner, 11 Dec).
+                      child: AppTabPager(
+                        position: _position,
                         index: _filter.index,
                         count: NotificationFilter.values.length,
                         onChanged: (i) => setState(() {
                           _filter = NotificationFilter.values[i];
                           _switched = true;
                         }),
-                        child: AppTabSwitcher(
-                          lean: _swipe,
-                          count: NotificationFilter.values.length,
-                          index: _filter.index,
-                          child: NotificationsList(
-                            key: ValueKey(_filter),
-                            filter: _filter,
-                            selection: _controller,
-                            bottomInset: selecting ? 80 : 0,
-                            news: _news,
-                            stagger: !_switched,
-                          ),
+                        builder: (context, i) => NotificationsList(
+                          key: ValueKey(NotificationFilter.values[i]),
+                          filter: NotificationFilter.values[i],
+                          selection: _controller,
+                          bottomInset: selecting ? 80 : 0,
+                          news: _news,
+                          stagger: !_switched && i == _filter.index,
                         ),
                       ),
                     ),

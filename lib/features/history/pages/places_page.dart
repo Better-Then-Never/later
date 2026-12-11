@@ -84,9 +84,9 @@ class _PlacesPageState extends State<PlacesPage> {
     );
   }
 
-  List<Capsule> _kept(HistoryView view, GeoPosition? here) => [
+  List<Capsule> _kept(HistoryView view, GeoPosition? here, _Chip chip) => [
     for (final c in view.index.capsules)
-      if (switch (_chip) {
+      if (switch (chip) {
         _Chip.all => true,
         _Chip.near =>
           here != null &&
@@ -117,7 +117,9 @@ class _PlacesPageState extends State<PlacesPage> {
         onTap: () => Navigator.of(context).maybePop(),
         child: Image.asset(AppIcons.capsuleTimer, width: 24, height: 24),
       ),
-      scope: (view) => _kept(view, _here(context)),
+      scope: (view) => _kept(view, _here(context), _chip),
+      tabScope: (view, tab) => _kept(view, _here(context), _Chip.values[tab]),
+      tabBody: (context, view, tab) => _body(context, view, _Chip.values[tab]),
       tabs: (view) => HistoryTabs(
         labels: [
           l10n.historyChipAll,
@@ -128,11 +130,11 @@ class _PlacesPageState extends State<PlacesPage> {
         selected: _chip.index,
         onChanged: (i) => setState(() => _chip = _Chip.values[i]),
       ),
-      body: _body,
+      body: (context, view) => _body(context, view, _chip),
     );
   }
 
-  Widget _body(BuildContext context, HistoryView view) {
+  Widget _body(BuildContext context, HistoryView view, _Chip chip) {
     final l10n = context.l10n;
     GeoPosition? here;
     try {
@@ -146,9 +148,12 @@ class _PlacesPageState extends State<PlacesPage> {
         if (mounted) _findTown(at);
       });
     }
-    final places = _chip == _Chip.all
+    final places = chip == _Chip.all
         ? view.places
-        : PlacesIndex.of(_kept(view, here), nameOf: view.placeNames?.nameOf);
+        : PlacesIndex.of(
+            _kept(view, here, chip),
+            nameOf: view.placeNames?.nameOf,
+          );
     final towns = [...places.towns];
     final far = <HistoryTownPlaces, double>{};
     if (here != null) {
