@@ -116,8 +116,8 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   while the last one is still sliding goes on to the next tab (a fast second swipe used to be lost). Used on My
   capsules, My places, Waiting, Notifications, Followers, Friend requests and Add friends (there the tabs are a
   part of a scrolling list: `AppTabPagerArea` takes the swipe on the whole list). `AppTabSwitcher` and
-  `TabSwipe` are gone. On Notifications a row keeps its own swipes (read, delete), so the tabs swipe only
-  where no row is: for the owner to decide.
+  `TabSwipe` are gone. On Notifications the rows no longer swipe (owner, 11 Dec: tabs win); reading and
+  deleting are behind a hold.
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 
