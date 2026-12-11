@@ -61,6 +61,47 @@ void main() {
     expect(find.text('Link copied'), findsNothing);
   });
 
+  testWidgets('an Undo toast: a tap anywhere on it undoes, a swipe does not', (
+    tester,
+  ) async {
+    final navigatorKey = await pumpApp(tester);
+    var undone = 0;
+    void show() => PopupNotificationService.showUndo(
+      context: navigatorKey.currentContext!,
+      message: 'Removed from favourites',
+      actionLabel: 'Undo',
+      onAction: () => undone++,
+    );
+    show();
+    await tester.pumpAndSettle();
+    // The word has a full-size target.
+    expect(
+      tester
+          .getSize(
+            find
+                .ancestor(
+                  of: find.text('Undo'),
+                  matching: find.byType(Container),
+                )
+                .first,
+          )
+          .height,
+      greaterThanOrEqualTo(44),
+    );
+    // Beside the word, on the message: still an undo.
+    await tester.tap(find.text('Removed from favourites'));
+    await tester.pumpAndSettle();
+    expect(undone, 1);
+    expect(find.byType(PopupNotification), findsNothing);
+
+    show();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PopupNotification), const Offset(0, -80));
+    await tester.pumpAndSettle();
+    expect(undone, 1, reason: 'swiped away, not undone');
+    expect(find.byType(PopupNotification), findsNothing);
+  });
+
   testWidgets('a swipe up closes the toast; a short pull springs back', (
     tester,
   ) async {
