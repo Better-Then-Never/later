@@ -532,7 +532,6 @@
   "historyShowCount": "{count, plural, =1{1 Kapsel zeigen} other{{count} Kapseln zeigen}}",
   "historyShowMorePlaces": "{count} weitere zeigen",
   "historyShowTheWay": "Weg zeigen",
-  "historySoonestFirst": "die nächsten zuerst",
   "historySortBy": "Sortieren",
   "historySortClosest": "Nächste zuerst",
   "historySortFarthest": "Fernste zuerst",

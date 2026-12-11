@@ -261,10 +261,6 @@
       }
     }
   },
-  "historySoonestFirst": "soonest first",
-  "@historySoonestFirst": {
-    "description": "Small green note at the right of the Waiting label: the order of the list. Lower case, two words."
-  },
   "historySeeAllWaiting": "See all {count} waiting",
   "@historySeeAllWaiting": {
     "description": "Row under the first waiting capsules in My capsules: opens the page with all of them.",

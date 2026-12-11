@@ -2124,9 +2124,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyShowTheWay => 'На карте';
 
   @override
-  String get historySoonestFirst => 'сначала ближайшие';
-
-  @override
   String get historySortBy => 'Порядок';
 
   @override

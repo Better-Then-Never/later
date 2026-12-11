@@ -3296,12 +3296,6 @@ abstract class AppLocalizations {
   /// **'Show the way'**
   String get historyShowTheWay;
 
-  /// Small green note at the right of the Waiting label: the order of the list. Lower case, two words.
-  ///
-  /// In en, this message translates to:
-  /// **'soonest first'**
-  String get historySoonestFirst;
-
   /// Sort button (when no sort is chosen) and title of the sort menu. Short: the button is a third of the screen.
   ///
   /// In en, this message translates to:

@@ -245,10 +245,7 @@ class _HistoryHomeState extends State<HistoryHome> {
           ),
         ],
         if (index.waiting.isNotEmpty) ...[
-          HistoryLabel(
-            l10n.historyWaitingLabel(index.waiting.length),
-            note: l10n.historySoonestFirst,
-          ),
+          HistoryLabel(l10n.historyWaitingLabel(index.waiting.length)),
           CapsuleRowsCard(
             rows: [
               for (final c in index.waiting.take(HistoryPage.waitingShown))

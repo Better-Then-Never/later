@@ -532,7 +532,6 @@
   "historyShowCount": "{count, plural, =1{Ver 1 cápsula} other{Ver {count} cápsulas}}",
   "historyShowMorePlaces": "Ver {count} más",
   "historyShowTheWay": "Cómo llegar",
-  "historySoonestFirst": "primero las próximas",
   "historySortBy": "Ordenar",
   "historySortClosest": "Más cercanas",
   "historySortFarthest": "Más lejanas",

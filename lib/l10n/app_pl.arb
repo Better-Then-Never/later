@@ -532,7 +532,6 @@
   "historyShowCount": "{count, plural, one{Pokaż {count} kapsułę} few{Pokaż {count} kapsuły} many{Pokaż {count} kapsuł} other{Pokaż {count} kapsuły}}",
   "historyShowMorePlaces": "Pokaż więcej: {count}",
   "historyShowTheWay": "Pokaż drogę",
-  "historySoonestFirst": "najbliższe najpierw",
   "historySortBy": "Sortuj",
   "historySortClosest": "Od najbliższych",
   "historySortFarthest": "Od najdalszych",

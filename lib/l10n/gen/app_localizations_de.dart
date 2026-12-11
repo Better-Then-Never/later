@@ -2090,9 +2090,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyShowTheWay => 'Weg zeigen';
 
   @override
-  String get historySoonestFirst => 'die nächsten zuerst';
-
-  @override
   String get historySortBy => 'Sortieren';
 
   @override

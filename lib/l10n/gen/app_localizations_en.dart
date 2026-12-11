@@ -2067,9 +2067,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyShowTheWay => 'Show the way';
 
   @override
-  String get historySoonestFirst => 'soonest first';
-
-  @override
   String get historySortBy => 'Sort By';
 
   @override

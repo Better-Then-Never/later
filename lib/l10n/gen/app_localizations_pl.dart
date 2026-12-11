@@ -2126,9 +2126,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyShowTheWay => 'Pokaż drogę';
 
   @override
-  String get historySoonestFirst => 'najbliższe najpierw';
-
-  @override
   String get historySortBy => 'Sortuj';
 
   @override

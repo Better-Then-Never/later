@@ -56,7 +56,6 @@
   "historyTodayOpenIt": "Открыть",
   "historyOnThisDayWhere": "{ago}, {town}",
   "historyWaitingLabel": "Ждут · {count}",
-  "historySoonestFirst": "сначала ближайшие",
   "historySeeAllWaiting": "Все ожидающие: {count}",
   "historyCapsulesCount": "{count, plural, one{{count} капсула} few{{count} капсулы} many{{count} капсул} other{{count} капсулы}}",
   "historyTownsCount": "{count, plural, one{{count} город} few{{count} города} many{{count} городов} other{{count} города}}",

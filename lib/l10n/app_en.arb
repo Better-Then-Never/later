@@ -2381,10 +2381,6 @@
   "@historyShowTheWay": {
     "description": "Button of the 'Take it again' sheet: shows the place on the map. Short."
   },
-  "historySoonestFirst": "soonest first",
-  "@historySoonestFirst": {
-    "description": "Small green note at the right of the Waiting label: the order of the list. Lower case, two words."
-  },
   "historySortBy": "Sort By",
   "@historySortBy": {
     "description": "Sort button (when no sort is chosen) and title of the sort menu. Short: the button is a third of the screen."

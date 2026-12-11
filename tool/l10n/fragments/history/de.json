@@ -56,7 +56,6 @@
   "historyTodayOpenIt": "Öffnen",
   "historyOnThisDayWhere": "{ago}, {town}",
   "historyWaitingLabel": "Warten · {count}",
-  "historySoonestFirst": "die nächsten zuerst",
   "historySeeAllWaiting": "Alle {count} wartenden",
   "historyCapsulesCount": "{count, plural, =1{1 Kapsel} other{{count} Kapseln}}",
   "historyTownsCount": "{count, plural, =1{1 Ort} other{{count} Orte}}",

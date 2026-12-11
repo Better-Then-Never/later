@@ -58,8 +58,8 @@ class HistoryLabel extends StatelessWidget {
               style: AppTextStyles.body.copyWith(
                 fontSize: 12,
                 height: 1.2,
-                fontWeight: FontWeight.bold,
-                color: context.palette.accentText,
+                // Grey: it says how the list is ordered, it is not a link.
+                color: context.palette.textSecondary,
               ),
             ),
     ),
