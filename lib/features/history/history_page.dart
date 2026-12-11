@@ -46,6 +46,11 @@ class HistoryPage extends StatefulWidget {
   /// page puts it in its search field when it shows.
   static final searchRequest = ValueNotifier<String?>(null);
 
+  /// The tab's icon in the navbar was tapped: the pages opened inside the
+  /// tab close, the first page shows (owner, 11 Dec).
+  static void showHome() => _home.value++;
+  static final _home = ValueNotifier<int>(0);
+
   /// How many rows a block shows before "See all" and "Show all".
   static const waitingShown = 3;
   static const monthShown = 5;
@@ -61,19 +66,24 @@ class _HistoryPageState extends State<HistoryPage> {
   void initState() {
     super.initState();
     HistoryPage.searchRequest.addListener(_onSearchRequest);
+    HistoryPage._home.addListener(_toFirst);
   }
 
   @override
   void dispose() {
     HistoryPage.searchRequest.removeListener(_onSearchRequest);
+    HistoryPage._home.removeListener(_toFirst);
     super.dispose();
   }
 
   /// The search is the first page's: the pages over it close.
   void _onSearchRequest() {
     if (HistoryPage.searchRequest.value == null) return;
-    _navigator.currentState?.popUntil((route) => route.isFirst);
+    _toFirst();
   }
+
+  void _toFirst() =>
+      _navigator.currentState?.popUntil((route) => route.isFirst);
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(

@@ -47,6 +47,8 @@ class WidgetTree extends StatelessWidget {
                   child: NavbarWidget(
                     selectedIndex: selectedPage,
                     onItemTapped: (index) {
+                      // The History icon always shows its first page.
+                      if (index == AppTabs.history) HistoryPage.showHome();
                       selectedPageNotifier.value = index;
                     },
                   ),
