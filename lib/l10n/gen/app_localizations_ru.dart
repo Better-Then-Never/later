@@ -2083,11 +2083,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyShareIt => 'Поделиться';
 
   @override
-  String historyShowAll(int count) {
-    return 'Показать все $count';
-  }
-
-  @override
   String historyShowAllFrom(int count, String month) {
     return 'Показать все $count за $month';
   }

@@ -2085,11 +2085,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyShareIt => 'Udostępnij';
 
   @override
-  String historyShowAll(int count) {
-    return 'Pokaż wszystkie $count';
-  }
-
-  @override
   String historyShowAllFrom(int count, String month) {
     return 'Pokaż wszystkie $count · $month';
   }

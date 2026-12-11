@@ -525,7 +525,6 @@
   "historySeeWholeYear": "Das ganze Jahr {year} ansehen",
   "historySelectedCount": "{count, plural, one{{count} ausgewählt} other{{count} ausgewählt}}",
   "historyShareIt": "Teilen",
-  "historyShowAll": "Alle {count} zeigen",
   "historyShowAllFrom": "Alle {count} im {month} zeigen",
   "historyShowAllIn": "Alle {count} aus {town} zeigen",
   "historyShowAllTowns": "Alle {count} Städte zeigen",

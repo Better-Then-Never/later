@@ -2031,11 +2031,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyShareIt => 'Compartir';
 
   @override
-  String historyShowAll(int count) {
-    return 'Ver las $count';
-  }
-
-  @override
   String historyShowAllFrom(int count, String month) {
     return 'Ver las $count de $month';
   }

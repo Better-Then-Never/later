@@ -5,25 +5,23 @@ import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/capsule.dart';
 import '../../../data/models/geo_position.dart';
-import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/v2/empty_state_v2.dart';
 import '../../map/current_location.dart';
 import '../capsule_labels.dart';
 import '../history_controller.dart';
 import '../history_index.dart';
 import '../history_scaffold.dart';
+import '../widgets/capsule_rows_sliver.dart';
 import '../widgets/history_sections.dart';
 import 'month_page.dart';
 
 /// Every waiting capsule (Figma page 22, "All waiting"): by how soon it
 /// opens (this week, this month, later), then those that only wait for the
-/// user to be there, the nearest first. Chips keep one kind of lock. A
-/// group shows two and offers the rest.
+/// user to be there, the nearest first. The tabs keep one kind of lock and
+/// swipe as on My capsules. Every capsule of a group is listed (owner,
+/// 11 Dec: no "Show all" inside a page that is already all of them).
 class WaitingPage extends StatefulWidget {
   const WaitingPage({super.key});
-
-  /// How many rows a group shows before "Show all".
-  static const shown = 2;
 
   @override
   State<WaitingPage> createState() => _WaitingPageState();
@@ -38,7 +36,6 @@ class _WaitingPageState extends State<WaitingPage> {
   ];
 
   CapsuleLockKind? _kind;
-  final _open = <WaitingGroup>{};
 
   List<Capsule> _of(HistoryView view) => [
     for (final c in view.index.waiting)
@@ -51,23 +48,21 @@ class _WaitingPageState extends State<WaitingPage> {
     return HistoryScaffold(
       title: l10n.historyWaitingTitle,
       scope: _of,
-      chips: (context, view) {
+      tabs: (view) {
         final waiting = view?.index.waiting ?? const <Capsule>[];
-        int count(CapsuleLockKind? kind) => kind == null
-            ? waiting.length
-            : waiting.where((c) => CapsuleLockKind.of(c) == kind).length;
         // "All", and the kinds of lock that some capsule has.
         final kinds = [
           for (final kind in _kinds)
-            if (kind == null || kind == _kind || count(kind) > 0) kind,
+            if (kind == null ||
+                kind == _kind ||
+                waiting.any((c) => CapsuleLockKind.of(c) == kind))
+              kind,
         ];
-        return AppSegmentedTabs(
+        // One kind only: "All" and it would be the same list.
+        if (kinds.length < 3) return null;
+        return HistoryTabs(
           labels: [
-            for (final kind in kinds)
-              l10n.historyChipCount(
-                kind?.label(l10n) ?? l10n.historyChipAll,
-                count(kind),
-              ),
+            for (final kind in kinds) kind?.label(l10n) ?? l10n.historyChipAll,
           ],
           selected: kinds.indexOf(_kind),
           onChanged: (i) => setState(() => _kind = kinds[i]),
@@ -93,16 +88,22 @@ class _WaitingPageState extends State<WaitingPage> {
           return capsules;
         }
 
-        return ListView(
-          padding: view.padding,
-          children: [
+        final sides = EdgeInsets.only(
+          left: view.padding.left,
+          right: view.padding.right,
+        );
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: SizedBox(height: view.padding.top)),
             if (waiting.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: EmptyStateV2(
-                  iconPath: AppIcons.profileFriendSearch,
-                  title: l10n.historyNoMatches,
-                  hint: l10n.historyNoMatchesSubtitle,
+              SliverPadding(
+                padding: sides.copyWith(top: 12),
+                sliver: SliverToBoxAdapter(
+                  child: EmptyStateV2(
+                    iconPath: AppIcons.profileFriendSearch,
+                    title: l10n.historyNoMatches,
+                    hint: l10n.historyNoMatchesSubtitle,
+                  ),
                 ),
               ),
             for (final (kind, label) in [
@@ -112,28 +113,26 @@ class _WaitingPageState extends State<WaitingPage> {
               (WaitingGroup.whenThere, l10n.historyWaitingWhenThere),
             ])
               if (group(kind) case final capsules when capsules.isNotEmpty) ...[
-                HistoryLabel(
-                  '$label · ${capsules.length}',
-                  note: kind == WaitingGroup.whenThere && here != null
-                      ? l10n.historyNearestFirst
-                      : null,
+                SliverPadding(
+                  padding: sides,
+                  sliver: SliverToBoxAdapter(
+                    child: HistoryLabel(
+                      '$label · ${capsules.length}',
+                      note: kind == WaitingGroup.whenThere && here != null
+                          ? l10n.historyNearestFirst
+                          : null,
+                    ),
+                  ),
                 ),
-                CapsuleRowsCard(
-                  rows: [
-                    for (final c
-                        in _open.contains(kind)
-                            ? capsules
-                            : capsules.take(WaitingPage.shown))
-                      view.row(c),
-                  ],
-                  more:
-                      capsules.length > WaitingPage.shown &&
-                          !_open.contains(kind)
-                      ? l10n.historyShowAll(capsules.length)
-                      : null,
-                  onMore: () => setState(() => _open.add(kind)),
+                SliverPadding(
+                  padding: sides,
+                  sliver: CapsuleRowsSliver(
+                    count: capsules.length,
+                    rowBuilder: (context, i) => view.row(capsules[i]),
+                  ),
                 ),
               ],
+            SliverToBoxAdapter(child: SizedBox(height: view.padding.bottom)),
           ],
         );
       },

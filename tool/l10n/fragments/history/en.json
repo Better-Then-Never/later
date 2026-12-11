@@ -611,16 +611,6 @@
       }
     }
   },
-  "historyShowAll": "Show all {count}",
-  "@historyShowAll": {
-    "description": "Green row under the first capsules of a group on the Waiting page: shows the rest in place.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "historyNearestFirst": "nearest first",
   "@historyNearestFirst": {
     "description": "Green note beside the label of the capsules that wait for the user to be there."

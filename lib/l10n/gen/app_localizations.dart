@@ -3254,12 +3254,6 @@ abstract class AppLocalizations {
   /// **'Share it'**
   String get historyShareIt;
 
-  /// Green row under the first capsules of a group on the Waiting page: shows the rest in place.
-  ///
-  /// In en, this message translates to:
-  /// **'Show all {count}'**
-  String historyShowAll(int count);
-
   /// Row under the first capsules of a month in My capsules: opens that month's page. {month} is the month's name on its own, as the language writes it.
   ///
   /// In en, this message translates to:

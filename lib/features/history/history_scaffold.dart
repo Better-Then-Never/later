@@ -164,7 +164,7 @@ class HistoryScaffold extends StatefulWidget {
 
   /// Tabs under the title in place of [chips], as on Notifications: the
   /// page swipes sideways between them and their pill follows the finger.
-  final HistoryTabs Function(HistoryView? view)? tabs;
+  final HistoryTabs? Function(HistoryView? view)? tabs;
 
   /// False on the tab's first page.
   final bool canGoBack;

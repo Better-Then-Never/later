@@ -525,7 +525,6 @@
   "historySeeWholeYear": "Посмотреть весь {year} год",
   "historySelectedCount": "{count, plural, one{Выбрано: {count}} few{Выбрано: {count}} many{Выбрано: {count}} other{Выбрано: {count}}}",
   "historyShareIt": "Поделиться",
-  "historyShowAll": "Показать все {count}",
   "historyShowAllFrom": "Показать все {count} за {month}",
   "historyShowAllIn": "Показать все {count} · {town}",
   "historyShowAllTowns": "Показать все города: {count}",

@@ -108,7 +108,6 @@
   "historyFirstOneIn": "первая была в месяце: {month}",
   "historyNone": "нет",
   "historySeeWholeYear": "Посмотреть весь {year} год",
-  "historyShowAll": "Показать все {count}",
   "historyNearestFirst": "сначала ближние",
   "historyChipCount": "{label} {count}",
   "historyPlacesTitle": "Мои места",

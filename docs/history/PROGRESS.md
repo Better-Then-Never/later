@@ -97,6 +97,11 @@ Each phase is one or more commits and leaves the app working: until C lands the 
 - **The heart (owner, 11 Dec).** A favourite is one red heart (the outline turns red with its inside; the red is
   drawn on the icon's own line). A tap pops it with a light tick; taking it off dips it. Taken off in a list of
   favourites, the row folds away instead of vanishing, and the toast has "Undo", which puts the heart back.
+- **Owner's round of 11 Dec, the rest.** The Undo toast undoes from a tap anywhere on it; an undone favourite
+  unfolds back. The map card puts "Opened on" and its day on one line when they fit. No "soonest first" beside
+  Waiting; order notes are grey. "See all" rows are black from the left with the arrow at the right edge, as the
+  page's other link rows. The Waiting page lists every capsule of a group (no "Show all" inside it); its tabs
+  work as on My capsules, without counts, and show only when capsules have more than one kind of lock.
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 

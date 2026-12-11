@@ -2022,11 +2022,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyShareIt => 'Share it';
 
   @override
-  String historyShowAll(int count) {
-    return 'Show all $count';
-  }
-
-  @override
   String historyShowAllFrom(int count, String month) {
     return 'Show all $count from $month';
   }
