@@ -11,8 +11,9 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../history/own_capsules_store.dart';
+import '../../history/widgets/capsule_square.dart';
+import '../../history/widgets/history_capsule_row.dart';
 import '../../../core/assets/app_assets.dart';
-import '../../../shared/widgets/app_network_image.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../capsules/opening/capsule_wrap.dart';
@@ -161,16 +162,15 @@ class ProfileCapsulesCard extends StatelessWidget {
   }
 }
 
-/// The newest capsules as a small fanned stack of upright cards (capsules
-/// are portrait; owner, 3 Dec): their photos where they can be seen, their
-/// colour where they are still closed.
+/// The newest capsules as a small fanned stack of framed squares (owner,
+/// 7 Dec: a capsule is its square everywhere), each as in My capsules.
 class _PostcardStack extends StatelessWidget {
   const _PostcardStack({required this.capsules});
 
   final List<Capsule> capsules;
 
   static const _width = 112.0;
-  static const _height = 124.0;
+  static const _height = 104.0;
 
   /// Back to front: where each card sits and how it is turned.
   static const _places = [
@@ -230,18 +230,20 @@ class _Card extends StatelessWidget {
   /// The card on top.
   final bool front;
 
+  /// The photo's square inside the white frame.
+  static const _side = 64.0;
+
   @override
   Widget build(BuildContext context) {
     final c = capsule;
-    final url = c?.thumbUrl ?? c?.imageUrl;
     final colour = CapsuleWrap.pinColorOf(c?.color ?? fallback);
     final soft = Color.alphaBlend(
       colour.withValues(alpha: 0.35),
       context.palette.surface,
     );
     return Container(
-      width: 66,
-      height: 92,
+      width: _side + 8,
+      height: _side + 8,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: context.palette.surface,
@@ -254,14 +256,23 @@ class _Card extends StatelessWidget {
           ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(5),
-        child: url != null && url.startsWith('http')
-            ? AppNetworkImage(url: url, cacheWidth: 240)
-            : ColoredBox(
+      // The capsule as everywhere: the author's square when it is open,
+      // its wrapping or map while it waits (owner, 7 Dec: never the tall
+      // photo, never a waiting capsule's photo).
+      child: c != null
+          ? CapsuleSquare(
+              capsule: c,
+              standing: capsuleStandingAt(context, c, DateTime.now()),
+              now: DateTime.now(),
+              size: _side,
+              radius: 5,
+            )
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(5),
+              child: ColoredBox(
                 color: soft,
                 // No capsules yet: the front card waits for the first.
-                child: c == null && front
+                child: front
                     ? Center(
                         child: Text(
                           '+',
@@ -274,7 +285,7 @@ class _Card extends StatelessWidget {
                       )
                     : null,
               ),
-      ),
+            ),
     );
   }
 }
