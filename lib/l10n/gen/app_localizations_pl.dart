@@ -3314,12 +3314,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get notificationsSwipeDelete => 'Usuń';
-
-  @override
-  String get notificationsSwipeRead => 'Przeczytane';
-
-  @override
   String get notificationsTabAll => 'Wszystkie';
 
   @override

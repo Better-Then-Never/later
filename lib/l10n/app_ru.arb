@@ -821,8 +821,6 @@
   "notificationsRequestNamesMore": "{first}, {second} и ещё {count}",
   "notificationsRequestNamesTwo": "{first} и {second}",
   "notificationsSelectedCount": "{count, plural, one{{count} выбрано} few{{count} выбрано} many{{count} выбрано} other{{count} выбрано}}",
-  "notificationsSwipeDelete": "Удалить",
-  "notificationsSwipeRead": "Прочитано",
   "notificationsTabAll": "Все",
   "notificationsTitle": "Уведомления",
   "notificationsToday": "Сегодня",

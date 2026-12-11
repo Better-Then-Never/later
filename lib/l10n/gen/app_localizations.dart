@@ -5030,18 +5030,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} selected} other{{count} selected}}'**
   String notificationsSelectedCount(int count);
 
-  /// Shown behind a notification swiped left: it is deleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get notificationsSwipeDelete;
-
-  /// Shown behind a notification swiped right: it becomes read.
-  ///
-  /// In en, this message translates to:
-  /// **'Read'**
-  String get notificationsSwipeRead;
-
   /// Filter tab: every notification. Tabs sit side by side: keep them short.
   ///
   /// In en, this message translates to:

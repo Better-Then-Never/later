@@ -821,8 +821,6 @@
   "notificationsRequestNamesMore": "{first}, {second} i jeszcze {count}",
   "notificationsRequestNamesTwo": "{first} i {second}",
   "notificationsSelectedCount": "{count, plural, one{{count} wybrane} few{{count} wybrane} many{{count} wybranych} other{{count} wybranego}}",
-  "notificationsSwipeDelete": "Usuń",
-  "notificationsSwipeRead": "Przeczytane",
   "notificationsTabAll": "Wszystkie",
   "notificationsTitle": "Powiadomienia",
   "notificationsToday": "Dzisiaj",

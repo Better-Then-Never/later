@@ -3313,12 +3313,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get notificationsSwipeDelete => 'Удалить';
-
-  @override
-  String get notificationsSwipeRead => 'Прочитано';
-
-  @override
   String get notificationsTabAll => 'Все';
 
   @override

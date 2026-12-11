@@ -3772,14 +3772,6 @@
       }
     }
   },
-  "notificationsSwipeDelete": "Delete",
-  "@notificationsSwipeDelete": {
-    "description": "Shown behind a notification swiped left: it is deleted."
-  },
-  "notificationsSwipeRead": "Read",
-  "@notificationsSwipeRead": {
-    "description": "Shown behind a notification swiped right: it becomes read."
-  },
   "notificationsTabAll": "All",
   "@notificationsTabAll": {
     "description": "Filter tab: every notification. Tabs sit side by side: keep them short."

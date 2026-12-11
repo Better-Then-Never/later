@@ -3246,12 +3246,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get notificationsSwipeDelete => 'Löschen';
-
-  @override
-  String get notificationsSwipeRead => 'Gelesen';
-
-  @override
   String get notificationsTabAll => 'Alle';
 
   @override
