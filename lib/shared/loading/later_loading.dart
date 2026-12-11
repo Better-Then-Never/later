@@ -785,14 +785,17 @@ class _LaterRefreshState extends State<LaterRefresh>
         child: Listener(
           // A let go that ended no scroll.
           onPointerUp: (_) => Future<void>.delayed(Duration.zero, _release),
-          child: ClipRect(
-            child: AnimatedBuilder(
-              animation: _offset,
-              child: widget.child,
-              builder: (context, child) {
-                final offset = math.max(0.0, _offset.value);
-                final grown = (offset / LaterRefresh.trigger).clamp(0.0, 1.0);
-                return Stack(
+          child: AnimatedBuilder(
+            animation: _offset,
+            child: widget.child,
+            builder: (context, child) {
+              final offset = math.max(0.0, _offset.value);
+              final grown = (offset / LaterRefresh.trigger).clamp(0.0, 1.0);
+              // Cut to its own box only while pulled down: at rest the list
+              // may show beside a header's rounded corners (`UnderHeader`).
+              return ClipRect(
+                clipBehavior: offset > 0 ? Clip.hardEdge : Clip.none,
+                child: Stack(
                   children: [
                     Transform.translate(
                       offset: Offset(0, offset),
@@ -821,9 +824,9 @@ class _LaterRefreshState extends State<LaterRefresh>
                         ),
                       ),
                   ],
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
