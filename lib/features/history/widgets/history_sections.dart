@@ -67,7 +67,7 @@ class HistoryLabel extends StatelessWidget {
 }
 
 /// A card of capsule rows with hairlines from the text on, and under them
-/// an optional green row that leads to all of them ("See all 37 waiting").
+/// an optional row that leads to all of them ("See all 37 waiting").
 class CapsuleRowsCard extends StatelessWidget {
   const CapsuleRowsCard({
     super.key,
@@ -106,7 +106,10 @@ class CapsuleRowsCard extends StatelessWidget {
   }
 }
 
-/// "Show all 31 from November →": the green row that ends a card.
+/// "Show all 31 from November": the row that ends a card and leads to the
+/// rest. Drawn as the page's other rows that lead somewhere ("The whole of
+/// 2026"): black words from the left, the arrow at the right edge (owner,
+/// 11 Dec: the centred green words did not look like the app).
 class MoreRow extends StatelessWidget {
   const MoreRow(this.words, {super.key, this.onTap, this.arrow = true});
 
@@ -122,34 +125,34 @@ class MoreRow extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
                   words,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.body.copyWith(
-                    fontSize: 13,
+                    fontSize: 14,
                     height: 1.2,
                     fontWeight: FontWeight.bold,
-                    color: context.palette.accentText,
+                    color: context.palette.textPrimary,
                   ),
                 ),
               ),
-              if (arrow) ...[
-                const SizedBox(width: 6),
+              const SizedBox(width: 12),
+              if (arrow)
                 Image.asset(
                   AppIcons.goHere,
                   width: 16,
                   height: 16,
                   excludeFromSemantics: true,
-                ),
-              ],
+                )
+              else
+                Chevron(color: context.palette.icon),
             ],
           ),
         ),
