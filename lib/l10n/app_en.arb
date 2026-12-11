@@ -1913,15 +1913,6 @@
       }
     }
   },
-  "historyDeleteSelected": "Delete ({count})",
-  "@historyDeleteSelected": {
-    "description": "Selection bar button that deletes the selected capsules.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "historyDeleted": "{count, plural, one{{count} capsule deleted} other{{count} capsules deleted}}",
   "@historyDeleted": {
     "description": "Toast after the selected capsules were deleted.",
@@ -2314,10 +2305,6 @@
         "example": "2025"
       }
     }
-  },
-  "historySelectHint": "Tap capsules to choose more",
-  "@historySelectHint": {
-    "description": "Small line under the header while choosing several capsules."
   },
   "historySelectedCount": "{count, plural, one{{count} selected} other{{count} selected}}",
   "@historySelectedCount": {

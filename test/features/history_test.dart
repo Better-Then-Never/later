@@ -403,15 +403,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add to favorites'), findsOneWidget);
     expect(find.text('Share'), findsNothing);
-    expect(find.text('Delete'), findsOneWidget);
-    // "Choose several" starts choosing; the header counts, says how to
-    // choose more and offers delete.
+    // The menu's, and the bar's that waits under the page.
+    expect(find.text('Delete'), findsNWidgets(2));
+    // "Choose several" starts choosing, as on Notifications: the header
+    // counts and has Cancel; Delete floats at the bottom.
     await tester.tap(find.text('Choose several'));
     await tester.pumpAndSettle();
     expect(find.text('1 selected'), findsOneWidget);
-    expect(find.text('Tap capsules to choose more'), findsOneWidget);
-    expect(find.bySemanticsLabel('Delete (1)'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Cancel'));
+    expect(find.text('Delete'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('My capsules'), findsOneWidget);
 

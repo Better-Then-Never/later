@@ -1778,11 +1778,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String historyDeleteSelected(int count) {
-    return 'Удалить ($count)';
-  }
-
-  @override
   String historyDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2081,9 +2076,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String historySeeWholeYear(String year) {
     return 'Посмотреть весь $year год';
   }
-
-  @override
-  String get historySelectHint => 'Нажимайте на капсулы, чтобы выбрать ещё';
 
   @override
   String historySelectedCount(int count) {

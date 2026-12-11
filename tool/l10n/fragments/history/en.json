@@ -93,15 +93,6 @@
       }
     }
   },
-  "historyDeleteSelected": "Delete ({count})",
-  "@historyDeleteSelected": {
-    "description": "Selection bar button that deletes the selected capsules.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "historyDeleteConfirm": "{count, plural, one{Delete {count} capsule?} other{Delete {count} capsules?}}",
   "@historyDeleteConfirm": {
     "description": "Title of the dialog that confirms deleting the selected capsules.",
@@ -541,10 +532,6 @@
   "historyLeaveCapsule": "Leave this capsule",
   "@historyLeaveCapsule": {
     "description": "Red row of the menu of a friend's capsule the user co-authored: takes the user off it."
-  },
-  "historySelectHint": "Tap capsules to choose more",
-  "@historySelectHint": {
-    "description": "Small line under the header while choosing several capsules."
   },
   "historyDayRange": "{from} to {to}",
   "@historyDayRange": {

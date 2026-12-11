@@ -16,6 +16,8 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
+import '../../shared/motion/app_motion_widgets.dart';
+import '../../shared/widgets/app_segmented_tabs.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/default_search_bar.dart';
 import '../../shared/widgets/page_header.dart';
@@ -42,7 +44,6 @@ import 'widgets/capsule_square.dart';
 import 'widgets/history_capsule_row.dart';
 import 'widgets/history_sections.dart';
 import 'widgets/history_skeleton.dart';
-import 'widgets/trash_mark.dart';
 
 /// What a page under "My capsules" builds its body from: the capsules laid
 /// out, the time, and the rows and squares that already know what a tap
@@ -116,6 +117,19 @@ class HistoryView {
   }
 }
 
+/// The tabs of a page under "My capsules" ([HistoryScaffold.tabs]).
+class HistoryTabs {
+  const HistoryTabs({
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+}
+
 /// The frame of every page under "My capsules" (Figma page 22): the white
 /// header with its title, a grey line and chips, the search that drops in
 /// where the chips are, the sort and filter sheet, the menu of a held
@@ -129,6 +143,7 @@ class HistoryScaffold extends StatefulWidget {
     required this.body,
     this.subtitle,
     this.chips,
+    this.tabs,
     this.canGoBack = true,
     this.searchRequest,
     this.skeletonToday = false,
@@ -146,6 +161,10 @@ class HistoryScaffold extends StatefulWidget {
 
   /// The chips under the title, 44 dp tall.
   final Widget Function(BuildContext context, HistoryView? view)? chips;
+
+  /// Tabs under the title in place of [chips], as on Notifications: the
+  /// page swipes sideways between them and their pill follows the finger.
+  final HistoryTabs Function(HistoryView? view)? tabs;
 
   /// False on the tab's first page.
   final bool canGoBack;
@@ -170,6 +189,9 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
   final _searchFocusNode = FocusNode();
   final _controller = HistoryController();
   bool _searchOpen = false;
+
+  /// How far a sideways swipe has gone: the tabs' pill follows it.
+  final _swipe = ValueNotifier<double>(0);
 
   /// The time the rows count from; it moves twice a minute while shown.
   DateTime _now = DateTime.now();
@@ -197,6 +219,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     widget.searchRequest?.removeListener(_onSearchRequest);
     _searchController.dispose();
     _searchFocusNode.dispose();
+    _swipe.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -457,14 +480,17 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
             16,
             4,
             16,
-            // Clear of the floating navbar.
-            NavbarWidget.coveredHeight(context) + 16,
+            // Clear of the floating navbar, and of Delete while choosing.
+            NavbarWidget.coveredHeight(context) +
+                16 +
+                (_controller.isSelectionMode ? 72 : 0),
           ),
         );
         view = built;
       }
+      final selecting = _controller.isSelectionMode;
       return PopScope(
-        canPop: !_controller.isSelectionMode && !_searchOpen,
+        canPop: !selecting && !_searchOpen,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
           if (_controller.isSelectionMode) {
@@ -475,22 +501,48 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
         },
         child: Material(
           color: context.palette.background,
-          child: Column(
+          child: Stack(
             children: [
-              AnimatedSize(
-                duration: AppMotion.of(context, AppMotion.standard),
-                curve: AppMotion.standardCurve,
-                alignment: Alignment.topCenter,
-                child: _header(context, view),
+              Column(
+                children: [
+                  AnimatedSize(
+                    duration: AppMotion.of(context, AppMotion.standard),
+                    curve: AppMotion.standardCurve,
+                    alignment: Alignment.topCenter,
+                    child: _header(context, view),
+                  ),
+                  Expanded(
+                    child: view == null
+                        // The page in its own shape, in grey.
+                        ? HistorySkeleton(
+                            today: widget.skeletonToday,
+                            rows: widget.skeletonToday ? 4 : 6,
+                          )
+                        : _swiped(context, view),
+                  ),
+                ],
               ),
-              Expanded(
-                child: view == null
-                    // The page in its own shape, in grey.
-                    ? HistorySkeleton(
-                        today: widget.skeletonToday,
-                        rows: widget.skeletonToday ? 4 : 6,
-                      )
-                    : _body(context, view),
+              // Delete floats over the navbar's place while choosing, as
+              // the bar of Notifications does.
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: NavbarWidget.coveredHeight(context) + 12,
+                child: IgnorePointer(
+                  ignoring: !selecting,
+                  child: AnimatedSlide(
+                    offset: selecting ? Offset.zero : const Offset(0, 2.5),
+                    duration: AppMotion.of(context, AppMotion.emphasized),
+                    curve: AppMotion.emphasizedCurve,
+                    child: AnimatedOpacity(
+                      opacity: selecting ? 1 : 0,
+                      duration: AppMotion.of(context, AppMotion.emphasized),
+                      child: _SelectionBar(
+                        onDelete: () => _confirmDelete(_controller.selectedIds),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -503,41 +555,33 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     final l10n = context.l10n;
     final palette = context.palette;
     final selecting = _controller.isSelectionMode;
-    final duration = AppMotion.of(context, AppMotion.standard);
-    final chips = widget.chips;
+    final tabs = widget.tabs?.call(view);
+    final chips = tabs != null
+        ? (BuildContext _, HistoryView? _) => AppSegmentedTabs(
+            swipe: _swipe,
+            labels: tabs.labels,
+            selected: tabs.selected,
+            onChanged: tabs.onChanged,
+          )
+        : widget.chips;
+    // Choosing several, as on Notifications: the count instead of the
+    // title and Cancel on the right; the rest of the header stays.
     return PageHeaderV2(
       title: selecting
           ? l10n.historySelectedCount(_controller.selectedCount)
           : widget.title,
-      subtitle: selecting
-          ? l10n.historySelectHint
-          : view == null
-          ? null
-          : widget.subtitle?.call(view),
-      onBack: widget.canGoBack && !selecting
-          ? () => Navigator.of(context).maybePop()
-          : null,
+      subtitle: view == null ? null : widget.subtitle?.call(view),
+      onBack: widget.canGoBack ? () => Navigator.of(context).maybePop() : null,
       backLabel: l10n.commonBack,
       sideInset: PageHeaderV2.edgeInset + 88,
-      leading: selecting
-          ? HistoryHeaderIcon(
-              label: l10n.commonCancel,
-              onTap: _controller.clearSelection,
-              child: Image.asset(
-                AppIcons.friendsDeleteReset,
-                width: 22,
-                height: 22,
-              ),
-            )
-          : widget.leading?.call(context, view),
-      trailing: AnimatedSwitcher(
-        duration: duration,
+      leading: widget.leading?.call(context, view),
+      trailing: AppSwap(
+        alignment: Alignment.centerRight,
         child: selecting
-            ? HistoryHeaderIcon(
-                key: const ValueKey('delete'),
-                label: l10n.historyDeleteSelected(_controller.selectedCount),
-                onTap: () => _confirmDelete(_controller.selectedIds),
-                child: TrashMark(color: palette.textPrimary),
+            ? PageHeaderTextButton(
+                key: const ValueKey('cancel-choosing'),
+                label: l10n.commonCancel,
+                onTap: _controller.clearSelection,
               )
             : _searchOpen
             ? PageHeaderTextButton(
@@ -610,6 +654,31 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
                       ),
               ),
             ),
+    );
+  }
+
+  /// The body under [HistoryScaffold.tabs]: a sideways swipe changes the
+  /// tab and the new one slides in from its side. Not while searching or
+  /// choosing.
+  Widget _swiped(BuildContext context, HistoryView view) {
+    final tabs = widget.tabs?.call(view);
+    final body = _body(context, view);
+    if (tabs == null) return body;
+    final count = tabs.labels.length;
+    final switcher = AppTabSwitcher(
+      lean: _swipe,
+      count: count,
+      index: tabs.selected,
+      child: body,
+    );
+    if (_searchOpen || _controller.isSelectionMode) return switcher;
+    return TabSwipe(
+      lean: false,
+      progress: _swipe,
+      index: tabs.selected,
+      count: count,
+      onChanged: tabs.onChanged,
+      child: switcher,
     );
   }
 
@@ -937,4 +1006,37 @@ class HistoryHeaderIcon extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// While capsules are chosen: a floating bar at the bottom with Delete
+/// (the bar of Notifications; the count and Cancel are in the header).
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({required this.onDelete});
+
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(28),
+        border: palette.isDark ? Border.all(color: palette.cardBorder) : null,
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadowRaised,
+            blurRadius: 24,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: PillV2(
+        label: context.l10n.commonDelete,
+        danger: true,
+        onTap: onDelete,
+      ),
+    );
+  }
 }

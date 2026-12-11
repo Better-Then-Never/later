@@ -88,6 +88,11 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   month named in a green bubble beside the finger and a tick at each month; a tap on another year opens it.
 - **Checked on the phone (H):** every page in the dark theme (the year's picture stays light paper), and German
   and Russian for length; the words of the "Near you" card and its sheet were shortened where they were cut.
+- **The header works as on Notifications (owner, 11 Dec).** Choosing several: the count is the title and "Cancel"
+  is on the right; the back arrow, the pin and the grey line stay; "Delete" is a floating bar over the navbar that
+  slides in (no red cross, no bin, no hint line). The tabs of the first page and of My places swipe: a sideways
+  swipe on the page changes the tab, the pill follows the finger and the new tab slides in from its side. The
+  Today strip keeps its own sideways scroll. Not while searching or choosing.
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 

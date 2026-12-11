@@ -1758,11 +1758,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String historyDeleteSelected(int count) {
-    return 'Löschen ($count)';
-  }
-
-  @override
   String historyDeleted(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2051,9 +2046,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String historySeeWholeYear(String year) {
     return 'Das ganze Jahr $year ansehen';
   }
-
-  @override
-  String get historySelectHint => 'Tippe auf Kapseln, um mehr zu wählen';
 
   @override
   String historySelectedCount(int count) {

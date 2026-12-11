@@ -2840,12 +2840,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Delete {count} capsule?} other{Delete {count} capsules?}}'**
   String historyDeleteConfirm(int count);
 
-  /// Selection bar button that deletes the selected capsules.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete ({count})'**
-  String historyDeleteSelected(int count);
-
   /// Toast after the selected capsules were deleted.
   ///
   /// In en, this message translates to:
@@ -3253,12 +3247,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See the whole of {year}'**
   String historySeeWholeYear(String year);
-
-  /// Small line under the header while choosing several capsules.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap capsules to choose more'**
-  String get historySelectHint;
 
   /// Selection bar: how many capsules are selected.
   ///

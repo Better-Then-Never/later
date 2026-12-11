@@ -14,7 +14,6 @@ import '../../../data/models/capsule.dart';
 import '../../../data/models/geo_position.dart';
 import '../../../data/services/geocoding_service.dart';
 import '../../../data/services/location_service.dart';
-import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../../../shared/widgets/v2/empty_state_v2.dart';
@@ -119,7 +118,7 @@ class _PlacesPageState extends State<PlacesPage> {
         child: Image.asset(AppIcons.capsuleTimer, width: 24, height: 24),
       ),
       scope: (view) => _kept(view, _here(context)),
-      chips: (context, view) => AppSegmentedTabs(
+      tabs: (view) => HistoryTabs(
         labels: [
           l10n.historyChipAll,
           l10n.historyChipNearMe,

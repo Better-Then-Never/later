@@ -16,7 +16,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
-import '../../shared/widgets/app_segmented_tabs.dart';
 import '../../shared/widgets/v2/card_v2.dart';
 import '../capsules/opening/capsule_openings.dart';
 import '../map/current_location.dart';
@@ -156,9 +155,9 @@ class _HistoryHomeState extends State<HistoryHome> {
         child: Image.asset(AppIcons.capsuleLocation, width: 24, height: 24),
       ),
       scope: (view) => view.store.capsules,
-      chips: (context, view) {
+      tabs: (view) {
         final controller = view?.controller;
-        return AppSegmentedTabs(
+        return HistoryTabs(
           labels: [
             l10n.historyChipAll,
             l10n.historyChipWaiting(view?.index.waiting.length ?? 0),
