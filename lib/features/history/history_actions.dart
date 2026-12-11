@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -34,10 +37,12 @@ class HistoryActions {
   Future<void> open(Capsule capsule) =>
       CapsuleDetailDialog.show(_over, capsule);
 
-  /// Adds or removes the heart, and says so on top.
+  /// Adds or removes the heart, and says so on top; taking it off can be
+  /// undone from the toast.
   Future<void> toggleFavorite(Capsule capsule) async {
     final favorites = context.read<FavoritesStore>();
     final over = _over;
+    unawaited(HapticFeedback.lightImpact());
     final failure = await favorites.toggle(capsule.id);
     if (!over.mounted) return;
     if (failure != null) {
@@ -47,11 +52,22 @@ class HistoryActions {
       );
       return;
     }
-    PopupNotificationService.showInfo(
+    if (favorites.isFavorite(capsule.id)) {
+      PopupNotificationService.showInfo(
+        context: over,
+        message: over.l10n.historyFavoriteAdded(capsule.title),
+      );
+      return;
+    }
+    PopupNotificationService.showUndo(
       context: over,
-      message: favorites.isFavorite(capsule.id)
-          ? over.l10n.historyFavoriteAdded(capsule.title)
-          : over.l10n.historyFavoriteRemoved(capsule.title),
+      message: over.l10n.historyFavoriteRemoved(capsule.title),
+      actionLabel: over.l10n.commonUndo,
+      onAction: () {
+        if (!favorites.isFavorite(capsule.id)) {
+          unawaited(favorites.toggle(capsule.id));
+        }
+      },
     );
   }
 }

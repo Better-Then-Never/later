@@ -93,6 +93,10 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   slides in (no red cross, no bin, no hint line). The tabs of the first page and of My places swipe: a sideways
   swipe on the page changes the tab, the pill follows the finger and the new tab slides in from its side. The
   Today strip keeps its own sideways scroll. Not while searching or choosing.
+- **No count on the Waiting tab (owner, 11 Dec):** the number is in the label under the tabs.
+- **The heart (owner, 11 Dec).** A favourite is one red heart (the outline turns red with its inside; the red is
+  drawn on the icon's own line). A tap pops it with a light tick; taking it off dips it. Taken off in a list of
+  favourites, the row folds away instead of vanishing, and the toast has "Undo", which puts the heart back.
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 

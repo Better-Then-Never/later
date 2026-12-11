@@ -7,6 +7,7 @@ import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/app_dates.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
@@ -415,38 +416,96 @@ class HistoryCapsuleRow extends StatelessWidget {
       CapsuleInfoPanel.awayLabel(_metres(context), context.l10n);
 }
 
-/// The heart of a capsule: an outline, or red when it is a favourite.
-class HeartMark extends StatelessWidget {
+/// The heart of a capsule: an outline, or all red when it is a favourite.
+/// Turning red it pops (the red grows from the middle and the heart
+/// swells past its size and settles); turning back it dips.
+class HeartMark extends StatefulWidget {
   const HeartMark({super.key, required this.on, this.size = 20});
 
   final bool on;
   final double size;
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        if (on)
-          Padding(
-            padding: EdgeInsets.all(size * 0.12),
-            child: const SizedBox.expand(
-              child: CustomPaint(painter: _HeartFill(AppColors.capsuleRed)),
-            ),
-          ),
-        Image.asset(
-          AppIcons.capsuleFavorites,
-          width: size,
-          height: size,
-          excludeFromSemantics: true,
-        ),
-      ],
-    ),
-  );
+  State<HeartMark> createState() => _HeartMarkState();
 }
 
-/// The red inside of the heart, under its outline.
+class _HeartMarkState extends State<HeartMark>
+    with SingleTickerProviderStateMixin {
+  late final _pop = AnimationController(
+    vsync: this,
+    duration: AppMotion.reveal,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(HeartMark old) {
+    super.didUpdateWidget(old);
+    if (old.on == widget.on) return;
+    if (AppMotion.reduced(context)) {
+      _pop.value = 1;
+    } else {
+      _pop.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = widget.size;
+    final on = widget.on;
+    return AnimatedBuilder(
+      animation: _pop,
+      builder: (context, _) {
+        final t = _pop.value;
+        // On: up to 1.35 and back with a small bounce; off: a dip.
+        final scale = on
+            ? 1 +
+                  0.35 * Curves.easeOut.transform(_bump(t)) -
+                  0.06 * _bump(((t - 0.6) / 0.4).clamp(0.0, 1.0))
+            : 1 - 0.18 * _bump(t);
+        final fill = on ? Curves.easeOut.transform((t / 0.45).clamp(0, 1)) : 0;
+        return Transform.scale(
+          scale: scale,
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (on)
+                  Transform.scale(
+                    scale: fill.toDouble(),
+                    child: const CustomPaint(
+                      painter: _HeartFill(AppColors.capsuleRed),
+                    ),
+                  ),
+                Image.asset(
+                  AppIcons.capsuleFavorites,
+                  width: size,
+                  height: size,
+                  // The outline turns red with its inside: one red heart.
+                  color: on && fill > 0.6 ? AppColors.capsuleRed : null,
+                  excludeFromSemantics: true,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// 0 at both ends, 1 in the middle.
+  static double _bump(double t) => t <= 0 || t >= 1 ? 0 : 4 * t * (1 - t);
+}
+
+/// The red inside of the heart: the middle line of the icon's outline (the
+/// icon is 348 units square, its heart a little under the middle), so the
+/// outline covers its edge.
 class _HeartFill extends CustomPainter {
   const _HeartFill(this.color);
 
@@ -454,15 +513,20 @@ class _HeartFill extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
+    canvas
+      ..save()
+      ..scale(size.width / 348, size.height / 348);
     final path = Path()
-      ..moveTo(w * 0.5, h * 0.95)
-      ..cubicTo(w * 0.1, h * 0.66, 0, h * 0.45, 0, h * 0.3)
-      ..cubicTo(0, h * 0.02, w * 0.38, -h * 0.02, w * 0.5, h * 0.22)
-      ..cubicTo(w * 0.62, -h * 0.02, w, h * 0.02, w, h * 0.3)
-      ..cubicTo(w, h * 0.45, w * 0.9, h * 0.66, w * 0.5, h * 0.95)
+      ..moveTo(174, 312)
+      ..lineTo(48, 185)
+      ..cubicTo(12, 150, 22, 68, 100, 68)
+      ..cubicTo(140, 68, 165, 92, 174, 118)
+      ..cubicTo(183, 92, 208, 68, 248, 68)
+      ..cubicTo(326, 68, 336, 150, 300, 185)
       ..close();
-    canvas.drawPath(path, Paint()..color = color);
+    canvas
+      ..drawPath(path, Paint()..color = color)
+      ..restore();
   }
 
   @override

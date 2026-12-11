@@ -190,6 +190,10 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
   final _controller = HistoryController();
   bool _searchOpen = false;
 
+  /// Capsules whose heart was just taken off in a list of favourites:
+  /// their rows stay while they fold away.
+  final _leaving = <String>{};
+
   /// How far a sideways swipe has gone: the tabs' pill follows it.
   final _swipe = ValueNotifier<double>(0);
 
@@ -367,6 +371,21 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     );
   }
 
+  /// The heart of a row. Taken off in a list of favourites, the row folds
+  /// away before it goes.
+  void _onHeart(Capsule capsule, HistoryView view) {
+    final id = capsule.id;
+    final onlyFavourites =
+        _controller.chip == HistoryChip.favourites || _controller.favoritesOnly;
+    if (onlyFavourites && _controller.isFlat && view.favorites.isFavorite(id)) {
+      setState(() => _leaving.add(id));
+      Timer(_Folding.time + const Duration(milliseconds: 40), () {
+        if (mounted) setState(() => _leaving.remove(id));
+      });
+    }
+    unawaited(HistoryActions(context).toggleFavorite(capsule));
+  }
+
   Widget _row(Capsule capsule, HistoryView Function() view, String? where) {
     final live = view();
     return HistoryCapsuleRow(
@@ -375,7 +394,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       now: _now,
       isSelected: _controller.isSelected(capsule.id),
       isFavorite: live.favorites.isFavorite(capsule.id),
-      onFavoriteTap: () => HistoryActions(context).toggleFavorite(capsule),
+      onFavoriteTap: () => _onHeart(capsule, live),
       onTap: () => _onTap(capsule),
       onLongPress: () => _onHold(capsule, live),
       waitingForWifi: live.store.waitingForWifi,
@@ -767,7 +786,10 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     );
     var shown = _controller.apply(
       widget.scope(view),
-      favorites: view.favorites.favorites,
+      // Those folding away are still in the list.
+      favorites: _leaving.isEmpty
+          ? view.favorites.favorites
+          : {...view.favorites.favorites, ..._leaving},
       from: here,
       mayOpen: view.mayOpen,
       now: _now,
@@ -878,7 +900,12 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
           padding: padding.copyWith(top: 0),
           sliver: CapsuleRowsSliver(
             count: shown.length,
-            rowBuilder: (context, i) => view.row(shown[i]),
+            rowBuilder: (context, i) => _leaving.contains(shown[i].id)
+                ? _Folding(
+                    key: ValueKey('fold-${shown[i].id}'),
+                    child: view.row(shown[i]),
+                  )
+                : view.row(shown[i]),
           ),
         ),
       ],
@@ -1039,4 +1066,28 @@ class _SelectionBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A row on its way out of the list: it fades and folds up to nothing.
+class _Folding extends StatelessWidget {
+  const _Folding({super.key, required this.child});
+
+  final Widget child;
+
+  static const time = AppMotion.slow;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 1, end: 0),
+    duration: AppMotion.of(context, time),
+    curve: AppMotion.emphasizedCurve,
+    builder: (context, t, child) => ClipRect(
+      child: Align(
+        alignment: Alignment.topCenter,
+        heightFactor: t,
+        child: Opacity(opacity: t, child: child),
+      ),
+    ),
+    child: IgnorePointer(child: child),
+  );
 }
