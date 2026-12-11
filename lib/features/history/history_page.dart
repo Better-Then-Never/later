@@ -160,7 +160,7 @@ class _HistoryHomeState extends State<HistoryHome> {
         return HistoryTabs(
           labels: [
             l10n.historyChipAll,
-            l10n.historyChipWaiting(view?.index.waiting.length ?? 0),
+            l10n.historyWaitingTitle,
             l10n.historyChipOpened,
             l10n.historyChipFavourites,
           ],

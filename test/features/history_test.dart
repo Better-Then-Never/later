@@ -382,7 +382,7 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('WAITING · 1'), findsOneWidget);
-    expect(find.text('Waiting 1'), findsOneWidget);
+    expect(find.text('Waiting'), findsOneWidget);
     // In the Waiting block and in its month.
     expect(find.text('Waits'), findsNWidgets(2));
     // Five of the month's eight, and a way to the rest.
@@ -392,7 +392,7 @@ void main() {
     expect(find.text('Long ago'), findsNothing);
     expect(find.text('9 capsules'), findsOneWidget);
 
-    await tester.tap(find.text('Waiting 1'));
+    await tester.tap(find.text('Waiting'));
     await tester.pumpAndSettle();
     expect(find.text('1 CAPSULE FOUND'), findsOneWidget);
     expect(find.text('Waits'), findsOneWidget);

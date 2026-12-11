@@ -122,7 +122,7 @@ class _PlacesPageState extends State<PlacesPage> {
         labels: [
           l10n.historyChipAll,
           l10n.historyChipNearMe,
-          l10n.historyChipWaiting(view?.index.waiting.length ?? 0),
+          l10n.historyWaitingTitle,
           l10n.historyChipFavourites,
         ],
         selected: _chip.index,

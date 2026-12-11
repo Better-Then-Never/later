@@ -47,7 +47,6 @@
   "historyStateOpen": "Открыта",
   "historyStateOpensInOn": "Через {time} · {date}",
   "historyChipAll": "Все",
-  "historyChipWaiting": "{count, plural, =0{Ждут} other{Ждут {count}}}",
   "historyChipOpened": "Открытые",
   "historyChipFavourites": "Избранное",
   "historyFilterButton": "Сортировка и фильтры",

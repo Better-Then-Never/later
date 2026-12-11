@@ -197,16 +197,6 @@
   "@historyChipAll": {
     "description": "Chip under the title of My capsules: every capsule. One short word."
   },
-  "historyChipWaiting": "{count, plural, =0{Waiting} other{Waiting {count}}}",
-  "@historyChipWaiting": {
-    "description": "Chip under the title of My capsules: the capsules that cannot be opened yet, with how many. One short word and the number.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "37"
-      }
-    }
-  },
   "historyChipOpened": "Opened",
   "@historyChipOpened": {
     "description": "Chip under the title of My capsules: the capsules that can be opened. One short word."

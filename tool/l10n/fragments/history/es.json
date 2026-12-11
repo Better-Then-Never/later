@@ -47,7 +47,6 @@
   "historyStateOpen": "Abierta",
   "historyStateOpensInOn": "En {time} · el {date}",
   "historyChipAll": "Todas",
-  "historyChipWaiting": "{count, plural, =0{Esperan} other{Esperan {count}}}",
   "historyChipOpened": "Abiertas",
   "historyChipFavourites": "Favoritas",
   "historyFilterButton": "Ordenar y filtrar",

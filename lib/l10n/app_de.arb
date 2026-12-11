@@ -444,7 +444,6 @@
   "historyChipFavourites": "Favoriten",
   "historyChipNearMe": "In der Nähe",
   "historyChipOpened": "Offen",
-  "historyChipWaiting": "{count, plural, =0{Warten} other{Warten {count}}}",
   "historyChooseSeveral": "Mehrere auswählen",
   "historyClear": "Löschen",
   "historyColorBlue": "Blau",

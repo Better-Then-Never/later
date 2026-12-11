@@ -1722,17 +1722,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyChipOpened => 'Открытые';
 
   @override
-  String historyChipWaiting(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ждут $count',
-      zero: 'Ждут',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get historyChooseSeveral => 'Выбрать несколько';
 
   @override

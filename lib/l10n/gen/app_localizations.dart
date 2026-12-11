@@ -2768,12 +2768,6 @@ abstract class AppLocalizations {
   /// **'Opened'**
   String get historyChipOpened;
 
-  /// Chip under the title of My capsules: the capsules that cannot be opened yet, with how many. One short word and the number.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Waiting} other{Waiting {count}}}'**
-  String historyChipWaiting(int count);
-
   /// Row of the menu of a capsule in My capsules: starts choosing several capsules.
   ///
   /// In en, this message translates to:

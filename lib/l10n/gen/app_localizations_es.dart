@@ -1686,17 +1686,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get historyChipOpened => 'Abiertas';
 
   @override
-  String historyChipWaiting(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Esperan $count',
-      zero: 'Esperan',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get historyChooseSeveral => 'Elegir varias';
 
   @override

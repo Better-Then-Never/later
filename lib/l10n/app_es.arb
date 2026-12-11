@@ -444,7 +444,6 @@
   "historyChipFavourites": "Favoritas",
   "historyChipNearMe": "Cerca",
   "historyChipOpened": "Abiertas",
-  "historyChipWaiting": "{count, plural, =0{Esperan} other{Esperan {count}}}",
   "historyChooseSeveral": "Elegir varias",
   "historyClear": "Quitar",
   "historyColorBlue": "Azul",
