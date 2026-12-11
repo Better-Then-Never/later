@@ -791,10 +791,11 @@ class _LaterRefreshState extends State<LaterRefresh>
             builder: (context, child) {
               final offset = math.max(0.0, _offset.value);
               final grown = (offset / LaterRefresh.trigger).clamp(0.0, 1.0);
-              // Cut to its own box only while pulled down: at rest the list
-              // may show beside a header's rounded corners (`UnderHeader`).
+              // Never cut to its own box: the list may show beside a
+              // header's rounded corners (`UnderHeader`), pulled or not;
+              // pulled down, it only runs off the bottom of the screen.
               return ClipRect(
-                clipBehavior: offset > 0 ? Clip.hardEdge : Clip.none,
+                clipBehavior: Clip.none,
                 child: Stack(
                   children: [
                     Transform.translate(
