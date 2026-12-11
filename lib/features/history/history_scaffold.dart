@@ -194,6 +194,10 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
   /// their rows stay while they fold away.
   final _leaving = <String>{};
 
+  /// Those that folded away: back in the list (an undo), they unfold.
+  final _gone = <String>{};
+  final _returning = <String>{};
+
   /// How far a sideways swipe has gone: the tabs' pill follows it.
   final _swipe = ValueNotifier<double>(0);
 
@@ -380,7 +384,11 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     if (onlyFavourites && _controller.isFlat && view.favorites.isFavorite(id)) {
       setState(() => _leaving.add(id));
       Timer(_Folding.time + const Duration(milliseconds: 40), () {
-        if (mounted) setState(() => _leaving.remove(id));
+        if (!mounted) return;
+        setState(() {
+          _leaving.remove(id);
+          _gone.add(id);
+        });
       });
     }
     unawaited(HistoryActions(context).toggleFavorite(capsule));
@@ -900,12 +908,32 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
           padding: padding.copyWith(top: 0),
           sliver: CapsuleRowsSliver(
             count: shown.length,
-            rowBuilder: (context, i) => _leaving.contains(shown[i].id)
-                ? _Folding(
-                    key: ValueKey('fold-${shown[i].id}'),
-                    child: view.row(shown[i]),
-                  )
-                : view.row(shown[i]),
+            rowBuilder: (context, i) {
+              final id = shown[i].id;
+              final row = view.row(shown[i]);
+              if (_leaving.contains(id)) {
+                return _Folding(key: ValueKey('fold-$id'), child: row);
+              }
+              // Its heart is back (an undo): the row unfolds where it was.
+              if (_gone.contains(id) && !_returning.contains(id)) {
+                _returning.add(id);
+                Timer(_Folding.time + const Duration(milliseconds: 40), () {
+                  if (!mounted) return;
+                  setState(() {
+                    _gone.remove(id);
+                    _returning.remove(id);
+                  });
+                });
+              }
+              if (_returning.contains(id)) {
+                return _Folding(
+                  key: ValueKey('unfold-$id'),
+                  open: true,
+                  child: row,
+                );
+              }
+              return row;
+            },
           ),
         ),
       ],
@@ -1068,17 +1096,21 @@ class _SelectionBar extends StatelessWidget {
   }
 }
 
-/// A row on its way out of the list: it fades and folds up to nothing.
+/// A row on its way out of the list: it fades and folds up to nothing (or,
+/// [open], comes back the same way).
 class _Folding extends StatelessWidget {
-  const _Folding({super.key, required this.child});
+  const _Folding({super.key, required this.child, this.open = false});
 
   final Widget child;
+
+  /// Coming back instead: it unfolds and fades in.
+  final bool open;
 
   static const time = AppMotion.slow;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 1, end: 0),
+    tween: Tween(begin: open ? 0 : 1, end: open ? 1 : 0),
     duration: AppMotion.of(context, time),
     curve: AppMotion.emphasizedCurve,
     builder: (context, t, child) => ClipRect(
@@ -1088,6 +1120,6 @@ class _Folding extends StatelessWidget {
         child: Opacity(opacity: t, child: child),
       ),
     ),
-    child: IgnorePointer(child: child),
+    child: IgnorePointer(ignoring: !open, child: child),
   );
 }
