@@ -102,7 +102,7 @@ class _HistoryPageState extends State<HistoryPage> {
 }
 
 /// The first page of "My capsules": what there is to do today, the waiting
-/// ones, the two newest months as short lists with their towns on a
+/// ones, the newest month as a short list with its towns on a
 /// thread, then the year's other months as a grid, the whole year and the
 /// other years. A search, a chip, a filter or a sort turns it into one
 /// flat list.
@@ -221,10 +221,11 @@ class _HistoryHomeState extends State<HistoryHome> {
             mine: (c) => uid == null || c.ownerId == uid,
           );
     final year = index.years.isEmpty ? null : index.years.first;
-    // The two newest months of the newest year; older years have a page.
+    // Only the newest month is laid out (owner, 12 Dec: the current month,
+    // five at most); the year's other months and older years have pages.
     final months = year == null
         ? const <HistoryMonth>[]
-        : year.months.take(2).toList();
+        : year.months.take(1).toList();
     // The year's months that are not laid out above.
     final others = year == null
         ? const <HistoryMonth>[]
