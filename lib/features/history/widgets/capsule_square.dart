@@ -19,7 +19,7 @@ import '../history_index.dart';
 /// A capsule's square in "My capsules" (Figma page 22, "Every row kind"):
 /// its photo as the author's square when it is open; wrapped in its colour
 /// with the seal and the ring of time passed while it waits for a day; a
-/// piece of map with a radar while it waits to be opened at its place; the
+/// piece of map with its pin while it waits to be opened at its place; the
 /// wrapping with a small map on it for both. A waiting capsule never shows
 /// its photo.
 class CapsuleSquare extends StatelessWidget {
@@ -266,11 +266,12 @@ class _RingPainter extends CustomPainter {
       old.seal != seal;
 }
 
-/// A drawn piece of map with the capsule's pin and a radar around it: a
+/// A drawn piece of map with the capsule's pin (no radar rings: owner,
+/// 12 Dec): a
 /// capsule that opens only at its place. Not the real map: a waiting
 /// capsule does not show where it is more exactly than its row says.
 /// [spot]: the small one on a wrapped square, a green dot instead of the
-/// pin and no radar.
+/// pin.
 class MapPiece extends StatelessWidget {
   const MapPiece({
     super.key,
@@ -299,7 +300,6 @@ class MapPiece extends StatelessWidget {
               park: _tone(AppColors.artPark, palette),
               water: _tone(AppColors.artWater, palette),
               road: palette.isDark ? palette.surfaceMuted : palette.surface,
-              radar: spot ? null : AppColors.brandGreen,
               you: spot ? null : AppColors.viewProfileBlue,
               spot: spot ? AppColors.brandGreen : null,
               edge: palette.surface,
@@ -330,7 +330,6 @@ class _MapPainter extends CustomPainter {
     required this.park,
     required this.water,
     required this.road,
-    required this.radar,
     required this.you,
     required this.spot,
     required this.edge,
@@ -340,7 +339,6 @@ class _MapPainter extends CustomPainter {
   final Color park;
   final Color water;
   final Color road;
-  final Color? radar;
   final Color? you;
   final Color? spot;
   final Color edge;
@@ -370,23 +368,6 @@ class _MapPainter extends CustomPainter {
     canvas.drawRect(const Rect.fromLTWH(-6, 26, 90, 4), paint..color = road);
     canvas.drawRect(const Rect.fromLTWH(20, -6, 4, 90), paint..color = road);
     const centre = Offset(34, 34);
-    if (radar case final green?) {
-      final stroke = Paint()..style = PaintingStyle.stroke;
-      canvas.drawCircle(
-        centre,
-        17,
-        stroke
-          ..strokeWidth = 2
-          ..color = green.withValues(alpha: 0.7),
-      );
-      canvas.drawCircle(
-        centre,
-        26,
-        stroke
-          ..strokeWidth = 1.5
-          ..color = green.withValues(alpha: 0.3),
-      );
-    }
     if (you case final blue?) {
       const at = Offset(12.5, 56.5);
       canvas.drawCircle(at, 5.5, paint..color = edge);
@@ -405,7 +386,6 @@ class _MapPainter extends CustomPainter {
       old.park != park ||
       old.water != water ||
       old.road != road ||
-      old.radar != radar ||
       old.you != you ||
       old.spot != spot ||
       old.edge != edge;
