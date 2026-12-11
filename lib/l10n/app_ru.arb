@@ -600,7 +600,6 @@
   "mapCapsuleOpensIn": "Через {time}",
   "mapCapsuleOpensOn": "Откроется {date}",
   "mapCapsuleOpensOnHere": "Откроется {date}, здесь",
-  "mapCapsuleReadyToOpen": "Готова открыться",
   "mapCapsuleUnavailable": "Эта капсула больше недоступна",
   "mapCapsuleUnlockFailed": "Не удалось открыть. Попробуйте снова.",
   "mapCapsuleUnlockNoLocation": "Чтобы открыть её здесь, нужна ваша геолокация.",

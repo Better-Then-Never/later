@@ -311,9 +311,7 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
                     _PlaceStatus(
                       headline: there
                           ? l10n.mapCapsuleYouAreHere
-                          : capsule.openAt == null
-                          ? l10n.mapCapsuleBeThere
-                          : l10n.mapCapsuleReadyToOpen,
+                          : l10n.mapCapsuleBeThere,
                       away: away ?? l10n.mapCapsuleWhereUnknown,
                       headlineStyle: _line(palette.accentText, bold: true),
                       awayStyle: _line(palette.textSecondary, size: 12),

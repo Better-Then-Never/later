@@ -2377,9 +2377,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get mapCapsuleReadyToOpen => 'Bereit zum Öffnen';
-
-  @override
   String get mapCapsuleUnavailable => 'Diese Kapsel ist nicht mehr verfügbar';
 
   @override

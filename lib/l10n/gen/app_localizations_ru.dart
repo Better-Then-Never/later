@@ -2423,9 +2423,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get mapCapsuleReadyToOpen => 'Готова открыться';
-
-  @override
   String get mapCapsuleUnavailable => 'Эта капсула больше недоступна';
 
   @override

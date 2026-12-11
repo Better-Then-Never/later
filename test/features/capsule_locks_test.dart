@@ -280,7 +280,7 @@ void main() {
       expect(find.text('Open'), findsNothing);
     });
 
-    testWidgets('a date that came: ready to open; at the spot: open', (
+    testWidgets('a date that came: be there to open; at the spot: open', (
       tester,
     ) async {
       final dated = _capsule(
@@ -288,7 +288,7 @@ void main() {
         openAt: DateTime.now().subtract(const Duration(days: 1)),
       );
       await card(tester, dated, at: _north(350));
-      expect(find.text('Ready to open'), findsOneWidget);
+      expect(find.text('Be there to open'), findsOneWidget);
       expect(find.text('350 m away'), findsOneWidget);
       await card(tester, dated, at: _north(60));
       expect(find.text("You're here"), findsOneWidget);

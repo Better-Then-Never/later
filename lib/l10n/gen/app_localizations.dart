@@ -3704,12 +3704,6 @@ abstract class AppLocalizations {
   /// **'Opens on {date}, here'**
   String mapCapsuleOpensOnHere(String date);
 
-  /// Map card of a place capsule whose date has come.
-  ///
-  /// In en, this message translates to:
-  /// **'Ready to open'**
-  String get mapCapsuleReadyToOpen;
-
   /// A pin tapped while the map was still loading: the capsule was deleted, hidden or is no longer visible to the user.
   ///
   /// In en, this message translates to:

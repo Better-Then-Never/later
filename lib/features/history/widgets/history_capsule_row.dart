@@ -362,9 +362,9 @@ class HistoryCapsuleRow extends StatelessWidget {
         final there = metres != null && metres <= CapsuleInfoPanel.openRadius;
         final headline = there
             ? l10n.mapCapsuleYouAreHere
-            : capsule.openAt == null
-            ? l10n.mapCapsuleBeThere
-            : l10n.mapCapsuleReadyToOpen;
+            // Also when its date has come (owner, 12 Dec: "Ready to
+            // open" read as if it could be opened from here).
+            : l10n.mapCapsuleBeThere;
         return (
           icon: AppIcons.capsuleLocation,
           words: [

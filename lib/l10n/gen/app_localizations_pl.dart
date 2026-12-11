@@ -2423,9 +2423,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get mapCapsuleReadyToOpen => 'Gotowa do otwarcia';
-
-  @override
   String get mapCapsuleUnavailable => 'Ta kapsuła nie jest już dostępna';
 
   @override

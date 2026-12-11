@@ -2771,10 +2771,6 @@
       }
     }
   },
-  "mapCapsuleReadyToOpen": "Ready to open",
-  "@mapCapsuleReadyToOpen": {
-    "description": "Map card of a place capsule whose date has come."
-  },
   "mapCapsuleUnavailable": "This capsule is no longer available",
   "@mapCapsuleUnavailable": {
     "description": "A pin tapped while the map was still loading: the capsule was deleted, hidden or is no longer visible to the user."

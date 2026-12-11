@@ -600,7 +600,6 @@
   "mapCapsuleOpensIn": "En {time}",
   "mapCapsuleOpensOn": "Se abre el {date}",
   "mapCapsuleOpensOnHere": "Se abre el {date}, aquí",
-  "mapCapsuleReadyToOpen": "Lista para abrir",
   "mapCapsuleUnavailable": "Esta cápsula ya no está disponible",
   "mapCapsuleUnlockFailed": "No se pudo abrir. Inténtalo de nuevo.",
   "mapCapsuleUnlockNoLocation": "Se necesita tu ubicación para abrirla aquí.",
