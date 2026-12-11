@@ -89,7 +89,14 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
                       screenWidth: MediaQuery.sizeOf(context).width,
                     )
                   else
-                    _row(context, store, directory, actions, uid),
+                    _row(
+                      context,
+                      store,
+                      directory,
+                      actions,
+                      uid,
+                      received: showReceived,
+                    ),
               ],
             ),
           ],
@@ -136,13 +143,16 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
     FriendsStore store,
     UserDirectory directory,
     FriendActions actions,
-    String uid,
-  ) {
+    String uid, {
+    // The tab the row is on, not the chosen one: both are on screen
+    // during a swipe.
+    required bool received,
+  }) {
     final profile = directory.profile(uid);
     final name = profile?.name ?? context.l10n.commonUnknownUser;
     final username = profile?.username ?? context.l10n.commonUnknownUsername;
     void open() => AppRoutes.toAddFriendProfile(context, uid);
-    return _showReceived
+    return received
         ? FriendRequestsReceivedRow(
             key: ValueKey(uid),
             uid: uid,
