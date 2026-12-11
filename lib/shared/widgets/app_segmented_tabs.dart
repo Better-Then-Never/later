@@ -142,6 +142,26 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
           );
   }
 
+  /// How wide [label] is in bold, as the chosen tab writes it.
+  static double _boldWidth(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: const TextStyle(
+          fontFamily: kAppFontFamily,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width.ceilToDouble();
+  }
+
   Widget _pillsRow(
     AppPalette palette,
     Duration duration, {
@@ -178,20 +198,28 @@ class _AppSegmentedTabsState extends State<AppSegmentedTabs> {
                             borderRadius: BorderRadius.all(Radius.circular(25)),
                           )
                         : null,
-                    child: AnimatedDefaultTextStyle(
-                      duration: duration,
-                      curve: AppMotion.emphasizedCurve,
-                      style: TextStyle(
-                        fontFamily: kAppFontFamily,
-                        fontSize: 14,
-                        fontWeight: i == widget.selected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: i == widget.selected
-                            ? AppColors.onAccent
-                            : palette.textPrimary,
+                    // Every tab is as wide as its words in bold, chosen or
+                    // not, so choosing one moves no other (owner, 11 Dec:
+                    // the gaps changed with the choice).
+                    child: SizedBox(
+                      width: _boldWidth(context, label),
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: duration,
+                          curve: AppMotion.emphasizedCurve,
+                          style: TextStyle(
+                            fontFamily: kAppFontFamily,
+                            fontSize: 14,
+                            fontWeight: i == widget.selected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            color: i == widget.selected
+                                ? AppColors.onAccent
+                                : palette.textPrimary,
+                          ),
+                          child: Text(label, maxLines: 1, softWrap: false),
+                        ),
                       ),
-                      child: Text(label, maxLines: 1),
                     ),
                   ),
                 ),
