@@ -49,8 +49,8 @@ class PageHeader extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.palette.surface,
           borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(25),
-            bottomRight: Radius.circular(25),
+            bottomLeft: Radius.circular(UnderHeader.radius),
+            bottomRight: Radius.circular(UnderHeader.radius),
           ),
         ),
         child: Padding(
@@ -217,7 +217,9 @@ class PageHeaderV2 extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(25)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(UnderHeader.radius),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -413,4 +415,62 @@ class PageHeaderTextButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What is under a page's header, when that fills the rest of a [Column]:
+/// see [UnderHeader].
+class ExpandedUnderHeader extends StatelessWidget {
+  const ExpandedUnderHeader({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Expanded(child: UnderHeader(child: child));
+}
+
+/// The page under a header: what scrolls up shows in the header's rounded
+/// corners too, instead of being cut on a straight line with the page's
+/// grey in the corners (owner, 11 Dec). The lists inside take
+/// `clipBehavior: Clip.none`; this clips them to the page and the two
+/// corners above it.
+class UnderHeader extends StatelessWidget {
+  const UnderHeader({super.key, required this.child});
+
+  /// The header's bottom corners.
+  static const radius = 25.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      ClipPath(clipper: const _UnderHeaderClip(), child: child);
+}
+
+class _UnderHeaderClip extends CustomClipper<Path> {
+  const _UnderHeaderClip();
+
+  @override
+  Path getClip(Size size) {
+    const r = UnderHeader.radius;
+    // The strip beside the header's corners: all of it but the header.
+    final corners = Path.combine(
+      PathOperation.difference,
+      Path()..addRect(Rect.fromLTWH(0, -r, size.width, r)),
+      Path()..addRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(0, -2 * r, size.width, 2 * r),
+          bottomLeft: const Radius.circular(r),
+          bottomRight: const Radius.circular(r),
+        ),
+      ),
+    );
+    // Wide below: a tab sliding in from the side is not cut.
+    return corners..addRect(
+      Rect.fromLTRB(-size.width, 0, 2 * size.width, size.height + 1000),
+    );
+  }
+
+  @override
+  bool shouldReclip(_UnderHeaderClip old) => false;
 }

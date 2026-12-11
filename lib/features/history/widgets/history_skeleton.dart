@@ -19,6 +19,7 @@ class HistorySkeleton extends StatelessWidget {
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SkeletonShimmer(
       child: ListView(
+        clipBehavior: Clip.none,
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           16,

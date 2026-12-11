@@ -91,6 +91,7 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
       final grouped = groupFriendsByInitial(friends, _query);
       if (grouped.isEmpty) {
         body = ListView(
+          clipBehavior: Clip.none,
           padding: const EdgeInsets.fromLTRB(16, 56, 16, 24),
           children: [
             _query.isEmpty
@@ -152,7 +153,7 @@ class _MyFriendsPageState extends State<MyFriendsPage> {
               ),
             ),
           ),
-          Expanded(child: body),
+          ExpandedUnderHeader(child: body),
         ],
       ),
     );
@@ -169,6 +170,7 @@ class _LoadingBody extends StatelessWidget {
     final skeleton = context.palette.skeleton;
     return ExcludeSemantics(
       child: ListView(
+        clipBehavior: Clip.none,
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
           GroupLabelV2(context.l10n.friendsPinnedOnProfile),

@@ -553,7 +553,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
                     alignment: Alignment.topCenter,
                     child: _header(context, view),
                   ),
-                  Expanded(
+                  ExpandedUnderHeader(
                     child: view == null
                         // The page in its own shape, in grey.
                         ? HistorySkeleton(
@@ -922,6 +922,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
               '${_controller.sort.label(l10n)}';
     final padding = view.padding;
     return CustomScrollView(
+      clipBehavior: Clip.none,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
         if (chips != null)

@@ -90,6 +90,7 @@ class _TownPageState extends State<TownPage> {
           right: view.padding.right,
         );
         return CustomScrollView(
+          clipBehavior: Clip.none,
           slivers: [
             for (final m in months) ...[
               SliverPadding(

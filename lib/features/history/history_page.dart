@@ -235,6 +235,7 @@ class _HistoryHomeState extends State<HistoryHome> {
     final otherYears = index.years.skip(1).toList();
 
     return ListView(
+      clipBehavior: Clip.none,
       padding: view.padding,
       children: [
         if (index.uploading.isNotEmpty) ...[

@@ -276,6 +276,7 @@ class _YearGridState extends State<_YearGrid> {
         return Stack(
           children: [
             CustomScrollView(
+              clipBehavior: Clip.none,
               controller: _scroll,
               slivers: [
                 for (final m in months) ...[

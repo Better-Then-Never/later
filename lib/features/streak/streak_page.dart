@@ -73,8 +73,9 @@ class StreakPage extends StatelessWidget {
             backLabel: l10n.commonBack,
             onBack: () => Navigator.of(context).maybePop(),
           ),
-          Expanded(
+          ExpandedUnderHeader(
             child: ListView(
+              clipBehavior: Clip.none,
               padding: EdgeInsets.fromLTRB(
                 16,
                 16,

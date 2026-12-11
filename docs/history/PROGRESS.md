@@ -118,6 +118,11 @@ Each phase is one or more commits and leaves the app working: until C lands the 
   part of a scrolling list: `AppTabPagerArea` takes the swipe on the whole list). `AppTabSwitcher` and
   `TabSwipe` are gone. On Notifications the rows no longer swipe (owner, 11 Dec: tabs win); reading and
   deleting are behind a hold.
+- **Headers' rounded corners (owner, 11 Dec, every page with a header).** A list scrolling up was cut on a
+  straight line, with the page's grey in the header's corners. `ExpandedUnderHeader` / `UnderHeader`
+  (page_header.dart) clip the page to itself plus the two corners; the lists under a header take
+  `clipBehavior: Clip.none`. A new page with a header needs both.
+- **The History icon (owner, 11 Dec):** a tap on it in the navbar always shows the tab's first page.
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 

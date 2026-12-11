@@ -109,6 +109,7 @@ class _WaitingPageState extends State<WaitingPage> {
       right: view.padding.right,
     );
     return CustomScrollView(
+      clipBehavior: Clip.none,
       slivers: [
         SliverToBoxAdapter(child: SizedBox(height: view.padding.top)),
         if (waiting.isEmpty)

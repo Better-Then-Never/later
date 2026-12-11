@@ -177,12 +177,13 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
               ),
             ),
           ),
-          Expanded(
+          ExpandedUnderHeader(
             // A sideways swipe switches Requests and Suggested (not while
             // searching).
             child: AppTabPagerArea(
               swipes: _swipes,
               child: ListView(
+                clipBehavior: Clip.none,
                 padding: EdgeInsets.fromLTRB(
                   16,
                   12,

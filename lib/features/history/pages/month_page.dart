@@ -73,6 +73,7 @@ class MonthPage extends StatelessWidget {
           right: view.padding.right,
         );
         return CustomScrollView(
+          clipBehavior: Clip.none,
           slivers: [
             if (m.towns.length > 1 || places > m.towns.length)
               SliverPadding(

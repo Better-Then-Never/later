@@ -200,6 +200,7 @@ class _FollowersPageState extends State<FollowersPage> {
         );
       }
       return ListView(
+        clipBehavior: Clip.none,
         padding: EdgeInsets.fromLTRB(
           16,
           12,
@@ -241,7 +242,7 @@ class _FollowersPageState extends State<FollowersPage> {
               onChanged: (i) => setState(() => _showFollowing = i == 1),
             ),
           ),
-          Expanded(
+          ExpandedUnderHeader(
             child: AppTabPager(
               position: _position,
               index: _showFollowing ? 1 : 0,

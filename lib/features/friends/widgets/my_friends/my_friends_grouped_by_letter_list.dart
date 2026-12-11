@@ -38,6 +38,7 @@ class MyFriendsGroupedByLetterList extends StatelessWidget {
 
     return AppStaggerScope(
       child: ListView.builder(
+        clipBehavior: Clip.none,
         padding: EdgeInsets.fromLTRB(
           16,
           4,

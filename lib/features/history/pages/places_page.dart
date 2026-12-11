@@ -180,6 +180,7 @@ class _PlacesPageState extends State<PlacesPage> {
     }
 
     return ListView(
+      clipBehavior: Clip.none,
       padding: view.padding,
       children: [
         if (here == null) ...[

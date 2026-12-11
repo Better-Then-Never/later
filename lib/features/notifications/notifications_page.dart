@@ -120,7 +120,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         }),
                       ),
                     ),
-                    Expanded(
+                    ExpandedUnderHeader(
                       // The tabs side by side: the next one comes with
                       // the finger (owner, 11 Dec).
                       child: AppTabPager(

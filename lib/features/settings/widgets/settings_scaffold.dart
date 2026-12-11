@@ -59,8 +59,9 @@ class SettingsScaffold extends StatelessWidget {
             backLabel: context.l10n.commonBack,
             trailing: trailing,
           ),
-          Expanded(
+          ExpandedUnderHeader(
             child: ListView(
+              clipBehavior: Clip.none,
               padding: EdgeInsets.fromLTRB(
                 0,
                 12,

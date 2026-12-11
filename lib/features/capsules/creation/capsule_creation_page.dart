@@ -309,8 +309,9 @@ class _CapsuleCreationView extends StatelessWidget {
                   backLabel: l10n.commonBack,
                   onBack: () => Navigator.pop(context),
                 ),
-                Expanded(
+                ExpandedUnderHeader(
                   child: SingleChildScrollView(
+                    clipBehavior: Clip.none,
                     // Room to scroll the last card above the floating button.
                     padding: EdgeInsets.fromLTRB(
                       16,

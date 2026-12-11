@@ -156,6 +156,7 @@ class _NotificationsListState extends State<NotificationsList> {
       // Placeholder rows until the first answer: never "empty" early.
       return refreshable(
         ListView(
+          clipBehavior: Clip.none,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: padding,
           children: [
@@ -177,6 +178,7 @@ class _NotificationsListState extends State<NotificationsList> {
         AppStaggerScope(
           enabled: widget.stagger,
           child: ListView(
+            clipBehavior: Clip.none,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: padding,
             children: [

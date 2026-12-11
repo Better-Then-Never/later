@@ -55,6 +55,7 @@ class OtherYearsPage extends StatelessWidget {
         if (years.isEmpty) return const GoneFromHistory();
         final palette = context.palette;
         return ListView(
+          clipBehavior: Clip.none,
           padding: view.padding.copyWith(top: 8),
           children: [
             for (final year in years) ...[

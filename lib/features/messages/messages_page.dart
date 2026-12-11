@@ -67,7 +67,7 @@ class _MessagesPageState extends State<MessagesPage> {
                   setState(() => _query = value.trim().toLowerCase()),
             ),
           ),
-          Expanded(child: _ChatList(query: _query)),
+          ExpandedUnderHeader(child: _ChatList(query: _query)),
         ],
       ),
     );
@@ -130,6 +130,7 @@ class _ChatList extends StatelessWidget {
               onAction: () => AppRoutes.toAddFriends(context, query: query),
             )
           : ListView.separated(
+              clipBehavior: Clip.none,
               key: const ValueKey('list'),
               // Clear of the floating navbar, whatever the phone's bottom
               // inset (120 dp hid the last chat on 3-button navigation).
@@ -311,6 +312,7 @@ class _Skeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     return ListView.separated(
+      clipBehavior: Clip.none,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       itemCount: 4,

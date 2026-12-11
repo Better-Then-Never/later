@@ -58,6 +58,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
       Widget list;
       if (uids.isEmpty) {
         list = ListView(
+          clipBehavior: Clip.none,
           padding: const EdgeInsets.fromLTRB(16, 40, 16, 24),
           children: [
             showReceived
@@ -75,6 +76,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
         );
       } else {
         list = ListView(
+          clipBehavior: Clip.none,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             CardV2Rows(
@@ -124,7 +126,7 @@ class _FriendRequestsPageState extends State<FriendRequestsPage> {
               onChanged: (i) => setState(() => _showReceived = i == 0),
             ),
           ),
-          Expanded(
+          ExpandedUnderHeader(
             child: AppTabPager(
               position: _position,
               index: _showReceived ? 0 : 1,
