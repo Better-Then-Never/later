@@ -21,7 +21,8 @@ import 'capsule_social_controller.dart';
 /// bottom with the photo, the words, reactions and comments (when the capsule
 /// is open and allows them) and its actions. The first time, it arrives
 /// wrapped (D1); not when it is opened for its comments (from a comment
-/// notification, so it was seen before).
+/// notification, so it was seen before). [fromMap]: opened from its card on
+/// the map, so its menu has no "Show on the map".
 abstract final class CapsuleDetailDialog {
   static Future<void> show(
     BuildContext context,
@@ -29,6 +30,7 @@ abstract final class CapsuleDetailDialog {
     SheetOrigin? from,
     VoidCallback? onPlaceTap,
     bool openComments = false,
+    bool fromMap = false,
   }) async {
     // A locked capsule's photo and words once it may open (capsule v3 B3):
     // at once when this phone has them already.
@@ -43,6 +45,7 @@ abstract final class CapsuleDetailDialog {
       from: from,
       onPlaceTap: onPlaceTap,
       openComments: openComments,
+      fromMap: fromMap,
     );
   }
 
@@ -53,6 +56,7 @@ abstract final class CapsuleDetailDialog {
     SheetOrigin? from,
     VoidCallback? onPlaceTap,
     bool openComments = false,
+    bool fromMap = false,
   }) {
     final uid = context.read<SessionController>().uid;
     final social = context.read<SocialRepository>();
@@ -87,8 +91,12 @@ abstract final class CapsuleDetailDialog {
                   onPlaceTap();
                 };
           final sheet = withSocial
-              ? _social(capsule, uid, social, openComments, onPlace)
-              : CapsuleSheet(capsule: capsule, onPlaceTap: onPlace);
+              ? _social(capsule, uid, social, openComments, onPlace, fromMap)
+              : CapsuleSheet(
+                  capsule: capsule,
+                  onPlaceTap: onPlace,
+                  fromMap: fromMap,
+                );
           if (!wrapped) return sheet;
           return CapsuleUnsealHost(
             capsule: capsule,
@@ -108,6 +116,7 @@ abstract final class CapsuleDetailDialog {
     SocialRepository social,
     bool openComments,
     VoidCallback? onPlace,
+    bool fromMap,
   ) => ChangeNotifierProvider(
     create: (_) =>
         CapsuleSocialController(capsule: capsule, uid: uid, social: social),
@@ -118,6 +127,7 @@ abstract final class CapsuleDetailDialog {
           capsule: capsule,
           controller: context.read<CapsuleSocialController>(),
           onPlaceTap: onPlace,
+          fromMap: fromMap,
         ),
       ),
     ),

@@ -926,6 +926,12 @@ abstract class AppLocalizations {
   /// **'Author'**
   String get capsulesAuthorChip;
 
+  /// In the menu of someone else's opened capsule: blocks its author.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}'**
+  String capsulesBlockAuthor(String name);
+
   /// Screen reader label of the author line on a capsule (opens their profile).
   ///
   /// In en, this message translates to:
@@ -1387,6 +1393,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Capsule'**
   String get capsulesDefaultTitle;
+
+  /// In the menu of your own opened capsule: deletes it (after a confirmation).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete capsule'**
+  String get capsulesDeleteCapsule;
 
   /// Camera card for a capsule left unfinished (B4 drafts).
   ///

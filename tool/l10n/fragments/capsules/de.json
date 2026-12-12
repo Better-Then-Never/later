@@ -173,5 +173,7 @@
   "capsulesForFriendTitle": "Eine Kapsel für {name}",
   "capsulesTo": "An",
   "capsulesSeeReplies": "{count, plural, one{{count} Antwort ansehen} other{{count} Antworten ansehen}}",
-  "capsulesHideReplies": "Ausblenden"
+  "capsulesHideReplies": "Ausblenden",
+  "capsulesDeleteCapsule": "Kapsel löschen",
+  "capsulesBlockAuthor": "{name} blockieren"
 }

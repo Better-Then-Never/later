@@ -583,6 +583,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get capsulesAuthorChip => 'Autor';
 
   @override
+  String capsulesBlockAuthor(String name) {
+    return 'Zablokuj: $name';
+  }
+
+  @override
   String capsulesBy(String name) {
     return 'Autor: $name';
   }
@@ -855,6 +860,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get capsulesDefaultTitle => 'Kapsuła';
+
+  @override
+  String get capsulesDeleteCapsule => 'Usuń kapsułę';
 
   @override
   String get capsulesDraftContinue => 'Kontynuuj';

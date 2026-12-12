@@ -602,6 +602,16 @@
   "@capsulesAuthorChip": {
     "description": "Small chip next to the name of the capsule's author in its comments."
   },
+  "capsulesBlockAuthor": "Block {name}",
+  "@capsulesBlockAuthor": {
+    "description": "In the menu of someone else's opened capsule: blocks its author.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Bob"
+      }
+    }
+  },
   "capsulesBy": "By {name}",
   "@capsulesBy": {
     "description": "Screen reader label of the author line on a capsule (opens their profile).",
@@ -922,6 +932,10 @@
   "capsulesDefaultTitle": "Capsule",
   "@capsulesDefaultTitle": {
     "description": "Title given to a capsule saved without one. It is stored with the capsule."
+  },
+  "capsulesDeleteCapsule": "Delete capsule",
+  "@capsulesDeleteCapsule": {
+    "description": "In the menu of your own opened capsule: deletes it (after a confirmation)."
   },
   "capsulesDraftContinue": "Continue",
   "@capsulesDraftContinue": {

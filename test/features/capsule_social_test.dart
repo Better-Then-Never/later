@@ -1,15 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/shared/widgets/user/user_round_avatar.dart';
 import 'package:later/core/errors/app_failure.dart';
 import 'package:later/data/models/capsule.dart';
 import 'package:later/shared/widgets/capsule/capsule_author_row.dart';
+import 'package:later/data/models/geo_position.dart';
 import 'package:later/data/models/social.dart';
 import 'package:later/data/models/user_profile.dart';
 import 'package:later/features/capsules/social/capsule_comments_sheet.dart';
 import 'package:later/features/capsules/social/capsule_detail_dialog.dart';
 import 'package:later/features/capsules/social/capsule_sheet.dart';
 import 'package:later/features/capsules/social/capsule_social_controller.dart';
+import 'package:later/features/history/favorites_store.dart';
+import 'package:later/features/history/own_capsules_store.dart';
+import 'package:provider/provider.dart';
 
 import '../fakes/fake_repositories.dart';
 import '../helpers/capsule_host.dart';
@@ -290,6 +296,123 @@ void main() {
         ),
       ),
     );
+
+    testWidgets('the dots: mine is kept or deleted, theirs reported or blocked '
+        '(12 Dec)', (tester) async {
+      const people = [
+        UserProfile(uid: 'me', name: 'Me', username: 'me'),
+        UserProfile(uid: 'owner', name: 'Olga Stone', username: 'olga'),
+      ];
+      const mine = Capsule(
+        id: 'mine',
+        ownerId: 'me',
+        title: 'Mine',
+        privacy: CapsulePrivacy.public,
+        color: CapsuleColor.blue,
+        location: GeoPosition(52.2, 21),
+        imageUrl: 'https://img',
+      );
+      const theirs = Capsule(
+        id: 'theirs',
+        ownerId: 'owner',
+        title: 'Theirs',
+        privacy: CapsulePrivacy.public,
+        color: CapsuleColor.blue,
+        location: GeoPosition(52.2, 21),
+        imageUrl: 'https://img',
+      );
+      final repo = FakeCapsuleRepository()..own = [mine];
+      final own = OwnCapsulesStore(repo)..attach('me');
+      final favorites = FavoritesStore(FakeUserRepository()..put(people.first))
+        ..attach('me');
+      addTearDown(own.dispose);
+      addTearDown(favorites.dispose);
+      var onMap = 0;
+      // The photo's loading shimmer never rests: pump by hand.
+      Future<void> settle() async {
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+      }
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: own),
+            ChangeNotifierProvider.value(value: favorites),
+          ],
+          child: capsuleHost(
+            social: social,
+            people: people,
+            child: testApp(home: const Scaffold(body: Text('home'))),
+          ),
+        ),
+      );
+      // The sheet on its own route, as in the app.
+      Future<void> open(Capsule capsule, {bool fromMap = false}) async {
+        unawaited(
+          Navigator.of(tester.element(find.text('home'))).push(
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                body: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: CapsuleSheet(
+                    capsule: capsule,
+                    controller: capsule.ownerId == 'me'
+                        ? null
+                        : CapsuleSocialController(
+                            capsule: capsule,
+                            uid: 'me',
+                            social: social,
+                          ),
+                    onPlaceTap: () => onMap++,
+                    fromMap: fromMap,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await settle();
+      }
+
+      Future<void> dots() async {
+        await tester.tap(find.bySemanticsLabel('More'));
+        await settle();
+      }
+
+      await open(mine);
+      await dots();
+      expect(find.text('Add to favorites'), findsOneWidget);
+      expect(find.text('Show on the map'), findsOneWidget);
+      expect(find.text('Delete capsule'), findsOneWidget);
+      expect(find.text('Report capsule'), findsNothing);
+      await tester.tap(find.text('Add to favorites'));
+      await settle();
+      expect(favorites.isFavorite('mine'), isTrue);
+      // The toast that says so goes away.
+      await tester.pump(const Duration(seconds: 6));
+      await settle();
+      await dots();
+      expect(find.text('Remove from favorites'), findsOneWidget);
+      await tester.tap(find.text('Delete capsule'));
+      await settle();
+      expect(repo.deleted, isEmpty, reason: 'asks first');
+      await tester.tap(find.text('Delete').last);
+      await settle();
+      expect(repo.deleted, ['mine']);
+      expect(find.byType(CapsuleSheet), findsNothing, reason: 'closed');
+
+      // Someone else's, opened from the map: no way back to the map here.
+      await open(theirs, fromMap: true);
+      await dots();
+      expect(find.text('Show on the map'), findsNothing);
+      expect(find.text('Add to favorites'), findsNothing);
+      expect(find.text('Delete capsule'), findsNothing);
+      expect(find.text('Report capsule'), findsOneWidget);
+      expect(find.text('Block Olga'), findsOneWidget);
+      expect(onMap, 0);
+    });
 
     testWidgets('an opened capsule names everyone who made it (4 Dec)', (
       tester,

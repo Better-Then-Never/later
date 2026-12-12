@@ -34,8 +34,12 @@ class HistoryActions {
   }
 
   /// The opened capsule over the page.
-  Future<void> open(Capsule capsule) =>
-      CapsuleDetailDialog.show(_over, capsule);
+  Future<void> open(Capsule capsule) => CapsuleDetailDialog.show(
+    _over,
+    capsule,
+    // Its place chip and its menu lead to the map.
+    onPlaceTap: capsule.location == null ? null : () => showOnMap(capsule),
+  );
 
   /// Adds or removes the heart, and says so on top; taking it off can be
   /// undone from the toast.

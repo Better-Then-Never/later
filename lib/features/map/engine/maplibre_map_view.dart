@@ -1578,6 +1578,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
                                 context,
                                 selected,
                                 from: from,
+                                fromMap: true,
                                 // Back to the capsule's place on the map.
                                 onPlaceTap: () => _focus.focus(selected),
                               ),

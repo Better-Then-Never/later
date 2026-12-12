@@ -173,5 +173,7 @@
   "capsulesForFriendTitle": "Una cápsula para {name}",
   "capsulesTo": "Para",
   "capsulesSeeReplies": "{count, plural, one{Ver {count} respuesta} other{Ver {count} respuestas}}",
-  "capsulesHideReplies": "Ocultar"
+  "capsulesHideReplies": "Ocultar",
+  "capsulesDeleteCapsule": "Eliminar cápsula",
+  "capsulesBlockAuthor": "Bloquear a {name}"
 }

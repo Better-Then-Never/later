@@ -762,5 +762,19 @@
   "capsulesHideReplies": "Hide",
   "@capsulesHideReplies": {
     "description": "Line under a comment's shown replies that folds them again."
+  },
+  "capsulesDeleteCapsule": "Delete capsule",
+  "@capsulesDeleteCapsule": {
+    "description": "In the menu of your own opened capsule: deletes it (after a confirmation)."
+  },
+  "capsulesBlockAuthor": "Block {name}",
+  "@capsulesBlockAuthor": {
+    "description": "In the menu of someone else's opened capsule: blocks its author.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Bob"
+      }
+    }
   }
 }
