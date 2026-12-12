@@ -84,7 +84,7 @@ class CapsuleLocks extends ChangeNotifier implements SessionScoped {
       capsule.isOpen(now) && (!capsule.opensHere || isUnlocked(capsule.id));
 
   /// A place capsule whose date has come but which waits to be opened at
-  /// its spot ("Ready to open").
+  /// its spot ("Be there to open").
   bool waitsHere(Capsule capsule, DateTime now) =>
       capsule.opensHere && capsule.isOpen(now) && !isUnlocked(capsule.id);
 

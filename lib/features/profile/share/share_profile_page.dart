@@ -97,11 +97,12 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
               onBack: () => Navigator.pop(context),
               backLabel: l10n.commonBack,
             ),
-            Expanded(
+            ExpandedUnderHeader(
               // The card sits in the middle of the free space (P-10) and
               // the page still scrolls on a short screen.
               child: LayoutBuilder(
                 builder: (context, constraints) => SingleChildScrollView(
+                  clipBehavior: Clip.none,
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(

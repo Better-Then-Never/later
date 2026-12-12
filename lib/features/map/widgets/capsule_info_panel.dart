@@ -123,6 +123,20 @@ class CapsuleInfoPanel extends StatefulWidget {
     );
   }
 
+  /// "350 m away", "2.4 km away"; null when unknown.
+  static String? awayLabel(double? metres, AppLocalizations l10n) {
+    if (metres == null) return null;
+    if (metres < 1000) {
+      return l10n.mapCapsuleAwayMetres(((metres / 10).round() * 10).toInt());
+    }
+    final km = metres / 1000;
+    final format = NumberFormat(
+      km < 100 ? '#,##0.0' : '#,##0',
+      l10n.localeName,
+    );
+    return l10n.mapCapsuleAwayKm(format.format(km));
+  }
+
   @override
   State<CapsuleInfoPanel> createState() => _CapsuleInfoPanelState();
 }
@@ -143,20 +157,6 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
     } on ProviderNotFoundException {
       return null;
     }
-  }
-
-  /// "350 m away", "2.4 km away"; null when unknown.
-  static String? _away(double? metres, AppLocalizations l10n) {
-    if (metres == null) return null;
-    if (metres < 1000) {
-      return l10n.mapCapsuleAwayMetres(((metres / 10).round() * 10).toInt());
-    }
-    final km = metres / 1000;
-    final format = NumberFormat(
-      km < 100 ? '#,##0.0' : '#,##0',
-      l10n.localeName,
-    );
-    return l10n.mapCapsuleAwayKm(format.format(km));
   }
 
   /// Opens a place capsule here: a fresh fix, the server's check, then the
@@ -241,7 +241,7 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
     final metres = me == null || spot == null ? null : me.distanceTo(spot);
     final there = metres != null && metres <= CapsuleInfoPanel.openRadius;
     final l10n = context.l10n;
-    final away = _away(metres, l10n);
+    final away = CapsuleInfoPanel.awayLabel(metres, l10n);
     final palette = context.palette;
     final uid = context.select<SessionController, String?>((s) => s.uid);
     // Not unwrapped yet (D1): it waits for its first open.
@@ -311,9 +311,7 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
                     _PlaceStatus(
                       headline: there
                           ? l10n.mapCapsuleYouAreHere
-                          : capsule.openAt == null
-                          ? l10n.mapCapsuleBeThere
-                          : l10n.mapCapsuleReadyToOpen,
+                          : l10n.mapCapsuleBeThere,
                       away: away ?? l10n.mapCapsuleWhereUnknown,
                       headlineStyle: _line(palette.accentText, bold: true),
                       awayStyle: _line(palette.textSecondary, size: 12),
@@ -373,7 +371,7 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
             else if (ready && spot != null)
               PillV2(
                 label: l10n.mapCapsuleGoThere,
-                onTap: () => Directions.open(spot),
+                onTap: () => Directions.open(spot, label: capsule.title),
               )
             else if (isOpen)
               PillV2(
@@ -440,40 +438,57 @@ class _PlaceStatus extends StatelessWidget {
 }
 
 /// An open capsule's state in green: the check with the words ("Opened
-/// today", "Opened on"), and the day on its own line under the words.
+/// today", "Opened on") and the day. On one line when they fit the card
+/// (a wide phone, a short language); else the day goes under the words.
 class _OpenedStatus extends StatelessWidget {
   const _OpenedStatus({required this.label, required this.style});
 
   final (String, String?) label;
   final TextStyle style;
 
+  /// The check and the gap after it.
+  static const _check = 18.0;
+
   @override
   Widget build(BuildContext context) {
     final (words, day) = label;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    Widget line(String text) => Row(
       children: [
-        Row(
+        Image.asset(AppIcons.profileDone, width: 14),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+    if (day == null) return line(words);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final whole = '$words $day';
+        final width = (TextPainter(
+          text: TextSpan(text: whole, style: style),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout()).width;
+        if (_check + width <= box.maxWidth) return line(whole);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Image.asset(AppIcons.profileDone, width: 14),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                words,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
+            line(words),
+            Padding(
+              // Under the words, not under the check.
+              padding: const EdgeInsets.only(left: _check),
+              child: _Fit(day, style: style),
             ),
           ],
-        ),
-        if (day != null)
-          Padding(
-            // Under the words, not under the check.
-            padding: const EdgeInsets.only(left: 18),
-            child: _Fit(day, style: style),
-          ),
-      ],
+        );
+      },
     );
   }
 }

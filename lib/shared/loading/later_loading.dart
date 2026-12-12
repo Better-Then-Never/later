@@ -785,14 +785,18 @@ class _LaterRefreshState extends State<LaterRefresh>
         child: Listener(
           // A let go that ended no scroll.
           onPointerUp: (_) => Future<void>.delayed(Duration.zero, _release),
-          child: ClipRect(
-            child: AnimatedBuilder(
-              animation: _offset,
-              child: widget.child,
-              builder: (context, child) {
-                final offset = math.max(0.0, _offset.value);
-                final grown = (offset / LaterRefresh.trigger).clamp(0.0, 1.0);
-                return Stack(
+          child: AnimatedBuilder(
+            animation: _offset,
+            child: widget.child,
+            builder: (context, child) {
+              final offset = math.max(0.0, _offset.value);
+              final grown = (offset / LaterRefresh.trigger).clamp(0.0, 1.0);
+              // Never cut to its own box: the list may show beside a
+              // header's rounded corners (`UnderHeader`), pulled or not;
+              // pulled down, it only runs off the bottom of the screen.
+              return ClipRect(
+                clipBehavior: Clip.none,
+                child: Stack(
                   children: [
                     Transform.translate(
                       offset: Offset(0, offset),
@@ -821,9 +825,9 @@ class _LaterRefreshState extends State<LaterRefresh>
                         ),
                       ),
                   ],
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -1005,67 +1009,6 @@ class SkeletonRowsCard extends StatelessWidget {
         ],
       ),
     ),
-  );
-}
-
-/// My Capsules while it loads (Figma "Loading / My Capsules"): capsule cards
-/// in their shape, a tall photo, the title, a line, three icon rows and two
-/// pills.
-class CapsuleListSkeleton extends StatelessWidget {
-  const CapsuleListSkeleton({super.key, this.cards = 4});
-
-  final int cards;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    physics: const NeverScrollableScrollPhysics(),
-    padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-    children: [
-      for (var i = 0; i < cards; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: CardV2(
-            child: SkeletonShimmer(
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Skeleton(width: 72, height: 120, radius: 10),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 4),
-                          const Skeleton(width: 120, height: 12),
-                          const SizedBox(height: 8),
-                          const Skeleton(height: 1, radius: 0),
-                          const SizedBox(height: 12),
-                          for (final w in const [90.0, 80.0, 70.0]) ...[
-                            Row(
-                              children: [
-                                const Skeleton(
-                                  width: 16,
-                                  height: 16,
-                                  radius: 4,
-                                ),
-                                const SizedBox(width: 6),
-                                Skeleton(width: w, height: 10),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
   );
 }
 

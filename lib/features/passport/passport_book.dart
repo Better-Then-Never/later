@@ -17,7 +17,10 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/user_profile.dart';
 import '../../data/models/world.dart';
+import '../../data/repositories/repositories.dart';
+import '../../data/services/app_image_cache.dart';
 import '../../data/services/country_names.dart';
+import '../../data/services/profile_image_cache.dart';
 import '../../shared/widgets/popup/popup_notification_service.dart';
 import '../users/user_directory.dart';
 import 'passport_cover.dart';
@@ -304,6 +307,21 @@ class PassportBookState extends State<PassportBook>
     );
     final name = (profile?.name ?? '').trim();
     final firstName = name.split(' ').first;
+    // The holder's photo is fetched while the cover still shows, so its page
+    // opens with the photo on it (owner, 12 Dec: it came a second late).
+    for (final small in const [false, true]) {
+      final url = context.select<ProfileImageCache, String?>(
+        (c) => c.url(widget.uid, ProfileImageKind.profile, small: small),
+      );
+      if (url != null) {
+        unawaited(
+          precacheImage(
+            AppImageCache.provider(url, width: small ? 120 : 312),
+            context,
+          ),
+        );
+      }
+    }
     final now = widget.now ?? DateTime.now();
     final towns = world == null
         ? const <PassportTown>[]

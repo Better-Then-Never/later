@@ -11,7 +11,7 @@ import 'package:later/features/capsules/opening/capsule_locks.dart';
 import 'package:later/features/map/current_location.dart';
 import 'package:later/data/services/geocoding_service.dart';
 import 'package:later/data/services/preferences_store.dart';
-import 'package:later/features/history/widgets/capsule_list_tile.dart';
+import 'package:later/features/history/widgets/history_capsule_row.dart';
 import 'package:later/features/map/widgets/capsule_info_panel.dart';
 import 'package:later/features/settings/device_settings_store.dart';
 import 'package:provider/provider.dart';
@@ -280,7 +280,7 @@ void main() {
       expect(find.text('Open'), findsNothing);
     });
 
-    testWidgets('a date that came: ready to open; at the spot: open', (
+    testWidgets('a date that came: be there to open; at the spot: open', (
       tester,
     ) async {
       final dated = _capsule(
@@ -288,7 +288,7 @@ void main() {
         openAt: DateTime.now().subtract(const Duration(days: 1)),
       );
       await card(tester, dated, at: _north(350));
-      expect(find.text('Ready to open'), findsOneWidget);
+      expect(find.text('Be there to open'), findsOneWidget);
       expect(find.text('350 m away'), findsOneWidget);
       await card(tester, dated, at: _north(60));
       expect(find.text("You're here"), findsOneWidget);
@@ -338,8 +338,9 @@ void main() {
         ],
         child: testApp(
           home: Scaffold(
-            body: CapsuleListTile(
+            body: HistoryCapsuleRow(
               capsule: due,
+              now: DateTime.now(),
               isFavorite: false,
               onFavoriteTap: () {},
             ),

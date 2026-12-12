@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/repositories/repositories.dart';
 import '../../../data/services/contacts_service.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import '../../../shared/motion/app_tab_pager.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../shared/widgets/app_segmented_tabs.dart';
 import '../../../shared/widgets/default_search_bar.dart';
@@ -66,8 +67,11 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   /// once there are any (and it stays there while they are answered).
   int? _tab;
 
-  /// How far a sideways swipe has gone: the tabs' pill follows it.
-  final _swipe = ValueNotifier<double>(0);
+  /// Where the tabs' pages are, in tabs: their pill follows.
+  final _position = ValueNotifier<double>(0);
+
+  /// The whole list takes the tabs' swipe, not only the tabs' part of it.
+  final _swipes = AppTabPagerSwipes();
 
   @override
   void initState() {
@@ -87,7 +91,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
 
   @override
   void dispose() {
-    _swipe.dispose();
+    _position.dispose();
     PopupNotificationService.hide();
     _searchController.dispose();
     _searchFocus.dispose();
@@ -161,7 +165,7 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                         hintText: l10n.friendsSearchPeopleHint,
                       )
                     : AppSegmentedTabs(
-                        swipe: _swipe,
+                        position: _position,
                         key: const ValueKey('tabs'),
                         labels: [
                           l10n.friendsRequestsTab(store.incomingCount),
@@ -173,17 +177,13 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
               ),
             ),
           ),
-          Expanded(
+          ExpandedUnderHeader(
             // A sideways swipe switches Requests and Suggested (not while
             // searching).
-            child: TabSwipe(
-              progress: _swipe,
-              // Only the tab's content leans; the tiles above stay.
-              lean: false,
-              index: tab,
-              count: _searching ? 1 : 2,
-              onChanged: (i) => setState(() => _tab = i),
+            child: AppTabPagerArea(
+              swipes: _swipes,
               child: ListView(
+                clipBehavior: Clip.none,
                 padding: EdgeInsets.fromLTRB(
                   16,
                   12,
@@ -205,12 +205,14 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
                             children: [
                               const _Tiles(),
                               const SizedBox(height: 8),
-                              AppTabSwitcher(
+                              // Side by side; the tiles above stay.
+                              AppTabPager(
+                                position: _position,
+                                area: _swipes,
                                 index: tab,
-                                lean: _swipe,
                                 count: 2,
-                                opacityFade: true,
-                                child: tab == 0
+                                onChanged: (i) => setState(() => _tab = i),
+                                builder: (context, i) => i == 0
                                     ? _Requests(actions: actions)
                                     : Column(
                                         crossAxisAlignment:

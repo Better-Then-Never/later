@@ -688,6 +688,7 @@ class _MapViewState extends State<_MapView> {
       context,
       capsule,
       from: from,
+      fromMap: true,
       // Back to the capsule's place on the map.
       onPlaceTap: () => _focus.focus(capsule),
     ),

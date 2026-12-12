@@ -49,8 +49,8 @@ class PageHeader extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.palette.surface,
           borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(25),
-            bottomRight: Radius.circular(25),
+            bottomLeft: Radius.circular(UnderHeader.radius),
+            bottomRight: Radius.circular(UnderHeader.radius),
           ),
         ),
         child: Padding(
@@ -165,13 +165,33 @@ class PageHeaderV2 extends StatelessWidget {
     required this.backLabel,
     this.trailing,
     this.bottom,
+    this.leading,
+    this.subtitle,
+    this.sideInset = titleInset,
+    this.onTitleTap,
+    this.titleMark,
   });
 
   final String title;
+
+  /// A tap on the title (a year: the other years), with [titleMark] after
+  /// it (a small chevron).
+  final VoidCallback? onTitleTap;
+  final Widget? titleMark;
+
+  /// A small grey line under the title ("31 capsules · 6 towns").
+  final String? subtitle;
   final VoidCallback? onBack;
   final String backLabel;
   final Widget? trailing;
   final Widget? bottom;
+
+  /// On the left instead of the back arrow, on a page one cannot leave (the
+  /// places button of My capsules): 44 dp tall, 8 dp from the edge.
+  final Widget? leading;
+
+  /// Room the title leaves on either side (more for two icons).
+  final double sideInset;
 
   /// The title row (Figma: 56 dp, its buttons 44 dp tall in the middle).
   static const rowHeight = 56.0;
@@ -204,7 +224,9 @@ class PageHeaderV2 extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(25)),
+        borderRadius: const BorderRadius.vertical(
+          bottom: Radius.circular(UnderHeader.radius),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -213,27 +235,45 @@ class PageHeaderV2 extends StatelessWidget {
           // around the title.
           SizedBox(
             width: double.infinity,
-            height: bottom == null ? rowHeight : compactRowHeight,
+            height: bottom == null && subtitle == null
+                ? rowHeight
+                : compactRowHeight,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: titleInset),
+                  padding: EdgeInsets.symmetric(horizontal: sideInset),
                   // A new title (a count while selecting) cross-fades.
                   child: AnimatedSwitcher(
                     duration: AppMotion.of(context, AppMotion.standard),
                     child: FittedBox(
                       key: ValueKey(title),
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontFamily: kAppFontFamily,
-                          fontSize: 26,
-                          height: 1.1,
-                          fontWeight: FontWeight.bold,
-                          color: palette.textPrimary,
+                      child: Semantics(
+                        button: onTitleTap != null,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onTitleTap,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: kAppFontFamily,
+                                  fontSize: 26,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.bold,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              if (titleMark != null && onTitleTap != null) ...[
+                                const SizedBox(width: 4),
+                                titleMark!,
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -260,6 +300,12 @@ class PageHeaderV2 extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (leading != null && onBack == null)
+                  Positioned(
+                    left: edgeInset,
+                    height: buttonHeight,
+                    child: leading!,
+                  ),
                 if (trailing != null)
                   Positioned(
                     right: edgeInset,
@@ -276,6 +322,25 @@ class PageHeaderV2 extends StatelessWidget {
               ],
             ),
           ),
+          if (subtitle case final words?)
+            Padding(
+              padding: EdgeInsets.fromLTRB(24, 0, 24, bottom == null ? 2 : 6),
+              child: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.standard),
+                child: Text(
+                  words,
+                  key: ValueKey(words),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(
+                    fontSize: 13,
+                    height: 1.2,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ),
+            ),
           if (bottom != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -373,4 +438,62 @@ class PageHeaderTextButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// What is under a page's header, when that fills the rest of a [Column]:
+/// see [UnderHeader].
+class ExpandedUnderHeader extends StatelessWidget {
+  const ExpandedUnderHeader({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      Expanded(child: UnderHeader(child: child));
+}
+
+/// The page under a header: what scrolls up shows in the header's rounded
+/// corners too, instead of being cut on a straight line with the page's
+/// grey in the corners (owner, 11 Dec). The lists inside take
+/// `clipBehavior: Clip.none`; this clips them to the page and the two
+/// corners above it.
+class UnderHeader extends StatelessWidget {
+  const UnderHeader({super.key, required this.child});
+
+  /// The header's bottom corners.
+  static const radius = 25.0;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      ClipPath(clipper: const _UnderHeaderClip(), child: child);
+}
+
+class _UnderHeaderClip extends CustomClipper<Path> {
+  const _UnderHeaderClip();
+
+  @override
+  Path getClip(Size size) {
+    const r = UnderHeader.radius;
+    // The strip beside the header's corners: all of it but the header.
+    final corners = Path.combine(
+      PathOperation.difference,
+      Path()..addRect(Rect.fromLTWH(0, -r, size.width, r)),
+      Path()..addRRect(
+        RRect.fromRectAndCorners(
+          Rect.fromLTWH(0, -2 * r, size.width, 2 * r),
+          bottomLeft: const Radius.circular(r),
+          bottomRight: const Radius.circular(r),
+        ),
+      ),
+    );
+    // Wide below: a tab sliding in from the side is not cut.
+    return corners..addRect(
+      Rect.fromLTRB(-size.width, 0, 2 * size.width, size.height + 1000),
+    );
+  }
+
+  @override
+  bool shouldReclip(_UnderHeaderClip old) => false;
 }

@@ -57,7 +57,7 @@ enum DistanceUnit {
 
 /// How big capsule photos are sent.
 enum PhotoQuality {
-  /// 1600 px, JPEG 85: quick on a slow connection.
+  /// 2048 px, JPEG 88: quick on a slow connection.
   standard,
 
   /// 2560 px, JPEG 90: sharper, about twice the size.
@@ -88,6 +88,7 @@ class DeviceSettingsStore extends ChangeNotifier implements SessionScoped {
   static const _unitKey = 'distance_unit';
   static const _qualityKey = 'photo_quality';
   static const _galleryKey = 'save_to_gallery';
+  static const _gridKey = 'camera_grid';
   static const _wifiKey = 'uploads_wifi_only';
   static const _nearbyKey = 'alerts_nearby';
   static const _countryKey = 'alerts_country';
@@ -100,12 +101,16 @@ class DeviceSettingsStore extends ChangeNotifier implements SessionScoped {
   DistanceUnit _unit = DistanceUnit.kilometres;
   PhotoQuality _quality = PhotoQuality.standard;
   bool _saveToGallery = false;
+  bool _cameraGrid = false;
   bool _wifiOnly = false;
   bool _nearbyAlerts = false;
   bool _countryAlerts = false;
   bool _streakReminder = false;
   int _streakReminderMinutes = defaultStreakReminderMinutes;
   bool _loaded = false;
+
+  /// Lines of thirds over the camera's picture (the camera's grid button).
+  bool get cameraGrid => _cameraGrid;
 
   /// 20:00, in minutes after midnight.
   static const defaultStreakReminderMinutes = 20 * 60;
@@ -151,6 +156,7 @@ class DeviceSettingsStore extends ChangeNotifier implements SessionScoped {
       final unit = await _prefs.string(uid, _unitKey);
       final quality = await _prefs.string(uid, _qualityKey);
       final gallery = await _prefs.string(uid, _galleryKey);
+      final grid = await _prefs.string(uid, _gridKey);
       final wifi = await _prefs.string(uid, _wifiKey);
       final nearby = await _prefs.string(uid, _nearbyKey);
       final country = await _prefs.string(uid, _countryKey);
@@ -164,6 +170,7 @@ class DeviceSettingsStore extends ChangeNotifier implements SessionScoped {
       _unit = DistanceUnit.parse(unit);
       _quality = PhotoQuality.parse(quality);
       _saveToGallery = gallery == 'true';
+      _cameraGrid = grid == 'true';
       _wifiOnly = wifi == 'true';
       _nearbyAlerts = nearby == 'true';
       _countryAlerts = country == 'true';
@@ -194,6 +201,7 @@ class DeviceSettingsStore extends ChangeNotifier implements SessionScoped {
     _unit = DistanceUnit.kilometres;
     _quality = PhotoQuality.standard;
     _saveToGallery = false;
+    _cameraGrid = false;
     _wifiOnly = false;
     _nearbyAlerts = false;
     _countryAlerts = false;
@@ -228,6 +236,14 @@ class DeviceSettingsStore extends ChangeNotifier implements SessionScoped {
     _unit = value;
     notifyListeners();
     await _prefs.setString(uid, _unitKey, value.name);
+  }
+
+  Future<void> setCameraGrid(bool value) async {
+    final uid = _uid;
+    if (uid == null || value == _cameraGrid) return;
+    _cameraGrid = value;
+    notifyListeners();
+    await _prefs.setString(uid, _gridKey, '$value');
   }
 
   Future<void> setPhotoQuality(PhotoQuality value) async {

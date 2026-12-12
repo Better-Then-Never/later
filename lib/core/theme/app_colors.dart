@@ -12,12 +12,58 @@ abstract final class AppColors {
   static const danger = Color(0xFFFD4140);
 
   // The capsule colours as the pins draw them (assets/icons/map/pin_*.png).
+  /// The colours of towns and places in "My capsules": each town its own
+  /// (owner, 12 Dec), in the order the towns were first left a capsule in.
+  /// The first six are the capsules' own; after them every next one is a
+  /// golden-angle step round the colour wheel, in three strengths, so even
+  /// a traveller's fortieth town gets a colour no other town has.
+  static const _placeShades = [
+    Color(0xFFF84038),
+    Color(0xFF38A8F8),
+    Color(0xFFF8C830),
+    Color(0xFF50C028),
+    Color(0xFFC038E8),
+    Color(0xFFF09038),
+  ];
+
+  static Color placeShade(int index) {
+    if (index < _placeShades.length) return _placeShades[index];
+    final n = index - _placeShades.length;
+    const strengths = [(0.78, 0.52), (0.62, 0.70), (0.70, 0.36)];
+    final (saturation, lightness) = strengths[n % strengths.length];
+    return HSLColor.fromAHSL(
+      1,
+      (163 + n * 137.508) % 360,
+      saturation,
+      lightness,
+    ).toColor();
+  }
+
   static const capsuleRed = Color(0xFFF84038);
   static const capsuleBlue = Color(0xFF38A8F8);
   static const capsuleGreen = Color(0xFF50C028);
   static const capsuleYellow = Color(0xFFF8C830);
   static const capsuleOrange = Color(0xFFF09038);
   static const capsulePurple = Color(0xFFC038E8);
+
+  // Opening a capsule (Figma page 23, D2/D3): a steel time capsule in the
+  // dark, its brass plate, the paper scroll and its string, the light inside.
+  static const unsealInk = Color(0xFF1B1E23);
+  static const unsealSteelDark = Color(0xFF4A5059);
+  static const unsealSteelMid = Color(0xFF6C727C);
+  static const unsealSteel = Color(0xFFA4AAB4);
+  static const unsealSteelPale = Color(0xFFC9CED6);
+  static const unsealSteelLight = Color(0xFFF4F6F9);
+  static const unsealBrass = Color(0xFFCBA24B);
+  static const unsealBrassLight = Color(0xFFF0D58A);
+  static const unsealBrassInk = Color(0xFF4A3A12);
+  static const unsealPaper = Color(0xFFFFFDF4);
+  static const unsealPaperMid = Color(0xFFEFE8D4);
+  static const unsealPaperShade = Color(0xFFC4BAA0);
+  static const unsealPaperEdge = Color(0xFF7D755F);
+  static const unsealTwine = Color(0xFF8A5A2B);
+  static const unsealLight = Color(0xFFFFE27A);
+  static const unsealEarth = Color(0xFF6E5A3A);
   static const materialRed = Color(0xFFF44336);
   static const redAccent = Color(0xFFFF5252);
   static const errorPopup = Color(0xFFFF5757);

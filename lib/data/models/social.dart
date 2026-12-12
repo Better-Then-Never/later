@@ -29,6 +29,7 @@ class CapsuleComment {
     required this.text,
     this.createdAt,
     this.replyTo,
+    this.replyToAuthorId,
   });
 
   /// Longest comment the rules accept.
@@ -45,6 +46,10 @@ class CapsuleComment {
   /// The comment this one answers (always a top-level comment).
   final String? replyTo;
 
+  /// Whose reply this one answers, inside the thread of [replyTo] ("You ▸
+  /// Bob"); null for a comment and for an answer to the comment itself.
+  final String? replyToAuthorId;
+
   @override
   bool operator ==(Object other) =>
       other is CapsuleComment &&
@@ -53,11 +58,19 @@ class CapsuleComment {
       other.authorId == authorId &&
       other.text == text &&
       other.createdAt == createdAt &&
-      other.replyTo == replyTo;
+      other.replyTo == replyTo &&
+      other.replyToAuthorId == replyToAuthorId;
 
   @override
-  int get hashCode =>
-      Object.hash(id, capsuleId, authorId, text, createdAt, replyTo);
+  int get hashCode => Object.hash(
+    id,
+    capsuleId,
+    authorId,
+    text,
+    createdAt,
+    replyTo,
+    replyToAuthorId,
+  );
 }
 
 /// An achievement tier the Cloud Functions unlocked

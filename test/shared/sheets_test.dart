@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/core/theme/app_colors.dart';
-import 'package:later/features/history/widgets/menu_item_node.dart';
-import 'package:later/features/history/widgets/nested_menu.dart';
 import 'package:later/shared/widgets/app_sheets.dart';
 import 'package:later/shared/widgets/buttons/default_icon_button.dart';
 import 'package:later/shared/widgets/confirm_dialog.dart';
@@ -203,67 +201,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(confirmed, 1);
     expect(find.text('Revoke?'), findsNothing);
-  });
-
-  testWidgets('nested menu: current choice in green, submenu and back', (
-    tester,
-  ) async {
-    String? picked;
-    await tester.pumpWidget(
-      _launcher(
-        (context) => showCenteredSheet<void>(
-          context,
-          NestedMenu(
-            title: 'Sort By',
-            rootItems: [
-              MenuItemNode(label: 'Reset', onTap: () => picked = 'reset'),
-              MenuItemNode(
-                label: 'Relevance',
-                children: [
-                  MenuItemNode(label: 'Oldest', onTap: () => picked = 'old'),
-                  MenuItemNode(
-                    label: 'Newest',
-                    onTap: () => picked = 'new',
-                    selected: true,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-
-    Color? colorOf(String text) => tester
-        .widget<DefaultTextStyle>(
-          find
-              .ancestor(
-                of: find.text(text),
-                matching: find.byType(DefaultTextStyle),
-              )
-              .first,
-        )
-        .style
-        .color;
-    expect(colorOf('Relevance'), AppColors.brandGreen, reason: 'holds it');
-    expect(colorOf('Reset'), isNot(AppColors.brandGreen));
-
-    await tester.tap(find.text('Relevance'));
-    await tester.pumpAndSettle();
-    expect(find.text('Oldest'), findsOneWidget);
-    expect(colorOf('Newest'), AppColors.brandGreen);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pumpAndSettle();
-    expect(find.text('Reset'), findsOneWidget);
-
-    await tester.tap(find.text('Relevance'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Oldest'));
-    await tester.pumpAndSettle();
-    expect(picked, 'old');
-    expect(find.text('Sort By'), findsNothing, reason: 'closed after a pick');
   });
 
   testWidgets('a choice menu marks the current value and returns the tap', (

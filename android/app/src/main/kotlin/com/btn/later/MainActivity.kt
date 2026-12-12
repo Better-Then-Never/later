@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
     private var initialLink: String? = null
     private var voice: VoiceChannel? = null
     private var gallery: GalleryChannel? = null
+    private var lenses: LensChannel? = null
     private var contacts: ContactsChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +54,8 @@ class MainActivity : FlutterActivity() {
         voice = VoiceChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Capsule photos into the gallery (GalleryChannel.kt).
         gallery = GalleryChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        // Which camera is the wide one (LensChannel.kt).
+        lenses = LensChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Friend suggestions: hashes of the contacts' emails (ContactsChannel.kt).
         contacts = ContactsChannel(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Waiting capsules uploaded while the app is closed (UploadWorker.kt).

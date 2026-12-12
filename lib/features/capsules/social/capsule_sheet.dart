@@ -15,6 +15,8 @@ import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/anchored_menu.dart';
 import '../../../shared/widgets/app_network_image.dart';
 import '../../../shared/widgets/app_sheets.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/capsule/capsule_author_row.dart';
 import '../../../shared/widgets/capsule/capsule_place_chip.dart';
 import '../../../shared/widgets/capsule/cropped_photo.dart';
@@ -22,6 +24,9 @@ import '../../../shared/widgets/loop_picture.dart';
 import '../../../shared/widgets/photo_viewer.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/user/user_round_avatar.dart';
+import '../../friends/widgets/block_user.dart';
+import '../../history/favorites_store.dart';
+import '../../history/own_capsules_store.dart';
 import '../../profile/share/sharing_service.dart';
 import '../../users/user_directory.dart';
 import 'capsule_comments_sheet.dart';
@@ -42,10 +47,15 @@ class CapsuleSheet extends StatelessWidget {
     required this.capsule,
     this.controller,
     this.onPlaceTap,
+    this.fromMap = false,
   });
 
   final Capsule capsule;
   final CapsuleSocialController? controller;
+
+  /// Opened from its card on the map: the menu has no "Show on the map"
+  /// (the place chip still leads back there).
+  final bool fromMap;
 
   /// Closes the sheet's route first, then shows the capsule on the map.
   final VoidCallback? onPlaceTap;
@@ -100,6 +110,7 @@ class CapsuleSheet extends StatelessWidget {
                       capsule: capsule,
                       controller: social,
                       onPlaceTap: onPlaceTap,
+                      fromMap: fromMap,
                     ),
                   ),
                   gap,
@@ -308,7 +319,8 @@ class _DatesLine extends StatelessWidget {
   }
 }
 
-/// The newest comment as a preview on a grey pill; a tap opens them all.
+/// The newest comment as a preview on a white card with a hairline; a tap
+/// opens them all.
 class _NewestComment extends StatelessWidget {
   const _NewestComment({required this.controller});
 
@@ -337,8 +349,11 @@ class _NewestComment extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Material(
-        color: palette.pill,
-        borderRadius: BorderRadius.circular(16),
+        color: palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: palette.divider),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => CapsuleCommentsSheet.show(context, controller),
@@ -371,7 +386,7 @@ class _NewestComment extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   '${controller.commentCount} ›',
-                  style: line(palette.accentText, bold: true),
+                  style: line(palette.textPrimary, bold: true),
                 ),
               ],
             ),
@@ -382,57 +397,56 @@ class _NewestComment extends StatelessWidget {
   }
 }
 
-enum _MenuChoice { showOnMap, leave, report }
+enum _MenuChoice { favourite, showOnMap, leave, report, block, delete }
 
-/// Share and ⋯ on the photo's corner: dark round buttons, white signs.
+/// Share and ⋯ on the photo's corner: dark round buttons, white signs. The
+/// menu (owner, 12 Dec): your own capsule can be made a favourite and
+/// deleted; someone else's reported, and its author blocked; a co-author
+/// leaves; "Show on the map" unless it was opened from there. With nothing
+/// to offer there are no dots.
 class _PhotoActions extends StatelessWidget {
   const _PhotoActions({
     required this.capsule,
     required this.controller,
     required this.onPlaceTap,
+    required this.fromMap,
   });
 
   final Capsule capsule;
   final CapsuleSocialController? controller;
   final VoidCallback? onPlaceTap;
+  final bool fromMap;
 
-  bool get _owner => controller?.isOwner ?? false;
-
-  bool get _coAuthor =>
-      controller != null && capsule.coAuthors.contains(controller!.uid);
-
-  List<_MenuChoice> get _choices => [
-    if (onPlaceTap != null && capsule.location != null) _MenuChoice.showOnMap,
-    if (_coAuthor) _MenuChoice.leave,
-    if (controller != null && !_owner) _MenuChoice.report,
-  ];
+  List<_MenuChoice> _choices(String? me) {
+    final mine = me != null && capsule.ownerId == me;
+    final coAuthor = me != null && capsule.coAuthors.contains(me);
+    final theirs = me != null && !mine;
+    return [
+      if (mine) _MenuChoice.favourite,
+      if (!fromMap && onPlaceTap != null && capsule.location != null)
+        _MenuChoice.showOnMap,
+      if (coAuthor) _MenuChoice.leave,
+      if (theirs && controller != null) _MenuChoice.report,
+      if (theirs && capsule.showAuthor) _MenuChoice.block,
+      if (mine) _MenuChoice.delete,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final link = CapsuleSheet.shareable(capsule);
-    // Your own private capsule shares its photo instead of a link (known
-    // from who is signed in: it may have no reactions or comments).
-    final me = context.read<SessionController>().uid;
-    final mine =
-        me != null && (capsule.ownerId == me || capsule.coAuthors.contains(me));
-    final share = link || mine;
-    final choices = _choices;
+    // A link to the capsule, never the photo itself (owner, 12 Dec); a
+    // private capsule's link would open for nobody, so it has no Share.
+    final share = CapsuleSheet.shareable(capsule);
+    final choices = _choices(context.read<SessionController>().uid);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (share)
           _PhotoButton(
             label: l10n.capsulesShare,
-            onTap: () => link
-                ? SharingService.shareCapsule(
-                    context: context,
-                    capsule: capsule,
-                  )
-                : SharingService.shareCapsulePhoto(
-                    context: context,
-                    capsule: capsule,
-                  ),
+            onTap: () =>
+                SharingService.shareCapsule(context: context, capsule: capsule),
             child: Image.asset(AppIcons.shareWhite, width: 20),
           ),
         if (share && choices.isNotEmpty) const SizedBox(width: 8),
@@ -452,10 +466,19 @@ class _PhotoActions extends StatelessWidget {
     );
   }
 
-  /// A small menu under the ⋯ button: show on the map, leave as co-author,
-  /// report (Figma "v3b Capsule / More menu").
+  /// A small menu under the ⋯ button (Figma "v3b Capsule / More menu").
   Future<void> _menu(BuildContext button, List<_MenuChoice> choices) async {
     final l10n = button.l10n;
+    // Only your own capsule has the heart.
+    final favorites = choices.contains(_MenuChoice.favourite)
+        ? button.read<FavoritesStore>()
+        : null;
+    final favourite = favorites?.isFavorite(capsule.id) ?? false;
+    // Read, not watched: this is not a build.
+    final name =
+        button.read<UserDirectory>().profile(capsule.ownerId)?.name.trim() ??
+        '';
+    final author = name.isEmpty ? null : name.split(RegExp(r'\s+')).first;
     final choice = await showAnchoredMenu<_MenuChoice>(
       button,
       width: 228,
@@ -466,17 +489,46 @@ class _PhotoActions extends StatelessWidget {
           AnchoredMenuItem(
             value: c,
             label: switch (c) {
+              _MenuChoice.favourite =>
+                favourite
+                    ? l10n.historyRemoveFromFavorites
+                    : l10n.historyAddToFavorites,
               _MenuChoice.showOnMap => l10n.capsulesShowOnMap,
               _MenuChoice.leave => l10n.capsulesLeaveCoAuthors,
               _MenuChoice.report => l10n.capsulesReportCapsule,
+              _MenuChoice.block =>
+                author == null
+                    ? l10n.friendsBlock
+                    : l10n.capsulesBlockAuthor(author),
+              _MenuChoice.delete => l10n.capsulesDeleteCapsule,
             },
-            danger: c == _MenuChoice.report,
+            danger:
+                c == _MenuChoice.report ||
+                c == _MenuChoice.block ||
+                c == _MenuChoice.delete,
             height: 46,
           ),
       ],
     );
     if (choice == null || !button.mounted) return;
     switch (choice) {
+      case _MenuChoice.favourite:
+        if (favorites == null) return;
+        final failure = await favorites.toggle(capsule.id);
+        if (!button.mounted) return;
+        if (failure != null) {
+          PopupNotificationService.showError(
+            context: button,
+            message: failure.message,
+          );
+        } else {
+          PopupNotificationService.showInfo(
+            context: button,
+            message: favorites.isFavorite(capsule.id)
+                ? l10n.historyFavoriteAdded(capsule.title)
+                : l10n.historyFavoriteRemoved(capsule.title),
+          );
+        }
       case _MenuChoice.showOnMap:
         onPlaceTap?.call();
       case _MenuChoice.leave:
@@ -488,7 +540,43 @@ class _PhotoActions extends StatelessWidget {
           target: ReportTarget.capsule,
           targetPath: 'capsules/${capsule.id}',
         );
+      case _MenuChoice.block:
+        await confirmBlockUser(button, capsule.ownerId);
+      case _MenuChoice.delete:
+        _delete(button);
     }
+  }
+
+  /// Asks, deletes, closes the sheet and says so.
+  void _delete(BuildContext button) {
+    final store = button.read<OwnCapsulesStore>();
+    final sheet = Navigator.of(button);
+    final route = ModalRoute.of(button);
+    final over = Navigator.of(button, rootNavigator: true).context;
+    ConfirmDialog.show(
+      context: button,
+      title: button.l10n.historyDeleteConfirm(1),
+      confirmText: button.l10n.commonDelete,
+      onConfirm: () async {
+        final failure = await store.delete({capsule.id});
+        if (!over.mounted) return;
+        if (failure != null) {
+          PopupNotificationService.showError(
+            context: over,
+            message: failure.message,
+          );
+          return;
+        }
+        // This sheet, whatever is over it by now.
+        if (sheet.mounted && route != null && route.isActive) {
+          route.isCurrent ? sheet.pop() : sheet.removeRoute(route);
+        }
+        PopupNotificationService.showInfo(
+          context: over,
+          message: over.l10n.historyDeleted(1),
+        );
+      },
+    );
   }
 }
 
@@ -526,8 +614,8 @@ class _PhotoButton extends StatelessWidget {
   );
 }
 
-/// At the bottom: the comments (soft) and a reply to the author (outlined)
-/// as pills with words, sharing the width so the name fits.
+/// At the bottom: the comments (grey) and a reply to the author (the one
+/// green button) as pills with words, sharing the width so the name fits.
 class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.capsule,
@@ -555,7 +643,7 @@ class _ActionBar extends StatelessWidget {
             listenable: social!,
             builder: (context, _) => PillV2(
               label: l10n.capsulesCommentsPill(social.commentCount),
-              kind: PillV2Kind.soft,
+              kind: PillV2Kind.neutral,
               onTap: () => CapsuleCommentsSheet.show(context, social),
             ),
           )
@@ -565,7 +653,7 @@ class _ActionBar extends StatelessWidget {
             label: author == null
                 ? l10n.capsulesQuickReply
                 : l10n.capsulesReplyTo(author),
-            kind: PillV2Kind.outline,
+            kind: PillV2Kind.solid,
             onTap: () => QuickReplyCard.show(context, capsule),
           )
         : null;

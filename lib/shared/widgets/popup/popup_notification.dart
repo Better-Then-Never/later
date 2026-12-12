@@ -135,7 +135,12 @@ class PopupNotificationState extends State<PopupNotification>
       color: Colors.transparent,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          widget.actionLabel == null ? 12 : 6,
+          widget.actionLabel == null ? 16 : 8,
+          widget.actionLabel == null ? 12 : 6,
+        ),
         decoration: BoxDecoration(
           color: widget.backgroundColor,
           borderRadius: BorderRadius.circular(10),
@@ -170,8 +175,15 @@ class PopupNotificationState extends State<PopupNotification>
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: widget.onAction,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 12),
+                  child: Container(
+                    // A full-size target around the word.
+                    constraints: const BoxConstraints(
+                      minWidth: 64,
+                      minHeight: 44,
+                    ),
+                    margin: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    alignment: Alignment.center,
                     child: Text(
                       label,
                       style: const TextStyle(
@@ -198,7 +210,10 @@ class PopupNotificationState extends State<PopupNotification>
         onDismiss: startExitAnimation,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: startExitAnimation,
+          // With an action ("Undo") the whole toast does it: a tap beside
+          // the word must not throw the undo away (owner, 11 Dec). A swipe
+          // up still dismisses it.
+          onTap: widget.onAction ?? startExitAnimation,
           onVerticalDragUpdate: _onDragUpdate,
           onVerticalDragEnd: _onDragEnd,
           onVerticalDragCancel: () => setState(() {

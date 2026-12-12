@@ -101,8 +101,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     // Figma page 18, 1C: the stack of postcards, the count and one
-    // "New capsule" pill (no capsules yet: the empty words).
-    expect(find.text('+  New capsule'), findsOneWidget);
+    // No capsules yet: the empty words.
+    // The next capsule is the stack's front square (owner, 12 Dec).
+    expect(find.text('+'), findsOneWidget);
+    expect(find.text('+  New capsule'), findsNothing);
     expect(
       find.textContaining('No capsules yet', findRichText: true),
       findsOneWidget,

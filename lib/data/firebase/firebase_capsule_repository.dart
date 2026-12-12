@@ -264,8 +264,9 @@ class FirebaseCapsuleRepository implements CapsuleRepository {
     final imageRef = _imageRef(draft.ownerId, doc.id);
     final bytes = await _processor.capsuleJpegFromFile(
       draft.imagePath,
-      maxDimension: draft.highQuality ? 2560 : 1600,
-      quality: draft.highQuality ? 90 : 85,
+      // From the sensor's full size (camera rework).
+      maxDimension: draft.highQuality ? 2560 : 2048,
+      quality: draft.highQuality ? 90 : 88,
     );
     await imageRef.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
     final imageUrl = await imageRef.getDownloadURL();

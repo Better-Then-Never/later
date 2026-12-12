@@ -219,10 +219,6 @@
   "@mapCapsuleBeThere": {
     "description": "Map card of a capsule that opens only at its spot."
   },
-  "mapCapsuleReadyToOpen": "Ready to open",
-  "@mapCapsuleReadyToOpen": {
-    "description": "Map card of a place capsule whose date has come."
-  },
   "mapCapsuleYouAreHere": "You're here",
   "@mapCapsuleYouAreHere": {
     "description": "Map card of a place capsule: the user is within 150 m of it."

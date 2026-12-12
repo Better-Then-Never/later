@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/session/session_controller.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/social.dart';
@@ -18,16 +20,20 @@ import '../../../shared/widgets/capsule/capsule_author_row.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/user/user_round_avatar.dart';
+import '../../history/widgets/history_sections.dart' show Chevron;
 import '../../notifications/notification_texts.dart';
 import '../../users/user_directory.dart';
 import 'capsule_social_controller.dart';
 import 'capsule_social_panel.dart';
 
-/// The comments of a capsule (capsule v3, Figma "v3b Capsule / Comments"):
-/// one level of replies on a thread line, newest at the bottom, the author's
-/// comments marked, a composer under the list. Long press a comment for a
-/// small menu by it: reply, copy, and delete (author or capsule owner) or
-/// report.
+/// The comments of a capsule (Figma page 25, "Comments with replying"): one
+/// level of replies on a thread line, folded under their comment ("See 2
+/// replies") until opened; the author's comments marked by a word; a
+/// composer under the list. "Reply" keeps the same field: it says who the
+/// answer is for, the answered comment stays right above it and the list is
+/// dimmed (a tap there, or Back, calls the reply off). Long press a comment
+/// for a small menu by it: reply, copy, and delete (author or capsule owner)
+/// or report.
 class CapsuleCommentsSheet extends StatefulWidget {
   const CapsuleCommentsSheet({super.key, required this.controller});
 
@@ -51,6 +57,31 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
   CapsuleComment? _replyTo;
   bool _sending = false;
 
+  /// The comments whose replies are shown.
+  final _open = <String>{};
+
+  /// Where each comment's row is, to bring the answered one above the
+  /// field.
+  final _rows = <String, BuildContext>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_focusMoved);
+  }
+
+  /// The keyboard went away with nothing written: the reply is off.
+  void _focusMoved() {
+    if (!_focus.hasFocus && _replyTo != null && _text.text.trim().isEmpty) {
+      setState(() => _replyTo = null);
+    }
+  }
+
+  void _cancelReply() {
+    setState(() => _replyTo = null);
+    _focus.unfocus();
+  }
+
   /// The comment whose menu is open: it is tinted meanwhile.
   String? _pressedId;
 
@@ -59,7 +90,9 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
   @override
   void dispose() {
     _text.dispose();
-    _focus.dispose();
+    _focus
+      ..removeListener(_focusMoved)
+      ..dispose();
     super.dispose();
   }
 
@@ -74,6 +107,8 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
     final failure = await _c.addComment(
       _text.text,
       replyTo: reply == null ? null : (reply.replyTo ?? reply.id),
+      // An answer to a reply says whose ("You ▸ Bob").
+      replyToAuthorId: reply?.replyTo == null ? null : reply?.authorId,
     );
     if (!mounted) return;
     setState(() => _sending = false);
@@ -82,12 +117,104 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
       return;
     }
     _text.clear();
-    setState(() => _replyTo = null);
+    setState(() {
+      // The answer shows under its comment.
+      if (reply != null) _open.add(reply.replyTo ?? reply.id);
+      _replyTo = null;
+    });
   }
 
   void _startReply(CapsuleComment comment) {
     setState(() => _replyTo = comment);
     _focus.requestFocus();
+    // Once the keyboard is up and the list is shorter, the answered comment
+    // sits right above the field.
+    final glide = AppMotion.of(context, AppMotion.standard);
+    for (final wait in [AppMotion.fast, AppMotion.reveal, AppMotion.entry]) {
+      Future<void>.delayed(wait, () {
+        final row = _rows[comment.id];
+        if (!mounted || _replyTo?.id != comment.id) return;
+        if (row == null || !row.mounted) return;
+        Scrollable.ensureVisible(
+          row,
+          alignment: 1,
+          duration: glide,
+          curve: AppMotion.standardCurve,
+        );
+      });
+    }
+  }
+
+  /// The rows of the list: comments, their shown replies, and the lines
+  /// that show or hide replies.
+  List<Widget Function(BuildContext)> _items(List<CapsuleComment> thread) {
+    final l10n = context.l10n;
+    final roots = {
+      for (final c in thread)
+        if (c.replyTo == null) c.id,
+    };
+    final replies = <String, int>{};
+    for (final c in thread) {
+      final to = c.replyTo;
+      if (to != null && roots.contains(to)) {
+        replies[to] = (replies[to] ?? 0) + 1;
+      }
+    }
+    Widget row(CapsuleComment comment) => Builder(
+      key: ValueKey(comment.id),
+      builder: (row) {
+        _rows[comment.id] = row;
+        return _CommentRow(
+          comment: comment,
+          isMine: comment.authorId == _c.uid,
+          isAuthor: comment.authorId == _c.capsule.ownerId,
+          pressed: comment.id == _pressedId,
+          onReply: () => _startReply(comment),
+          onLongPress: () => _options(comment, row),
+        );
+      },
+    );
+    final items = <Widget Function(BuildContext)>[];
+    String? openRoot;
+    void close() {
+      final root = openRoot;
+      if (root == null) return;
+      openRoot = null;
+      items.add(
+        (_) => _RepliesLine(
+          label: l10n.capsulesHideReplies,
+          open: true,
+          onTap: () => setState(() => _open.remove(root)),
+        ),
+      );
+    }
+
+    for (final comment in thread) {
+      final to = comment.replyTo;
+      if (to == null) {
+        close();
+        items.add((_) => row(comment));
+        final count = replies[comment.id] ?? 0;
+        if (count == 0) continue;
+        if (_open.contains(comment.id)) {
+          openRoot = comment.id;
+        } else {
+          items.add(
+            (_) => _RepliesLine(
+              label: l10n.capsulesSeeReplies(count),
+              open: false,
+              onTap: () => setState(() => _open.add(comment.id)),
+            ),
+          );
+        }
+      } else if (!roots.contains(to) || _open.contains(to)) {
+        // A reply whose comment is gone stays visible.
+        if (!roots.contains(to)) close();
+        items.add((_) => row(comment));
+      }
+    }
+    close();
+    return items;
   }
 
   /// The small menu by a long-pressed comment ([row] is its context; Figma
@@ -233,11 +360,12 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
                   }
                   // The first row offers older comments when there are.
                   final more = _c.canLoadMoreComments ? 1 : 0;
-                  return SheetList(
+                  final items = _items(thread);
+                  final list = SheetList(
                     list: ListView.builder(
                       shrinkWrap: true,
                       padding: const EdgeInsets.only(bottom: 12),
-                      itemCount: thread.length + more,
+                      itemCount: items.length + more,
                       itemBuilder: (context, index) {
                         if (index < more) {
                           return Center(
@@ -254,22 +382,38 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
                                   ),
                           );
                         }
-                        final comment = thread[index - more];
-                        return Builder(
-                          key: ValueKey(comment.id),
-                          builder: (row) => _CommentRow(
-                            comment: comment,
-                            isMine: comment.authorId == _c.uid,
-                            isAuthor: comment.authorId == _c.capsule.ownerId,
-                            pressed: comment.id == _pressedId,
-                            onReply: comment.replyTo == null
-                                ? () => _startReply(comment)
-                                : null,
-                            onLongPress: () => _options(comment, row),
-                          ),
-                        );
+                        return items[index - more](context);
                       },
                     ),
+                  );
+                  // While replying the list is dimmed; a tap calls it off.
+                  return Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: list,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          ignoring: _replyTo == null,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _cancelReply,
+                            child: AnimatedOpacity(
+                              opacity: _replyTo == null ? 0 : 1,
+                              duration: AppMotion.of(context, AppMotion.fast),
+                              child: ColoredBox(
+                                color: AppColors.mediaBlack.withValues(
+                                  alpha: 0.2,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -283,21 +427,19 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (replyName != null) ...[
-                    _ReplyingChip(
-                      name: replyName,
-                      onClose: () => setState(() => _replyTo = null),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Expanded(child: _field(context)),
+                      Expanded(child: _field(context, replyName)),
                       const SizedBox(width: 8),
-                      SendCircle(
-                        tooltip: l10n.messagesSend,
-                        onTap: _sending ? null : _send,
+                      // Pale until there is something to send.
+                      ListenableBuilder(
+                        listenable: _text,
+                        builder: (context, _) => SendCircle(
+                          tooltip: l10n.messagesSend,
+                          enabled: _text.text.trim().isNotEmpty,
+                          onTap: _sending ? null : _send,
+                        ),
                       ),
                     ],
                   ),
@@ -310,15 +452,22 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
     );
   }
 
-  /// The grey field with the user's picture inside.
-  Widget _field(BuildContext context) {
+  /// The white field with the user's picture inside: a hairline round it,
+  /// dark while it answers someone ([replyName]), whom it then names.
+  Widget _field(BuildContext context, String? replyName) {
     final palette = context.palette;
-    return Container(
+    final replying = replyName != null;
+    return AnimatedContainer(
+      duration: AppMotion.of(context, AppMotion.fast),
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.fromLTRB(6, 0, 14, 0),
       decoration: BoxDecoration(
-        color: palette.pill,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: replying ? palette.textPrimary : palette.divider,
+          width: 1.5,
+        ),
       ),
       child: Row(
         children: [
@@ -341,7 +490,9 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
               decoration: InputDecoration(
                 counterText: '',
                 isDense: true,
-                hintText: context.l10n.capsulesCommentHint,
+                hintText: replying
+                    ? context.l10n.capsulesReplyingTo(replyName)
+                    : context.l10n.capsulesCommentHint,
                 hintStyle: TextStyle(
                   fontFamily: kAppFontFamily,
                   fontSize: 16,
@@ -362,10 +513,18 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
 
 /// The 44 dp green send button with the white arrow (Figma "Send").
 class SendCircle extends StatelessWidget {
-  const SendCircle({super.key, required this.tooltip, required this.onTap});
+  const SendCircle({
+    super.key,
+    required this.tooltip,
+    required this.onTap,
+    this.enabled = true,
+  });
 
   final String tooltip;
   final VoidCallback? onTap;
+
+  /// False: pale, nothing to send yet.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -374,12 +533,13 @@ class SendCircle extends StatelessWidget {
     child: AppPressable(
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppMotion.of(context, AppMotion.fast),
           width: 44,
           height: 44,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: AppColors.brandGreen,
+          decoration: BoxDecoration(
+            color: AppColors.brandGreen.withValues(alpha: enabled ? 1 : 0.35),
             shape: BoxShape.circle,
           ),
           // The camera's white back arrow, turned to point ahead.
@@ -438,57 +598,51 @@ class _Empty extends StatelessWidget {
   }
 }
 
-/// "Replying to Erin ×" above the comment field.
-class _ReplyingChip extends StatelessWidget {
-  const _ReplyingChip({required this.name, required this.onClose});
+/// "See 2 replies" under a comment, "Hide" under its shown replies: a
+/// short line and grey words, under the words of the comment.
+class _RepliesLine extends StatelessWidget {
+  const _RepliesLine({
+    required this.label,
+    required this.open,
+    required this.onTap,
+  });
 
-  final String name;
-  final VoidCallback onClose;
+  final String label;
+
+  /// The replies are shown (the line hides them).
+  final bool open;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final l10n = context.l10n;
     return Semantics(
       button: true,
-      label: '${l10n.capsulesReplyingTo(name)}, ${l10n.commonCancel}',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onClose,
-        child: ExcludeSemantics(
-          child: Container(
-            height: 32,
-            padding: const EdgeInsets.only(left: 12),
-            decoration: BoxDecoration(
-              color: palette.pill,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    l10n.capsulesReplyingTo(name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: kAppFontFamily,
-                      fontSize: 13,
-                      height: 1.25,
-                      color: palette.textSecondary,
-                    ),
-                  ),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(58, 4, 16, 10),
+          child: Row(
+            children: [
+              Container(width: 24, height: 1, color: palette.textTertiary),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontFamily: kAppFontFamily,
+                  fontSize: 12,
+                  height: 1.25,
+                  fontWeight: FontWeight.bold,
+                  color: palette.textSecondary,
                 ),
-                // The app's own cross, with room around it for a thumb.
-                SizedBox(
-                  width: 36,
-                  height: 32,
-                  child: Center(
-                    child: Image.asset(AppIcons.capsuleClose, width: 12),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 4),
+              RotatedBox(
+                quarterTurns: open ? 2 : 0,
+                child: Chevron(color: palette.textSecondary),
+              ),
+            ],
           ),
         ),
       ),
@@ -509,13 +663,13 @@ class _CommentRow extends StatelessWidget {
   final CapsuleComment comment;
   final bool isMine;
 
-  /// Written by whoever left the capsule: an Author chip by the name.
+  /// Written by whoever left the capsule: "· Author" by the name.
   final bool isAuthor;
 
-  /// Its menu is open: tinted soft green.
+  /// Its menu is open: tinted grey.
   final bool pressed;
 
-  /// Null for replies (one level only).
+  /// An answer to a reply joins the same thread (one level only).
   final VoidCallback? onReply;
   final VoidCallback onLongPress;
 
@@ -527,6 +681,14 @@ class _CommentRow extends StatelessWidget {
         ? l10n.capsulesYou
         : context.select<UserDirectory, String>(
             (d) => d.profile(comment.authorId)?.name ?? '',
+          );
+    final to = comment.replyToAuthorId;
+    final toName = to == null
+        ? null
+        : to == context.read<SessionController>().uid
+        ? l10n.capsulesYou
+        : context.select<UserDirectory, String>(
+            (d) => d.profile(to)?.name ?? '',
           );
     final at = comment.createdAt;
     final reply = comment.replyTo != null;
@@ -554,24 +716,22 @@ class _CommentRow extends StatelessWidget {
                   spacing: 6,
                   children: [
                     Text(name, style: small(palette.textPrimary, bold: true)),
+                    // An answer to a reply: whose.
+                    if (toName != null && toName.isNotEmpty) ...[
+                      RotatedBox(
+                        quarterTurns: 3,
+                        child: Chevron(color: palette.textTertiary),
+                      ),
+                      Text(
+                        toName,
+                        style: small(palette.textSecondary, bold: true),
+                      ),
+                    ],
+                    // The author: a word in green, no pill.
                     if (isAuthor)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: palette.accentSoft,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Text(
-                          l10n.capsulesAuthorChip,
-                          style: small(
-                            palette.accentText,
-                            bold: true,
-                            size: 12,
-                          ).copyWith(height: 1),
-                        ),
+                      Text(
+                        '· ${l10n.capsulesAuthorChip}',
+                        style: small(palette.accentText, bold: true, size: 12),
                       ),
                     if (at != null)
                       Text(
@@ -598,7 +758,7 @@ class _CommentRow extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
                         l10n.capsulesReply,
-                        style: small(palette.accentText, bold: true),
+                        style: small(palette.textPrimary, bold: true),
                       ),
                     ),
                   ),
@@ -609,7 +769,7 @@ class _CommentRow extends StatelessWidget {
       ),
     );
     return Material(
-      color: pressed ? palette.accentSoft : Colors.transparent,
+      color: pressed ? palette.pill : Colors.transparent,
       child: InkWell(
         onLongPress: onLongPress,
         // A reply hangs on a thread line under its comment's picture.

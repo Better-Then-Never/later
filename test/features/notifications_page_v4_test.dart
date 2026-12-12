@@ -183,6 +183,28 @@ void main() {
     expect(row('bob started following'), findsOneWidget);
   });
 
+  testWidgets('a sideways swipe on a row changes the tab, not the row', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    notes.put('me', [
+      _n('f', now),
+      _n('c', now, type: NotificationType.reaction, from: 'erin'),
+    ]);
+    await pump(tester, const NotificationsPage());
+    Finder row(String text) => find.textContaining(text, findRichText: true);
+    await tester.fling(
+      row('bob started following'),
+      const Offset(-200, 0),
+      900,
+    );
+    await tester.pumpAndSettle();
+    // On Friends now: the follower is there, the reaction is not.
+    expect(row('bob started following').hitTestable(), findsOneWidget);
+    expect(row('erin reacted').hitTestable(), findsNothing);
+    expect(notes.calls.where((c) => c.startsWith('delete')), isEmpty);
+  });
+
   testWidgets('an empty filter says what will appear there', (tester) async {
     notes.put('me', [_n('f', DateTime.now())]);
     await pump(tester, const NotificationsPage());

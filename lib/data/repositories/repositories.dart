@@ -445,6 +445,7 @@ abstract interface class SocialRepository {
     required String authorId,
     required String text,
     String? replyTo,
+    String? replyToAuthorId,
   });
 
   /// The author or the capsule's owner may delete a comment.

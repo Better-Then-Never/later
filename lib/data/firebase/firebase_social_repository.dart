@@ -79,13 +79,24 @@ class FirebaseSocialRepository implements SocialRepository {
     required String authorId,
     required String text,
     String? replyTo,
-  }) => _comments(capsuleId).add(
-    FirestoreMappers.newComment(
-      authorId: authorId,
-      text: text,
-      replyTo: replyTo,
-    ),
-  );
+    String? replyToAuthorId,
+  }) async {
+    Map<String, dynamic> data({required bool whose}) =>
+        FirestoreMappers.newComment(
+          authorId: authorId,
+          text: text,
+          replyTo: replyTo,
+          replyToAuthorId: whose ? replyToAuthorId : null,
+        );
+    try {
+      await _comments(capsuleId).add(data(whose: true));
+    } on FirebaseException catch (e) {
+      // Rules from before "whose reply it answers": the comment still goes,
+      // without that.
+      if (replyToAuthorId == null || e.code != 'permission-denied') rethrow;
+      await _comments(capsuleId).add(data(whose: false));
+    }
+  }
 
   @override
   Future<void> deleteComment(String capsuleId, String commentId) =>

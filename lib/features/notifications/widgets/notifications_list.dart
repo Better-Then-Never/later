@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/app_notification.dart';
@@ -24,7 +22,6 @@ import '../notifications_selection_controller.dart';
 import '../notifications_store.dart';
 import 'friend_requests_card.dart';
 import '../../../shared/loading/later_loading.dart';
-import '../../../shared/widgets/popup/popup_notification_service.dart';
 import 'notification_item.dart';
 import 'notification_leading.dart';
 import 'notification_timestamp.dart';
@@ -159,6 +156,7 @@ class _NotificationsListState extends State<NotificationsList> {
       // Placeholder rows until the first answer: never "empty" early.
       return refreshable(
         ListView(
+          clipBehavior: Clip.none,
           physics: const AlwaysScrollableScrollPhysics(),
           padding: padding,
           children: [
@@ -180,6 +178,7 @@ class _NotificationsListState extends State<NotificationsList> {
         AppStaggerScope(
           enabled: widget.stagger,
           child: ListView(
+            clipBehavior: Clip.none,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: padding,
             children: [
@@ -219,24 +218,22 @@ class _NotificationsListState extends State<NotificationsList> {
       key: ValueKey('news-${announcement.id}'),
       announcement: announcement,
     ),
-    _Note(notification: final n) => _Swipe(
+    // No swipe of its own: a sideways swipe changes the tab, anywhere on
+    // the page (owner, 11 Dec). Reading and deleting are behind a hold.
+    _Note(notification: final n) => NotificationItem(
       key: ValueKey(n.id),
-      enabled: !selection.isSelectionMode,
       notification: n,
-      child: NotificationItem(
-        notification: n,
-        index: index,
-        isSelected: selection.isSelected(n.id),
-        selectionMode: selection.isSelectionMode,
-        onTap: () {
-          if (selection.isSelectionMode) {
-            selection.toggleSelection(n.id);
-          } else {
-            _open(context, n);
-          }
-        },
-        onLongPress: () => selection.toggleSelection(n.id),
-      ),
+      index: index,
+      isSelected: selection.isSelected(n.id),
+      selectionMode: selection.isSelectionMode,
+      onTap: () {
+        if (selection.isSelectionMode) {
+          selection.toggleSelection(n.id);
+        } else {
+          _open(context, n);
+        }
+      },
+      onLongPress: () => selection.toggleSelection(n.id),
     ),
   };
 
@@ -312,87 +309,6 @@ class _NewsItem extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// A notification that swipes: right marks it read (it springs back), left
-/// deletes it.
-class _Swipe extends StatelessWidget {
-  const _Swipe({
-    super.key,
-    required this.enabled,
-    required this.notification,
-    required this.child,
-  });
-
-  final bool enabled;
-  final AppNotification notification;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    // Always the same widget (only its direction changes): taking it away
-    // while selecting rebuilt every row from scratch, stamps and all.
-    final l10n = context.l10n;
-    Widget side(String text, Color color, Alignment alignment) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      alignment: alignment,
-      color: color,
-      child: Text(
-        text,
-        style: AppTextStyles.body.copyWith(
-          fontSize: 15,
-          fontWeight: FontWeight.bold,
-          color: AppColors.onAccent,
-        ),
-      ),
-    );
-    return Dismissible(
-      key: ValueKey('swipe-${notification.id}'),
-      direction: !enabled
-          ? DismissDirection.none
-          : notification.isRead
-          ? DismissDirection.endToStart
-          : DismissDirection.horizontal,
-      background: side(
-        l10n.notificationsSwipeRead,
-        AppColors.brandGreen,
-        Alignment.centerLeft,
-      ),
-      secondaryBackground: side(
-        l10n.notificationsSwipeDelete,
-        AppColors.danger,
-        Alignment.centerRight,
-      ),
-      confirmDismiss: (direction) async {
-        final store = context.read<NotificationsStore>();
-        unawaited(HapticFeedback.selectionClick());
-        if (direction == DismissDirection.startToEnd) {
-          await store.markRead([notification.id]);
-          return false; // stays, now read
-        }
-        return true;
-      },
-      // Gone at once, deleted only once the Undo toast has gone (owner,
-      // 3 Dec: a swipe deleted with no way back).
-      onDismissed: (_) {
-        final store = context.read<NotificationsStore>();
-        final id = notification.id;
-        store.deleteLater(
-          [id],
-          delay:
-              PopupNotificationService.undoDuration +
-              const Duration(milliseconds: 500),
-        );
-        PopupNotificationService.showUndo(
-          context: context,
-          message: context.l10n.notificationsDeleted(1),
-          actionLabel: context.l10n.commonUndo,
-          onAction: () => store.undoDelete([id]),
-        );
-      },
-      child: child,
     );
   }
 }

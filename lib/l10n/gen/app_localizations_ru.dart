@@ -586,6 +586,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesAuthorChip => 'Автор';
 
   @override
+  String capsulesBlockAuthor(String name) {
+    return 'Заблокировать: $name';
+  }
+
+  @override
   String capsulesBy(String name) {
     return 'Автор: $name';
   }
@@ -627,7 +632,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesCameraFlashTorchBadge => 'Ф';
 
   @override
+  String get capsulesCameraGrid => 'Сетка';
+
+  @override
   String get capsulesCameraHoldForLoop => 'Удерживайте для лупа';
+
+  @override
+  String get capsulesCameraLoopRelease => 'Отпустите, чтобы закончить';
 
   @override
   String get capsulesCameraModeLoop => 'Луп';
@@ -657,6 +668,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get capsulesCameraTapForLoop =>
       'Нажмите, чтобы начать, и ещё раз — чтобы остановить';
+
+  @override
+  String capsulesCameraTimerHint(int seconds) {
+    return 'Фото через $seconds с';
+  }
+
+  @override
+  String get capsulesCameraTimerOff => 'Таймер выключен';
+
+  @override
+  String capsulesCameraTimerOn(int seconds) {
+    return 'Таймер, $seconds с';
+  }
+
+  @override
+  String capsulesCameraTimerSeconds(int seconds) {
+    return '$secondsс';
+  }
 
   @override
   String get capsulesCameraUnavailable => 'Камера недоступна';
@@ -860,10 +889,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesDefaultTitle => 'Капсула';
 
   @override
+  String get capsulesDeleteCapsule => 'Удалить капсулу';
+
+  @override
+  String get capsulesDraftBadge => 'Не закончена';
+
+  @override
   String get capsulesDraftContinue => 'Продолжить';
 
   @override
   String get capsulesDraftDiscard => 'Удалить незаконченную капсулу';
+
+  @override
+  String capsulesDraftOpens(String date) {
+    return 'откроется $date';
+  }
 
   @override
   String get capsulesDraftTitle => 'Незаконченная капсула';
@@ -897,6 +937,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get capsulesFramesTitle => 'Кадры';
+
+  @override
+  String get capsulesHideReplies => 'Скрыть';
 
   @override
   String get capsulesHowAnytimeHint => 'Откройте, когда захотите';
@@ -1074,6 +1117,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesReportViolence => 'Насилие';
 
   @override
+  String capsulesSeeReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count ответа',
+      many: 'Показать $count ответов',
+      few: 'Показать $count ответа',
+      one: 'Показать $count ответ',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get capsulesShare => 'Поделиться';
 
   @override
@@ -1097,6 +1153,44 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesTo => 'Кому';
 
   @override
+  String get capsulesUnsealAlmost => 'Почти…';
+
+  @override
+  String get capsulesUnsealInside => 'Внутри что-то есть';
+
+  @override
+  String get capsulesUnsealKeep => 'Крутите дальше…';
+
+  @override
+  String capsulesUnsealOpen(String date) {
+    return 'ОТКРЫТЬ $date';
+  }
+
+  @override
+  String get capsulesUnsealPlate => 'КАПСУЛА ВРЕМЕНИ';
+
+  @override
+  String capsulesUnsealSealed(String date) {
+    return 'ЗАПЕЧАТАНА $date';
+  }
+
+  @override
+  String get capsulesUnsealTouch => 'Коснитесь крышки';
+
+  @override
+  String get capsulesUnsealTurn => 'Открутите, чтобы открыть';
+
+  @override
+  String get capsulesUnsealTurnHint =>
+      'Рисуйте круги на крышке против часовой стрелки';
+
+  @override
+  String get capsulesUnsealUnroll => 'Разверните';
+
+  @override
+  String get capsulesUnsealUnrollHint => 'Потяните свиток вниз';
+
+  @override
   String get capsulesWhoEveryone => 'Все';
 
   @override
@@ -1117,20 +1211,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get capsulesWrapFromYou => 'От вас';
-
-  @override
-  String get capsulesWrapHold => 'Удерживайте, чтобы открыть';
-
-  @override
-  String get capsulesWrapHoldLonger => 'Удерживайте чуть дольше';
-
-  @override
-  String get capsulesWrapKeepHolding => 'Продолжайте удерживать';
-
-  @override
-  String capsulesWrapLeftIn(String date, String place) {
-    return 'Оставлена $date, $place';
-  }
 
   @override
   String get capsulesWrapOpen => 'Открыть капсулу';
@@ -1675,7 +1755,60 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyAddToFavorites => 'Добавить в избранное';
 
   @override
-  String get historyCapsuleOpened => 'Капсула открыта!';
+  String historyAgainHint(String distance) {
+    return 'До места $distance. Дойдите туда: камера откроется со старым фото поверх кадра, чтобы новое совпало с ним.';
+  }
+
+  @override
+  String get historyAgainHintHere =>
+      'Вы на месте. Камера откроется со старым фото поверх кадра, чтобы новое совпало с ним.';
+
+  @override
+  String historyAgainSubtitle(String place) {
+    return '$place · одно место, год за годом';
+  }
+
+  @override
+  String get historyAllCapsulesHere => 'Все капсулы отсюда';
+
+  @override
+  String get historyByTime => 'По времени';
+
+  @override
+  String historyCapsulesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count капсулы',
+      many: '$count капсул',
+      few: '$count капсулы',
+      one: '$count капсула',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyChipAll => 'Все';
+
+  @override
+  String historyChipCount(String label, int count) {
+    return '$label $count';
+  }
+
+  @override
+  String get historyChipFavourites => 'Избранное';
+
+  @override
+  String get historyChipNearMe => 'Рядом';
+
+  @override
+  String get historyChipOpened => 'Открытые';
+
+  @override
+  String get historyChooseSeveral => 'Выбрать несколько';
+
+  @override
+  String get historyClear => 'Сбросить';
 
   @override
   String get historyColorBlue => 'Синий';
@@ -1696,17 +1829,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyColorYellow => 'Жёлтый';
 
   @override
-  String historyCountdown(int days, int hours, int minutes, int seconds) {
-    return '$daysд $hoursч $minutesм $secondsс';
-  }
-
-  @override
-  String historyCountdownYears(int years, int days, int hours, int minutes) {
-    return '$yearsг $daysд $hoursч $minutesм';
-  }
-
-  @override
   String get historyCreateFirst => 'Создать капсулу';
+
+  @override
+  String historyDayRange(String from, String to) {
+    return '$from–$to';
+  }
 
   @override
   String historyDeleteConfirm(int count) {
@@ -1719,11 +1847,6 @@ class AppLocalizationsRu extends AppLocalizations {
       one: 'Удалить $count капсулу?',
     );
     return '$_temp0';
-  }
-
-  @override
-  String historyDeleteSelected(int count) {
-    return 'Удалить ($count)';
   }
 
   @override
@@ -1740,17 +1863,14 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String historyDistanceFromYou(String distance) {
-    return '$distance км от вас';
+  String historyDistanceKm(String km) {
+    return '$km км';
   }
 
   @override
-  String historyDistanceFromYouMiles(String distance) {
-    return '$distance миль от вас';
+  String historyDistanceMetres(int metres) {
+    return '$metres м';
   }
-
-  @override
-  String get historyDistanceUnknown => 'Расстояние неизвестно';
 
   @override
   String get historyEmpty => 'Пока нет капсул';
@@ -1766,6 +1886,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyErrorFavorites => 'Не удалось обновить избранное';
 
   @override
+  String get historyFartherAway => 'Дальше';
+
+  @override
   String historyFavoriteAdded(String title) {
     return 'Капсула «$title» добавлена в избранное';
   }
@@ -1776,25 +1899,152 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get historyFilterAny => 'Все';
+  String get historyFavouritesOnly => 'Только избранные';
+
+  @override
+  String get historyFilterAny => 'Любые';
+
+  @override
+  String get historyFilterButton => 'Сортировка и фильтры';
 
   @override
   String get historyFilterBy => 'Фильтр';
 
   @override
-  String get historyFilterCapsule => 'Капсулы';
-
-  @override
-  String get historyFilterColor => 'Цвет';
-
-  @override
   String get historyFilterFavorite => 'Избранные';
 
   @override
-  String get historyFilterVisibility => 'Видимость';
+  String get historyFilterMade => 'Сделана';
+
+  @override
+  String get historyFilterOpens => 'Открывается';
+
+  @override
+  String get historyFilterPinColour => 'Цвет метки';
+
+  @override
+  String get historyFilterState => 'Состояние';
+
+  @override
+  String get historyFilterWho => 'Кто видит';
+
+  @override
+  String historyFirstOneIn(String month) {
+    return 'первая была в месяце: $month';
+  }
+
+  @override
+  String get historyGetLater => 'Скачать Later';
+
+  @override
+  String historyInTowns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'в $count городах',
+      many: 'в $count городах',
+      few: 'в $count городах',
+      one: 'в $count городе',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyLastOne(String date) {
+    return 'Последняя: $date';
+  }
+
+  @override
+  String get historyLeaveCapsule => 'Покинуть капсулу';
+
+  @override
+  String get historyLeaveHere => 'Оставьте капсулу';
+
+  @override
+  String get historyLeaveToday => 'Оставить сегодня';
+
+  @override
+  String get historyLeftToday => 'Оставлена сегодня';
 
   @override
   String get historyLoadError => 'Не удалось загрузить ваши капсулы';
+
+  @override
+  String get historyLocationOff => 'Геолокация выключена';
+
+  @override
+  String get historyLocationOffHint => 'Включите её, чтобы увидеть, что рядом';
+
+  @override
+  String get historyMadeAlone => 'Только мной';
+
+  @override
+  String get historyMadeWithFriends => 'С друзьями';
+
+  @override
+  String historyMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдено $count капсулы',
+      many: 'Найдено $count капсул',
+      few: 'Найдено $count капсулы',
+      one: 'Найдена $count капсула',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyMatchesFor(int count, String query) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count капсулы по «$query»',
+      many: '$count капсул по «$query»',
+      few: '$count капсулы по «$query»',
+      one: '$count капсула по «$query»',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyMonthRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String historyMonthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count месяца',
+      many: '$count месяцев',
+      few: '$count месяца',
+      one: '$count месяц',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyMostFirst => 'Сначала где больше капсул';
+
+  @override
+  String historyNearFromYou(String distance) {
+    return '$distance от вас';
+  }
+
+  @override
+  String get historyNearestFirst => 'сначала ближние';
+
+  @override
+  String historyNextToOpen(String date) {
+    return 'Следующая · $date';
+  }
+
+  @override
+  String historyNoCapsulesIn(String months) {
+    return 'Без капсул: $months';
+  }
 
   @override
   String get historyNoMatches => 'По вашему запросу капсул нет';
@@ -1804,7 +2054,82 @@ class AppLocalizationsRu extends AppLocalizations {
       'Попробуйте другое слово или сбросьте фильтры.';
 
   @override
+  String get historyNothingNear => 'Здесь ничего нет';
+
+  @override
+  String get historyNothingToday => 'Сегодня пока ничего';
+
+  @override
+  String get historyOldPhoto => 'Старое фото';
+
+  @override
   String get historyOnThisDay => 'В этот день';
+
+  @override
+  String historyOnThisDayWhere(String ago, String town) {
+    return '$ago, $town';
+  }
+
+  @override
+  String get historyOpenCamera => 'Открыть камеру';
+
+  @override
+  String historyOpenYear(String year) {
+    return 'Открыть $year';
+  }
+
+  @override
+  String get historyOpenedToday => 'Открыта сегодня';
+
+  @override
+  String get historyOpensAtOnce => 'Сразу';
+
+  @override
+  String get historyOpensAtPlace => 'На месте';
+
+  @override
+  String get historyOpensBoth => 'И то и то';
+
+  @override
+  String get historyOpensOnDay => 'В день';
+
+  @override
+  String historyOtherMonths(String year) {
+    return 'Другие месяцы $year года';
+  }
+
+  @override
+  String historyOtherPlaces(int count) {
+    return 'Другие места $count';
+  }
+
+  @override
+  String get historyOtherTowns => 'Другие города';
+
+  @override
+  String get historyOtherYears => 'Другие годы';
+
+  @override
+  String get historyPhotosLeftAtPlaces => 'фото, оставленные в местах';
+
+  @override
+  String get historyPickMonth => 'Выберите месяц';
+
+  @override
+  String historyPlacesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count места',
+      many: '$count мест',
+      few: '$count места',
+      one: '$count место',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyPlacesTitle => 'Мои места';
 
   @override
   String get historyPrivacyFriends => 'Для друзей';
@@ -1816,13 +2141,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyPrivacyPublic => 'Публичная';
 
   @override
+  String historyRemoveFilter(String filter) {
+    return 'Убрать: $filter';
+  }
+
+  @override
   String get historyRemoveFromFavorites => 'Убрать из избранного';
 
   @override
   String get historyReset => 'Сбросить';
 
   @override
+  String historyRowLeft(String date) {
+    return 'оставлена $date';
+  }
+
+  @override
+  String historyRowOpened(String date) {
+    return 'открыта $date';
+  }
+
+  @override
+  String historyRowToday(String time) {
+    return 'сегодня, $time';
+  }
+
+  @override
+  String historyRowWith(String names) {
+    return 'вместе с: $names';
+  }
+
+  @override
   String get historySearchHint => 'Найти капсулы...';
+
+  @override
+  String historySeeAllWaiting(int count) {
+    return 'Все ожидающие: $count';
+  }
+
+  @override
+  String get historySeeWaiting => 'Все ожидающие';
+
+  @override
+  String historySeeWholeYear(String year) {
+    return 'Посмотреть весь $year год';
+  }
 
   @override
   String historySelectedCount(int count) {
@@ -1838,13 +2201,49 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyShareIt => 'Поделиться';
+
+  @override
+  String historyShareYear(String year) {
+    return 'Поделиться: $year в квадратах';
+  }
+
+  @override
+  String historyShowAllFrom(int count, String month) {
+    return 'Показать все $count за $month';
+  }
+
+  @override
+  String historyShowAllIn(int count, String town) {
+    return 'Показать все $count · $town';
+  }
+
+  @override
+  String historyShowAllTowns(int count) {
+    return 'Показать все города: $count';
+  }
+
+  @override
+  String historyShowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count капсулы',
+      many: 'Показать $count капсул',
+      few: 'Показать $count капсулы',
+      one: 'Показать $count капсулу',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyShowTheWay => 'На карте';
+
+  @override
   String get historySortBy => 'Порядок';
 
   @override
   String get historySortClosest => 'Сначала ближние';
-
-  @override
-  String get historySortDistance => 'Расстояние';
 
   @override
   String get historySortFarthest => 'Сначала дальние';
@@ -1856,10 +2255,134 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historySortOldest => 'Сначала старые';
 
   @override
-  String get historySortRelevance => 'Актуальность';
+  String get historySortShortFarthest => 'Дальние';
+
+  @override
+  String get historySortShortNearest => 'Ближние';
+
+  @override
+  String get historySortShortNewest => 'Новые';
+
+  @override
+  String get historySortShortOldest => 'Старые';
+
+  @override
+  String get historySortTitle => 'Порядок и фильтры';
+
+  @override
+  String get historyStateOpen => 'Открыта';
+
+  @override
+  String historyStateOpensInOn(String time, String date) {
+    return 'Через $time · $date';
+  }
+
+  @override
+  String historyStillWaiting(int count) {
+    return '$count ещё ждут';
+  }
+
+  @override
+  String historyStoodHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Здесь $count года назад',
+      many: 'Здесь $count лет назад',
+      few: 'Здесь $count года назад',
+      one: 'Здесь $count год назад',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyStreakEnds(int hours) {
+    return 'Закончится через $hours ч';
+  }
+
+  @override
+  String get historyStreakKeep => 'Сохраните серию';
+
+  @override
+  String historyStreakSafe(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Серия идёт · $count дня',
+      many: 'Серия идёт · $count дней',
+      few: 'Серия идёт · $count дня',
+      one: 'Серия идёт · 1 день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyTakeAgain => 'Снять снова';
+
+  @override
+  String get historyTakeYearPhoto => 'Фото этого года';
+
+  @override
+  String get historyTapMonth => 'Нажмите на месяц, чтобы открыть';
 
   @override
   String get historyTitle => 'Мои капсулы';
+
+  @override
+  String get historyTodayLabel => 'Сегодня';
+
+  @override
+  String get historyTodayOnMap => 'Открыть на карте';
+
+  @override
+  String get historyTodayOpenIt => 'Открыть';
+
+  @override
+  String historyTodayOpens(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ждала $count дня',
+      many: 'Ждала $count дней',
+      few: 'Ждала $count дня',
+      one: 'Ждала $count день',
+      zero: 'Открывается сегодня',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyTodayYours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ждала $count дня',
+      many: 'Ждала $count дней',
+      few: 'Ждала $count дня',
+      one: 'Ждала $count день',
+      zero: 'Можно открыть',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyTownsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count города',
+      many: '$count городов',
+      few: '$count города',
+      one: '$count город',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyTurnOn => 'Включить';
+
+  @override
+  String get historyUploadingLabel => 'Ещё не отправлены';
 
   @override
   String get historyVisibilityFriends => 'Для друзей';
@@ -1871,10 +2394,58 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyVisibilityPublic => 'Публичная';
 
   @override
+  String historyWaitingCount(int count) {
+    return '$count ждут';
+  }
+
+  @override
+  String historyWaitingLabel(int count) {
+    return 'Ждут · $count';
+  }
+
+  @override
+  String get historyWaitingLater => 'Позже';
+
+  @override
+  String get historyWaitingThisMonth => 'В этом месяце';
+
+  @override
+  String get historyWaitingThisWeek => 'На этой неделе';
+
+  @override
+  String get historyWaitingTitle => 'Ждут';
+
+  @override
   String get historyWaitingUpload => 'Ждёт интернета';
 
   @override
+  String get historyWaitingWhenThere => 'Когда вы будете на месте';
+
+  @override
   String get historyWaitingWifi => 'Ждёт Wi-Fi';
+
+  @override
+  String historyWholeYear(String year) {
+    return 'Весь $year год';
+  }
+
+  @override
+  String historyWholeYearHint(String count) {
+    return 'Все капсулы года на одной странице · $count';
+  }
+
+  @override
+  String historyYearInSquares(String year) {
+    return '$year в квадратах';
+  }
+
+  @override
+  String historyYearShareText(String year) {
+    return 'Мой $year в Later';
+  }
+
+  @override
+  String get historyYearToKeep => 'Ваш год: сохранить или поделиться';
 
   @override
   String historyYearsAgo(int count) {
@@ -1888,6 +2459,22 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String historyYearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count года',
+      many: '$count лет',
+      few: '$count года',
+      one: '$count год',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyYouAreHere => 'Вы здесь';
 
   @override
   String get laterCardBack =>
@@ -1974,9 +2561,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String mapCapsuleOpensOnHere(String date) {
     return 'Откроется $date, здесь';
   }
-
-  @override
-  String get mapCapsuleReadyToOpen => 'Готова открыться';
 
   @override
   String get mapCapsuleUnavailable => 'Эта капсула больше недоступна';
@@ -2864,12 +3448,6 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get notificationsSwipeDelete => 'Удалить';
-
-  @override
-  String get notificationsSwipeRead => 'Прочитано';
 
   @override
   String get notificationsTabAll => 'Все';

@@ -73,8 +73,9 @@ class EditProfilePage extends StatelessWidget {
               onBack: () => Navigator.pop(context),
               backLabel: l10n.commonBack,
             ),
-            Expanded(
+            ExpandedUnderHeader(
               child: ListView(
+                clipBehavior: Clip.none,
                 padding: EdgeInsets.fromLTRB(
                   0,
                   8,

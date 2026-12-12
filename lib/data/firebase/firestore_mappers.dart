@@ -524,17 +524,21 @@ abstract final class FirestoreMappers {
     text: _string(data['text'], ''),
     createdAt: _date(data['createdAt']),
     replyTo: _nonEmptyString(data['replyTo']),
+    replyToAuthorId: _nonEmptyString(data['replyToAuthor']),
   );
 
   static Map<String, dynamic> newComment({
     required String authorId,
     required String text,
     String? replyTo,
+    String? replyToAuthorId,
   }) => {
     'authorId': authorId,
     'text': text,
     'createdAt': FieldValue.serverTimestamp(),
     if (replyTo != null) 'replyTo': replyTo,
+    if (replyTo != null && replyToAuthorId != null)
+      'replyToAuthor': replyToAuthorId,
   };
 
   static UnlockedAchievement achievement(
