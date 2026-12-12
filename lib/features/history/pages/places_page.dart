@@ -1,3 +1,4 @@
+import '../../../app/router/icon_reveal_route.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -115,7 +116,10 @@ class _PlacesPageState extends State<PlacesPage> {
       leading: (context, _) => HistoryHeaderIcon(
         label: l10n.historyByTime,
         onTap: () => Navigator.of(context).maybePop(),
-        child: Image.asset(AppIcons.capsuleTimer, width: 24, height: 24),
+        child: RevealIconMorph(
+          from: Image.asset(AppIcons.capsuleLocation, width: 24, height: 24),
+          to: Image.asset(AppIcons.capsuleTimer, width: 24, height: 24),
+        ),
       ),
       scope: (view) => _kept(view, _here(context), _chip),
       tabScope: (view, tab) => _kept(view, _here(context), _Chip.values[tab]),

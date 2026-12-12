@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 
 /// [page] as another view of the same place, opened from a button: it
@@ -14,7 +15,7 @@ Route<T> iconRevealRoute<T>(Widget page, {required Offset origin}) =>
       // Longer than the circle takes: the page under it stays drawn until
       // the circle, which starts once the new page is built, has grown.
       transitionDuration: AppMotion.entry,
-      reverseTransitionDuration: AppMotion.standard,
+      reverseTransitionDuration: AppMotion.emphasized,
       pageBuilder: (_, _, _) => page,
       transitionsBuilder: (context, animation, _, child) =>
           MediaQuery.disableAnimationsOf(context)
@@ -41,10 +42,7 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
   /// The way in runs on its own clock, started the frame after the page
   /// is built: a route's own animation starts on the frame that builds
   /// the page, and a long build eats it.
-  late final _in = AnimationController(
-    vsync: this,
-    duration: AppMotion.emphasized,
-  );
+  late final _in = AnimationController(vsync: this, duration: AppMotion.reveal);
 
   @override
   void initState() {
@@ -71,10 +69,17 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
           : AppMotion.emphasizedCurve.transform(_in.value);
       // Always the same widget: taking the clip away at the end would
       // build the page again.
-      return ClipPath(
-        clipper: t >= 1 ? null : _Circle(widget.origin, t),
-        clipBehavior: t >= 1 ? Clip.none : Clip.antiAlias,
-        child: child,
+      return CustomPaint(
+        // The wave: a green ring on the circle's edge, thinning as it
+        // goes (owner, 12 Dec: the circle alone was hard to see).
+        foregroundPainter: t >= 1 || t <= 0
+            ? null
+            : _Wave(widget.origin, t, AppColors.brandGreen),
+        child: ClipPath(
+          clipper: t >= 1 ? null : _Circle(widget.origin, t),
+          clipBehavior: t >= 1 ? Clip.none : Clip.antiAlias,
+          child: child,
+        ),
       );
     },
   );
@@ -87,6 +92,49 @@ Offset revealOrigin(BuildContext context) {
   return box.localToGlobal(box.size.center(Offset.zero), ancestor: navigator);
 }
 
+/// From [centre] to the farthest corner of [size].
+double _reach(Offset centre, Size size) => math.max(
+  math.max(centre.distance, (centre - size.topRight(Offset.zero)).distance),
+  math.max(
+    (centre - size.bottomLeft(Offset.zero)).distance,
+    (centre - size.bottomRight(Offset.zero)).distance,
+  ),
+);
+
+class _Wave extends CustomPainter {
+  const _Wave(this.centre, this.t, this.color);
+
+  final Offset centre;
+  final double t;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    final radius = _reach(centre, size) * t;
+    // A soft wide band under a sharper line, both fading out.
+    canvas.drawCircle(
+      centre,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 28 * (1 - t) + 6
+        ..color = color.withValues(alpha: 0.28 * (1 - t)),
+    );
+    canvas.drawCircle(
+      centre,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5 * (1 - t) + 1.5
+        ..color = color.withValues(alpha: 0.9 * (1 - t * t)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Wave old) => old.t != t || old.centre != centre;
+}
+
 class _Circle extends CustomClipper<Path> {
   const _Circle(this.centre, this.t);
 
@@ -94,18 +142,58 @@ class _Circle extends CustomClipper<Path> {
   final double t;
 
   @override
-  Path getClip(Size size) {
-    // To the farthest corner.
-    final far = math.max(
-      math.max(centre.distance, (centre - size.topRight(Offset.zero)).distance),
-      math.max(
-        (centre - size.bottomLeft(Offset.zero)).distance,
-        (centre - size.bottomRight(Offset.zero)).distance,
-      ),
+  Path getClip(Size size) => Path()
+    ..addOval(
+      Rect.fromCircle(center: centre, radius: _reach(centre, size) * t),
     );
-    return Path()..addOval(Rect.fromCircle(center: centre, radius: far * t));
-  }
 
   @override
   bool shouldReclip(_Circle old) => old.t != t || old.centre != centre;
+}
+
+/// The button a view was opened from ([iconRevealRoute]), on that view:
+/// [from], the button's picture on the page under it, turns into [to] as
+/// the view opens, and back as it closes (owner, 12 Dec: the pin becomes
+/// the clock, not one swapped for the other).
+class RevealIconMorph extends StatelessWidget {
+  const RevealIconMorph({super.key, required this.from, required this.to});
+
+  final Widget from;
+  final Widget to;
+
+  @override
+  Widget build(BuildContext context) {
+    final route = ModalRoute.of(context)?.animation;
+    if (route == null || MediaQuery.disableAnimationsOf(context)) return to;
+    return AnimatedBuilder(
+      animation: route,
+      builder: (context, _) {
+        final m = const Interval(
+          0.05,
+          0.6,
+          curve: AppMotion.emphasizedCurve,
+        ).transform(route.value);
+        if (m >= 1) return to;
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            Opacity(
+              opacity: 1 - m,
+              child: Transform.rotate(
+                angle: -m * math.pi / 2,
+                child: Transform.scale(scale: 1 - 0.5 * m, child: from),
+              ),
+            ),
+            Opacity(
+              opacity: m,
+              child: Transform.rotate(
+                angle: (1 - m) * math.pi / 2,
+                child: Transform.scale(scale: 0.5 + 0.5 * m, child: to),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
