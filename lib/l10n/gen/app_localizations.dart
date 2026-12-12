@@ -1004,6 +1004,12 @@ abstract class AppLocalizations {
   /// **'L'**
   String get capsulesCameraFlashTorchBadge;
 
+  /// Spoken name of the camera's grid button (lines of thirds).
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get capsulesCameraGrid;
+
   /// Under the shutter: hold it to record several frames played as a loop
   ///
   /// In en, this message translates to:
@@ -1063,6 +1069,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to start, tap again to stop'**
   String get capsulesCameraTapForLoop;
+
+  /// Under the shutter when the timer is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo in {seconds} s'**
+  String capsulesCameraTimerHint(int seconds);
+
+  /// Spoken name of the camera's timer button when the timer is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer off'**
+  String get capsulesCameraTimerOff;
+
+  /// Spoken name of the camera's timer button when it is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer, {seconds} seconds'**
+  String capsulesCameraTimerOn(int seconds);
+
+  /// On the camera's timer button: the seconds chosen, very short.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String capsulesCameraTimerSeconds(int seconds);
 
   /// Shown on the camera screen when the phone has no camera.
   ///
@@ -1400,6 +1430,12 @@ abstract class AppLocalizations {
   /// **'Delete capsule'**
   String get capsulesDeleteCapsule;
 
+  /// Small label on the photo of the unfinished capsule's card in the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished'**
+  String get capsulesDraftBadge;
+
   /// Camera card for a capsule left unfinished (B4 drafts).
   ///
   /// In en, this message translates to:
@@ -1411,6 +1447,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Throw the unfinished capsule away'**
   String get capsulesDraftDiscard;
+
+  /// On the unfinished capsule's card, after when it was left: when the capsule opens.
+  ///
+  /// In en, this message translates to:
+  /// **'opens {date}'**
+  String capsulesDraftOpens(String date);
 
   /// Camera card for a capsule left unfinished (B4 drafts).
   ///

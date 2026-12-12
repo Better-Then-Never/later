@@ -175,5 +175,12 @@
   "capsulesSeeReplies": "{count, plural, one{Показать {count} ответ} few{Показать {count} ответа} many{Показать {count} ответов} other{Показать {count} ответа}}",
   "capsulesHideReplies": "Скрыть",
   "capsulesDeleteCapsule": "Удалить капсулу",
-  "capsulesBlockAuthor": "Заблокировать: {name}"
+  "capsulesBlockAuthor": "Заблокировать: {name}",
+  "capsulesDraftBadge": "Не закончена",
+  "capsulesDraftOpens": "откроется {date}",
+  "capsulesCameraGrid": "Сетка",
+  "capsulesCameraTimerOff": "Таймер выключен",
+  "capsulesCameraTimerOn": "Таймер, {seconds} с",
+  "capsulesCameraTimerSeconds": "{seconds}с",
+  "capsulesCameraTimerHint": "Фото через {seconds} с"
 }

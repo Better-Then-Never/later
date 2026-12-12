@@ -609,6 +609,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get capsulesCameraFlashTorchBadge => 'L';
 
   @override
+  String get capsulesCameraGrid => 'Cuadrícula';
+
+  @override
   String get capsulesCameraHoldForLoop => 'Mantén para un bucle';
 
   @override
@@ -639,6 +642,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get capsulesCameraTapForLoop =>
       'Toca para empezar y otra vez para parar';
+
+  @override
+  String capsulesCameraTimerHint(int seconds) {
+    return 'Foto en $seconds s';
+  }
+
+  @override
+  String get capsulesCameraTimerOff => 'Temporizador apagado';
+
+  @override
+  String capsulesCameraTimerOn(int seconds) {
+    return 'Temporizador, $seconds segundos';
+  }
+
+  @override
+  String capsulesCameraTimerSeconds(int seconds) {
+    return '${seconds}s';
+  }
 
   @override
   String get capsulesCameraUnavailable => 'No hay ninguna cámara disponible';
@@ -841,10 +862,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get capsulesDeleteCapsule => 'Eliminar cápsula';
 
   @override
+  String get capsulesDraftBadge => 'Sin terminar';
+
+  @override
   String get capsulesDraftContinue => 'Continuar';
 
   @override
   String get capsulesDraftDiscard => 'Descartar la cápsula sin terminar';
+
+  @override
+  String capsulesDraftOpens(String date) {
+    return 'se abre el $date';
+  }
 
   @override
   String get capsulesDraftTitle => 'Cápsula sin terminar';

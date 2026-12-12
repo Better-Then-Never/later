@@ -175,5 +175,12 @@
   "capsulesSeeReplies": "{count, plural, one{{count} Antwort ansehen} other{{count} Antworten ansehen}}",
   "capsulesHideReplies": "Ausblenden",
   "capsulesDeleteCapsule": "Kapsel löschen",
-  "capsulesBlockAuthor": "{name} blockieren"
+  "capsulesBlockAuthor": "{name} blockieren",
+  "capsulesDraftBadge": "Unfertig",
+  "capsulesDraftOpens": "öffnet sich am {date}",
+  "capsulesCameraGrid": "Raster",
+  "capsulesCameraTimerOff": "Timer aus",
+  "capsulesCameraTimerOn": "Timer, {seconds} Sekunden",
+  "capsulesCameraTimerSeconds": "{seconds}s",
+  "capsulesCameraTimerHint": "Foto in {seconds} s"
 }

@@ -776,5 +776,57 @@
         "example": "Bob"
       }
     }
+  },
+  "capsulesDraftBadge": "Unfinished",
+  "@capsulesDraftBadge": {
+    "description": "Small label on the photo of the unfinished capsule's card in the camera."
+  },
+  "capsulesDraftOpens": "opens {date}",
+  "@capsulesDraftOpens": {
+    "description": "On the unfinished capsule's card, after when it was left: when the capsule opens.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "20 Oct 2027"
+      }
+    }
+  },
+  "capsulesCameraGrid": "Grid",
+  "@capsulesCameraGrid": {
+    "description": "Spoken name of the camera's grid button (lines of thirds)."
+  },
+  "capsulesCameraTimerOff": "Timer off",
+  "@capsulesCameraTimerOff": {
+    "description": "Spoken name of the camera's timer button when the timer is off."
+  },
+  "capsulesCameraTimerOn": "Timer, {seconds} seconds",
+  "@capsulesCameraTimerOn": {
+    "description": "Spoken name of the camera's timer button when it is on.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "capsulesCameraTimerSeconds": "{seconds}s",
+  "@capsulesCameraTimerSeconds": {
+    "description": "On the camera's timer button: the seconds chosen, very short.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "capsulesCameraTimerHint": "Photo in {seconds} s",
+  "@capsulesCameraTimerHint": {
+    "description": "Under the shutter when the timer is on.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   }
 }

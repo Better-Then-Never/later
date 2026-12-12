@@ -46,7 +46,14 @@ class AdjustPhotoPage extends StatefulWidget {
 }
 
 class _AdjustPhotoPageState extends State<AdjustPhotoPage> {
-  late final FileImage _image = FileImage(File(widget.imagePath));
+  /// Decoded no larger than it can show: the camera's photo is the sensor's
+  /// full size (camera rework), far more than this page needs.
+  late final ImageProvider _image = ResizeImage(
+    FileImage(File(widget.imagePath)),
+    width: 2400,
+    height: 2400,
+    policy: ResizeImagePolicy.fit,
+  );
 
   /// The photo's width over its height, once it is read.
   double? _aspect;

@@ -632,6 +632,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesCameraFlashTorchBadge => 'Ф';
 
   @override
+  String get capsulesCameraGrid => 'Сетка';
+
+  @override
   String get capsulesCameraHoldForLoop => 'Удерживайте для лупа';
 
   @override
@@ -662,6 +665,24 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get capsulesCameraTapForLoop =>
       'Нажмите, чтобы начать, и ещё раз — чтобы остановить';
+
+  @override
+  String capsulesCameraTimerHint(int seconds) {
+    return 'Фото через $seconds с';
+  }
+
+  @override
+  String get capsulesCameraTimerOff => 'Таймер выключен';
+
+  @override
+  String capsulesCameraTimerOn(int seconds) {
+    return 'Таймер, $seconds с';
+  }
+
+  @override
+  String capsulesCameraTimerSeconds(int seconds) {
+    return '$secondsс';
+  }
 
   @override
   String get capsulesCameraUnavailable => 'Камера недоступна';
@@ -868,10 +889,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesDeleteCapsule => 'Удалить капсулу';
 
   @override
+  String get capsulesDraftBadge => 'Не закончена';
+
+  @override
   String get capsulesDraftContinue => 'Продолжить';
 
   @override
   String get capsulesDraftDiscard => 'Удалить незаконченную капсулу';
+
+  @override
+  String capsulesDraftOpens(String date) {
+    return 'откроется $date';
+  }
 
   @override
   String get capsulesDraftTitle => 'Незаконченная капсула';

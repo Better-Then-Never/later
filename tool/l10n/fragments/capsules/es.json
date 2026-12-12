@@ -175,5 +175,12 @@
   "capsulesSeeReplies": "{count, plural, one{Ver {count} respuesta} other{Ver {count} respuestas}}",
   "capsulesHideReplies": "Ocultar",
   "capsulesDeleteCapsule": "Eliminar cápsula",
-  "capsulesBlockAuthor": "Bloquear a {name}"
+  "capsulesBlockAuthor": "Bloquear a {name}",
+  "capsulesDraftBadge": "Sin terminar",
+  "capsulesDraftOpens": "se abre el {date}",
+  "capsulesCameraGrid": "Cuadrícula",
+  "capsulesCameraTimerOff": "Temporizador apagado",
+  "capsulesCameraTimerOn": "Temporizador, {seconds} segundos",
+  "capsulesCameraTimerSeconds": "{seconds}s",
+  "capsulesCameraTimerHint": "Foto en {seconds} s"
 }

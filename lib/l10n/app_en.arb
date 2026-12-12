@@ -676,6 +676,10 @@
   "@capsulesCameraFlashTorchBadge": {
     "description": "One letter on the lit bolt when the light stays on (like \"A\" for automatic): the first letter of the word for torch/light."
   },
+  "capsulesCameraGrid": "Grid",
+  "@capsulesCameraGrid": {
+    "description": "Spoken name of the camera's grid button (lines of thirds)."
+  },
   "capsulesCameraHoldForLoop": "Hold for a loop",
   "@capsulesCameraHoldForLoop": {
     "description": "Under the shutter: hold it to record several frames played as a loop"
@@ -712,6 +716,40 @@
   "capsulesCameraTapForLoop": "Tap to start, tap again to stop",
   "@capsulesCameraTapForLoop": {
     "description": "Hint above the shutter in loop mode."
+  },
+  "capsulesCameraTimerHint": "Photo in {seconds} s",
+  "@capsulesCameraTimerHint": {
+    "description": "Under the shutter when the timer is on.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "capsulesCameraTimerOff": "Timer off",
+  "@capsulesCameraTimerOff": {
+    "description": "Spoken name of the camera's timer button when the timer is off."
+  },
+  "capsulesCameraTimerOn": "Timer, {seconds} seconds",
+  "@capsulesCameraTimerOn": {
+    "description": "Spoken name of the camera's timer button when it is on.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "capsulesCameraTimerSeconds": "{seconds}s",
+  "@capsulesCameraTimerSeconds": {
+    "description": "On the camera's timer button: the seconds chosen, very short.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "capsulesCameraUnavailable": "No camera available",
   "@capsulesCameraUnavailable": {
@@ -937,6 +975,10 @@
   "@capsulesDeleteCapsule": {
     "description": "In the menu of your own opened capsule: deletes it (after a confirmation)."
   },
+  "capsulesDraftBadge": "Unfinished",
+  "@capsulesDraftBadge": {
+    "description": "Small label on the photo of the unfinished capsule's card in the camera."
+  },
   "capsulesDraftContinue": "Continue",
   "@capsulesDraftContinue": {
     "description": "Camera card for a capsule left unfinished (B4 drafts)."
@@ -944,6 +986,16 @@
   "capsulesDraftDiscard": "Throw the unfinished capsule away",
   "@capsulesDraftDiscard": {
     "description": "Camera card for a capsule left unfinished (B4 drafts)."
+  },
+  "capsulesDraftOpens": "opens {date}",
+  "@capsulesDraftOpens": {
+    "description": "On the unfinished capsule's card, after when it was left: when the capsule opens.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "20 Oct 2027"
+      }
+    }
   },
   "capsulesDraftTitle": "Unfinished capsule",
   "@capsulesDraftTitle": {
