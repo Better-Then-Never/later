@@ -74,7 +74,10 @@ class PlaceChips extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              PlaceDot(shade: chip.shade),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: PlaceDot(shade: chip.shade),
+                              ),
                               const SizedBox(width: 2),
                               const SizedBox(width: 5),
                               Text(

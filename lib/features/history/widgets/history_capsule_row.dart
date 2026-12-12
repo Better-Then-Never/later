@@ -168,7 +168,13 @@ class HistoryCapsuleRow extends StatelessWidget {
                                   when (where ?? capsule.placeName ?? '')
                                       .trim()
                                       .isNotEmpty) ...[
-                                PlaceDot(shade: shade, size: 8),
+                                // The line's box is taller above the
+                                // letters than below: the dot sits on the
+                                // letters' middle, not the box's.
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 1.5),
+                                  child: PlaceDot(shade: shade, size: 8),
+                                ),
                                 const SizedBox(width: 5),
                               ],
                               Expanded(
