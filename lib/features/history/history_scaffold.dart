@@ -26,7 +26,6 @@ import '../../shared/widgets/popup/popup_notification_service.dart';
 import '../../shared/widgets/v2/empty_state_v2.dart';
 import '../capsules/opening/capsule_locks.dart';
 import '../capsules/opening/capsule_openings.dart';
-import '../capsules/social/capsule_sheet.dart';
 import '../map/current_location.dart';
 import '../notifications/widgets/notification_unread_indicator.dart';
 import '../profile/share/sharing_service.dart';
@@ -355,12 +354,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       case CapsuleMenuChoice.favourite:
         await actions.toggleFavorite(capsule);
       case CapsuleMenuChoice.share:
-        await (CapsuleSheet.shareable(capsule)
-            ? SharingService.shareCapsule(context: over, capsule: capsule)
-            : SharingService.shareCapsulePhoto(
-                context: over,
-                capsule: capsule,
-              ));
+        await SharingService.shareCapsule(context: over, capsule: capsule);
       case CapsuleMenuChoice.chooseSeveral:
         _controller.toggleSelection(capsule.id);
       case CapsuleMenuChoice.delete:

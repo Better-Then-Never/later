@@ -112,7 +112,11 @@ class CapsuleMenuSheet extends StatelessWidget {
                 : l10n.historyAddToFavorites,
             onTap: () => pick(CapsuleMenuChoice.favourite),
           ),
-        if (!uploading && !standing.isWaiting)
+        // A link to the capsule, never the photo itself (owner, 12 Dec); a
+        // private capsule's link would open for nobody, so it has none.
+        if (!uploading &&
+            !standing.isWaiting &&
+            capsule.privacy != CapsulePrivacy.private)
           ProfileSheetTile(
             icon: icon(AppIcons.shareBlack),
             label: l10n.capsulesShare,
