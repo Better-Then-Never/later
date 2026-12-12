@@ -1095,6 +1095,43 @@ class AppLocalizationsPl extends AppLocalizations {
   String get capsulesTo => 'Do';
 
   @override
+  String get capsulesUnsealAlmost => 'Już prawie…';
+
+  @override
+  String get capsulesUnsealInside => 'Coś jest w środku';
+
+  @override
+  String get capsulesUnsealKeep => 'Kręć dalej…';
+
+  @override
+  String capsulesUnsealOpen(String date) {
+    return 'OTWORZYĆ $date';
+  }
+
+  @override
+  String get capsulesUnsealPlate => 'KAPSUŁA CZASU';
+
+  @override
+  String capsulesUnsealSealed(String date) {
+    return 'ZAMKNIĘTA $date';
+  }
+
+  @override
+  String get capsulesUnsealTouch => 'Dotknij nakrętki';
+
+  @override
+  String get capsulesUnsealTurn => 'Odkręć, żeby otworzyć';
+
+  @override
+  String get capsulesUnsealTurnHint => 'Rysuj kółka na nakrętce, w lewo';
+
+  @override
+  String get capsulesUnsealUnroll => 'Rozwiń';
+
+  @override
+  String get capsulesUnsealUnrollHint => 'Pociągnij zwój w dół';
+
+  @override
   String get capsulesWhoEveryone => 'Wszyscy';
 
   @override
@@ -1115,20 +1152,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get capsulesWrapFromYou => 'Od ciebie';
-
-  @override
-  String get capsulesWrapHold => 'Przytrzymaj, aby otworzyć';
-
-  @override
-  String get capsulesWrapHoldLonger => 'Przytrzymaj trochę dłużej';
-
-  @override
-  String get capsulesWrapKeepHolding => 'Trzymaj dalej';
-
-  @override
-  String capsulesWrapLeftIn(String date, String place) {
-    return 'Zostawiona $date, $place';
-  }
 
   @override
   String get capsulesWrapOpen => 'Otwórz kapsułę';

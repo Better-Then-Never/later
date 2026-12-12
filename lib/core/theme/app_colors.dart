@@ -18,6 +18,26 @@ abstract final class AppColors {
   static const capsuleYellow = Color(0xFFF8C830);
   static const capsuleOrange = Color(0xFFF09038);
   static const capsulePurple = Color(0xFFC038E8);
+
+  // Opening a capsule (Figma page 23, D2/D3): a steel time capsule in the
+  // dark, its brass plate, the paper scroll and its string, the light inside.
+  static const unsealNight = Color(0xFF121418);
+  static const unsealInk = Color(0xFF1B1E23);
+  static const unsealSteelDark = Color(0xFF4A5059);
+  static const unsealSteelMid = Color(0xFF6C727C);
+  static const unsealSteel = Color(0xFFA4AAB4);
+  static const unsealSteelPale = Color(0xFFC9CED6);
+  static const unsealSteelLight = Color(0xFFF4F6F9);
+  static const unsealBrass = Color(0xFFCBA24B);
+  static const unsealBrassLight = Color(0xFFF0D58A);
+  static const unsealBrassInk = Color(0xFF4A3A12);
+  static const unsealPaper = Color(0xFFFFFDF4);
+  static const unsealPaperMid = Color(0xFFEFE8D4);
+  static const unsealPaperShade = Color(0xFFC4BAA0);
+  static const unsealPaperEdge = Color(0xFF7D755F);
+  static const unsealTwine = Color(0xFF8A5A2B);
+  static const unsealLight = Color(0xFFFFE27A);
+  static const unsealEarth = Color(0xFF6E5A3A);
   static const materialRed = Color(0xFFF44336);
   static const redAccent = Color(0xFFFF5252);
   static const errorPopup = Color(0xFFFF5757);

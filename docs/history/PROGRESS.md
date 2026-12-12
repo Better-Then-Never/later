@@ -126,6 +126,20 @@ Each phase is one or more commits and leaves the app working: until C lands the 
 - **To decide with the owner:** the rule for a place (150 m), how a waiting capsule looks, and holding a capsule
   for its menu rather than choosing at once. Not built: landmark names for places.
 
+- **12 Dec (owner, on the phone).** The view change shows a green wave and the pin turns into the clock
+  (c7c62d19). The Today cards' lines fit in every language (e04ae348). A Today card that is yours to open
+  leads to the map instead of opening in place; a capsule opened today stays in the row with its photo
+  ("Opened today"); a press is let go once the finger starts to scroll, app-wide in `AppPressable` (152e000b).
+- **The opening moment (owner, 12 Dec: "special, like opening a gift", Figma page 23 D2/D3).** The hold-to-open
+  wrapping is replaced by a time capsule: `CapsuleUnseal` (lib/features/capsules/opening/capsule_unseal.dart).
+  A steel tube with a screw cap and a brass plate (title, sealed date, town, open date); a tap on the cap
+  tips the view down onto it; circles drawn anticlockwise unscrew it one to one (two turns, twelve clicks you
+  can feel, turning back allowed); the cap flies off, a scroll tied with twine rises and lies across; pulled
+  down it unrolls the photo (let go before 86%: it rolls back a little); confetti, then the usual sheet.
+  A screen reader's double tap opens at once; reduced motion skips the flight. No sound yet.
+  **To decide with the owner:** clicks per month waited or fixed turns, a shorter moment for short waits,
+  sounds, final artwork, the map card showing the photo of a capsule not opened yet.
+
 ## Not in this work
 
 - Landmark names for places (needs a places service).

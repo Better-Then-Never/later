@@ -1784,6 +1784,72 @@ abstract class AppLocalizations {
   /// **'To'**
   String get capsulesTo;
 
+  /// Title when the cap is nearly unscrewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost…'**
+  String get capsulesUnsealAlmost;
+
+  /// Title as the cap comes off and a rolled scroll rises out of the time capsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is inside'**
+  String get capsulesUnsealInside;
+
+  /// Title while the cap is being unscrewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep turning…'**
+  String get capsulesUnsealKeep;
+
+  /// Engraved on the brass plate: the day the capsule may be opened. Capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN {date}'**
+  String capsulesUnsealOpen(String date);
+
+  /// Engraved on the brass plate of the time capsule, capitals, very short.
+  ///
+  /// In en, this message translates to:
+  /// **'TIME CAPSULE'**
+  String get capsulesUnsealPlate;
+
+  /// Engraved on the brass plate: the day the capsule was left. Capitals.
+  ///
+  /// In en, this message translates to:
+  /// **'SEALED {date}'**
+  String capsulesUnsealSealed(String date);
+
+  /// Under a sealed time capsule (a steel tube with a screw cap): a tap on the cap starts opening it.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the cap'**
+  String get capsulesUnsealTouch;
+
+  /// Title while the user looks down at the cap of a time capsule and must unscrew it.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it to open'**
+  String get capsulesUnsealTurn;
+
+  /// Under the title: how to unscrew the cap, by drawing circles on it with a finger.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw circles on the cap, anticlockwise'**
+  String get capsulesUnsealTurnHint;
+
+  /// Title over the rolled scroll that holds the photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Unroll it'**
+  String get capsulesUnsealUnroll;
+
+  /// Under the title: pull the scroll down with a finger to unroll it.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull the scroll down'**
+  String get capsulesUnsealUnrollHint;
+
   /// Create page, "Who sees it" row: a public capsule.
   ///
   /// In en, this message translates to:
@@ -1819,30 +1885,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From you'**
   String get capsulesWrapFromYou;
-
-  /// Under a wrapped capsule: press and hold it to open it.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to open'**
-  String get capsulesWrapHold;
-
-  /// Under a wrapped capsule after it was let go too early.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold a little longer'**
-  String get capsulesWrapHoldLonger;
-
-  /// Under a wrapped capsule while it is being held.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep holding'**
-  String get capsulesWrapKeepHolding;
-
-  /// The gift tag on a wrapped capsule: when and where it was left.
-  ///
-  /// In en, this message translates to:
-  /// **'Left {date} in {place}'**
-  String capsulesWrapLeftIn(String date, String place);
 
   /// Screen reader label of a wrapped capsule; a double tap opens it at once.
   ///

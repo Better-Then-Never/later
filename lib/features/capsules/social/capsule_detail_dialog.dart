@@ -12,7 +12,7 @@ import '../../../data/repositories/repositories.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../opening/capsule_locks.dart';
 import '../opening/capsule_openings.dart';
-import '../opening/capsule_wrap.dart';
+import '../opening/capsule_unseal.dart';
 import 'capsule_comments_sheet.dart';
 import 'capsule_sheet.dart';
 import 'capsule_social_controller.dart';
@@ -90,7 +90,7 @@ abstract final class CapsuleDetailDialog {
               ? _social(capsule, uid, social, openComments, onPlace)
               : CapsuleSheet(capsule: capsule, onPlaceTap: onPlace);
           if (!wrapped) return sheet;
-          return CapsuleWrapHost(
+          return CapsuleUnsealHost(
             capsule: capsule,
             radius: CapsuleSheet.radius,
             onOpened: () => unawaited(openings.markOpened(uid!, capsule.id)),

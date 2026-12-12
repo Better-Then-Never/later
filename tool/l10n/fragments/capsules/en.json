@@ -521,33 +521,65 @@
   "@capsulesWrapFromYou": {
     "description": "The gift tag on a wrapped capsule the user left themselves."
   },
-  "capsulesWrapLeftIn": "Left {date} in {place}",
-  "@capsulesWrapLeftIn": {
-    "description": "The gift tag on a wrapped capsule: when and where it was left.",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "place": {
-        "type": "String"
-      }
-    }
-  },
-  "capsulesWrapHold": "Hold to open",
-  "@capsulesWrapHold": {
-    "description": "Under a wrapped capsule: press and hold it to open it."
-  },
-  "capsulesWrapKeepHolding": "Keep holding",
-  "@capsulesWrapKeepHolding": {
-    "description": "Under a wrapped capsule while it is being held."
-  },
-  "capsulesWrapHoldLonger": "Hold a little longer",
-  "@capsulesWrapHoldLonger": {
-    "description": "Under a wrapped capsule after it was let go too early."
-  },
   "capsulesWrapOpen": "Open the capsule",
   "@capsulesWrapOpen": {
     "description": "Screen reader label of a wrapped capsule; a double tap opens it at once."
+  },
+  "capsulesUnsealTouch": "Touch the cap",
+  "@capsulesUnsealTouch": {
+    "description": "Under a sealed time capsule (a steel tube with a screw cap): a tap on the cap starts opening it."
+  },
+  "capsulesUnsealTurn": "Turn it to open",
+  "@capsulesUnsealTurn": {
+    "description": "Title while the user looks down at the cap of a time capsule and must unscrew it."
+  },
+  "capsulesUnsealTurnHint": "Draw circles on the cap, anticlockwise",
+  "@capsulesUnsealTurnHint": {
+    "description": "Under the title: how to unscrew the cap, by drawing circles on it with a finger."
+  },
+  "capsulesUnsealKeep": "Keep turning…",
+  "@capsulesUnsealKeep": {
+    "description": "Title while the cap is being unscrewed."
+  },
+  "capsulesUnsealAlmost": "Almost…",
+  "@capsulesUnsealAlmost": {
+    "description": "Title when the cap is nearly unscrewed."
+  },
+  "capsulesUnsealInside": "Something is inside",
+  "@capsulesUnsealInside": {
+    "description": "Title as the cap comes off and a rolled scroll rises out of the time capsule."
+  },
+  "capsulesUnsealUnroll": "Unroll it",
+  "@capsulesUnsealUnroll": {
+    "description": "Title over the rolled scroll that holds the photo."
+  },
+  "capsulesUnsealUnrollHint": "Pull the scroll down",
+  "@capsulesUnsealUnrollHint": {
+    "description": "Under the title: pull the scroll down with a finger to unroll it."
+  },
+  "capsulesUnsealPlate": "TIME CAPSULE",
+  "@capsulesUnsealPlate": {
+    "description": "Engraved on the brass plate of the time capsule, capitals, very short."
+  },
+  "capsulesUnsealSealed": "SEALED {date}",
+  "@capsulesUnsealSealed": {
+    "description": "Engraved on the brass plate: the day the capsule was left. Capitals.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18·08·2025"
+      }
+    }
+  },
+  "capsulesUnsealOpen": "OPEN {date}",
+  "@capsulesUnsealOpen": {
+    "description": "Engraved on the brass plate: the day the capsule may be opened. Capitals.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "18·08·2025"
+      }
+    }
   },
   "capsulesCreationOptions": "Options",
   "@capsulesCreationOptions": {
