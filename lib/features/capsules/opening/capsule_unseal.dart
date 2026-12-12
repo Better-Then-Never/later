@@ -561,9 +561,11 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
             Positioned(
               left: (_w - 24) / 2,
               top: _paperTop + 52,
-              child: CustomPaint(
-                size: const Size(24, 96),
-                painter: _ArrowPainter(palette.textTertiary),
+              child: _FadeIn(
+                child: CustomPaint(
+                  size: const Size(24, 96),
+                  painter: _ArrowPainter(palette.textFaint),
+                ),
               ),
             ),
         ],
@@ -621,11 +623,15 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
           left: 20,
           right: 20,
           top: doneAt ? _paperTop + _paper + 28 : 56,
-          child: _Words(
+          // The words of a step come in softly; the first are there at once.
+          child: _FadeIn(
             key: ValueKey(_phase),
-            over: _phase == _Phase.sealed ? waited : null,
-            title: title,
-            sub: sub,
+            still: _phase == _Phase.sealed,
+            child: _Words(
+              over: _phase == _Phase.sealed ? waited : null,
+              title: title,
+              sub: sub,
+            ),
           ),
         ),
         if (pill != null)
@@ -633,7 +639,13 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
             left: 0,
             right: 0,
             bottom: 36,
-            child: Center(child: _Pill(pill)),
+            child: Center(
+              child: _FadeIn(
+                key: ValueKey(pill),
+                still: _phase == _Phase.sealed,
+                child: _Pill(pill),
+              ),
+            ),
           ),
       ],
     );
@@ -715,9 +727,29 @@ class _EagerPanRecognizer extends PanGestureRecognizer {
   }
 }
 
+/// Comes in softly, rising a little; [still]: there at once.
+class _FadeIn extends StatelessWidget {
+  const _FadeIn({super.key, required this.child, this.still = false});
+
+  final Widget child;
+  final bool still;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: still ? 1 : 0, end: 1),
+    duration: AppMotion.of(context, AppMotion.entry),
+    curve: Curves.easeOut,
+    builder: (context, t, child) => Opacity(
+      opacity: t,
+      child: Transform.translate(offset: Offset(0, 8 * (1 - t)), child: child),
+    ),
+    child: child,
+  );
+}
+
 /// The words over the capsule.
 class _Words extends StatelessWidget {
-  const _Words({super.key, required this.title, this.over, this.sub});
+  const _Words({required this.title, this.over, this.sub});
 
   final String? over;
   final String title;
@@ -928,7 +960,7 @@ class _ArrowPainter extends CustomPainter {
     final line = Paint()
       ..color = colour
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
+      ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round;
     final x = size.width / 2;
     for (var y = 3.0; y < size.height - 18; y += 14) {
@@ -936,8 +968,8 @@ class _ArrowPainter extends CustomPainter {
     }
     final tip = Offset(x, size.height - 3);
     canvas
-      ..drawLine(tip, tip + const Offset(-10, -14), line)
-      ..drawLine(tip, tip + const Offset(10, -14), line);
+      ..drawLine(tip, tip + const Offset(-8, -10), line)
+      ..drawLine(tip, tip + const Offset(8, -10), line);
   }
 
   @override
