@@ -840,19 +840,6 @@
       }
     }
   },
-  "historyPlacesIn": "Places in {town}",
-  "@historyPlacesIn": {
-    "description": "Title of the sheet that lists a town's places.",
-    "placeholders": {
-      "town": {
-        "type": "String"
-      }
-    }
-  },
-  "historyAllPlaces": "All places",
-  "@historyAllPlaces": {
-    "description": "First row of a town's places sheet: every place."
-  },
   "historyNoCapsulesIn": "No capsules: {months}",
   "@historyNoCapsulesIn": {
     "description": "Grey line under a year's months: the months without capsules, as a list of month names.",

@@ -144,8 +144,6 @@
   "historyAllCapsulesHere": "Todas las cápsulas de aquí",
   "historyLastOne": "La última, el {date}",
   "historyOtherPlaces": "Otros lugares {count}",
-  "historyPlacesIn": "Lugares en {town}",
-  "historyAllPlaces": "Todos los lugares",
   "historyNoCapsulesIn": "Sin cápsulas: {months}",
   "historyShareYear": "Compartir {year} en cuadros",
   "historyGetLater": "Consigue Later",

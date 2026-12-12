@@ -144,8 +144,6 @@
   "historyAllCapsulesHere": "Все капсулы отсюда",
   "historyLastOne": "Последняя: {date}",
   "historyOtherPlaces": "Другие места {count}",
-  "historyPlacesIn": "Места: {town}",
-  "historyAllPlaces": "Все места",
   "historyNoCapsulesIn": "Без капсул: {months}",
   "historyShareYear": "Поделиться: {year} в квадратах",
   "historyGetLater": "Скачать Later",

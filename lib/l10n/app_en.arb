@@ -1854,10 +1854,6 @@
   "@historyAllCapsulesHere": {
     "description": "Tile in the menu of a held place: opens the list of capsules left there."
   },
-  "historyAllPlaces": "All places",
-  "@historyAllPlaces": {
-    "description": "First row of a town's places sheet: every place."
-  },
   "historyByTime": "By time",
   "@historyByTime": {
     "description": "Label of the clock button on My places: back to the capsules by time."
@@ -2297,15 +2293,6 @@
       "count": {
         "type": "int",
         "example": "5"
-      }
-    }
-  },
-  "historyPlacesIn": "Places in {town}",
-  "@historyPlacesIn": {
-    "description": "Title of the sheet that lists a town's places.",
-    "placeholders": {
-      "town": {
-        "type": "String"
       }
     }
   },

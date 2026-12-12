@@ -2774,12 +2774,6 @@ abstract class AppLocalizations {
   /// **'All capsules here'**
   String get historyAllCapsulesHere;
 
-  /// First row of a town's places sheet: every place.
-  ///
-  /// In en, this message translates to:
-  /// **'All places'**
-  String get historyAllPlaces;
-
   /// Label of the clock button on My places: back to the capsules by time.
   ///
   /// In en, this message translates to:
@@ -3265,12 +3259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 place} other{{count} places}}'**
   String historyPlacesCount(int count);
-
-  /// Title of the sheet that lists a town's places.
-  ///
-  /// In en, this message translates to:
-  /// **'Places in {town}'**
-  String historyPlacesIn(String town);
 
   /// Title of the page of My capsules that lays the capsules out by where they were left, and the label of the pin button that opens it.
   ///

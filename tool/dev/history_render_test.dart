@@ -274,7 +274,20 @@ void main() {
     await save(tester, '6_town');
     await tester.tap(find.textContaining('Other places'));
     await settle(tester);
+    await settle(tester);
     await save(tester, '7_town_places');
+    await tester.tap(find.text('Wola'));
+    await settle(tester);
+    await settle(tester);
+    await save(tester, '7b_town_place');
+    // A swipe back to "All", half way.
+    final g = await tester.startGesture(const Offset(200, 500));
+    await g.moveBy(const Offset(30, 0));
+    await g.moveBy(const Offset(150, 0));
+    await tester.pump();
+    await save(tester, '7c_town_swipe');
+    await g.up();
+    await settle(tester);
   });
 
   testWidgets('a year', (tester) async {

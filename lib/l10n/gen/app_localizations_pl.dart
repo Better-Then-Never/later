@@ -1716,9 +1716,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyAllCapsulesHere => 'Wszystkie kapsuły stąd';
 
   @override
-  String get historyAllPlaces => 'Wszystkie miejsca';
-
-  @override
   String get historyByTime => 'Według czasu';
 
   @override
@@ -2074,11 +2071,6 @@ class AppLocalizationsPl extends AppLocalizations {
       one: '$count miejsce',
     );
     return '$_temp0';
-  }
-
-  @override
-  String historyPlacesIn(String town) {
-    return 'Miejsca: $town';
   }
 
   @override

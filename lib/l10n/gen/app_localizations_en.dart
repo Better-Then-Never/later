@@ -1672,9 +1672,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyAllCapsulesHere => 'All capsules here';
 
   @override
-  String get historyAllPlaces => 'All places';
-
-  @override
   String get historyByTime => 'By time';
 
   @override
@@ -2013,11 +2010,6 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 place',
     );
     return '$_temp0';
-  }
-
-  @override
-  String historyPlacesIn(String town) {
-    return 'Places in $town';
   }
 
   @override
