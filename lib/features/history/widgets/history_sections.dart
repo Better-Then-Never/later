@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../history_index.dart';
+import '../../capsules/opening/capsule_wrap.dart';
 import 'capsule_square.dart';
 import 'history_capsule_row.dart';
 
@@ -459,11 +460,35 @@ class YearPill extends StatelessWidget {
   }
 }
 
-/// A pin on a small grey circle: the mark of a town or a place.
+/// A dot of a capsule colour with the icons' dark outline: the mark of a
+/// town or a place. Not a pin: the rows' pins say the colour of a capsule
+/// (owner, 12 Dec: the two read as the same thing).
+class PlaceDot extends StatelessWidget {
+  const PlaceDot({super.key, required this.color, this.size = 10});
+
+  final CapsuleColor color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: CapsuleWrap.pinColorOf(color),
+      shape: BoxShape.circle,
+      border: Border.all(
+        color: context.palette.textPrimary,
+        width: (size * 0.14).clamp(1.5, 3.0),
+      ),
+    ),
+  );
+}
+
+/// A [PlaceDot] on a small grey circle: a town or a place in a list.
 class PinCircle extends StatelessWidget {
   const PinCircle({super.key, required this.color, this.size = 40});
 
-  /// The capsule colour whose pin shows.
+  /// The capsule colour of the dot.
   final CapsuleColor color;
   final double size;
 
@@ -476,11 +501,6 @@ class PinCircle extends StatelessWidget {
       color: context.palette.background,
       shape: BoxShape.circle,
     ),
-    child: Image.asset(
-      AppIcons.capsulePin(color.name),
-      width: size * 0.55,
-      height: size * 0.55,
-      excludeFromSemantics: true,
-    ),
+    child: PlaceDot(color: color, size: size * 0.4),
   );
 }

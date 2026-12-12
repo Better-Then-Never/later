@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/assets/app_assets.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import 'history_sections.dart';
 
 /// One chip of [PlaceChips]: a town or a place with how many capsules.
 class PlaceChip {
@@ -19,14 +19,14 @@ class PlaceChip {
   final String label;
   final int count;
 
-  /// The capsule colour whose pin the chip shows.
+  /// The capsule colour of the chip's dot.
   final CapsuleColor color;
   final VoidCallback onTap;
   final VoidCallback? onHold;
 }
 
 /// Where a month was spent (Figma page 24, A): its towns, or the places of
-/// its one town, as white chips with a pin and a count. The row swipes
+/// its one town, as white chips with a coloured dot and a count. The row swipes
 /// sideways when they do not fit and stands in the middle when they do
 /// (owner, 12 Dec; it replaced the thread of pins that ended in "+1").
 class PlaceChips extends StatelessWidget {
@@ -66,7 +66,7 @@ class PlaceChips extends StatelessWidget {
                         onLongPress: chip.onHold,
                         child: Container(
                           height: height,
-                          padding: const EdgeInsets.only(left: 9, right: 13),
+                          padding: const EdgeInsets.only(left: 11, right: 13),
                           decoration: BoxDecoration(
                             color: palette.surface,
                             borderRadius: BorderRadius.circular(height / 2),
@@ -75,11 +75,8 @@ class PlaceChips extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Image.asset(
-                                AppIcons.capsulePin(chip.color.name),
-                                width: 16,
-                                height: 16,
-                              ),
+                              PlaceDot(color: chip.color),
+                              const SizedBox(width: 2),
                               const SizedBox(width: 5),
                               Text(
                                 chip.label,
