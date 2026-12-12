@@ -2128,6 +2128,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTitle => 'My capsules';
 
   @override
+  String get historyTodayHold => 'Hold to open';
+
+  @override
   String get historyTodayLabel => 'Today';
 
   @override
@@ -2138,8 +2141,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Opens today · waited $count days',
-      one: 'Opens today · waited 1 day',
+      other: 'Waited $count days',
+      one: 'Waited 1 day',
       zero: 'Opens today',
     );
     return '$_temp0';
@@ -2150,8 +2153,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Yours to open · waited $count days',
-      one: 'Yours to open · waited 1 day',
+      other: 'Waited $count days',
+      one: 'Waited 1 day',
       zero: 'Yours to open',
     );
     return '$_temp0';

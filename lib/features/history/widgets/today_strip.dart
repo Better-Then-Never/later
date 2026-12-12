@@ -396,7 +396,7 @@ class _UnwrapCardState extends State<_UnwrapCard>
               ? l10n.historyTodayOpens(waited)
               : l10n.historyTodayYours(waited),
           title: capsule.title,
-          action: l10n.capsulesWrapHold,
+          action: l10n.historyTodayHold,
           onTap: widget.onTap,
         ),
       ),

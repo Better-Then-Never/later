@@ -3398,6 +3398,12 @@ abstract class AppLocalizations {
   /// **'My capsules'**
   String get historyTitle;
 
+  /// Green action at the bottom of a wrapped capsule card at the top of My capsules: holding the card opens it. At most 17 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to open'**
+  String get historyTodayHold;
+
   /// Small grey label above the cards at the top of My capsules: what there is to do today.
   ///
   /// In en, this message translates to:
@@ -3410,16 +3416,16 @@ abstract class AppLocalizations {
   /// **'Open it'**
   String get historyTodayOpenIt;
 
-  /// On a card at the top of My capsules: this capsule's day has come today, and how many days it waited. Short, one line of about 28 characters.
+  /// On a card at the top of My capsules: this capsule's day has come today, and how many days it waited. Short, one line of at most 20 characters.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Opens today} =1{Opens today · waited 1 day} other{Opens today · waited {count} days}}'**
+  /// **'{count, plural, =0{Opens today} =1{Waited 1 day} other{Waited {count} days}}'**
   String historyTodayOpens(int count);
 
-  /// On a card at the top of My capsules: this capsule's day came on an earlier day and it has not been opened yet, and how many days it waited. Short, one line of about 28 characters.
+  /// On a card at the top of My capsules: this capsule's day came on an earlier day and it has not been opened yet, and how many days it waited. Short, one line of at most 20 characters.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Yours to open} =1{Yours to open · waited 1 day} other{Yours to open · waited {count} days}}'**
+  /// **'{count, plural, =0{Yours to open} =1{Waited 1 day} other{Waited {count} days}}'**
   String historyTodayYours(int count);
 
   /// How many towns, after the number of capsules in a month's label ("9 capsules, 3 towns").

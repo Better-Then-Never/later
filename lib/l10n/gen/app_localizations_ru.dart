@@ -2187,6 +2187,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyTitle => 'Мои капсулы';
 
   @override
+  String get historyTodayHold => 'Удерживайте';
+
+  @override
   String get historyTodayLabel => 'Сегодня';
 
   @override
@@ -2197,10 +2200,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Сегодня · ждала $count дня',
-      many: 'Сегодня · ждала $count дней',
-      few: 'Сегодня · ждала $count дня',
-      one: 'Сегодня · ждала $count день',
+      other: 'Ждала $count дня',
+      many: 'Ждала $count дней',
+      few: 'Ждала $count дня',
+      one: 'Ждала $count день',
       zero: 'Открывается сегодня',
     );
     return '$_temp0';
@@ -2211,10 +2214,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Можно открыть · ждала $count дня',
-      many: 'Можно открыть · ждала $count дней',
-      few: 'Можно открыть · ждала $count дня',
-      one: 'Можно открыть · ждала $count день',
+      other: 'Ждала $count дня',
+      many: 'Ждала $count дней',
+      few: 'Ждала $count дня',
+      one: 'Ждала $count день',
       zero: 'Можно открыть',
     );
     return '$_temp0';

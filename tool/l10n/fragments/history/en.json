@@ -213,9 +213,9 @@
   "@historyTodayLabel": {
     "description": "Small grey label above the cards at the top of My capsules: what there is to do today."
   },
-  "historyTodayOpens": "{count, plural, =0{Opens today} =1{Opens today · waited 1 day} other{Opens today · waited {count} days}}",
+  "historyTodayOpens": "{count, plural, =0{Opens today} =1{Waited 1 day} other{Waited {count} days}}",
   "@historyTodayOpens": {
-    "description": "On a card at the top of My capsules: this capsule's day has come today, and how many days it waited. Short, one line of about 28 characters.",
+    "description": "On a card at the top of My capsules: this capsule's day has come today, and how many days it waited. Short, one line of at most 20 characters.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -223,15 +223,19 @@
       }
     }
   },
-  "historyTodayYours": "{count, plural, =0{Yours to open} =1{Yours to open · waited 1 day} other{Yours to open · waited {count} days}}",
+  "historyTodayYours": "{count, plural, =0{Yours to open} =1{Waited 1 day} other{Waited {count} days}}",
   "@historyTodayYours": {
-    "description": "On a card at the top of My capsules: this capsule's day came on an earlier day and it has not been opened yet, and how many days it waited. Short, one line of about 28 characters.",
+    "description": "On a card at the top of My capsules: this capsule's day came on an earlier day and it has not been opened yet, and how many days it waited. Short, one line of at most 20 characters.",
     "placeholders": {
       "count": {
         "type": "int",
         "example": "25"
       }
     }
+  },
+  "historyTodayHold": "Hold to open",
+  "@historyTodayHold": {
+    "description": "Green action at the bottom of a wrapped capsule card at the top of My capsules: holding the card opens it. At most 17 characters."
   },
   "historyTodayOpenIt": "Open it",
   "@historyTodayOpenIt": {
