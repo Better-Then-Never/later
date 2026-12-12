@@ -136,9 +136,20 @@ class NavbarWidget extends StatelessWidget {
       label: context.l10n.navNewCapsule,
       excludeSemantics: true,
       child: AppPressable(
-        child: GestureDetector(
-          onTap: () => AppRoutes.toCamera(context),
-          child: Image.asset(assetPath, height: navbarIconHeight * 1.5),
+        // The camera opens out of this button (its place on screen).
+        child: Builder(
+          builder: (button) => GestureDetector(
+            onTap: () {
+              final box = button.findRenderObject();
+              AppRoutes.toCamera(
+                context,
+                from: box is RenderBox && box.hasSize
+                    ? box.localToGlobal(Offset.zero) & box.size
+                    : null,
+              );
+            },
+            child: Image.asset(assetPath, height: navbarIconHeight * 1.5),
+          ),
         ),
       ),
     );

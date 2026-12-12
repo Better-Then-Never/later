@@ -15,6 +15,7 @@ import '../../features/friends/pages/followers_page.dart';
 import '../../features/friends/pages/friend_requests_page.dart';
 import '../../features/friends/pages/my_friends_page.dart';
 import '../../features/friends/pages/your_friend_profile_page.dart';
+import '../../features/capsules/camera/camera_arrival.dart';
 import '../../features/capsules/camera/camera_page.dart';
 import '../../features/capsules/creation/capsule_creation_page.dart';
 import '../../features/capsules/creation/creation_draft.dart';
@@ -74,15 +75,18 @@ abstract final class AppRoutes {
     String? recipientId,
     String? guideUrl,
     bool replace = false,
+    Rect? from,
   }) {
-    // The camera rises like a sheet over the tabs.
-    final route = appSheetRoute<void>(
-      CameraPage(
-        initialPrivacy: privacy,
-        recipientId: recipientId,
-        guideUrl: guideUrl,
-      ),
+    final page = CameraPage(
+      initialPrivacy: privacy,
+      recipientId: recipientId,
+      guideUrl: guideUrl,
     );
+    // From the navigation bar's button the camera grows out of it and the
+    // button becomes the shutter; from anywhere else it rises like a sheet.
+    final route = from == null
+        ? appSheetRoute<void>(page)
+        : CameraOpenRoute<void>(builder: (_) => page, origin: from);
     final nav = Navigator.of(context);
     return replace ? nav.pushReplacement(route) : nav.push(route);
   }

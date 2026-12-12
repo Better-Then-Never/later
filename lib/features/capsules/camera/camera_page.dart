@@ -25,6 +25,7 @@ import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
 import 'package:later/core/theme/app_text_styles.dart';
 import '../creation/creation_draft.dart';
+import 'camera_arrival.dart';
 import 'camera_controls.dart';
 import 'camera_lenses.dart';
 import 'loop_frames.dart';
@@ -797,7 +798,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
             children: [
               Column(
                 children: [
-                  _topBar(l10n, device),
+                  CameraArrive(order: 3, child: _topBar(l10n, device)),
                   // The whole picture, as it will be taken: nothing of it
                   // is off screen and nothing covers it but the zoom.
                   Expanded(
@@ -1192,32 +1193,35 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         // Photo or loop; while a loop is recorded, how far it is.
         SizedBox(
           height: 50,
-          child: AnimatedSwitcher(
-            duration: AppMotion.of(context, AppMotion.standard),
-            transitionBuilder: (child, animation) => FadeTransition(
-              opacity: animation,
-              child: ScaleTransition(
-                scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
-                child: child,
+          child: CameraArrive(
+            order: 1,
+            child: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.standard),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                  child: child,
+                ),
               ),
+              child: recording
+                  ? _LoopCount(
+                      key: const ValueKey('count'),
+                      taken: _frames.length,
+                      most: _maxFrames,
+                    )
+                  : !FeatureFlags.loopCapsules || busy
+                  ? const SizedBox.shrink(key: ValueKey('none'))
+                  : _ModeSwitch(
+                      key: const ValueKey('mode'),
+                      loop: _loopMode,
+                      onChanged: (loop) {
+                        if (loop == _loopMode) return;
+                        unawaited(HapticFeedback.selectionClick());
+                        setState(() => _loopMode = loop);
+                      },
+                    ),
             ),
-            child: recording
-                ? _LoopCount(
-                    key: const ValueKey('count'),
-                    taken: _frames.length,
-                    most: _maxFrames,
-                  )
-                : !FeatureFlags.loopCapsules || busy
-                ? const SizedBox.shrink(key: ValueKey('none'))
-                : _ModeSwitch(
-                    key: const ValueKey('mode'),
-                    loop: _loopMode,
-                    onChanged: (loop) {
-                      if (loop == _loopMode) return;
-                      unawaited(HapticFeedback.selectionClick());
-                      setState(() => _loopMode = loop);
-                    },
-                  ),
           ),
         ),
         const SizedBox(height: 6),
@@ -1314,10 +1318,14 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                               : 1,
                           duration: AppMotion.of(context, AppMotion.quick),
                           curve: AppMotion.standardCurve,
-                          child: Image.asset(
-                            AppIcons.cameraShutter,
-                            width: 100,
-                            height: 100,
+                          // Opened from the navigation bar's button, it
+                          // comes from there.
+                          child: ShutterFlight(
+                            child: Image.asset(
+                              AppIcons.cameraShutter,
+                              width: 100,
+                              height: 100,
+                            ),
                           ),
                         ),
                       ],
@@ -1343,14 +1351,20 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                           dimension: 64,
                           child: Center(
                             // Half a turn per flip.
-                            child: AnimatedRotation(
-                              turns: _flips / 2,
-                              duration: AppMotion.of(context, AppMotion.reveal),
-                              curve: AppMotion.emphasizedCurve,
-                              child: Image.asset(
-                                AppIcons.cameraSwitch,
-                                width: 44,
-                                height: 44,
+                            child: CameraArrive(
+                              order: 2,
+                              child: AnimatedRotation(
+                                turns: _flips / 2,
+                                duration: AppMotion.of(
+                                  context,
+                                  AppMotion.reveal,
+                                ),
+                                curve: AppMotion.emphasizedCurve,
+                                child: Image.asset(
+                                  AppIcons.cameraSwitch,
+                                  width: 44,
+                                  height: 44,
+                                ),
                               ),
                             ),
                           ),
@@ -1366,18 +1380,21 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         // How to record a loop, what the timer will do, how to stop.
         SizedBox(
           height: 22,
-          child: ExcludeSemantics(
-            child: AnimatedSwitcher(
-              duration: AppMotion.of(context, AppMotion.fast),
-              child: Text(
-                hint,
-                key: ValueKey(hint),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: kAppFontFamily,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.onMediaMuted,
+          child: CameraArrive(
+            order: 2,
+            child: ExcludeSemantics(
+              child: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.fast),
+                child: Text(
+                  hint,
+                  key: ValueKey(hint),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: kAppFontFamily,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.onMediaMuted,
+                  ),
                 ),
               ),
             ),
