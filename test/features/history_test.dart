@@ -342,7 +342,7 @@ void main() {
     expect(find.text('April 2024'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    // The title lists the years, plainly; another year opens.
+    // The title lists the years, plainly; another year shows.
     await tester.tap(find.text('2024').first);
     await tester.pumpAndSettle();
     expect(find.text('2023'), findsOneWidget);
@@ -350,6 +350,9 @@ void main() {
     await tester.tap(find.text('2023'));
     await tester.pumpAndSettle();
     expect(find.text('MAY · 1'), findsOneWidget);
+    // In place, not as a new page: the other year's squares are gone.
+    expect(find.text('DECEMBER · 12'), findsNothing);
+    expect(find.byType(YearPage), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

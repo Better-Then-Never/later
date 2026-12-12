@@ -39,6 +39,10 @@ class YearPage extends StatefulWidget {
 }
 
 class _YearPageState extends State<YearPage> {
+  /// The year shown: the menu under the title changes it in place (owner,
+  /// 12 Dec: each choice was a new page, and Back went through them all).
+  late int _year = widget.year;
+
   /// The years, plainly: a small menu under the title (owner, 12 Dec: no
   /// sheet with cards).
   Future<void> _pickYear(HistoryView view) async {
@@ -73,14 +77,14 @@ class _YearPageState extends State<YearPage> {
                     style: AppTextStyles.body.copyWith(
                       fontSize: 17,
                       height: 1.2,
-                      fontWeight: y.year == widget.year
+                      fontWeight: y.year == _year
                           ? FontWeight.bold
                           : FontWeight.normal,
                       color: palette.textPrimary,
                     ),
                   ),
                 ),
-                if (y.year == widget.year)
+                if (y.year == _year)
                   Image.asset(
                     AppIcons.profileDone,
                     width: 20,
@@ -92,8 +96,8 @@ class _YearPageState extends State<YearPage> {
           ),
       ],
     );
-    if (picked != null && picked != widget.year && mounted) {
-      unawaited(view.push(YearPage(year: picked)));
+    if (picked != null && picked != _year && mounted) {
+      setState(() => _year = picked);
     }
   }
 
@@ -101,11 +105,11 @@ class _YearPageState extends State<YearPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return HistoryScaffold(
-      title: '${widget.year}',
+      title: '$_year',
       onTitleTap: (context, view) =>
           view.index.years.length < 2 ? null : () => _pickYear(view),
       subtitle: (view) {
-        final year = view.index.yearOf(widget.year);
+        final year = view.index.yearOf(_year);
         if (year == null) return null;
         final waiting = year.capsules.where((c) => !view.mayOpen(c)).length;
         final towns = year.townCount;
@@ -115,11 +119,17 @@ class _YearPageState extends State<YearPage> {
           if (waiting > 0) l10n.historyStillWaiting(waiting),
         ].join(' · ');
       },
-      scope: (view) => [...?view.index.yearOf(widget.year)?.capsules],
+      scope: (view) => [...?view.index.yearOf(_year)?.capsules],
       body: (context, view) {
-        final year = view.index.yearOf(widget.year);
+        final year = view.index.yearOf(_year);
         if (year == null) return const GoneFromHistory();
-        return _YearGrid(view: view, year: year, months: year.months);
+        // Another year starts at its top.
+        return _YearGrid(
+          key: ValueKey(year.year),
+          view: view,
+          year: year,
+          months: year.months,
+        );
       },
     );
   }
@@ -132,6 +142,7 @@ class _YearPageState extends State<YearPage> {
 /// the month under the finger, named beside it.
 class _YearGrid extends StatefulWidget {
   const _YearGrid({
+    super.key,
     required this.view,
     required this.year,
     required this.months,
