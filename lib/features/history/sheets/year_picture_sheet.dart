@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -99,24 +101,55 @@ class YearPicture extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            // Whose picture it is: the app's mark, its name and where to
+            // get it (owner, 12 Dec: the picture goes to other networks).
             Row(
               children: [
-                Text(
-                  l10n.appName,
-                  style: AppTextStyles.body.copyWith(
-                    fontSize: 13,
-                    height: 1.2,
-                    fontWeight: FontWeight.bold,
-                    color: paper.accentText,
+                Image.asset(AppImages.laterLogo, width: 34, height: 34),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.appName,
+                        style: AppTextStyles.body.copyWith(
+                          fontSize: 17,
+                          height: 1.15,
+                          fontWeight: FontWeight.bold,
+                          color: paper.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        l10n.historyPhotosLeftAtPlaces,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.body.copyWith(
+                          fontSize: 12,
+                          height: 1.2,
+                          color: paper.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  l10n.historyPhotosLeftAtPlaces,
-                  style: AppTextStyles.body.copyWith(
-                    fontSize: 12,
-                    height: 1.2,
-                    color: paper.textSecondary,
+                const SizedBox(width: 10),
+                Container(
+                  height: 32,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.brandGreen,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Text(
+                    l10n.historyGetLater,
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 13,
+                      height: 1.2,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.onAccent,
+                    ),
                   ),
                 ),
               ],

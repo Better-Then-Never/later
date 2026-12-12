@@ -2,6 +2,7 @@ import '../../app/router/icon_reveal_route.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:provider/provider.dart';
 
 import '../../app/router/app_page_route.dart';
@@ -17,6 +18,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
+import '../../data/models/user_profile.dart';
 import '../../shared/widgets/v2/card_v2.dart';
 import '../map/current_location.dart';
 import 'history_actions.dart';
@@ -28,12 +30,12 @@ import 'on_this_day.dart';
 import 'pages/month_page.dart';
 import 'pages/other_years_page.dart';
 import 'pages/places_page.dart';
-import 'pages/town_page.dart';
 import 'pages/waiting_page.dart';
 import 'pages/year_page.dart';
 import 'sheets/month_picker_sheet.dart';
 import 'sheets/take_again_sheet.dart';
 import 'widgets/history_sections.dart';
+import 'widgets/place_chips.dart';
 import 'widgets/today_strip.dart';
 
 /// The "My capsules" tab (Figma page 22). Its pages (a month, a year, the
@@ -231,6 +233,28 @@ class _HistoryHomeState extends State<HistoryHome> {
             open: mayOpen,
             mine: (c) => uid == null || c.ownerId == uid,
           );
+    UserStats? stats;
+    if (FeatureFlags.streaks) {
+      try {
+        stats = context.select<SessionController, UserStats?>(
+          (s) => s.profile?.stats,
+        );
+      } on ProviderNotFoundException {
+        stats = null;
+      }
+    }
+    // The newest capsule the user left today, and the next one to open.
+    final leftToday = [
+      for (final c in [...index.uploading, ...index.capsules])
+        if ((uid == null || c.ownerId == uid) &&
+            c.createdAt != null &&
+            DateUtils.isSameDay(c.createdAt, now))
+          c,
+    ].firstOrNull;
+    final next = [
+      for (final c in index.waiting)
+        if (c.openAt != null) c,
+    ].firstOrNull;
     final year = index.years.isEmpty ? null : index.years.first;
     // Only the newest month is laid out (owner, 12 Dec: the current month,
     // five at most); the year's other months and older years have pages.
@@ -254,10 +278,8 @@ class _HistoryHomeState extends State<HistoryHome> {
           HistoryLabel(l10n.historyUploadingLabel),
           CapsuleRowsCard(rows: [for (final c in index.uploading) row(c)]),
         ],
-        if (yours.isNotEmpty ||
-            openedToday.isNotEmpty ||
-            near.isNotEmpty ||
-            memories.isNotEmpty) ...[
+        // Never empty: there is always today's capsule to leave or see.
+        ...[
           HistoryLabel(l10n.historyTodayLabel),
           TodayStrip(
             yours: yours,
@@ -272,6 +294,18 @@ class _HistoryHomeState extends State<HistoryHome> {
             near: near,
             onNear: (spot) => _takeAgain(view, spot),
             distance: (metres) => PlacesPage.distance(metres, l10n),
+            streak: stats?.streakAt(now) ?? 0,
+            streakAtRisk: stats?.atRisk(now) ?? false,
+            leftToday: leftToday == null ? null : shown(leftToday),
+            leftTodayStanding: leftToday == null
+                ? CapsuleStanding.open
+                : standing(leftToday),
+            onLeave: () => AppRoutes.toCamera(_over),
+            next: next,
+            nextStanding: next == null
+                ? CapsuleStanding.waitsDay
+                : standing(next),
+            onNext: (_) => push(const WaitingPage()),
           ),
         ],
         if (index.waiting.isNotEmpty) ...[
@@ -292,14 +326,15 @@ class _HistoryHomeState extends State<HistoryHome> {
             '${HistoryWords.month(month, locale)} · '
             '${HistoryWords.monthCounts(month, l10n)}',
           ),
-          if (month.towns.length > 1) ...[
-            MonthThread(
-              towns: month.towns,
-              onTown: (town) => push(TownPage(town: town.name)),
-              onMore: () =>
-                  push(MonthPage(year: month.year, month: month.month)),
+          if (MonthPage.placeChips(context, view, month) case final chips
+              when chips.isNotEmpty) ...[
+            // To the screen's edges: the row swipes under them.
+            OverflowBox(
+              fit: OverflowBoxFit.deferToChild,
+              maxWidth: MediaQuery.sizeOf(context).width,
+              child: PlaceChips(chips: chips),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
           ],
           CapsuleRowsCard(
             rows: [

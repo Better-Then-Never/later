@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../history_index.dart';
 import '../history_scaffold.dart';
 import '../places/history_places.dart';
+import '../sheets/town_places_sheet.dart';
 import '../widgets/capsule_rows_sliver.dart';
 import '../widgets/choice_segments.dart';
 import '../widgets/history_sections.dart';
@@ -64,15 +67,39 @@ class _TownPageState extends State<TownPage> {
         ];
         // One place, or none named yet: nothing to choose.
         if (named.length < 2) return const SizedBox.shrink();
+        final chosen = named.where((p) => p.name == _place).firstOrNull;
+        // Many places: "All", one place (the chosen one, else the one with
+        // the most capsules) and a pill to the rest (owner, 12 Dec).
+        final few = named.length <= 2;
+        final shown = few ? named : [chosen ?? named.first];
         return ChoiceSegments<String?>(
           padding: EdgeInsets.zero,
+          centered: true,
           values: [
             (null, l10n.historyChipAll),
-            for (final p in named)
+            for (final p in shown)
               (p.name, l10n.historyChipCount(p.name!, p.count)),
           ],
-          selected: named.any((p) => p.name == _place) ? _place : null,
+          selected: chosen?.name,
           onChanged: (name) => setState(() => _place = name),
+          trailing: few
+              ? null
+              : _OtherPlacesPill(
+                  label: l10n.historyOtherPlaces(named.length - 1),
+                  onTap: () async {
+                    final pick = await TownPlacesSheet.show(
+                      Navigator.of(context, rootNavigator: true).context,
+                      town: widget.town,
+                      places: named,
+                      selected: chosen?.name,
+                      waiting: (p) =>
+                          p.capsules.where((c) => !view!.mayOpen(c)).length,
+                    );
+                    if (pick != null && mounted) {
+                      setState(() => _place = pick.name);
+                    }
+                  },
+                ),
         );
       },
       body: (context, view) {
@@ -119,6 +146,52 @@ class _TownPageState extends State<TownPage> {
           ],
         );
       },
+    );
+  }
+}
+
+/// "Other places 36 ⌄": the white pill that opens the town's places.
+class _OtherPlacesPill extends StatelessWidget {
+  const _OtherPlacesPill({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.only(left: 14, right: 8),
+          decoration: BoxDecoration(
+            color: palette.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: palette.divider),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                style: AppTextStyles.body.copyWith(
+                  fontSize: 14,
+                  height: 1.2,
+                  fontWeight: FontWeight.bold,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Chevron(color: palette.icon),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

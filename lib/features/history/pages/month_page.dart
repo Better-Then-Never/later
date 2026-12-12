@@ -1,14 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/models/capsule.dart';
+import '../history_actions.dart';
 import '../history_index.dart';
 import '../history_scaffold.dart';
-import '../sheets/month_places_sheet.dart';
+import '../sheets/place_menu_sheet.dart';
 import '../widgets/capsule_rows_sliver.dart';
 import '../widgets/history_sections.dart';
+import '../widgets/place_chips.dart';
 import 'town_page.dart';
 
 /// One month of "My capsules" (Figma page 22, "One month"): its towns on a
@@ -44,6 +45,59 @@ class MonthPage extends StatelessWidget {
     ].join(' · ');
   }
 
+  /// Where [month] was spent, as chips: its towns, or (one town) that
+  /// town's places; none when there is one place only. A tap opens the
+  /// town or the place, a hold its menu.
+  static List<PlaceChip> placeChips(
+    BuildContext context,
+    HistoryView view,
+    HistoryMonth month,
+  ) {
+    PlaceChip chip(String name, List<Capsule> capsules, {String? town}) {
+      void open() => view.push(
+        TownPage(town: town ?? name, place: town == null ? null : name),
+      );
+      return PlaceChip(
+        label: name,
+        count: capsules.length,
+        // The colour of the first capsule left there.
+        color: capsules.last.color,
+        onTap: open,
+        onHold: () async {
+          final actions = HistoryActions(context);
+          final choice = await PlaceMenuSheet.show(
+            Navigator.of(context, rootNavigator: true).context,
+            name: name,
+            town: town,
+            capsules: capsules,
+            waiting: capsules.where((c) => !view.mayOpen(c)).length,
+          );
+          switch (choice) {
+            case PlaceMenuChoice.showOnMap:
+              actions.showOnMap(capsules.firstWhere((c) => c.location != null));
+            case PlaceMenuChoice.allCapsules:
+              open();
+            case null:
+          }
+        },
+      );
+    }
+
+    if (month.towns.length > 1) {
+      // The town with the most capsules first.
+      final towns = [...month.towns]
+        ..sort((a, b) => b.count.compareTo(a.count));
+      return [for (final t in towns) chip(t.name, t.capsules)];
+    }
+    final places = [
+      for (final p in view.places.placesOf(month.capsules))
+        if (p.name != null) p,
+    ];
+    if (places.length < 2) return const [];
+    places.sort((a, b) => b.count.compareTo(a.count));
+    return [for (final p in places) chip(p.name!, p.capsules, town: p.town)];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -63,11 +117,12 @@ class MonthPage extends StatelessWidget {
             l10n.historyTownsCount(m.towns.length),
         ].join(' · ');
       },
+      searchAlways: true,
       scope: (view) => view.index.monthOf(year, month)?.capsules ?? const [],
       body: (context, view) {
         final m = view.index.monthOf(year, month);
         if (m == null) return const GoneFromHistory();
-        final places = view.places.placesOf(m.capsules).length;
+        final chips = placeChips(context, view, m);
         final sides = EdgeInsets.only(
           left: view.padding.left,
           right: view.padding.right,
@@ -75,38 +130,10 @@ class MonthPage extends StatelessWidget {
         return CustomScrollView(
           clipBehavior: Clip.none,
           slivers: [
-            if (m.towns.length > 1 || places > m.towns.length)
+            if (chips.isNotEmpty)
               SliverPadding(
-                padding: sides.copyWith(top: 14),
-                sliver: SliverToBoxAdapter(
-                  child: MonthThread(
-                    towns: m.towns,
-                    // The places the thread has no stop for.
-                    more: places > m.towns.length
-                        ? places -
-                              m.towns.length.clamp(0, MonthThread.maxStops - 1)
-                        : null,
-                    onTown: (town) => view.push(TownPage(town: town.name)),
-                    onMore: () async {
-                      final over = Navigator.of(
-                        context,
-                        rootNavigator: true,
-                      ).context;
-                      final place = await MonthPlacesSheet.show(
-                        over,
-                        view: view,
-                        month: m,
-                      );
-                      if (place != null) {
-                        unawaited(
-                          view.push(
-                            TownPage(town: place.town, place: place.name),
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ),
+                padding: const EdgeInsets.only(top: 12, bottom: 2),
+                sliver: SliverToBoxAdapter(child: PlaceChips(chips: chips)),
               ),
             for (final outing in m.outings) ...[
               SliverPadding(

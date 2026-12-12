@@ -126,7 +126,6 @@ class _MonthPickerSheetState extends State<MonthPickerSheet> {
           MonthGrid(
             year: year,
             now: view.now,
-            sayNone: true,
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             cover: view.cover,
             onMonth: (month) => Navigator.of(

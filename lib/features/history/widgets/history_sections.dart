@@ -161,166 +161,6 @@ class MoreRow extends StatelessWidget {
   );
 }
 
-/// A month as a trip: its towns as pins on a thread, in the order the user
-/// came to them, each with its name under it. At most [maxStops] stops;
-/// with more towns the last stop says how many more there are.
-class MonthThread extends StatelessWidget {
-  const MonthThread({
-    super.key,
-    required this.towns,
-    this.onTown,
-    this.onMore,
-    this.more,
-  });
-
-  final List<HistoryTown> towns;
-
-  /// What the last stop counts ("+15": the month's other places); the
-  /// thread then ends with it even when every town fits. Null: the towns
-  /// that do not fit.
-  final int? more;
-  final void Function(HistoryTown town)? onTown;
-  final VoidCallback? onMore;
-
-  static const maxStops = 6;
-  static const _edge = 24.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final crowded = towns.length > maxStops || (more ?? 0) > 0;
-    final shown = crowded ? towns.take(maxStops - 1).toList() : towns;
-    final stops = shown.length + (crowded ? 1 : 0);
-    final label = AppTextStyles.body.copyWith(
-      fontSize: 10,
-      height: 1.1,
-      fontWeight: FontWeight.bold,
-      color: palette.textSecondary,
-    );
-    return SizedBox(
-      height: 40,
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final width = box.maxWidth;
-          final step = stops < 2 ? 0.0 : (width - _edge * 2) / (stops - 1);
-          // Each name gets the room of its stop, the ends a little less.
-          final room = stops < 2 ? width : step;
-          Widget stop(int i, Widget mark, String name, VoidCallback? onTap) {
-            final x = _edge + step * i;
-            final left = (x - room / 2).clamp(0.0, width - room);
-            return Positioned(
-              left: left,
-              width: room,
-              top: 0,
-              bottom: 0,
-              child: Semantics(
-                button: onTap != null,
-                label: name,
-                excludeSemantics: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: x - left - 12,
-                        top: 0,
-                        child: Container(
-                          width: 24,
-                          height: 24,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: palette.background,
-                            shape: BoxShape.circle,
-                          ),
-                          child: mark,
-                        ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 26,
-                        child: Align(
-                          alignment: Alignment(
-                            room <= 0
-                                ? 0
-                                : ((x - left) / room * 2 - 1).clamp(-1.0, 1.0),
-                            0,
-                          ),
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textScaler: TextScaler.noScaling,
-                            style: label,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }
-
-          return Stack(
-            children: [
-              if (stops > 1)
-                Positioned(
-                  left: _edge,
-                  right: _edge,
-                  top: 11.25,
-                  height: 1.5,
-                  child: ColoredBox(
-                    color: palette.textSecondary.withValues(alpha: 0.6),
-                  ),
-                ),
-              for (final (i, town) in shown.indexed)
-                stop(
-                  i,
-                  Image.asset(
-                    // The colour of the first capsule left there.
-                    AppIcons.capsulePin(town.capsules.last.color.name),
-                    width: 20,
-                    height: 20,
-                  ),
-                  town.name,
-                  onTown == null ? null : () => onTown!(town),
-                ),
-              if (crowded)
-                stop(
-                  stops - 1,
-                  OverflowBox(
-                    maxWidth: 48,
-                    child: Container(
-                      height: 24,
-                      padding: const EdgeInsets.symmetric(horizontal: 7),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: palette.surface,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '+${more ?? towns.length - shown.length}',
-                        textScaler: TextScaler.noScaling,
-                        style: label.copyWith(
-                          fontSize: 13,
-                          color: palette.accentText,
-                        ),
-                      ),
-                    ),
-                  ),
-                  '',
-                  onMore,
-                ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
 /// A row of the "Other months" card: a title, a grey line under it and a
 /// mark at the right (an arrow, or a chevron that turns when it is open).
 class HistoryLinkRow extends StatelessWidget {
@@ -444,9 +284,11 @@ class _ChevronPainter extends CustomPainter {
   bool shouldRepaint(_ChevronPainter old) => old.color != color;
 }
 
-/// The twelve months of a year as squares, four in a row: each with a photo
-/// from it, its short name and how many capsules it has. A month with none
-/// is grey and cannot be tapped.
+/// The months of a year that have capsules, as squares, four in a row:
+/// each with a photo from it, its short name and how many capsules it has.
+/// The months with none are one grey line under the squares (owner,
+/// 12 Dec: an empty grey square said nothing), those still to come left
+/// out.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
     super.key,
@@ -454,12 +296,9 @@ class MonthGrid extends StatelessWidget {
     required this.now,
     required this.cover,
     required this.onMonth,
-    this.sayNone = false,
     this.padding = const EdgeInsets.fromLTRB(12, 4, 12, 14),
   });
 
-  /// "none" beside the name of a month without capsules (the picker).
-  final bool sayNone;
   final EdgeInsets padding;
 
   final HistoryYear year;
@@ -476,77 +315,68 @@ class MonthGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final locale = context.l10n.localeName;
+    final l10n = context.l10n;
+    final locale = l10n.localeName;
+    // January first, as a calendar has them.
+    final months = year.months.reversed.toList();
+    final last = year.year == now.year ? now.month : 12;
+    final empty = [
+      for (var m = 1; m <= last; m++)
+        if (year.monthOf(m) == null) HistoryWords.monthName(m, locale),
+    ];
     return Padding(
       padding: padding,
       child: LayoutBuilder(
         builder: (context, box) {
           const gap = 9.0;
           final side = (box.maxWidth - gap * 3) / 4;
-          Widget cell(int number) {
-            final month = year.monthOf(number);
-            final name = HistoryWords.monthShort(number, locale);
-            final label = Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.clip,
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 13,
-                      height: 1.2,
-                      fontWeight: FontWeight.bold,
-                      color: month == null
-                          ? palette.textFaint
-                          : palette.textPrimary,
-                    ),
-                  ),
-                ),
-                if (month != null || sayNone) ...[
-                  const SizedBox(width: 4),
-                  Text(
-                    month == null ? context.l10n.historyNone : '${month.count}',
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 12,
-                      height: 1.2,
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                ],
-              ],
-            );
-            final Widget square;
-            if (month == null) {
-              square = Container(
-                width: side,
-                height: side,
-                decoration: BoxDecoration(
-                  color: palette.surfaceMuted.withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              );
-            } else {
-              final shown = cover(month);
-              square = CapsuleSquare(
-                capsule: shown.capsule,
-                standing: shown.standing,
-                now: now,
-                size: side,
-                radius: 14,
-              );
-            }
+          Widget cell(HistoryMonth month) {
+            final shown = cover(month);
             return SizedBox(
               width: side,
               child: Semantics(
-                button: month != null,
-                enabled: month != null,
+                button: true,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: month == null ? null : () => onMonth(month),
+                  onTap: () => onMonth(month),
                   child: Column(
-                    children: [square, const SizedBox(height: 4), label],
+                    children: [
+                      CapsuleSquare(
+                        capsule: shown.capsule,
+                        standing: shown.standing,
+                        now: now,
+                        size: side,
+                        radius: 14,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              HistoryWords.monthShort(month.month, locale),
+                              maxLines: 1,
+                              overflow: TextOverflow.clip,
+                              style: AppTextStyles.body.copyWith(
+                                fontSize: 13,
+                                height: 1.2,
+                                fontWeight: FontWeight.bold,
+                                color: palette.textPrimary,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${month.count}',
+                            style: AppTextStyles.body.copyWith(
+                              fontSize: 12,
+                              height: 1.2,
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -554,18 +384,27 @@ class MonthGrid extends StatelessWidget {
           }
 
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var row = 0; row < 3; row++) ...[
-                if (row > 0) const SizedBox(height: 12),
-                Row(
-                  children: [
-                    for (var col = 0; col < 4; col++) ...[
-                      if (col > 0) const SizedBox(width: gap),
-                      cell(row * 4 + col + 1),
-                    ],
-                  ],
+              Wrap(
+                spacing: gap,
+                runSpacing: 12,
+                children: [for (final m in months) cell(m)],
+              ),
+              if (empty.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+                  child: Text(
+                    l10n.historyNoCapsulesIn(empty.join(', ')),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 12,
+                      height: 1.3,
+                      color: palette.textSecondary,
+                    ),
+                  ),
                 ),
-              ],
             ],
           );
         },

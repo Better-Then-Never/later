@@ -1713,6 +1713,12 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get historyAllCapsulesHere => 'Wszystkie kapsuły stąd';
+
+  @override
+  String get historyAllPlaces => 'Wszystkie miejsca';
+
+  @override
   String get historyByTime => 'Według czasu';
 
   @override
@@ -1875,6 +1881,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get historyGetLater => 'Pobierz Later';
+
+  @override
   String historyInTowns(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1888,7 +1897,21 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String historyLastOne(String date) {
+    return 'Ostatnia: $date';
+  }
+
+  @override
   String get historyLeaveCapsule => 'Opuść kapsułę';
+
+  @override
+  String get historyLeaveHere => 'Zostaw kapsułę';
+
+  @override
+  String get historyLeaveToday => 'Zostaw dziś';
+
+  @override
+  String get historyLeftToday => 'Zostawiona dziś';
 
   @override
   String get historyLoadError => 'Nie udało się wczytać twoich kapsuł';
@@ -1962,7 +1985,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyNearestFirst => 'od najbliższych';
 
   @override
-  String get historyNewestFirst => 'od najnowszych';
+  String historyNextToOpen(String date) {
+    return 'Następna · $date';
+  }
+
+  @override
+  String historyNoCapsulesIn(String months) {
+    return 'Bez kapsuł: $months';
+  }
 
   @override
   String get historyNoMatches => 'Żadna kapsuła nie pasuje do wyszukiwania';
@@ -1972,10 +2002,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Spróbuj innego słowa albo zresetuj filtry.';
 
   @override
-  String get historyNone => 'brak';
+  String get historyNothingNear => 'Nic tu nie ma';
 
   @override
-  String get historyNothingNear => 'Nic tu nie ma';
+  String get historyNothingToday => 'Dziś jeszcze nic';
 
   @override
   String get historyOldPhoto => 'Stare zdjęcie';
@@ -1987,6 +2017,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String historyOnThisDayWhere(String ago, String town) {
     return '$ago, $town';
   }
+
+  @override
+  String get historyOpenCamera => 'Otwórz aparat';
 
   @override
   String historyOpenYear(String year) {
@@ -2014,6 +2047,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String historyOtherPlaces(int count) {
+    return 'Inne miejsca $count';
+  }
+
+  @override
   String get historyOtherTowns => 'Inne miasta';
 
   @override
@@ -2036,6 +2074,11 @@ class AppLocalizationsPl extends AppLocalizations {
       one: '$count miejsce',
     );
     return '$_temp0';
+  }
+
+  @override
+  String historyPlacesIn(String town) {
+    return 'Miejsca: $town';
   }
 
   @override
@@ -2090,6 +2133,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get historySeeWaiting => 'Wszystkie czekające';
+
+  @override
   String historySeeWholeYear(String year) {
     return 'Zobacz cały rok $year';
   }
@@ -2109,6 +2155,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyShareIt => 'Udostępnij';
+
+  @override
+  String historyShareYear(String year) {
+    return 'Udostępnij $year w kwadratach';
+  }
 
   @override
   String historyShowAllFrom(int count, String month) {
@@ -2136,11 +2187,6 @@ class AppLocalizationsPl extends AppLocalizations {
       one: 'Pokaż $count kapsułę',
     );
     return '$_temp0';
-  }
-
-  @override
-  String historyShowMorePlaces(int count) {
-    return 'Pokaż więcej: $count';
   }
 
   @override
@@ -2196,6 +2242,27 @@ class AppLocalizationsPl extends AppLocalizations {
       locale: localeName,
       other: 'Zdjęcie stąd sprzed $count lat',
       one: 'Zdjęcie stąd sprzed roku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyStreakEnds(int hours) {
+    return 'Koniec za $hours godz.';
+  }
+
+  @override
+  String get historyStreakKeep => 'Utrzymaj serię';
+
+  @override
+  String historyStreakSafe(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seria trwa · $count dnia',
+      many: 'Seria trwa · $count dni',
+      few: 'Seria trwa · $count dni',
+      one: 'Seria trwa · 1 dzień',
     );
     return '$_temp0';
   }
@@ -2307,11 +2374,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get historyWaitingWifi => 'Czeka na Wi-Fi';
-
-  @override
-  String historyWhereYouWere(String month) {
-    return 'Gdzie byłeś · $month';
-  }
 
   @override
   String historyWholeYear(String year) {

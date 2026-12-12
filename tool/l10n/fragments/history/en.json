@@ -605,10 +605,6 @@
       }
     }
   },
-  "historyNone": "none",
-  "@historyNone": {
-    "description": "Under a month of the month picker that has no capsules."
-  },
   "historySeeWholeYear": "See the whole of {year}",
   "@historySeeWholeYear": {
     "description": "Button at the bottom of the month picker: opens the year's page.",
@@ -741,30 +737,6 @@
   "@historyTurnOn": {
     "description": "Button of the location card on My places: opens the phone's location settings."
   },
-  "historyWhereYouWere": "Where you were in {month}",
-  "@historyWhereYouWere": {
-    "description": "Title of the sheet with the places of one month. {month} is the month's name on its own.",
-    "placeholders": {
-      "month": {
-        "type": "String",
-        "example": "November"
-      }
-    }
-  },
-  "historyNewestFirst": "newest first",
-  "@historyNewestFirst": {
-    "description": "End of the grey line of the sheet with the places of one month."
-  },
-  "historyShowMorePlaces": "{count, plural, =1{Show 1 more place} other{Show {count} more places}}",
-  "@historyShowMorePlaces": {
-    "description": "Green row at the end of the first places of a month: shows the rest.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "5"
-      }
-    }
-  },
   "historyNothingNear": "Nothing here",
   "@historyNothingNear": {
     "description": "Title of the empty card of My places when a chip leaves no capsules."
@@ -845,5 +817,117 @@
         "type": "String"
       }
     }
+  },
+  "historyAllCapsulesHere": "All capsules here",
+  "@historyAllCapsulesHere": {
+    "description": "Tile in the menu of a held place: opens the list of capsules left there."
+  },
+  "historyLastOne": "Last one {date}",
+  "@historyLastOne": {
+    "description": "Line in the menu of a held place: when its newest capsule was left.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyOtherPlaces": "Other places {count}",
+  "@historyOtherPlaces": {
+    "description": "Pill in a town's header that opens the list of its other places, with how many.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyPlacesIn": "Places in {town}",
+  "@historyPlacesIn": {
+    "description": "Title of the sheet that lists a town's places.",
+    "placeholders": {
+      "town": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAllPlaces": "All places",
+  "@historyAllPlaces": {
+    "description": "First row of a town's places sheet: every place."
+  },
+  "historyNoCapsulesIn": "No capsules: {months}",
+  "@historyNoCapsulesIn": {
+    "description": "Grey line under a year's months: the months without capsules, as a list of month names.",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "historyShareYear": "Share {year} in squares",
+  "@historyShareYear": {
+    "description": "Link on a year's card: share the year as one picture of squares.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "historyGetLater": "Get Later",
+  "@historyGetLater": {
+    "description": "Small green pill on the shared picture of a year. Short."
+  },
+  "historyStreakKeep": "Keep your streak",
+  "@historyStreakKeep": {
+    "description": "Today card title when the streak ends tonight (its days are drawn above). Short: one line of a 168 dp card."
+  },
+  "historyStreakEnds": "Ends in {hours} h",
+  "@historyStreakEnds": {
+    "description": "Today card line: whole hours until midnight, when the streak ends. At most about 22 characters.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "historyLeaveToday": "Leave one today",
+  "@historyLeaveToday": {
+    "description": "Today card action: opens the camera to leave today's capsule."
+  },
+  "historyNothingToday": "Nothing left today yet",
+  "@historyNothingToday": {
+    "description": "Today card line when no capsule was left today."
+  },
+  "historyLeaveHere": "Leave a capsule",
+  "@historyLeaveHere": {
+    "description": "Today card title inviting to leave a capsule."
+  },
+  "historyOpenCamera": "Open the camera",
+  "@historyOpenCamera": {
+    "description": "Today card action: opens the camera."
+  },
+  "historyLeftToday": "Left today",
+  "@historyLeftToday": {
+    "description": "Tag on the photo of the capsule left today."
+  },
+  "historyStreakSafe": "{count, plural, =1{Streak safe · 1 day} other{Streak safe · {count} days}}",
+  "@historyStreakSafe": {
+    "description": "Today card line: today already counts for the streak of this many days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "historyNextToOpen": "Opens next · {date}",
+  "@historyNextToOpen": {
+    "description": "Today card line: the waiting capsule that opens soonest, with its day (\"24 Dec\"). At most about 22 characters.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historySeeWaiting": "See all waiting",
+  "@historySeeWaiting": {
+    "description": "Today card action: opens the page of waiting capsules."
   }
 }

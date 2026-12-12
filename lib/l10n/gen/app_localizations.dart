@@ -2768,6 +2768,18 @@ abstract class AppLocalizations {
   /// **'{place} · one place, year after year'**
   String historyAgainSubtitle(String place);
 
+  /// Tile in the menu of a held place: opens the list of capsules left there.
+  ///
+  /// In en, this message translates to:
+  /// **'All capsules here'**
+  String get historyAllCapsulesHere;
+
+  /// First row of a town's places sheet: every place.
+  ///
+  /// In en, this message translates to:
+  /// **'All places'**
+  String get historyAllPlaces;
+
   /// Label of the clock button on My places: back to the capsules by time.
   ///
   /// In en, this message translates to:
@@ -3002,17 +3014,47 @@ abstract class AppLocalizations {
   /// **'your first one was in {month}'**
   String historyFirstOneIn(String month);
 
+  /// Small green pill on the shared picture of a year. Short.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Later'**
+  String get historyGetLater;
+
   /// The end of the last line of My capsules, after the number of capsules ("1 024 capsules in 212 towns").
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{in 1 town} other{in {count} towns}}'**
   String historyInTowns(int count);
 
+  /// Line in the menu of a held place: when its newest capsule was left.
+  ///
+  /// In en, this message translates to:
+  /// **'Last one {date}'**
+  String historyLastOne(String date);
+
   /// Red row of the menu of a friend's capsule the user co-authored: takes the user off it.
   ///
   /// In en, this message translates to:
   /// **'Leave this capsule'**
   String get historyLeaveCapsule;
+
+  /// Today card title inviting to leave a capsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave a capsule'**
+  String get historyLeaveHere;
+
+  /// Today card action: opens the camera to leave today's capsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave one today'**
+  String get historyLeaveToday;
+
+  /// Tag on the photo of the capsule left today.
+  ///
+  /// In en, this message translates to:
+  /// **'Left today'**
+  String get historyLeftToday;
 
   /// No description provided for @historyLoadError.
   ///
@@ -3086,11 +3128,17 @@ abstract class AppLocalizations {
   /// **'nearest first'**
   String get historyNearestFirst;
 
-  /// End of the grey line of the sheet with the places of one month.
+  /// Today card line: the waiting capsule that opens soonest, with its day ("24 Dec"). At most about 22 characters.
   ///
   /// In en, this message translates to:
-  /// **'newest first'**
-  String get historyNewestFirst;
+  /// **'Opens next · {date}'**
+  String historyNextToOpen(String date);
+
+  /// Grey line under a year's months: the months without capsules, as a list of month names.
+  ///
+  /// In en, this message translates to:
+  /// **'No capsules: {months}'**
+  String historyNoCapsulesIn(String months);
 
   /// No description provided for @historyNoMatches.
   ///
@@ -3104,17 +3152,17 @@ abstract class AppLocalizations {
   /// **'Try another word, or reset the filters.'**
   String get historyNoMatchesSubtitle;
 
-  /// Under a month of the month picker that has no capsules.
-  ///
-  /// In en, this message translates to:
-  /// **'none'**
-  String get historyNone;
-
   /// Title of the empty card of My places when a chip leaves no capsules.
   ///
   /// In en, this message translates to:
   /// **'Nothing here'**
   String get historyNothingNear;
+
+  /// Today card line when no capsule was left today.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left today yet'**
+  String get historyNothingToday;
 
   /// Small switch on the camera that shows or hides the old photo of the place over the picture.
   ///
@@ -3133,6 +3181,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{ago}, {town}'**
   String historyOnThisDayWhere(String ago, String town);
+
+  /// Today card action: opens the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the camera'**
+  String get historyOpenCamera;
 
   /// Row on Other years: opens that year's page.
   ///
@@ -3176,6 +3230,12 @@ abstract class AppLocalizations {
   /// **'Other months of {year}'**
   String historyOtherMonths(String year);
 
+  /// Pill in a town's header that opens the list of its other places, with how many.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places {count}'**
+  String historyOtherPlaces(int count);
+
   /// Label above the list of the towns that are not shown as cards on My places, when the phone's location is unknown.
   ///
   /// In en, this message translates to:
@@ -3205,6 +3265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 place} other{{count} places}}'**
   String historyPlacesCount(int count);
+
+  /// Title of the sheet that lists a town's places.
+  ///
+  /// In en, this message translates to:
+  /// **'Places in {town}'**
+  String historyPlacesIn(String town);
 
   /// Title of the page of My capsules that lays the capsules out by where they were left, and the label of the pin button that opens it.
   ///
@@ -3284,6 +3350,12 @@ abstract class AppLocalizations {
   /// **'See all {count} waiting'**
   String historySeeAllWaiting(int count);
 
+  /// Today card action: opens the page of waiting capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'See all waiting'**
+  String get historySeeWaiting;
+
   /// Button at the bottom of the month picker: opens the year's page.
   ///
   /// In en, this message translates to:
@@ -3301,6 +3373,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share it'**
   String get historyShareIt;
+
+  /// Link on a year's card: share the year as one picture of squares.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {year} in squares'**
+  String historyShareYear(String year);
 
   /// Row under the first capsules of a month in My capsules: opens that month's page. {month} is the month's name on its own, as the language writes it.
   ///
@@ -3325,12 +3403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Show 1 capsule} other{Show {count} capsules}}'**
   String historyShowCount(int count);
-
-  /// Green row at the end of the first places of a month: shows the rest.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Show 1 more place} other{Show {count} more places}}'**
-  String historyShowMorePlaces(int count);
 
   /// Button of the 'Take it again' sheet: shows the place on the map. Short.
   ///
@@ -3421,6 +3493,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{You stood here 1 year ago} other{You stood here {count} years ago}}'**
   String historyStoodHere(int count);
+
+  /// Today card line: whole hours until midnight, when the streak ends. At most about 22 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends in {hours} h'**
+  String historyStreakEnds(int hours);
+
+  /// Today card title when the streak ends tonight (its days are drawn above). Short: one line of a 168 dp card.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your streak'**
+  String get historyStreakKeep;
+
+  /// Today card line: today already counts for the streak of this many days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Streak safe · 1 day} other{Streak safe · {count} days}}'**
+  String historyStreakSafe(int count);
 
   /// Green action on a Today card: take a new photo at the same place. Short: about 16 characters fit.
   ///
@@ -3565,12 +3655,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Waiting for Wi-Fi'**
   String get historyWaitingWifi;
-
-  /// Title of the sheet with the places of one month. {month} is the month's name on its own.
-  ///
-  /// In en, this message translates to:
-  /// **'Where you were in {month}'**
-  String historyWhereYouWere(String month);
 
   /// Row in My capsules that opens the page with every capsule of the year.
   ///

@@ -168,9 +168,16 @@ class PageHeaderV2 extends StatelessWidget {
     this.leading,
     this.subtitle,
     this.sideInset = titleInset,
+    this.onTitleTap,
+    this.titleMark,
   });
 
   final String title;
+
+  /// A tap on the title (a year: the other years), with [titleMark] after
+  /// it (a small chevron).
+  final VoidCallback? onTitleTap;
+  final Widget? titleMark;
 
   /// A small grey line under the title ("31 capsules · 6 towns").
   final String? subtitle;
@@ -242,15 +249,31 @@ class PageHeaderV2 extends StatelessWidget {
                     child: FittedBox(
                       key: ValueKey(title),
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontFamily: kAppFontFamily,
-                          fontSize: 26,
-                          height: 1.1,
-                          fontWeight: FontWeight.bold,
-                          color: palette.textPrimary,
+                      child: Semantics(
+                        button: onTitleTap != null,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onTitleTap,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: kAppFontFamily,
+                                  fontSize: 26,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.bold,
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              if (titleMark != null && onTitleTap != null) ...[
+                                const SizedBox(width: 4),
+                                titleMark!,
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                     ),

@@ -274,8 +274,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a long year: the month stays at the top, the years at the '
-      'side, and dragging them names the month', (tester) async {
+  testWidgets('a long year: the month stays at the top, the months stand '
+      'at the side, a touch on them goes to the month and names it; the '
+      'title lists the years', (tester) async {
     tester.view
       ..physicalSize = const Size(411, 800)
       ..devicePixelRatio = 1;
@@ -312,27 +313,43 @@ void main() {
     await tester.pump();
     expect(find.text('DECEMBER · 12'), findsOneWidget);
 
-    // Scrolled into November: its name stays at the top; the rail shows.
+    // No chips of months in the header; the rail has every month.
+    expect(find.text('All'), findsNothing);
+    expect(find.text('Dec'), findsOneWidget);
+    expect(find.text('Jan'), findsOneWidget);
+
+    // Scrolled into November: its name stays at the top.
     await tester.drag(find.text('DECEMBER · 12'), const Offset(0, -340));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('2024 · NOVEMBER'), findsOneWidget);
-    expect(find.text('2023'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    // Dragging the rail runs through the year and names the month.
+    // A finger on the rail goes to its month and names it beside it.
     final gesture = await tester.startGesture(
-      tester.getCenter(find.text('2024').last),
+      tester.getCenter(find.text('Jun')),
     );
-    await gesture.moveBy(const Offset(0, 30));
-    await gesture.moveBy(const Offset(0, 300));
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.pump();
-    expect(find.textContaining(' 2024'), findsWidgets);
-    expect(find.text('2024 · NOVEMBER'), findsNothing);
+    expect(find.text('June 2024'), findsOneWidget);
+    expect(find.text('JUNE · 12'), findsOneWidget);
+    await gesture.moveBy(const Offset(0, 30));
+    await gesture.moveBy(const Offset(0, 26));
+    await tester.pump();
+    expect(find.text('April 2024'), findsOneWidget);
     await gesture.up();
-    // The rail goes a moment after the page stops.
-    await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('April 2024'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    // The title lists the years, plainly; another year opens.
+    await tester.tap(find.text('2024').first);
+    await tester.pumpAndSettle();
+    expect(find.text('2023'), findsOneWidget);
+    expect(find.text('Pick a month'), findsNothing);
+    await tester.tap(find.text('2023'));
+    await tester.pumpAndSettle();
+    expect(find.text('MAY · 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -383,8 +400,11 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('WAITING · 1'), findsOneWidget);
     expect(find.text('Waiting'), findsOneWidget);
-    // In the Waiting block and in its month.
-    expect(find.text('Waits'), findsNWidgets(2));
+    // In the Waiting block, in its month, and in Today as the next one
+    // to open; nothing left today, so Today asks for a capsule.
+    expect(find.text('Waits'), findsNWidgets(3));
+    expect(find.textContaining('Opens next'), findsOneWidget);
+    expect(find.text('Leave a capsule'), findsOneWidget);
     // Five of the month's eight, and a way to the rest.
     expect(find.textContaining('This month '), findsNWidgets(4));
     expect(find.textContaining('Show all 8 from'), findsOneWidget);

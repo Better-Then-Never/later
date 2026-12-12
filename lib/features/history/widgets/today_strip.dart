@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
+import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
@@ -7,6 +9,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import '../../achievements/streak_flame.dart';
 import '../history_index.dart';
 import '../near_you.dart';
 import '../on_this_day.dart';
@@ -15,7 +18,11 @@ import 'capsule_square.dart';
 /// "Today" at the top of "My capsules": cards that swipe sideways, each one
 /// thing to do today. First the capsules that are yours to open (wrapped: a
 /// tap leads to the map, where they are opened), the ones opened today, the
-/// places nearby, then the ones made on this day in earlier years.
+/// places nearby, then the ones made on this day in earlier years. The row
+/// is never empty (Figma page 24, F; owner, 12 Dec): a streak that ends
+/// tonight comes first, with no capsule left today there is an invitation
+/// to leave one, today's capsule shows once it is left, and the next one to
+/// open ends the row.
 class TodayStrip extends StatelessWidget {
   const TodayStrip({
     super.key,
@@ -29,7 +36,32 @@ class TodayStrip extends StatelessWidget {
     this.near = const [],
     this.onNear,
     this.distance,
+    this.streak = 0,
+    this.streakAtRisk = false,
+    this.leftToday,
+    this.leftTodayStanding = CapsuleStanding.open,
+    this.onLeave,
+    this.next,
+    this.nextStanding = CapsuleStanding.waitsDay,
+    this.onNext,
   });
+
+  /// The streak in days (0: none), and whether it ends tonight unless a
+  /// capsule is left today.
+  final int streak;
+  final bool streakAtRisk;
+
+  /// The capsule left today (the newest), and how it stands.
+  final Capsule? leftToday;
+  final CapsuleStanding leftTodayStanding;
+
+  /// To the camera, from the cards that ask for today's capsule.
+  final VoidCallback? onLeave;
+
+  /// The waiting capsule whose day comes soonest.
+  final Capsule? next;
+  final CapsuleStanding nextStanding;
+  final void Function(Capsule capsule)? onNext;
 
   /// May be opened and never unwrapped, the newest first.
   final List<Capsule> yours;
@@ -90,11 +122,44 @@ class TodayStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Whole hours to midnight, the one that has begun counted.
+    final hours = (24 - now.hour).clamp(1, 24);
+    final nextDay = next?.openAt?.toLocal();
+    final leftTodayOpen = leftTodayStanding == CapsuleStanding.open;
     final cards = <Widget>[
+      if (leftToday == null && streakAtRisk && streak > 0)
+        _TodayCard(
+          key: const ValueKey('streak'),
+          edge: AppColors.warningOrange,
+          square: _Tinted(
+            color: AppColors.warningOrange,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const StreakFlame(size: 58),
+                const SizedBox(height: 6),
+                Text(
+                  '$streak',
+                  textScaler: TextScaler.noScaling,
+                  style: AppTextStyles.body.copyWith(
+                    fontSize: 26,
+                    height: 1.1,
+                    fontWeight: FontWeight.bold,
+                    color: context.palette.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          line: l10n.historyStreakEnds(hours),
+          title: l10n.historyStreakKeep,
+          action: l10n.historyLeaveToday,
+          onTap: () => onLeave?.call(),
+        ),
       for (final capsule in yours)
         _TodayCard(
           key: ValueKey('yours-${capsule.id}'),
-          accent: true,
+          edge: AppColors.brandGreen,
           square: CapsuleSquare(
             capsule: capsule,
             standing: CapsuleStanding.yours,
@@ -122,6 +187,25 @@ class TodayStrip extends StatelessWidget {
           title: capsule.title,
           action: l10n.historyTodayOpenIt,
           onTap: () => onOpen(capsule),
+        ),
+      if (leftToday == null && !(streakAtRisk && streak > 0))
+        _TodayCard(
+          key: const ValueKey('leave'),
+          square: _Tinted(
+            color: AppColors.brandGreen,
+            child: Center(
+              child: Image.asset(
+                AppIcons.cameraFull,
+                width: 64,
+                height: 64,
+                color: context.palette.icon,
+              ),
+            ),
+          ),
+          line: l10n.historyNothingToday,
+          title: l10n.historyLeaveHere,
+          action: l10n.historyOpenCamera,
+          onTap: () => onLeave?.call(),
         ),
       for (final spot in near)
         _TodayCard(
@@ -165,6 +249,44 @@ class TodayStrip extends StatelessWidget {
           action: l10n.historyTodayOpenIt,
           onTap: () => onOpen(capsule),
         ),
+      if (leftToday case final capsule?)
+        _TodayCard(
+          key: ValueKey('left-${capsule.id}'),
+          square: CapsuleSquare(
+            capsule: shown(capsule),
+            standing: leftTodayStanding,
+            now: now,
+            size: _photo,
+            radius: 14,
+          ),
+          tag: l10n.historyLeftToday,
+          line: streak > 0 && !streakAtRisk
+              ? l10n.historyStreakSafe(streak)
+              : l10n.historyTodayLabel,
+          greenLine: streak > 0 && !streakAtRisk,
+          title: capsule.title,
+          action: leftTodayOpen
+              ? l10n.historyTodayOpenIt
+              : l10n.historyTodayOnMap,
+          onTap: () => leftTodayOpen ? onOpen(capsule) : onYours(capsule),
+        ),
+      if ((next, nextDay) case (final capsule?, final day?))
+        _TodayCard(
+          key: ValueKey('next-${capsule.id}'),
+          square: CapsuleSquare(
+            capsule: shown(capsule),
+            standing: nextStanding,
+            now: now,
+            size: _photo,
+            radius: 14,
+          ),
+          line: l10n.historyNextToOpen(
+            DateFormat.MMMd(l10n.localeName).format(day),
+          ),
+          title: capsule.title,
+          action: l10n.historySeeWaiting,
+          onTap: () => onNext?.call(capsule),
+        ),
     ];
     return SizedBox(
       height: heightFor(context),
@@ -201,7 +323,8 @@ class _TodayCard extends StatelessWidget {
     required this.onTap,
     this.tag,
     this.greenTag = false,
-    this.accent = false,
+    this.edge,
+    this.greenLine = false,
   });
 
   final Widget square;
@@ -216,12 +339,17 @@ class _TodayCard extends StatelessWidget {
   /// The pill is green with white words ("350 m from you").
   final bool greenTag;
 
-  /// A green edge and a green first line: it is yours to open.
-  final bool accent;
+  /// An edge in this colour and a bold first line: green for a capsule
+  /// that is yours to open, orange for a streak that ends tonight.
+  final Color? edge;
+
+  /// The first line is green and bold without an edge ("Streak safe").
+  final bool greenLine;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final accent = edge != null;
     TextStyle style(double size, Color color, {bool bold = true}) =>
         AppTextStyles.body.copyWith(
           fontSize: size,
@@ -240,9 +368,7 @@ class _TodayCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(AppRadii.m),
-              border: accent
-                  ? Border.all(color: AppColors.brandGreen, width: 2)
-                  : null,
+              border: edge == null ? null : Border.all(color: edge!, width: 2),
               boxShadow: AppShadows.card(context),
             ),
             child: Column(
@@ -291,8 +417,12 @@ class _TodayCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: style(
                           12,
-                          accent ? palette.accentText : palette.textSecondary,
-                          bold: accent,
+                          edge == AppColors.warningOrange
+                              ? AppColors.warningOrange
+                              : accent || greenLine
+                              ? palette.accentText
+                              : palette.textSecondary,
+                          bold: accent || greenLine,
                         ),
                       ),
                       const SizedBox(height: 1),
@@ -319,4 +449,23 @@ class _TodayCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The square of a card without a photo: a soft tint with a drawing in it.
+class _Tinted extends StatelessWidget {
+  const _Tinted({required this.color, required this.child});
+
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: TodayStrip._photo,
+    height: TodayStrip._photo,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: child,
+  );
 }

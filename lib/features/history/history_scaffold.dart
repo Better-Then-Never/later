@@ -156,9 +156,20 @@ class HistoryScaffold extends StatefulWidget {
     this.searchRequest,
     this.skeletonToday = false,
     this.leading,
+    this.searchAlways = false,
+    this.onTitleTap,
   });
 
+  /// A tap on the title (a year: the list of years); the title then has a
+  /// small chevron after it. Null from it: nothing to open.
+  final VoidCallback? Function(BuildContext context, HistoryView view)?
+  onTitleTap;
+
   final String title;
+
+  /// The search field is always under the title, in place of the search
+  /// button (a page without chips or tabs: a month; owner, 12 Dec).
+  final bool searchAlways;
 
   /// The capsules the page is about: what its search and filters look in.
   final List<Capsule> Function(HistoryView view) scope;
@@ -268,6 +279,11 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
     _searchFocusNode.unfocus();
     setState(() => _searchOpen = false);
   }
+
+  /// A search is on: its field is open, or (always shown) has words in it.
+  bool get _searching =>
+      _searchOpen ||
+      (widget.searchAlways && _searchController.text.trim().isNotEmpty);
 
   void _resetEverything() {
     _closeSearch();
@@ -532,7 +548,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       }
       final selecting = _controller.isSelectionMode;
       return PopScope(
-        canPop: !selecting && !_searchOpen,
+        canPop: !selecting && !_searching,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
           if (_controller.isSelectionMode) {
@@ -613,6 +629,10 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
           ? l10n.historySelectedCount(_controller.selectedCount)
           : widget.title,
       subtitle: view == null ? null : widget.subtitle?.call(view),
+      onTitleTap: selecting || view == null
+          ? null
+          : widget.onTitleTap?.call(context, view),
+      titleMark: Chevron(color: palette.icon),
       onBack: widget.canGoBack ? () => Navigator.of(context).maybePop() : null,
       backLabel: l10n.commonBack,
       sideInset: PageHeaderV2.edgeInset + 88,
@@ -625,7 +645,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
                 label: l10n.commonCancel,
                 onTap: _controller.clearSelection,
               )
-            : _searchOpen
+            : _searching
             ? PageHeaderTextButton(
                 key: const ValueKey('cancel'),
                 label: l10n.commonCancel,
@@ -635,15 +655,16 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
                 key: const ValueKey('icons'),
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HistoryHeaderIcon(
-                    label: l10n.historySearchHint,
-                    onTap: _openSearch,
-                    child: Image.asset(
-                      AppIcons.friendsLookFor,
-                      width: 24,
-                      height: 24,
+                  if (!widget.searchAlways)
+                    HistoryHeaderIcon(
+                      label: l10n.historySearchHint,
+                      onTap: _openSearch,
+                      child: Image.asset(
+                        AppIcons.friendsLookFor,
+                        width: 24,
+                        height: 24,
+                      ),
                     ),
-                  ),
                   HistoryHeaderIcon(
                     label: l10n.historyFilterButton,
                     onTap: view == null ? null : () => _openSortFilter(view),
@@ -660,7 +681,17 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       ),
       // The search drops in where the chips are; one height for both, so
       // opening it moves nothing.
-      bottom: !_searchOpen && chips == null
+      bottom: widget.searchAlways
+          ? SizedBox(
+              height: 44,
+              child: DefaultSearchBar(
+                bottomGap: 0,
+                controller: _searchController,
+                searchFocusNode: _searchFocusNode,
+                hintText: l10n.historySearchHint,
+              ),
+            )
+          : !_searchOpen && chips == null
           ? null
           : SizedBox(
               height: 44,
