@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/app_dates.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../data/models/capsule.dart';
 import '../../profile/sheets/profile_sheet.dart';
 import '../history_index.dart';
@@ -78,7 +78,7 @@ class PlaceMenuSheet extends StatelessWidget {
       tiles: [
         if (capsules.any((c) => c.location != null))
           ProfileSheetTile(
-            icon: icon(AppIcons.capsuleLocation, color: AppColors.brandGreen),
+            icon: icon(AppIcons.capsuleLocation, color: context.palette.icon),
             label: l10n.capsulesShowOnMap,
             onTap: () => Navigator.of(context).pop(PlaceMenuChoice.showOnMap),
           ),

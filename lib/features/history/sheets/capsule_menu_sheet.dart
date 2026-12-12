@@ -100,7 +100,7 @@ class CapsuleMenuSheet extends StatelessWidget {
       tiles: [
         if (!uploading && capsule.location != null)
           ProfileSheetTile(
-            icon: icon(AppIcons.capsuleLocation, color: AppColors.brandGreen),
+            icon: icon(AppIcons.capsuleLocation),
             label: l10n.capsulesShowOnMap,
             onTap: () => pick(CapsuleMenuChoice.showOnMap),
           ),
