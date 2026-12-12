@@ -1969,6 +1969,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get historyOpenedToday => 'Открыта сегодня';
+
+  @override
   String get historyOpensAtOnce => 'Сразу';
 
   @override
@@ -2187,10 +2190,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get historyTitle => 'Мои капсулы';
 
   @override
-  String get historyTodayHold => 'Удерживайте';
+  String get historyTodayLabel => 'Сегодня';
 
   @override
-  String get historyTodayLabel => 'Сегодня';
+  String get historyTodayOnMap => 'Открыть на карте';
 
   @override
   String get historyTodayOpenIt => 'Открыть';

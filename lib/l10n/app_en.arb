@@ -2152,6 +2152,10 @@
       }
     }
   },
+  "historyOpenedToday": "Opened today",
+  "@historyOpenedToday": {
+    "description": "Small pill on the photo of a card at the top of My capsules: this capsule was opened today. Two words."
+  },
   "historyOpensAtOnce": "At once",
   "@historyOpensAtOnce": {
     "description": "Filter choice: capsules that could be opened at once."
@@ -2458,13 +2462,13 @@
   "@historyTitle": {
     "description": "Title of the History tab: the user's own capsules."
   },
-  "historyTodayHold": "Hold to open",
-  "@historyTodayHold": {
-    "description": "Green action at the bottom of a wrapped capsule card at the top of My capsules: holding the card opens it. At most 17 characters."
-  },
   "historyTodayLabel": "Today",
   "@historyTodayLabel": {
     "description": "Small grey label above the cards at the top of My capsules: what there is to do today."
+  },
+  "historyTodayOnMap": "Open on the map",
+  "@historyTodayOnMap": {
+    "description": "Green action at the bottom of a wrapped capsule card at the top of My capsules: a tap shows the capsule on the map, where it is opened. At most 17 characters."
   },
   "historyTodayOpenIt": "Open it",
   "@historyTodayOpenIt": {

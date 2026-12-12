@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_motion.dart';
@@ -20,6 +21,7 @@ class AppPressable extends StatefulWidget {
 
 class _AppPressableState extends State<AppPressable> {
   bool _pressed = false;
+  Offset? _downAt;
 
   void _set(bool pressed) {
     if (_pressed != pressed && mounted) setState(() => _pressed = pressed);
@@ -29,7 +31,17 @@ class _AppPressableState extends State<AppPressable> {
   Widget build(BuildContext context) {
     if (!widget.enabled || AppMotion.reduced(context)) return widget.child;
     return Listener(
-      onPointerDown: (_) => _set(true),
+      onPointerDown: (event) {
+        _downAt = event.position;
+        _set(true);
+      },
+      // A drag is a scroll, not a press.
+      onPointerMove: (event) {
+        final at = _downAt;
+        if (at != null && (event.position - at).distance > kTouchSlop) {
+          _set(false);
+        }
+      },
       onPointerUp: (_) => _set(false),
       onPointerCancel: (_) => _set(false),
       child: AnimatedScale(

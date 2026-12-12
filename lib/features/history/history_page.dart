@@ -18,7 +18,6 @@ import '../../core/theme/app_text_styles.dart';
 import '../../data/models/capsule.dart';
 import '../../data/models/geo_position.dart';
 import '../../shared/widgets/v2/card_v2.dart';
-import '../capsules/opening/capsule_openings.dart';
 import '../map/current_location.dart';
 import 'history_actions.dart';
 import 'history_controller.dart';
@@ -119,16 +118,6 @@ class _HistoryHomeState extends State<HistoryHome> {
 
   BuildContext get _over => Navigator.of(context, rootNavigator: true).context;
 
-  /// A wrapped capsule was held open on its Today card: it is unwrapped,
-  /// and opens.
-  void _unwrap(Capsule capsule) {
-    final uid = context.read<SessionController>().uid;
-    if (uid != null) {
-      unawaited(context.read<CapsuleOpenings>().markOpened(uid, capsule.id));
-    }
-    unawaited(HistoryActions(context).open(capsule));
-  }
-
   /// A "Near you" card: the place's years, then the way there, a capsule
   /// of it, or the camera with the first photo as a guide.
   Future<void> _takeAgain(HistoryView view, NearSpot spot) async {
@@ -212,6 +201,16 @@ class _HistoryHomeState extends State<HistoryHome> {
       for (final c in index.opened)
         if (standing(c) == CapsuleStanding.yours) c,
     ];
+    // Their day came today, after a wait, and they are unwrapped.
+    final openedToday = [
+      for (final c in index.opened)
+        if (standing(c) != CapsuleStanding.yours)
+          if ((c.openAt?.toLocal(), c.createdAt) case (
+            final openAt?,
+            final left?,
+          ) when DateUtils.isSameDay(openAt, now) && openAt.isAfter(left))
+            c,
+    ];
     final memories = FeatureFlags.memories
         ? OnThisDay.from(index.capsules, now, open: mayOpen)
         : const <Capsule>[];
@@ -255,14 +254,20 @@ class _HistoryHomeState extends State<HistoryHome> {
           HistoryLabel(l10n.historyUploadingLabel),
           CapsuleRowsCard(rows: [for (final c in index.uploading) row(c)]),
         ],
-        if (yours.isNotEmpty || near.isNotEmpty || memories.isNotEmpty) ...[
+        if (yours.isNotEmpty ||
+            openedToday.isNotEmpty ||
+            near.isNotEmpty ||
+            memories.isNotEmpty) ...[
           HistoryLabel(l10n.historyTodayLabel),
           TodayStrip(
             yours: yours,
             memories: memories,
             now: now,
             shown: shown,
-            onUnwrap: _unwrap,
+            onYours: (c) => c.location == null
+                ? unawaited(HistoryActions(context).open(c))
+                : HistoryActions(context).showOnMap(c),
+            opened: openedToday,
             onOpen: (c) => HistoryActions(context).open(c),
             near: near,
             onNear: (spot) => _takeAgain(view, spot),

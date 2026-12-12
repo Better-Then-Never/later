@@ -1,13 +1,8 @@
-import 'dart:async';
-
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
-import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
@@ -18,8 +13,9 @@ import '../on_this_day.dart';
 import 'capsule_square.dart';
 
 /// "Today" at the top of "My capsules": cards that swipe sideways, each one
-/// thing to do today. First the capsules that are yours to open (wrapped,
-/// held open right here), then the ones made on this day in earlier years.
+/// thing to do today. First the capsules that are yours to open (wrapped: a
+/// tap leads to the map, where they are opened), the ones opened today, the
+/// places nearby, then the ones made on this day in earlier years.
 class TodayStrip extends StatelessWidget {
   const TodayStrip({
     super.key,
@@ -27,8 +23,9 @@ class TodayStrip extends StatelessWidget {
     required this.memories,
     required this.now,
     required this.shown,
-    required this.onUnwrap,
+    required this.onYours,
     required this.onOpen,
+    this.opened = const [],
     this.near = const [],
     this.onNear,
     this.distance,
@@ -44,8 +41,11 @@ class TodayStrip extends StatelessWidget {
   /// A capsule with its photo when it may show it (CapsuleLocks).
   final Capsule Function(Capsule capsule) shown;
 
-  /// A wrapped capsule was held open.
-  final void Function(Capsule capsule) onUnwrap;
+  /// A tap on a wrapped capsule: to the map, where it is opened.
+  final void Function(Capsule capsule) onYours;
+
+  /// Their day came today and they have been opened: shown with the photo.
+  final List<Capsule> opened;
 
   /// A tap on a card.
   final void Function(Capsule capsule) onOpen;
@@ -77,16 +77,50 @@ class TodayStrip extends StatelessWidget {
         16;
   }
 
+  /// "Waited 25 days", or that its day is today.
+  String _waited(AppLocalizations l10n, Capsule capsule) {
+    final openAt = capsule.openAt?.toLocal();
+    final left = capsule.createdAt;
+    final waited = left == null ? 0 : now.difference(left).inDays;
+    return openAt != null && DateUtils.isSameDay(openAt, now)
+        ? l10n.historyTodayOpens(waited)
+        : l10n.historyTodayYours(waited);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cards = <Widget>[
       for (final capsule in yours)
-        _UnwrapCard(
+        _TodayCard(
           key: ValueKey('yours-${capsule.id}'),
-          capsule: capsule,
-          now: now,
-          onUnwrap: () => onUnwrap(capsule),
+          accent: true,
+          square: CapsuleSquare(
+            capsule: capsule,
+            standing: CapsuleStanding.yours,
+            now: now,
+            size: _photo,
+            radius: 14,
+          ),
+          line: _waited(l10n, capsule),
+          title: capsule.title,
+          action: l10n.historyTodayOnMap,
+          onTap: () => onYours(capsule),
+        ),
+      for (final capsule in opened)
+        _TodayCard(
+          key: ValueKey('opened-${capsule.id}'),
+          square: CapsuleSquare(
+            capsule: shown(capsule),
+            standing: CapsuleStanding.open,
+            now: now,
+            size: _photo,
+            radius: 14,
+          ),
+          tag: l10n.historyOpenedToday,
+          line: _waited(l10n, capsule),
+          title: capsule.title,
+          action: l10n.historyTodayOpenIt,
           onTap: () => onOpen(capsule),
         ),
       for (final spot in near)
@@ -272,132 +306,6 @@ class _TodayCard extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A capsule that is yours to open, wrapped: press and hold and the ring
-/// around its seal fills, with ticks you can feel; let go early and it
-/// winds back. Full, it opens. A tap opens it the usual way (wrapped, to be
-/// held open there); so does a screen reader's double tap.
-class _UnwrapCard extends StatefulWidget {
-  const _UnwrapCard({
-    super.key,
-    required this.capsule,
-    required this.now,
-    required this.onUnwrap,
-    required this.onTap,
-  });
-
-  final Capsule capsule;
-  final DateTime now;
-  final VoidCallback onUnwrap;
-  final VoidCallback onTap;
-
-  @override
-  State<_UnwrapCard> createState() => _UnwrapCardState();
-}
-
-class _UnwrapCardState extends State<_UnwrapCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _hold =
-      AnimationController(
-          vsync: this,
-          duration: AppMotion.holdToOpen,
-          reverseDuration: AppMotion.holdWindBack,
-        )
-        ..addListener(_tick)
-        ..addStatusListener((status) {
-          if (status == AnimationStatus.completed) _done();
-        });
-  Offset? _downAt;
-  double _lastTick = 0;
-  bool _opened = false;
-
-  @override
-  void dispose() {
-    _hold.dispose();
-    super.dispose();
-  }
-
-  void _tick() {
-    if (_hold.status != AnimationStatus.forward) return;
-    // A tick every tenth of the way, closer to the end a firmer one.
-    if (_hold.value - _lastTick >= 0.1) {
-      _lastTick = _hold.value;
-      unawaited(
-        _hold.value > 0.75
-            ? HapticFeedback.lightImpact()
-            : HapticFeedback.selectionClick(),
-      );
-    }
-  }
-
-  void _down(PointerDownEvent event) {
-    if (_opened) return;
-    _downAt = event.position;
-    _lastTick = _hold.value;
-    unawaited(_hold.forward());
-  }
-
-  void _move(PointerMoveEvent event) {
-    // A drag is the strip scrolling, not a hold.
-    final at = _downAt;
-    if (at != null && (event.position - at).distance > kTouchSlop) _up();
-  }
-
-  void _up() {
-    _downAt = null;
-    if (!_opened && _hold.status == AnimationStatus.forward) {
-      unawaited(_hold.reverse());
-    }
-  }
-
-  void _done() {
-    if (_opened) return;
-    _opened = true;
-    unawaited(HapticFeedback.heavyImpact());
-    widget.onUnwrap();
-    // Ready again if the user comes back to it still wrapped.
-    _hold.value = 0;
-    _opened = false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final capsule = widget.capsule;
-    final now = widget.now;
-    final openAt = capsule.openAt?.toLocal();
-    final left = capsule.createdAt;
-    final waited = left == null ? 0 : now.difference(left).inDays;
-    final today = openAt != null && DateUtils.isSameDay(openAt, now);
-    return Listener(
-      onPointerDown: _down,
-      onPointerMove: _move,
-      onPointerUp: (_) => _up(),
-      onPointerCancel: (_) => _up(),
-      child: AnimatedBuilder(
-        animation: _hold,
-        builder: (context, _) => _TodayCard(
-          accent: true,
-          square: CapsuleSquare(
-            capsule: capsule,
-            standing: CapsuleStanding.yours,
-            now: now,
-            size: TodayStrip._photo,
-            radius: 14,
-            // Empty until it is held: the ring is the hold here.
-            ringProgress: _hold.value,
-          ),
-          line: today
-              ? l10n.historyTodayOpens(waited)
-              : l10n.historyTodayYours(waited),
-          title: capsule.title,
-          action: l10n.historyTodayHold,
-          onTap: widget.onTap,
         ),
       ),
     );

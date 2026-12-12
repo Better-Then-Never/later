@@ -1941,6 +1941,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get historyOpenedToday => 'Heute geöffnet';
+
+  @override
   String get historyOpensAtOnce => 'Sofort';
 
   @override
@@ -2151,10 +2154,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get historyTitle => 'Meine Kapseln';
 
   @override
-  String get historyTodayHold => 'Zum Öffnen halten';
+  String get historyTodayLabel => 'Heute';
 
   @override
-  String get historyTodayLabel => 'Heute';
+  String get historyTodayOnMap => 'Auf der Karte';
 
   @override
   String get historyTodayOpenIt => 'Öffnen';

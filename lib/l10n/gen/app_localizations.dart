@@ -3098,6 +3098,12 @@ abstract class AppLocalizations {
   /// **'Open {year}'**
   String historyOpenYear(String year);
 
+  /// Small pill on the photo of a card at the top of My capsules: this capsule was opened today. Two words.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened today'**
+  String get historyOpenedToday;
+
   /// Filter choice: capsules that could be opened at once.
   ///
   /// In en, this message translates to:
@@ -3398,17 +3404,17 @@ abstract class AppLocalizations {
   /// **'My capsules'**
   String get historyTitle;
 
-  /// Green action at the bottom of a wrapped capsule card at the top of My capsules: holding the card opens it. At most 17 characters.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to open'**
-  String get historyTodayHold;
-
   /// Small grey label above the cards at the top of My capsules: what there is to do today.
   ///
   /// In en, this message translates to:
   /// **'Today'**
   String get historyTodayLabel;
+
+  /// Green action at the bottom of a wrapped capsule card at the top of My capsules: a tap shows the capsule on the map, where it is opened. At most 17 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on the map'**
+  String get historyTodayOnMap;
 
   /// Green action at the bottom of an On this day card in My capsules: a tap opens that capsule. Two or three words.
   ///

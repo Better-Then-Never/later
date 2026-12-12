@@ -233,9 +233,13 @@
       }
     }
   },
-  "historyTodayHold": "Hold to open",
-  "@historyTodayHold": {
-    "description": "Green action at the bottom of a wrapped capsule card at the top of My capsules: holding the card opens it. At most 17 characters."
+  "historyTodayOnMap": "Open on the map",
+  "@historyTodayOnMap": {
+    "description": "Green action at the bottom of a wrapped capsule card at the top of My capsules: a tap shows the capsule on the map, where it is opened. At most 17 characters."
+  },
+  "historyOpenedToday": "Opened today",
+  "@historyOpenedToday": {
+    "description": "Small pill on the photo of a card at the top of My capsules: this capsule was opened today. Two words."
   },
   "historyTodayOpenIt": "Open it",
   "@historyTodayOpenIt": {
