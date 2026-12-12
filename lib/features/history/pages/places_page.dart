@@ -200,12 +200,11 @@ class _PlacesPageState extends State<PlacesPage> {
             ),
           )
         else
+          // No "Nearest first" before it (owner, 12 Dec): the distances on
+          // the cards say the order.
           HistoryLabel(
-            [
-              here == null ? l10n.historyMostFirst : l10n.historySortClosest,
-              '${l10n.historyPlacesCount(places.placeCount)} '
-                  '${l10n.historyInTowns(towns.length)}',
-            ].join(' · '),
+            '${l10n.historyPlacesCount(places.placeCount)} '
+            '${l10n.historyInTowns(towns.length)}',
           ),
         for (final town in cards) ...[
           _TownCard(
