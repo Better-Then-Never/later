@@ -19,10 +19,18 @@ import 'month_page.dart';
 /// more than two places "Other places", a list of the rest; a place tapped
 /// there takes the middle tab. A row names its place where the other pages
 /// name the town.
+/// Which of a town's capsules its page keeps to.
+enum TownOnly { waiting, favourites }
+
 class TownPage extends StatefulWidget {
-  const TownPage({super.key, required this.town, this.place});
+  const TownPage({super.key, required this.town, this.place, this.only});
 
   final String town;
+
+  /// Opened from a tab of "My places" that keeps one kind (Waiting,
+  /// Favourites): the town's page keeps to it too (owner, 12 Dec: "Show
+  /// all 26 from Warszawa" under Waiting showed the whole town).
+  final TownOnly? only;
 
   /// The place the tabs start on (its name); null: all of them.
   final String? place;
@@ -36,11 +44,39 @@ class _TownPageState extends State<TownPage> {
   late String? _place = widget.place;
   late int _tab = widget.place == null ? 0 : 1;
 
+  /// The town with the capsules the page keeps to: all, or [TownPage.only].
+  HistoryTownPlaces? _town(HistoryView view) {
+    final town = view.places.town(widget.town);
+    final only = widget.only;
+    if (town == null || only == null) return town;
+    bool keep(Capsule c) => switch (only) {
+      TownOnly.waiting => !view.mayOpen(c),
+      TownOnly.favourites => view.favorites.isFavorite(c.id),
+    };
+    final places = [
+      for (final p in town.places)
+        if (p.capsules.where(keep).toList() case final kept
+            when kept.isNotEmpty)
+          HistoryPlace(
+            town: p.town,
+            center: p.center,
+            capsules: kept,
+            name: p.name,
+            shade: p.shade,
+          ),
+    ]..sort((a, b) => b.count.compareTo(a.count));
+    return HistoryTownPlaces(
+      town.name,
+      town.capsules.where(keep).toList(),
+      places,
+    );
+  }
+
   /// The town's named places, the one with the most capsules first.
   List<HistoryPlace> _named(HistoryView? view) => [
-    for (final p
-        in view?.places.town(widget.town)?.places ?? const <HistoryPlace>[])
-      if (p.name != null) p,
+    if (view != null)
+      for (final p in _town(view)?.places ?? const <HistoryPlace>[])
+        if (p.name != null) p,
   ];
 
   /// The places that have a tab of their own: both of two, else the chosen
@@ -74,7 +110,7 @@ class _TownPageState extends State<TownPage> {
     if (at.others case final others?) {
       return [for (final p in others) ...p.capsules];
     }
-    return view.places.town(widget.town)?.capsules ?? const [];
+    return _town(view)?.capsules ?? const [];
   }
 
   @override
@@ -83,15 +119,19 @@ class _TownPageState extends State<TownPage> {
     return HistoryScaffold(
       title: widget.town,
       subtitle: (view) {
-        final town = view.places.town(widget.town);
+        final town = _town(view);
         if (town == null) return null;
         final waiting = town.capsules.where((c) => !view.mayOpen(c)).length;
         return [
           l10n.historyCapsulesCount(town.count),
           if (town.places.length > 1)
             l10n.historyPlacesCount(town.places.length),
-          if (waiting > 0) l10n.historyWaitingCount(waiting),
-        ].join(' · ');
+          switch (widget.only) {
+            TownOnly.waiting => l10n.historyWaitingTitle,
+            TownOnly.favourites => l10n.historyChipFavourites,
+            null => waiting > 0 ? l10n.historyWaitingCount(waiting) : null,
+          },
+        ].nonNulls.join(' · ');
       },
       scope: (view) => _of(view, _tab),
       // One place, or none named yet: nothing to choose, no tabs.

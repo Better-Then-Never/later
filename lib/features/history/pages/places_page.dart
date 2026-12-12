@@ -158,6 +158,11 @@ class _PlacesPageState extends State<PlacesPage> {
             _kept(view, here, chip),
             nameOf: view.placeNames?.nameOf,
           );
+    final only = switch (chip) {
+      _Chip.waiting => TownOnly.waiting,
+      _Chip.favourites => TownOnly.favourites,
+      _Chip.all || _Chip.near => null,
+    };
     final towns = [...places.towns];
     final far = <HistoryTownPlaces, double>{};
     if (here != null) {
@@ -212,6 +217,7 @@ class _PlacesPageState extends State<PlacesPage> {
             view: view,
             badge: isHere(town) ? l10n.historyYouAreHere : away(town),
             here: isHere(town),
+            only: only,
           ),
           const SizedBox(height: 12),
         ],
@@ -231,7 +237,12 @@ class _PlacesPageState extends State<PlacesPage> {
                       indent: 92,
                       color: context.palette.divider,
                     ),
-                  _TownRow(town: town, view: view, distance: away(town)),
+                  _TownRow(
+                    town: town,
+                    view: view,
+                    distance: away(town),
+                    only: only,
+                  ),
                 ],
                 if (rest.length > listed.length) ...[
                   Divider(
@@ -334,7 +345,11 @@ class _TownCard extends StatelessWidget {
     required this.view,
     required this.badge,
     required this.here,
+    required this.only,
   });
+
+  /// The kind the tab keeps to: the town's page keeps to it too.
+  final TownOnly? only;
 
   final HistoryTownPlaces town;
   final HistoryView view;
@@ -354,7 +369,7 @@ class _TownCard extends StatelessWidget {
         if (p.name != null) p,
     ];
     void open({String? place}) =>
-        view.push(TownPage(town: town.name, place: place));
+        view.push(TownPage(town: town.name, place: place, only: only));
     return CardV2(
       child: Column(
         children: [
@@ -525,7 +540,10 @@ class _TownRow extends StatelessWidget {
     required this.town,
     required this.view,
     required this.distance,
+    required this.only,
   });
+
+  final TownOnly? only;
 
   final HistoryTownPlaces town;
   final HistoryView view;
@@ -540,7 +558,7 @@ class _TownRow extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
-        onTap: () => view.push(TownPage(town: town.name)),
+        onTap: () => view.push(TownPage(town: town.name, only: only)),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
           child: Row(
