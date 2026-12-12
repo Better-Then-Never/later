@@ -160,21 +160,19 @@ class _YearCard extends StatelessWidget {
                       button: true,
                       label: l10n.historyShareYear('${year.year}'),
                       excludeSemantics: true,
-                      child: Material(
-                        color: palette.background,
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: onShare,
-                          child: SizedBox.square(
-                            dimension: 44,
-                            child: Center(
-                              child: Image.asset(
-                                AppIcons.share,
-                                width: 22,
-                                height: 22,
-                                color: palette.icon,
-                              ),
+                      // The plain share sign, no disc under it (owner,
+                      // 12 Dec).
+                      child: InkResponse(
+                        onTap: onShare,
+                        radius: 24,
+                        child: SizedBox.square(
+                          dimension: 44,
+                          child: Center(
+                            child: Image.asset(
+                              AppIcons.shareBlack,
+                              width: 26,
+                              height: 26,
+                              color: palette.icon,
                             ),
                           ),
                         ),
