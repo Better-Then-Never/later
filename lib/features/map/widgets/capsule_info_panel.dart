@@ -371,7 +371,7 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
             else if (ready && spot != null)
               PillV2(
                 label: l10n.mapCapsuleGoThere,
-                onTap: () => Directions.open(spot),
+                onTap: () => Directions.open(spot, label: capsule.title),
               )
             else if (isOpen)
               PillV2(
