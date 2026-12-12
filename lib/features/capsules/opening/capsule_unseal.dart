@@ -531,9 +531,11 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
     final stage = Offstage(
       offstage: !later && o < 0.76,
       child: Stack(
+        // Keyed: the paper coming and going must not restart the others.
         children: [
           if (pulled > 0)
             Positioned(
+              key: const ValueKey('paper'),
               left: (_w - _paperWidth) / 2,
               top: _paperTop,
               child: _Paper(
@@ -545,11 +547,13 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
             ),
           if (pulled > 4)
             const Positioned(
+              key: ValueKey('rod'),
               left: (_w - _paperWidth - 12) / 2,
               top: _paperTop - 11,
               child: _Roll(width: _paperWidth + 12, thick: 22),
             ),
           Positioned(
+            key: const ValueKey('roll'),
             left: (_w - length) / 2,
             top: middle - thick / 2,
             child: Transform.rotate(
@@ -561,6 +565,7 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
           // rolls up, with it: never switched on and off.
           if (_phase == _Phase.unroll)
             Positioned(
+              key: const ValueKey('arrow'),
               left: (_w - 24) / 2,
               top: _paperTop + 52,
               child: _FadeIn(
