@@ -13,7 +13,15 @@ import '../../../core/logging/app_logger.dart';
 abstract final class LoopFrames {
   /// A copy of the photo at [path] no longer than [side] on its long side,
   /// in place of the original; [path] itself when that cannot be done.
-  static Future<String> shrink(String path, {int side = 1440}) async {
+  ///
+  /// With [mirror] the copy is turned left to right: the front camera shows
+  /// you as a mirror does but saves the picture the other way round, and
+  /// the photo must stay as it was seen (owner, 12 Dec).
+  static Future<String> shrink(
+    String path, {
+    int side = 1440,
+    bool mirror = false,
+  }) async {
     try {
       final bytes = await File(path).readAsBytes();
       final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
@@ -37,17 +45,18 @@ abstract final class LoopFrames {
       codec.dispose();
       if (data == null) return path;
       final rgba = data.buffer;
-      final jpeg = await Isolate.run(
-        () => img.encodeJpg(
-          img.Image.fromBytes(
-            width: width,
-            height: height,
-            bytes: rgba,
-            numChannels: 4,
-          ),
-          quality: 88,
-        ),
-      );
+      final jpeg = await Isolate.run(() {
+        final picture = img.Image.fromBytes(
+          width: width,
+          height: height,
+          bytes: rgba,
+          numChannels: 4,
+        );
+        return img.encodeJpg(
+          mirror ? img.flipHorizontal(picture) : picture,
+          quality: mirror && side > 1440 ? 92 : 88,
+        );
+      });
       final small = path.replaceFirst(RegExp(r'\.\w+$'), '_s.jpg');
       await File(small).writeAsBytes(jpeg, flush: true);
       if (small != path) await File(path).delete();

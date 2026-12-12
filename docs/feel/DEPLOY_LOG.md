@@ -171,3 +171,16 @@ At the owner's request ("deploy"), from `fix/security-follow-ups` (functions tes
 - First attempt stopped before changing anything ("Cannot determine backend specification. Timeout after
   10000" on a busy computer); `FUNCTIONS_DISCOVERY_TIMEOUT=120` got it through.
 Rollback: redeploy `functions/lib/account.js` and `functions/index.js` from main at v0.0.40; the indexes can stay.
+
+## 12 Dec 2026: co-author requests
+
+At the owner's request ("yes" to deploying the rules and the functions), from `fix/map-card-wrapped`
+(rules tests 81/81, functions tests 77/77):
+- `firebase deploy --only firestore:rules` (✓): a capsule may carry `coAuthorInvites` (friends asked to be
+  co-authors); the person asked may read it and answers for themselves only (yes moves them to
+  `coAuthors`, no takes them off). Apps from before still write `coAuthors` directly, as allowed before.
+- `firebase deploy --only functions:sendCapsuleNotification,functions:cleanupDeletedAccount --force` (✓):
+  the people asked get a `coAuthorInvite` notification and push; a deleted account is taken off
+  `coAuthorInvites` too.
+Rollback: `firestore.rules`, `functions/lib/notify.js`, `functions/lib/account.js` and `functions/lib/i18n.js`
+from main at v0.0.45 and redeploy; a newer app then loses the co-authors chosen on a new capsule.

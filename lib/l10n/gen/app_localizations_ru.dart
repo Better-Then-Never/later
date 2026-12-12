@@ -3235,8 +3235,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Другие уведомления от Later';
 
   @override
+  String get notificationsCoAuthorAccepted => 'Теперь вы соавтор';
+
+  @override
+  String get notificationsCoAuthorAnswerFailed =>
+      'Не удалось сохранить ответ. Попробуйте ещё раз.';
+
+  @override
   String notificationsCoAuthorBody(String name) {
     return 'Совместная капсула от $name';
+  }
+
+  @override
+  String get notificationsCoAuthorDeclined => 'Отклонено';
+
+  @override
+  String notificationsCoAuthorInviteBody(String name) {
+    return '$name хочет добавить вас в соавторы';
   }
 
   @override
@@ -3475,6 +3490,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsTypeCoAuthor => 'Вместе';
+
+  @override
+  String get notificationsTypeCoAuthorInvite => 'Запрос на соавторство';
 
   @override
   String get notificationsTypeComment => 'Новый комментарий';

@@ -416,19 +416,24 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       if (mounted) setState(() => _shutterBlink = false);
     });
     try {
-      final picture = await controller.takePicture();
+      final taken = await controller.takePicture();
       PerfMarks.now('camera.file');
+      // A selfie stays as it was seen on screen: left and right as in a
+      // mirror.
+      final path = _selfie(controller)
+          ? await LoopFrames.shrink(taken.path, side: 2560, mirror: true)
+          : taken.path;
       if (!mounted) return;
       PerfMarks.nextFrame('creation.firstFrame');
       if (widget.retake) {
-        Navigator.of(context).pop(CameraShot(picture.path));
+        Navigator.of(context).pop(CameraShot(path));
         return;
       }
       await _replaceDraft();
       if (!mounted) return;
       await AppRoutes.toCapsuleCreation(
         context,
-        imagePath: picture.path,
+        imagePath: path,
         privacy: widget.initialPrivacy,
         recipientId: widget.recipientId,
         replace: true,
@@ -444,6 +449,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       }
     }
   }
+
+  /// The front camera: its preview is a mirror, its photos are not.
+  bool _selfie(CameraController controller) =>
+      controller.description.lensDirection == CameraLensDirection.front;
 
   /// A still of the preview as it is now, or null when it cannot be taken.
   ui.Image? _freeze() {
@@ -487,9 +496,18 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() => _looping = false);
     var frames = List.of(_frames);
-    // Shown small: made small now, so sending them is quick.
+    final selfie = _selfie(controller);
+    // Shown small: made small now, so sending them is quick. A selfie is
+    // turned as it was seen, even when it is one frame.
     if (frames.length > 1) {
-      frames = await Future.wait(frames.map(LoopFrames.shrink));
+      frames = await Future.wait(
+        frames.map((frame) => LoopFrames.shrink(frame, mirror: selfie)),
+      );
+      if (!mounted) return;
+    } else if (frames.length == 1 && selfie) {
+      frames = [
+        await LoopFrames.shrink(frames.first, side: 2560, mirror: true),
+      ];
       if (!mounted) return;
     }
     if (frames.isEmpty) {

@@ -3235,8 +3235,23 @@ class AppLocalizationsPl extends AppLocalizations {
       'Inne powiadomienia od Later';
 
   @override
+  String get notificationsCoAuthorAccepted => 'Jesteś teraz współautorem';
+
+  @override
+  String get notificationsCoAuthorAnswerFailed =>
+      'Nie udało się zapisać odpowiedzi. Spróbuj ponownie.';
+
+  @override
   String notificationsCoAuthorBody(String name) {
     return '$name tworzy kapsułę razem z tobą';
+  }
+
+  @override
+  String get notificationsCoAuthorDeclined => 'Odrzucono';
+
+  @override
+  String notificationsCoAuthorInviteBody(String name) {
+    return '$name chce dodać cię jako współautora';
   }
 
   @override
@@ -3475,6 +3490,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get notificationsTypeCoAuthor => 'Razem';
+
+  @override
+  String get notificationsTypeCoAuthorInvite => 'Prośba o współautorstwo';
 
   @override
   String get notificationsTypeComment => 'Nowy komentarz';

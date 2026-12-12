@@ -74,5 +74,10 @@
   "notificationsEmptyCapsules": "Здесь появятся реакции, комментарии и открытые капсулы",
   "notificationsEmptyPlaces": "Здесь появятся капсулы, которые ждут вас в своих местах",
   "notificationsEmptyTitle": "Пока ничего нового",
-  "notificationsReactionBodyWithTitle": "{name} отреагировал(а) на вашу капсулу «{title}»"
+  "notificationsReactionBodyWithTitle": "{name} отреагировал(а) на вашу капсулу «{title}»",
+  "notificationsTypeCoAuthorInvite": "Запрос на соавторство",
+  "notificationsCoAuthorInviteBody": "{name} хочет добавить вас в соавторы",
+  "notificationsCoAuthorAccepted": "Теперь вы соавтор",
+  "notificationsCoAuthorDeclined": "Отклонено",
+  "notificationsCoAuthorAnswerFailed": "Не удалось сохранить ответ. Попробуйте ещё раз."
 }

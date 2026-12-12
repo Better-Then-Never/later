@@ -5012,11 +5012,35 @@ abstract class AppLocalizations {
   /// **'Other notifications from Later'**
   String get notificationsChannelOtherDescription;
 
+  /// Under a co-author request notification once accepted.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a co-author now'**
+  String get notificationsCoAuthorAccepted;
+
+  /// Error when accepting or declining a co-author request could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your answer. Try again.'**
+  String get notificationsCoAuthorAnswerFailed;
+
   /// Notification: a friend added the user as a co-author of a new capsule.
   ///
   /// In en, this message translates to:
   /// **'{name} made a capsule with you'**
   String notificationsCoAuthorBody(String name);
+
+  /// Under a co-author request notification once declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get notificationsCoAuthorDeclined;
+
+  /// Notification: a friend asks the user to be a co-author of a capsule; the user accepts or declines.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to add you as a co-author'**
+  String notificationsCoAuthorInviteBody(String name);
 
   /// Notification text: a comment on the user's capsule (no comment text stored). The name is bold and cannot be inflected.
   ///
@@ -5275,6 +5299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made Together'**
   String get notificationsTypeCoAuthor;
+
+  /// Title of a notification: a friend asks the user to be a co-author of their capsule.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-author Request'**
+  String get notificationsTypeCoAuthorInvite;
 
   /// No description provided for @notificationsTypeComment.
   ///

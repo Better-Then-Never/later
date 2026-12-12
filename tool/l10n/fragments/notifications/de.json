@@ -74,5 +74,10 @@
   "notificationsEmptyCapsules": "Reaktionen, Kommentare und geöffnete Kapseln erscheinen hier",
   "notificationsEmptyPlaces": "Kapseln, die an ihren Orten auf dich warten, erscheinen hier",
   "notificationsEmptyTitle": "Noch nichts Neues",
-  "notificationsReactionBodyWithTitle": "{name} hat auf deine Kapsel „{title}“ reagiert"
+  "notificationsReactionBodyWithTitle": "{name} hat auf deine Kapsel „{title}“ reagiert",
+  "notificationsTypeCoAuthorInvite": "Mitautor-Anfrage",
+  "notificationsCoAuthorInviteBody": "{name} möchte dich als Mitautor hinzufügen",
+  "notificationsCoAuthorAccepted": "Du bist jetzt Mitautor",
+  "notificationsCoAuthorDeclined": "Abgelehnt",
+  "notificationsCoAuthorAnswerFailed": "Deine Antwort konnte nicht gespeichert werden. Versuch es noch einmal."
 }

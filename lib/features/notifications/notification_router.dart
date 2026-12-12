@@ -121,6 +121,7 @@ class NotificationRouter {
         return const FriendRequestsDestination();
       case NotificationType.capsule ||
           NotificationType.coAuthor ||
+          NotificationType.coAuthorInvite ||
           NotificationType.reaction ||
           NotificationType.comment ||
           NotificationType.reply ||

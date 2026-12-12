@@ -18,6 +18,10 @@ enum NotificationType {
   /// A friend made a capsule with the user (notify.js).
   coAuthor,
 
+  /// A friend asks the user to be a co-author of their capsule: not one
+  /// until they accept (notify.js; owner, 12 Dec).
+  coAuthorInvite,
+
   /// A capsule with a date opened (F1, locks.js).
   capsuleOpen,
 

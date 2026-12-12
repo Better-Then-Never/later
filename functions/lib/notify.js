@@ -150,6 +150,25 @@ function coAuthorMessage({ creatorName, ownerId, capsuleId }, token, sound = tru
   };
 }
 
+/** Push to a friend asked to be a co-author: theirs to accept. */
+function coAuthorInviteMessage({ creatorName, ownerId, capsuleId }, token, sound = true, lang = 'en') {
+  return {
+    token,
+    notification: {
+      title: i18n.t(lang, 'coAuthorInviteTitle'),
+      body: i18n.t(lang, 'coAuthorInviteBody', { name: creatorName }),
+    },
+    data: {
+      type: 'coAuthorInvite',
+      userName: creatorName,
+      userId: ownerId,
+      capsuleId,
+      clickAction: 'FLUTTER_NOTIFICATION_CLICK',
+    },
+    ...delivery('capsules', sound),
+  };
+}
+
 /** Most followers told about one new capsule. */
 const MAX_FOLLOWER_FANOUT = 500;
 
@@ -339,16 +358,21 @@ async function onCapsuleCreated(services, capsuleId, capsule) {
   const creatorName = owner.username || owner.name || 'Someone';
 
   const coAuthors = coAuthorsOf(capsule, ownerId, owner.friends || []);
-  const together = new Set(coAuthors);
+  // Asked to be co-authors: not one until they accept (apps from 12 Dec).
+  const invited = coAuthorsOf({ coAuthors: capsule.coAuthorInvites }, ownerId, owner.friends || [])
+    .filter((uid) => !coAuthors.includes(uid))
+    .slice(0, MAX_CO_AUTHORS - coAuthors.length);
+  const together = new Set([...coAuthors, ...invited]);
   const recipients = (await capsuleRecipients(db, ownerId, privacy, owner.friends || []))
     .filter((uid) => !together.has(uid));
-  if (recipients.length === 0 && coAuthors.length === 0) return { recipients: 0 };
+  if (recipients.length === 0 && together.size === 0) return { recipients: 0 };
   const at = now(services);
 
   // The in-app notification is written for every recipient, with or without
   // a device token. Old apps show an unknown type's stored message.
   const everyone = [
     ...coAuthors.map((uid) => ({ uid, type: 'coAuthor', message: 'made a capsule with you' })),
+    ...invited.map((uid) => ({ uid, type: 'coAuthorInvite', message: 'wants to add you as a co-author' })),
     ...recipients.map((uid) => ({ uid, type: 'capsule', message: 'created a new capsule' })),
   ];
   for (let i = 0; i < everyone.length; i += BATCH_LIMIT) {
@@ -376,7 +400,11 @@ async function onCapsuleCreated(services, capsuleId, capsule) {
       if (prefs.blockedReason(settings, 'capsules', at)) return { sent: 0, pruned: 0 };
       const sound = prefs.alertOf(settings);
       const lang = i18n.languageOf(settings);
-      const build = type === 'coAuthor' ? coAuthorMessage : capsuleMessage;
+      const build = type === 'coAuthor'
+        ? coAuthorMessage
+        : type === 'coAuthorInvite'
+          ? coAuthorInviteMessage
+          : capsuleMessage;
       return sendToUser(services, uid, (token) =>
         build({ creatorName, ownerId, capsuleId }, token, sound, lang),
       );
@@ -385,6 +413,7 @@ async function onCapsuleCreated(services, capsuleId, capsule) {
   return {
     recipients: recipients.length,
     coAuthors: coAuthors.length,
+    invited: invited.length,
     sent: results.reduce((n, r) => n + r.sent, 0),
     pruned: results.reduce((n, r) => n + r.pruned, 0),
   };

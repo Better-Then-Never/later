@@ -20,6 +20,7 @@ enum NotificationFilter {
     NotificationType.comment ||
     NotificationType.reaction ||
     NotificationType.coAuthor ||
+    NotificationType.coAuthorInvite ||
     NotificationType.capsuleOpen => capsules,
     // A capsule waiting at its spot, one nearby, a new country.
     NotificationType.capsuleReady ||

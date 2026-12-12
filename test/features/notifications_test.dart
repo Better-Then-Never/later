@@ -201,6 +201,7 @@ void main() {
           'New Friend',
           'Achievement',
           'Made Together',
+          'Co-author Request',
           'Capsule Open',
           'Capsule Ready',
           'Capsule Nearby',

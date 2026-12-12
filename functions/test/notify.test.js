@@ -152,6 +152,29 @@ describe('capsule notifications (BUG-026, BUG-027)', () => {
     assert.equal((await notified('follower')).length, 0);
   });
 
+  test('a friend asked to be a co-author gets a request, not "made with you"', async () => {
+    await addUser('owner', { friends: ['pal', 'mate'] });
+    await addUser('pal', {}, ['pal1']);
+    await addUser('mate', {}, ['mate1']);
+    const messaging = fakeMessaging();
+    const result = await notify.onCapsuleCreated({ db, messaging }, 'c7', {
+      ownerId: 'owner',
+      privacy: 'private',
+      coAuthors: ['mate'],
+      coAuthorInvites: ['pal', 'mate', 'stranger', 'owner'],
+    });
+    assert.equal(result.coAuthors, 1);
+    assert.equal(result.invited, 1);
+    const toPal = messaging.sent.find((m) => m.token === 'pal1');
+    assert.equal(toPal.data.type, 'coAuthorInvite');
+    assert.equal(toPal.notification.body, 'owner wants to add you as a co-author');
+    const [n] = await notified('pal');
+    assert.equal(n.type, 'coAuthorInvite');
+    assert.equal(n.capsuleId, 'c7');
+    assert.deepEqual((await notified('mate')).map((x) => x.type), ['coAuthor']);
+    assert.equal((await notified('stranger')).length, 0);
+  });
+
   test('co-authors hear about it, even when private; once, not as followers', async () => {
     await addUser('owner', { friends: ['friendFollower', 'pal'] });
     await addUser('pal', {}, ['pal1']);

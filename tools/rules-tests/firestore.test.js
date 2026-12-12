@@ -459,6 +459,41 @@ describe('capsules', () => {
     await assertFails(getDoc(doc(as('bob'), 'capsules/co1')));
   });
 
+  test('asked to be a co-author: only that person says yes or no, for themselves', async () => {
+    const db = as('alice');
+    const fresh = (extra) => ({ ...capsule('alice', 'private'), createdAt: serverTimestamp(), ...extra });
+    await assertSucceeds(setDoc(doc(db, 'capsules/in1'), fresh({ coAuthorInvites: ['bob'] })));
+    await assertSucceeds(setDoc(doc(db, 'capsules/in2'), fresh({ coAuthorInvites: ['bob'] })));
+    await assertFails(setDoc(doc(db, 'capsules/in3'), fresh({ coAuthorInvites: ['carol'] })), 'not a friend');
+    await assertFails(setDoc(doc(db, 'capsules/in4'), fresh({ coAuthorInvites: ['alice'] })));
+    await assertFails(setDoc(doc(db, 'capsules/in5'), fresh({ coAuthorInvites: ['bob'], coAuthors: ['bob'] })));
+    await assertFails(setDoc(doc(db, 'capsules/in6'), fresh({ coAuthorInvites: 'bob' })));
+    // Bob sees what he is asked about; he is not a co-author yet.
+    await assertSucceeds(getDoc(doc(as('bob'), 'capsules/in1')));
+    await assertFails(getDoc(doc(as('carol'), 'capsules/in1')));
+    const mine = await assertSucceeds(
+      getDocs(query(collection(as('bob'), 'capsules'), where('coAuthors', 'array-contains', 'bob'))),
+    );
+    assert.deepEqual(mine.docs.map((d) => d.id), []);
+    // Nobody answers for Bob, and Bob changes nothing else.
+    await assertFails(updateDoc(doc(db, 'capsules/in1'), { coAuthorInvites: [], coAuthors: ['bob'] }));
+    await assertFails(updateDoc(doc(as('carol'), 'capsules/in1'), { coAuthorInvites: [], coAuthors: ['carol'] }));
+    await assertFails(updateDoc(doc(as('bob'), 'capsules/in1'), { coAuthorInvites: [], coAuthors: ['bob'], title: 'Mine' }));
+    await assertFails(updateDoc(doc(as('bob'), 'capsules/in1'), { coAuthorInvites: [], coAuthors: ['bob', 'carol'] }));
+    await assertFails(updateDoc(doc(as('bob'), 'capsules/in1'), { coAuthors: ['bob'] }), 'still asked');
+    // Yes: a co-author from now on.
+    await assertSucceeds(updateDoc(doc(as('bob'), 'capsules/in1'), {
+      coAuthorInvites: arrayRemove('bob'),
+      coAuthors: arrayUnion('bob'),
+    }));
+    const after = await getDoc(doc(as('bob'), 'capsules/in1'));
+    assert.deepEqual(after.get('coAuthors'), ['bob']);
+    assert.deepEqual(after.get('coAuthorInvites'), []);
+    // No: off the list, and the private capsule is out of sight again.
+    await assertSucceeds(updateDoc(doc(as('bob'), 'capsules/in2'), { coAuthorInvites: arrayRemove('bob') }));
+    await assertFails(getDoc(doc(as('bob'), 'capsules/in2')));
+  });
+
   test('visibility: own, friends-only of friends, public; never others\' private', async () => {
     const db = as('alice');
     await assertSucceeds(getDoc(doc(db, 'capsules/alicePrivate')));

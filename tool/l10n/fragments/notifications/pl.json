@@ -74,5 +74,10 @@
   "notificationsEmptyCapsules": "Tutaj pojawią się reakcje, komentarze i otwarte kapsuły",
   "notificationsEmptyPlaces": "Tutaj pojawią się kapsuły, które czekają na ciebie w swoich miejscach",
   "notificationsEmptyTitle": "Na razie nic nowego",
-  "notificationsReactionBodyWithTitle": "{name} zareagował(a) na Twoją kapsułę „{title}”"
+  "notificationsReactionBodyWithTitle": "{name} zareagował(a) na Twoją kapsułę „{title}”",
+  "notificationsTypeCoAuthorInvite": "Prośba o współautorstwo",
+  "notificationsCoAuthorInviteBody": "{name} chce dodać cię jako współautora",
+  "notificationsCoAuthorAccepted": "Jesteś teraz współautorem",
+  "notificationsCoAuthorDeclined": "Odrzucono",
+  "notificationsCoAuthorAnswerFailed": "Nie udało się zapisać odpowiedzi. Spróbuj ponownie."
 }
