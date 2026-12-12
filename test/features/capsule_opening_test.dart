@@ -203,14 +203,14 @@ void main() {
       expect(find.textContaining('From Olga Berg'), findsOneWidget);
     });
 
-    testWidgets('half a turn: the cap stays where it was left, still sealed', (
+    testWidgets('let go half way, the cap screws itself back on', (
       tester,
     ) async {
       await openSheet(tester);
       await turn(tester, 360);
       expect(find.text('Keep turning…'), findsOneWidget);
       await tester.pumpAndSettle();
-      expect(find.text('Keep turning…'), findsOneWidget);
+      expect(find.text('Turn it to open'), findsOneWidget);
       expect(openings.isWrapped(dated, 'me', DateTime.now()), isTrue);
     });
 

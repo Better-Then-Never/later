@@ -21,7 +21,6 @@ abstract final class AppColors {
 
   // Opening a capsule (Figma page 23, D2/D3): a steel time capsule in the
   // dark, its brass plate, the paper scroll and its string, the light inside.
-  static const unsealNight = Color(0xFF121418);
   static const unsealInk = Color(0xFF1B1E23);
   static const unsealSteelDark = Color(0xFF4A5059);
   static const unsealSteelMid = Color(0xFF6C727C);

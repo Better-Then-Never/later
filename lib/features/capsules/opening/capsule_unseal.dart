@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:provider/provider.dart';
@@ -11,10 +12,12 @@ import '../../../app/session/session_controller.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../../data/services/geocoding_service.dart';
 import '../../../shared/widgets/app_network_image.dart';
+import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/capsule/capsule_author_row.dart';
 import '../../../shared/widgets/capsule/cropped_photo.dart';
 import 'capsule_wrap.dart';
@@ -148,6 +151,20 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
   _Phase _phase = _Phase.sealed;
   double? _lastAngle;
   int _clicks = 0;
+
+  /// The cap follows the finger through a short ease, so it turns smoothly;
+  /// [_target] is where the finger has it.
+  late final Ticker _spin = createTicker(_spinTick);
+  double _target = 0;
+  Duration _spinLast = Duration.zero;
+  int _ticks = 0;
+  bool _grabbed = false;
+
+  /// Unscrewed all the way: it no longer springs back.
+  bool _loose = false;
+
+  /// The string is off the scroll, for good.
+  bool _untied = false;
   double _grabY = 0;
   double _pullFrom = 0;
   double _settleFrom = 0;
@@ -171,6 +188,7 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
 
   @override
   void dispose() {
+    _spin.dispose();
     _view.dispose();
     _open.dispose();
     _settle.dispose();
@@ -199,42 +217,80 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
 
   double _angle(Offset at) => math.atan2(at.dy - _cap.dy, at.dx - _cap.dx);
 
-  void _turnStart(DragStartDetails details) =>
-      _lastAngle = _angle(details.localPosition);
+  void _turnStart(DragStartDetails details) {
+    _lastAngle = _angle(details.localPosition);
+    _grabbed = true;
+    _spinOn();
+  }
 
   void _turnUpdate(DragUpdateDetails details) {
     final last = _lastAngle;
-    if (last == null || _phase != _Phase.turning) return;
+    if (last == null || _phase != _Phase.turning || _loose) return;
     final angle = _angle(details.localPosition);
     var delta = angle - last;
     if (delta > math.pi) delta -= 2 * math.pi;
     if (delta < -math.pi) delta += 2 * math.pi;
     _lastAngle = angle;
     // Anticlockwise unscrews; clockwise screws it back on.
-    final turned = (_turn.value - delta * 180 / math.pi).clamp(
+    _target = (_target - delta * 180 / math.pi).clamp(
       0.0,
       AppMotion.unsealTurn,
     );
-    _turn.value = turned;
+    if (_target >= AppMotion.unsealTurn) _loose = true;
+  }
+
+  /// Let go before it is off: the cap screws itself back on.
+  void _turnEnd() {
+    _lastAngle = null;
+    _grabbed = false;
+    if (!_loose) _target = 0;
+    if (_phase == _Phase.turning) _spinOn();
+  }
+
+  void _spinOn() {
+    if (_spin.isActive) return;
+    _spinLast = Duration.zero;
+    unawaited(_spin.start());
+  }
+
+  void _spinTick(Duration elapsed) {
+    final dt = _spinLast == Duration.zero
+        ? 16.0
+        : (elapsed - _spinLast).inMicroseconds / 1000;
+    _spinLast = elapsed;
+    final held = _grabbed || _loose;
+    final ease = held ? AppMotion.unsealFollow : AppMotion.unsealReturn;
+    var shown =
+        _turn.value +
+        (_target - _turn.value) * (1 - math.exp(-dt / ease.inMilliseconds));
+    if ((_target - shown).abs() < 0.3) shown = _target;
+    _turn.value = shown;
+    // A fine tick every few degrees, a firmer one at every dot: a safe's dial.
+    final ticks = (shown / AppMotion.unsealTick + 0.0001).floor();
     final clicks =
-        (turned / AppMotion.unsealTurn * AppMotion.unsealClicks + 0.0001)
+        (shown / AppMotion.unsealTurn * AppMotion.unsealClicks + 0.0001)
             .floor();
-    if (clicks != _clicks) {
-      if (clicks > _clicks) {
-        unawaited(
-          clicks > AppMotion.unsealClicks * 0.75
-              ? HapticFeedback.lightImpact()
-              : HapticFeedback.selectionClick(),
-        );
-      }
-      setState(() => _clicks = clicks);
+    if (held && ticks > _ticks) {
+      unawaited(
+        clicks > _clicks
+            ? HapticFeedback.lightImpact()
+            : HapticFeedback.selectionClick(),
+      );
     }
-    if (turned >= AppMotion.unsealTurn) _capOff();
+    _ticks = ticks;
+    if (clicks != _clicks) setState(() => _clicks = clicks);
+    if (_loose && shown >= AppMotion.unsealTurn) {
+      _spin.stop();
+      _capOff();
+    } else if (!_grabbed && shown == _target) {
+      _spin.stop();
+    }
   }
 
   void _capOff() {
     if (_phase != _Phase.turning) return;
     _lastAngle = null;
+    _grabbed = false;
     unawaited(HapticFeedback.heavyImpact());
     if (AppMotion.reduced(context)) {
       _open.value = 1;
@@ -261,6 +317,7 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
       _paper,
     );
     _pull.value = next;
+    if (!_untied && next >= 26) setState(() => _untied = true);
     if ((next / 24).floor() != (before / 24).floor()) {
       unawaited(HapticFeedback.selectionClick());
     }
@@ -269,10 +326,10 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
 
   void _pullEnd() {
     if (_phase != _Phase.unroll) return;
-    // Nearly open: it opens. Let go early: it rolls back a little.
+    // Nearly open: it opens. Let go early: it rolls itself up again.
     final opens = _pull.value >= _paper * 0.86;
     _settleFrom = _pull.value;
-    _settleTo = opens ? _paper : _pull.value * 0.8;
+    _settleTo = opens ? _paper : 0;
     _settleOpens = opens;
     unawaited(_settle.forward(from: 0));
   }
@@ -290,6 +347,7 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
   /// A screen reader's double tap: open, no gestures.
   void _skip() {
     if (_phase == _Phase.done) return;
+    _spin.stop();
     _view.value = 1;
     _open.value = 1;
     _settle.stop();
@@ -315,40 +373,54 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
           opacity: 1 - const Interval(0.72, 1).transform(_done.value),
           child: child,
         ),
-        child: ColoredBox(
-          color: AppColors.unsealNight,
-          // Clear of the phone's own buttons at the bottom.
-          child: Container(
-            constraints: const BoxConstraints.expand(),
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.viewPaddingOf(context).bottom,
+        child: Stack(
+          children: [
+            Positioned.fill(child: _page(context)),
+            // The sheet's grabber: a drag from here closes it at any step.
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 44,
+              child: _Grabber(),
             ),
-            child: FittedBox(
-              child: SizedBox(
-                width: _w,
-                height: _h,
-                child: _gestures(
-                  FutureBuilder<String?>(
-                    future: _place,
-                    builder: (context, place) => AnimatedBuilder(
-                      animation: Listenable.merge([
-                        _view,
-                        _open,
-                        _turn,
-                        _pull,
-                        _done,
-                      ]),
-                      builder: (context, _) => _board(context, place.data),
-                    ),
-                  ),
-                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _page(BuildContext context) => ColoredBox(
+    color: context.palette.surface,
+    // Clear of the phone's own buttons at the bottom.
+    child: Container(
+      constraints: const BoxConstraints.expand(),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      child: FittedBox(
+        child: SizedBox(
+          width: _w,
+          height: _h,
+          child: _gestures(
+            FutureBuilder<String?>(
+              future: _place,
+              builder: (context, place) => AnimatedBuilder(
+                animation: Listenable.merge([
+                  _view,
+                  _open,
+                  _turn,
+                  _pull,
+                  _done,
+                ]),
+                builder: (context, _) => _board(context, place.data),
               ),
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _gestures(Widget child) => switch (_phase) {
     _Phase.sealed => GestureDetector(
@@ -360,7 +432,7 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
     _Phase.turning => _EagerPan(
       onStart: _turnStart,
       onUpdate: _turnUpdate,
-      onEnd: () => _lastAngle = null,
+      onEnd: _turnEnd,
       child: child,
     ),
     _Phase.unroll => _EagerPan(
@@ -384,11 +456,12 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
         Interval(from, to, curve: curve).transform(o);
 
     // The capsule from the side.
-    final sink = later ? 1.0 : at(0.82, 1, Curves.easeInOut);
+    final sink = later ? 1.0 : at(0.76, 1, Curves.easeInOut);
     final sideOpacity = switch (_phase) {
       _Phase.sealed || _Phase.turning => 1 - v,
-      _Phase.opening => at(0.14, 0.26) * (1 - 0.72 * sink),
-      _Phase.unroll || _Phase.done => 0.24 * (1 - _pull.value / _paper),
+      // Its work done, the capsule sinks away and leaves the scroll alone.
+      _Phase.opening => at(0.14, 0.26) * (1 - sink),
+      _Phase.unroll || _Phase.done => 0.0,
     };
     final date = DateFormat('dd·MM·yyyy');
     final left = capsule.createdAt?.toLocal();
@@ -404,9 +477,10 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
             painter: _SidePainter(
               band: CapsuleWrap.pinColorOf(capsule.color),
               capOff: later ? 1 : at(0.16, 0.5, Curves.easeOut),
-              beam: later ? 0 : at(0.16, 0.3) * (1 - at(0.82, 1)),
-              rise: later ? 1 : at(0.36, 0.8, Curves.easeOutBack),
-              scroll: later ? 0 : 1 - at(0.82, 0.92),
+              beam: later ? 0 : at(0.16, 0.3) * (1 - at(0.76, 0.9)),
+              rise: later ? 1 : at(0.36, 0.72, Curves.easeOutBack),
+              // The scroll that lies down is another picture of the same roll.
+              scroll: later || o >= 0.76 ? 0 : 1,
               plate: l10n.capsulesUnsealPlate,
               title: capsule.title,
               sealed: left == null
@@ -439,19 +513,23 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
           degrees: _turn.value,
           turned: turned,
           clicks: _clicks,
+          dot: context.palette.divider,
           pop: pop,
         ),
       ),
     );
 
-    // The scroll lying across, and its paper.
-    final enter = later ? 1.0 : at(0.82, 1, Curves.easeOutCubic);
+    // The scroll: it tips over from where it rose (the same roll, the same
+    // place and size) and lies across; then its paper.
+    final lay = later ? 1.0 : at(0.76, 1, Curves.easeInOutCubic);
     final pulled = _pull.value;
     final k = pulled / _paper;
-    final thick = 60 - 40 * k;
-    final tied = pulled < 26;
-    final stage = Opacity(
-      opacity: enter,
+    final length = 160 + (_paperWidth + 16 - 160) * lay;
+    final thick = later ? 60 - 40 * k : 49.6 + (60 - 49.6) * lay;
+    final middle = 208.8 + (_paperTop - 208.8) * lay + pulled;
+    final palette = context.palette;
+    final stage = Offstage(
+      offstage: !later && o < 0.76,
       child: Stack(
         children: [
           if (pulled > 0)
@@ -472,28 +550,21 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
               child: _Roll(width: _paperWidth + 12, thick: 22),
             ),
           Positioned(
-            left: (_w - _paperWidth - 16) / 2,
-            top: _paperTop + pulled - thick / 2,
-            child: Transform.translate(
-              offset: Offset(0, 150 * (1 - enter)),
-              child: Transform.rotate(
-                angle: math.pi / 2 * (1 - enter),
-                child: Transform.scale(
-                  scale: 0.55 + 0.45 * enter,
-                  child: _Roll(
-                    width: _paperWidth + 16,
-                    thick: thick,
-                    twine: tied,
-                  ),
-                ),
-              ),
+            left: (_w - length) / 2,
+            top: middle - thick / 2,
+            child: Transform.rotate(
+              angle: -math.pi / 2 * (1 - lay),
+              child: _Roll(width: length, thick: thick, twine: !_untied),
             ),
           ),
           if (_phase == _Phase.unroll && pulled < 4)
-            const Positioned(
+            Positioned(
               left: (_w - 24) / 2,
               top: _paperTop + 52,
-              child: CustomPaint(size: Size(24, 96), painter: _ArrowPainter()),
+              child: CustomPaint(
+                size: const Size(24, 96),
+                painter: _ArrowPainter(palette.textTertiary),
+              ),
             ),
         ],
       ),
@@ -542,14 +613,6 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
         side,
         top,
         stage,
-        if (opening && o < 0.3)
-          Positioned.fill(
-            child: ColoredBox(
-              color: AppColors.unsealLight.withValues(
-                alpha: 0.5 * (1 - at(0, 0.3)),
-              ),
-            ),
-          ),
         if (doneAt)
           Positioned.fill(
             child: CustomPaint(painter: _ConfettiPainter(_done.value)),
@@ -597,6 +660,18 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
       ],
     );
   }
+}
+
+/// The grabber at the top, as on every sheet. It keeps its strip to itself,
+/// so a drag there reaches the sheet and closes it.
+class _Grabber extends StatelessWidget {
+  const _Grabber();
+
+  @override
+  Widget build(BuildContext context) => const Listener(
+    behavior: HitTestBehavior.opaque,
+    child: Align(alignment: Alignment.topCenter, child: SheetHandle.v2()),
+  );
 }
 
 /// A drag that is taken at once, before a sheet under it can claim it.
@@ -650,17 +725,18 @@ class _Words extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextStyle style(double size, {bool bold = false, double alpha = 1}) =>
+    final palette = context.palette;
+    TextStyle style(double size, {bool bold = false, bool soft = false}) =>
         AppTextStyles.body.copyWith(
           fontSize: size,
           height: 1.2,
           fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-          color: AppColors.onAccent.withValues(alpha: alpha),
+          color: soft ? palette.textSecondary : palette.textPrimary,
         );
     return Column(
       children: [
         if (over case final words?)
-          Text(words, style: style(15, bold: true, alpha: 0.85)),
+          Text(words, style: style(15, bold: true, soft: true)),
         Text(
           title,
           maxLines: 2,
@@ -675,7 +751,7 @@ class _Words extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: style(15, alpha: 0.8),
+            style: style(15, soft: true),
           ),
         ],
       ],
@@ -691,7 +767,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: AppColors.onAccent,
+      color: context.palette.textPrimary,
       borderRadius: BorderRadius.circular(24),
     ),
     child: Padding(
@@ -702,7 +778,7 @@ class _Pill extends StatelessWidget {
           fontSize: 15,
           height: 1.2,
           fontWeight: FontWeight.bold,
-          color: AppColors.unsealInk,
+          color: context.palette.surface,
         ),
       ),
     ),
@@ -727,9 +803,10 @@ class _Paper extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: AppColors.unsealPaper,
+      border: Border.all(color: AppColors.unsealPaperShade),
       boxShadow: [
         BoxShadow(
-          color: AppColors.mediaBlack.withValues(alpha: 0.45),
+          color: AppColors.mediaBlack.withValues(alpha: 0.2),
           blurRadius: 26,
           offset: const Offset(0, 10),
         ),
@@ -785,7 +862,7 @@ class _Roll extends StatelessWidget {
         borderRadius: BorderRadius.circular(thick / 2),
         boxShadow: [
           BoxShadow(
-            color: AppColors.mediaBlack.withValues(alpha: 0.4),
+            color: AppColors.mediaBlack.withValues(alpha: 0.2),
             blurRadius: 18,
             offset: const Offset(0, 10),
           ),
@@ -842,12 +919,14 @@ class _TwinePainter extends CustomPainter {
 
 /// "Pull down": a dotted line and an arrow head.
 class _ArrowPainter extends CustomPainter {
-  const _ArrowPainter();
+  const _ArrowPainter(this.colour);
+
+  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = AppColors.onAccent.withValues(alpha: 0.9)
+      ..color = colour
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
@@ -862,7 +941,7 @@ class _ArrowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ArrowPainter old) => false;
+  bool shouldRepaint(_ArrowPainter old) => old.colour != colour;
 }
 
 class _GlowPainter extends CustomPainter {
@@ -1229,6 +1308,7 @@ class _CapPainter extends CustomPainter {
     required this.degrees,
     required this.turned,
     required this.clicks,
+    required this.dot,
     required this.pop,
   });
 
@@ -1239,6 +1319,9 @@ class _CapPainter extends CustomPainter {
   /// 0 to 1 of the way off.
   final double turned;
   final int clicks;
+
+  /// A dot not reached yet.
+  final Color dot;
 
   /// It jumps at the eye as it comes off, 0 to 1.
   final double pop;
@@ -1263,10 +1346,7 @@ class _CapPainter extends CustomPainter {
       canvas.drawCircle(
         centre + Offset(math.cos(a), math.sin(a)) * (_rim + 24),
         6,
-        Paint()
-          ..color = i < clicks
-              ? AppColors.brandGreen
-              : AppColors.onAccent.withValues(alpha: 0.22),
+        Paint()..color = i < clicks ? AppColors.brandGreen : dot,
       );
     }
     final lift = 1 + 0.07 * turned * turned + 0.5 * pop;

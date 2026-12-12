@@ -58,6 +58,12 @@ abstract final class AppMotion {
   static const unsealTurn = 720.0;
   static const unsealClicks = 12;
 
+  /// A fine tick of the cap, in degrees; how closely it follows the finger,
+  /// and how fast it screws itself back on when let go.
+  static const unsealTick = 7.5;
+  static const unsealFollow = Duration(milliseconds: 45);
+  static const unsealReturn = Duration(milliseconds: 130);
+
   /// A new passport stamp dropping onto its page (E1).
   static const stampLand = Duration(milliseconds: 280);
 
