@@ -53,15 +53,19 @@ class MonthPage extends StatelessWidget {
     HistoryView view,
     HistoryMonth month,
   ) {
-    PlaceChip chip(String name, List<Capsule> capsules, {String? town}) {
+    PlaceChip chip(
+      String name,
+      List<Capsule> capsules, {
+      required int shade,
+      String? town,
+    }) {
       void open() => view.push(
         TownPage(town: town ?? name, place: town == null ? null : name),
       );
       return PlaceChip(
         label: name,
         count: capsules.length,
-        // The colour of the first capsule left there.
-        color: capsules.last.color,
+        shade: shade,
         onTap: open,
         onHold: () async {
           final actions = HistoryActions(context);
@@ -69,6 +73,7 @@ class MonthPage extends StatelessWidget {
             Navigator.of(context, rootNavigator: true).context,
             name: name,
             town: town,
+            shade: shade,
             capsules: capsules,
             waiting: capsules.where((c) => !view.mayOpen(c)).length,
           );
@@ -87,7 +92,10 @@ class MonthPage extends StatelessWidget {
       // The town with the most capsules first.
       final towns = [...month.towns]
         ..sort((a, b) => b.count.compareTo(a.count));
-      return [for (final t in towns) chip(t.name, t.capsules)];
+      return [
+        for (final t in towns)
+          chip(t.name, t.capsules, shade: view.places.townShade(t.name)),
+      ];
     }
     final places = [
       for (final p in view.places.placesOf(month.capsules))
@@ -95,7 +103,10 @@ class MonthPage extends StatelessWidget {
     ];
     if (places.length < 2) return const [];
     places.sort((a, b) => b.count.compareTo(a.count));
-    return [for (final p in places) chip(p.name!, p.capsules, town: p.town)];
+    return [
+      for (final p in places)
+        chip(p.name!, p.capsules, town: p.town, shade: p.shade),
+    ];
   }
 
   @override
@@ -123,6 +134,7 @@ class MonthPage extends StatelessWidget {
         final m = view.index.monthOf(year, month);
         if (m == null) return const GoneFromHistory();
         final chips = placeChips(context, view, m);
+        final byPlace = chips.isNotEmpty && m.towns.length <= 1;
         final sides = EdgeInsets.only(
           left: view.padding.left,
           right: view.padding.right,
@@ -146,7 +158,13 @@ class MonthPage extends StatelessWidget {
                 padding: sides,
                 sliver: CapsuleRowsSliver(
                   count: outing.capsules.length,
-                  rowBuilder: (context, i) => view.row(outing.capsules[i]),
+                  rowBuilder: (context, i) => view.row(
+                    outing.capsules[i],
+                    // One town: the rows name its places, as the chips do.
+                    where: byPlace
+                        ? view.places.placeOf(outing.capsules[i])?.name
+                        : null,
+                  ),
                 ),
               ),
             ],

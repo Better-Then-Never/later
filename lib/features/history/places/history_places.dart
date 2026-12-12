@@ -10,7 +10,12 @@ class HistoryPlace {
     required this.center,
     required this.capsules,
     this.name,
+    this.shade = 0,
   });
+
+  /// Which of the places' colours it has: the town's places in the order
+  /// they were first left a capsule at.
+  final int shade;
 
   final String town;
 
@@ -59,7 +64,7 @@ class HistoryTownPlaces {
 /// carry) and, inside them, places. Built from the list on every change;
 /// the names of places come from the phone ([nameOf]) as it learns them.
 class PlacesIndex {
-  PlacesIndex._(this.towns, this._placeOf);
+  PlacesIndex._(this.towns, this._placeOf, this._townShade);
 
   /// Capsules this close to a place's first capsule are at that place.
   static const radius = 150.0;
@@ -105,6 +110,7 @@ class PlacesIndex {
               town: town,
               center: spot.center,
               capsules: spot.capsules,
+              shade: places.length,
             ),
           );
           continue;
@@ -116,6 +122,7 @@ class PlacesIndex {
             name: name,
             center: spot.center,
             capsules: [...spot.capsules],
+            shade: places.length,
           );
           named[name] = place;
           places.add(place);
@@ -136,13 +143,27 @@ class PlacesIndex {
       places.sort((a, b) => b.count.compareTo(a.count));
       towns.add(HistoryTownPlaces(town, list, places));
     }
+    // A town's colour: by when its first capsule was left, so a new town
+    // changes no other town's.
+    DateTime first(HistoryTownPlaces t) =>
+        t.capsules.last.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+    final byAge = [...towns]
+      ..sort((a, b) {
+        final byDay = first(a).compareTo(first(b));
+        return byDay != 0 ? byDay : a.name.compareTo(b.name);
+      });
+    final townShade = {for (final (i, t) in byAge.indexed) t.name: i};
     towns.sort((a, b) => b.count.compareTo(a.count));
-    return PlacesIndex._(towns, placeOf);
+    return PlacesIndex._(towns, placeOf, townShade);
   }
 
   /// The town with the most capsules first.
   final List<HistoryTownPlaces> towns;
   final Map<String, HistoryPlace> _placeOf;
+  final Map<String, int> _townShade;
+
+  /// Which of the places' colours [town] has.
+  int townShade(String town) => _townShade[town] ?? 0;
 
   int get placeCount => towns.fold(0, (sum, t) => sum + t.places.length);
 
@@ -179,6 +200,7 @@ class PlacesIndex {
               town: place.town,
               name: place.name,
               center: place.center,
+              shade: place.shade,
               capsules: [],
             ),
           )

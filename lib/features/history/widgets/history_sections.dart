@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimens.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
@@ -10,7 +11,6 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../history_index.dart';
-import '../../capsules/opening/capsule_wrap.dart';
 import 'capsule_square.dart';
 import 'history_capsule_row.dart';
 
@@ -460,25 +460,29 @@ class YearPill extends StatelessWidget {
   }
 }
 
-/// A dot of a capsule colour with the icons' dark outline: the mark of a
-/// town or a place. Not a pin: the rows' pins say the colour of a capsule
-/// (owner, 12 Dec: the two read as the same thing).
+/// A coloured dot with the icons' dark outline: the mark of a town or a
+/// place, each its own colour. Not a pin: the rows' pins say the colour of
+/// a capsule (owner, 12 Dec: the two read as the same thing).
 class PlaceDot extends StatelessWidget {
-  const PlaceDot({super.key, required this.color, this.size = 10});
+  const PlaceDot({super.key, required this.shade, this.size = 10});
 
-  final CapsuleColor color;
+  /// Which of the places' colours (`PlacesIndex.townShade`, or a place's
+  /// `shade`): [AppColors.placeShade].
+  final int shade;
   final double size;
+
+  static Color colorOf(int shade) => AppColors.placeShade(shade);
 
   @override
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: CapsuleWrap.pinColorOf(color),
+      color: colorOf(shade),
       shape: BoxShape.circle,
       border: Border.all(
         color: context.palette.textPrimary,
-        width: (size * 0.14).clamp(1.5, 3.0),
+        width: (size * 0.14).clamp(1.2, 3.0),
       ),
     ),
   );
@@ -486,10 +490,9 @@ class PlaceDot extends StatelessWidget {
 
 /// A [PlaceDot] on a small grey circle: a town or a place in a list.
 class PinCircle extends StatelessWidget {
-  const PinCircle({super.key, required this.color, this.size = 40});
+  const PinCircle({super.key, required this.shade, this.size = 40});
 
-  /// The capsule colour of the dot.
-  final CapsuleColor color;
+  final int shade;
   final double size;
 
   @override
@@ -501,6 +504,6 @@ class PinCircle extends StatelessWidget {
       color: context.palette.background,
       shape: BoxShape.circle,
     ),
-    child: PlaceDot(color: color, size: size * 0.4),
+    child: PlaceDot(shade: shade, size: size * 0.4),
   );
 }

@@ -20,8 +20,12 @@ class PlaceMenuSheet extends StatelessWidget {
     required this.name,
     required this.capsules,
     required this.waiting,
+    required this.shade,
     this.town,
   });
+
+  /// The colour of its dot.
+  final int shade;
 
   final String name;
 
@@ -37,6 +41,7 @@ class PlaceMenuSheet extends StatelessWidget {
     required String name,
     required List<Capsule> capsules,
     required int waiting,
+    required int shade,
     String? town,
   }) => ProfileSheet.show<PlaceMenuChoice>(
     context,
@@ -45,6 +50,7 @@ class PlaceMenuSheet extends StatelessWidget {
       town: town,
       capsules: capsules,
       waiting: waiting,
+      shade: shade,
     ),
   );
 
@@ -60,10 +66,7 @@ class PlaceMenuSheet extends StatelessWidget {
     );
     return ProfileSheet(
       preview: ProfileSheetPreview(
-        leading: PinCircle(
-          color: capsules.isEmpty ? CapsuleColor.green : capsules.first.color,
-          size: 72,
-        ),
+        leading: PinCircle(shade: shade, size: 72),
         title: name,
         lines: [
           [

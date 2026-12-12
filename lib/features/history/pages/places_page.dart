@@ -363,7 +363,7 @@ class _TownCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: Row(
               children: [
-                PinCircle(color: town.capsules.first.color),
+                PinCircle(shade: view.places.townShade(town.name)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

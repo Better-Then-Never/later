@@ -12,6 +12,33 @@ abstract final class AppColors {
   static const danger = Color(0xFFFD4140);
 
   // The capsule colours as the pins draw them (assets/icons/map/pin_*.png).
+  /// The colours of towns and places in "My capsules": each town its own
+  /// (owner, 12 Dec), in the order the towns were first left a capsule in.
+  /// The first six are the capsules' own; after them every next one is a
+  /// golden-angle step round the colour wheel, in three strengths, so even
+  /// a traveller's fortieth town gets a colour no other town has.
+  static const _placeShades = [
+    Color(0xFFF84038),
+    Color(0xFF38A8F8),
+    Color(0xFFF8C830),
+    Color(0xFF50C028),
+    Color(0xFFC038E8),
+    Color(0xFFF09038),
+  ];
+
+  static Color placeShade(int index) {
+    if (index < _placeShades.length) return _placeShades[index];
+    final n = index - _placeShades.length;
+    const strengths = [(0.78, 0.52), (0.62, 0.70), (0.70, 0.36)];
+    final (saturation, lightness) = strengths[n % strengths.length];
+    return HSLColor.fromAHSL(
+      1,
+      (163 + n * 137.508) % 360,
+      saturation,
+      lightness,
+    ).toColor();
+  }
+
   static const capsuleRed = Color(0xFFF84038);
   static const capsuleBlue = Color(0xFF38A8F8);
   static const capsuleGreen = Color(0xFF50C028);

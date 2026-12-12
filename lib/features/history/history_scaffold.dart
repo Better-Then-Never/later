@@ -433,6 +433,12 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       onLongPress: () => _onHold(capsule, live),
       waitingForWifi: live.store.waitingForWifi,
       where: where,
+      placeShade: where != null
+          ? live.places.placeOf(capsule)?.shade
+          : switch (capsule.placeName?.trim()) {
+              final town? when town.isNotEmpty => live.places.townShade(town),
+              _ => null,
+            },
     );
   }
 

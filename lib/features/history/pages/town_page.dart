@@ -223,7 +223,7 @@ class _OtherPlaces extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Row(
                           children: [
-                            PinCircle(color: place.capsules.first.color),
+                            PinCircle(shade: place.shade),
                             const SizedBox(width: 14),
                             Expanded(
                               child: Column(

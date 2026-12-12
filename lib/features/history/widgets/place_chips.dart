@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../data/models/capsule.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import 'history_sections.dart';
 
@@ -11,7 +10,7 @@ class PlaceChip {
   const PlaceChip({
     required this.label,
     required this.count,
-    required this.color,
+    required this.shade,
     required this.onTap,
     this.onHold,
   });
@@ -19,8 +18,8 @@ class PlaceChip {
   final String label;
   final int count;
 
-  /// The capsule colour of the chip's dot.
-  final CapsuleColor color;
+  /// Which colour its dot has (`PlaceDot`).
+  final int shade;
   final VoidCallback onTap;
   final VoidCallback? onHold;
 }
@@ -75,7 +74,7 @@ class PlaceChips extends StatelessWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              PlaceDot(color: chip.color),
+                              PlaceDot(shade: chip.shade),
                               const SizedBox(width: 2),
                               const SizedBox(width: 5),
                               Text(

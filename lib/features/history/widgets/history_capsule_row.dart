@@ -21,6 +21,7 @@ import '../../notifications/widgets/notification_unread_indicator.dart';
 import '../../users/user_directory.dart';
 import '../capsule_labels.dart';
 import '../history_index.dart';
+import 'history_sections.dart';
 import 'capsule_square.dart';
 
 /// How [capsule] stands for the signed-in user at [now], from the locks
@@ -67,6 +68,7 @@ class HistoryCapsuleRow extends StatelessWidget {
     this.onLongPress,
     this.isSelected = false,
     this.selecting = false,
+    this.placeShade,
     this.waitingForWifi = false,
     this.where,
   });
@@ -82,6 +84,10 @@ class HistoryCapsuleRow extends StatelessWidget {
   /// Several are being chosen: a round check on the square's corner, as on
   /// Notifications (owner, 12 Dec: not a green row).
   final bool selecting;
+
+  /// The colour of its town (or place, with [where]): a dot before the
+  /// name, the same as on the chips of towns (owner, 12 Dec).
+  final int? placeShade;
 
   /// An uploading capsule waits for Wi-Fi, not for any connection.
   final bool waitingForWifi;
@@ -156,9 +162,22 @@ class HistoryCapsuleRow extends StatelessWidget {
                             style: _style(16, palette.textPrimary, bold: true),
                           ),
                           const SizedBox(height: 2),
-                          FitLine(
-                            _metaOf(context, standing),
-                            style: _style(12, palette.textSecondary),
+                          Row(
+                            children: [
+                              if (placeShade case final shade?
+                                  when (where ?? capsule.placeName ?? '')
+                                      .trim()
+                                      .isNotEmpty) ...[
+                                PlaceDot(shade: shade, size: 8),
+                                const SizedBox(width: 5),
+                              ],
+                              Expanded(
+                                child: FitLine(
+                                  _metaOf(context, standing),
+                                  style: _style(12, palette.textSecondary),
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 2),
                           Row(
