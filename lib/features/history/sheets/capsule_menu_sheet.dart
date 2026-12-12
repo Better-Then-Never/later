@@ -114,7 +114,7 @@ class CapsuleMenuSheet extends StatelessWidget {
           ),
         if (!uploading && !standing.isWaiting)
           ProfileSheetTile(
-            icon: icon(AppIcons.share),
+            icon: icon(AppIcons.shareBlack),
             label: l10n.capsulesShare,
             onTap: () => pick(CapsuleMenuChoice.share),
           ),
