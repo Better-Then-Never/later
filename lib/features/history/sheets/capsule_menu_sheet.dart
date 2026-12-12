@@ -7,10 +7,10 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../data/models/capsule.dart';
 import '../../../shared/widgets/app_sheets.dart';
-import '../../../shared/widgets/v2/card_v2.dart';
+import '../../profile/sheets/profile_sheet.dart';
 import '../history_index.dart';
+import '../widgets/capsule_square.dart';
 import '../widgets/trash_mark.dart';
-import 'history_sheet.dart';
 
 /// What the menu of a held capsule can do.
 enum CapsuleMenuChoice {
@@ -67,88 +67,77 @@ class CapsuleMenuSheet extends StatelessWidget {
     final at = HistoryIndex.momentOf(capsule);
     final place = capsule.placeName?.trim();
     void pick(CapsuleMenuChoice choice) => Navigator.of(context).pop(choice);
-    final rows = [
-      if (!uploading && capsule.location != null)
-        RowV2(
-          title: l10n.capsulesShowOnMap,
-          leading: Image.asset(
-            AppIcons.capsuleLocation,
-            width: 28,
-            height: 28,
-            color: AppColors.brandGreen,
-          ),
-          arrow: false,
-          onTap: () => pick(CapsuleMenuChoice.showOnMap),
-        ),
-      if (!uploading)
-        RowV2(
-          title: isFavorite
-              ? l10n.historyRemoveFromFavorites
-              : l10n.historyAddToFavorites,
-          iconPath: AppIcons.capsuleFavorites,
-          arrow: false,
-          onTap: () => pick(CapsuleMenuChoice.favourite),
-        ),
-      if (!uploading && !standing.isWaiting)
-        RowV2(
-          title: l10n.capsulesShare,
-          iconPath: AppIcons.share,
-          arrow: false,
-          onTap: () => pick(CapsuleMenuChoice.share),
-        ),
-      RowV2(
-        title: l10n.historyChooseSeveral,
-        iconPath: AppIcons.profileDone,
-        arrow: false,
-        onTap: () => pick(CapsuleMenuChoice.chooseSeveral),
+    Widget icon(String path, {Color? color}) => Align(
+      alignment: Alignment.centerLeft,
+      child: Image.asset(
+        path,
+        width: 28,
+        height: 28,
+        color: color ?? palette.icon,
       ),
-      if (mine || uploading)
-        RowV2(
-          title: l10n.commonDelete,
-          leading: Padding(
-            padding: const EdgeInsets.all(2),
-            child: TrashMark(color: palette.textPrimary),
-          ),
-          danger: true,
-          arrow: false,
-          onTap: () => pick(CapsuleMenuChoice.delete),
-        )
-      else
-        RowV2(
-          title: l10n.historyLeaveCapsule,
-          leading: Padding(
-            padding: const EdgeInsets.all(2),
-            child: TrashMark(color: palette.textPrimary),
-          ),
-          danger: true,
-          arrow: false,
-          onTap: () => pick(CapsuleMenuChoice.leave),
+    );
+    const bin = Align(
+      alignment: Alignment.centerLeft,
+      child: TrashMark(color: AppColors.danger),
+    );
+    // The profile's pop-up style (Figma page 18, 2A; owner, 12 Dec): the
+    // capsule on top, what can be done with it as tiles, the ending in red.
+    return ProfileSheet(
+      preview: ProfileSheetPreview(
+        leading: CapsuleSquare(
+          capsule: capsule,
+          standing: standing,
+          now: DateTime.now(),
+          size: 72,
+          radius: 14,
         ),
-    ];
-    return HistorySheet(
-      title: capsule.title,
-      subtitle: [
-        if (place != null && place.isNotEmpty) place,
-        if (at != null) AppDates.medium(at, l10n.localeName),
-      ].join(' · '),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
-        child: Column(
-          children: [
-            for (final (i, row) in rows.indexed) ...[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 12,
-                  endIndent: 12,
-                  color: palette.divider,
-                ),
-              row,
-            ],
-          ],
-        ),
+        title: capsule.title,
+        lines: [
+          if (place != null && place.isNotEmpty) place,
+          if (at != null) AppDates.medium(at, l10n.localeName),
+        ],
       ),
+      tiles: [
+        if (!uploading && capsule.location != null)
+          ProfileSheetTile(
+            icon: icon(AppIcons.capsuleLocation, color: AppColors.brandGreen),
+            label: l10n.capsulesShowOnMap,
+            onTap: () => pick(CapsuleMenuChoice.showOnMap),
+          ),
+        if (!uploading)
+          ProfileSheetTile(
+            icon: icon(AppIcons.capsuleFavorites),
+            label: isFavorite
+                ? l10n.historyRemoveFromFavorites
+                : l10n.historyAddToFavorites,
+            onTap: () => pick(CapsuleMenuChoice.favourite),
+          ),
+        if (!uploading && !standing.isWaiting)
+          ProfileSheetTile(
+            icon: icon(AppIcons.share),
+            label: l10n.capsulesShare,
+            onTap: () => pick(CapsuleMenuChoice.share),
+          ),
+        ProfileSheetTile(
+          icon: icon(AppIcons.profileDone),
+          label: l10n.historyChooseSeveral,
+          onTap: () => pick(CapsuleMenuChoice.chooseSeveral),
+        ),
+        if (mine || uploading)
+          ProfileSheetTile(
+            icon: bin,
+            label: l10n.commonDelete,
+            danger: true,
+            onTap: () => pick(CapsuleMenuChoice.delete),
+          )
+        else
+          ProfileSheetTile(
+            icon: bin,
+            label: l10n.historyLeaveCapsule,
+            danger: true,
+            onTap: () => pick(CapsuleMenuChoice.leave),
+          ),
+      ],
     );
   }
 }
