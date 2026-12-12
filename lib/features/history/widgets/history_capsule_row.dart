@@ -14,8 +14,10 @@ import '../../../data/models/capsule.dart';
 import '../../../data/models/geo_position.dart';
 import '../../capsules/opening/capsule_locks.dart';
 import '../../capsules/opening/capsule_openings.dart';
+import '../../../shared/motion/app_motion_widgets.dart';
 import '../../map/current_location.dart';
 import '../../map/widgets/capsule_info_panel.dart';
+import '../../notifications/widgets/notification_unread_indicator.dart';
 import '../../users/user_directory.dart';
 import '../capsule_labels.dart';
 import '../history_index.dart';
@@ -64,6 +66,7 @@ class HistoryCapsuleRow extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.isSelected = false,
+    this.selecting = false,
     this.waitingForWifi = false,
     this.where,
   });
@@ -75,6 +78,10 @@ class HistoryCapsuleRow extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool isSelected;
+
+  /// Several are being chosen: a round check on the square's corner, as on
+  /// Notifications (owner, 12 Dec: not a green row).
+  final bool selecting;
 
   /// An uploading capsule waits for Wi-Fi, not for any connection.
   final bool waitingForWifi;
@@ -100,7 +107,7 @@ class HistoryCapsuleRow extends StatelessWidget {
       button: onTap != null,
       selected: isSelected,
       child: Material(
-        color: isSelected ? palette.selectedCapsule : palette.surface,
+        color: palette.surface,
         child: Stack(
           children: [
             InkWell(
@@ -110,11 +117,31 @@ class HistoryCapsuleRow extends StatelessWidget {
                 padding: const EdgeInsets.all(padding),
                 child: Row(
                   children: [
-                    CapsuleSquare(
-                      capsule: shown,
-                      standing: standing,
-                      now: now,
-                      size: square,
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        CapsuleSquare(
+                          capsule: shown,
+                          standing: standing,
+                          now: now,
+                          size: square,
+                        ),
+                        Positioned(
+                          right: -6,
+                          bottom: -4,
+                          child: AppSwap(
+                            child: selecting
+                                ? NotificationSelectCheck(
+                                    key: const ValueKey('check'),
+                                    selected: isSelected,
+                                  )
+                                : const SizedBox.square(
+                                    key: ValueKey('none'),
+                                    dimension: 24,
+                                  ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(width: 12),
                     Expanded(

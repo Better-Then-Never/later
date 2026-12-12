@@ -9,7 +9,6 @@ import '../../app/session/session_controller.dart';
 import '../../app/shell/navbar_widget.dart';
 import '../../core/assets/app_assets.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_palette.dart';
@@ -29,6 +28,7 @@ import '../capsules/opening/capsule_locks.dart';
 import '../capsules/opening/capsule_openings.dart';
 import '../capsules/social/capsule_sheet.dart';
 import '../map/current_location.dart';
+import '../notifications/widgets/notification_unread_indicator.dart';
 import '../profile/share/sharing_service.dart';
 import 'capsule_labels.dart';
 import 'favorites_store.dart';
@@ -432,6 +432,7 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
       capsule: capsule,
       now: _now,
       isSelected: _controller.isSelected(capsule.id),
+      selecting: _controller.isSelectionMode,
       isFavorite: live.favorites.isFavorite(capsule.id),
       onFavoriteTap: () => _onHeart(capsule, live),
       onTap: () => _onTap(capsule),
@@ -465,16 +466,22 @@ class _HistoryScaffoldState extends State<HistoryScaffold> {
               size: size,
               radius: radius,
             ),
-            if (selected)
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.brandGreen.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(radius),
-                    border: Border.all(color: AppColors.brandGreen, width: 3),
-                  ),
-                ),
+            // While choosing: a round check on the corner, as the rows.
+            Positioned(
+              right: 4,
+              bottom: 4,
+              child: AppSwap(
+                child: _controller.isSelectionMode
+                    ? NotificationSelectCheck(
+                        key: const ValueKey('check'),
+                        selected: selected,
+                      )
+                    : const SizedBox.square(
+                        key: ValueKey('none'),
+                        dimension: 24,
+                      ),
               ),
+            ),
           ],
         ),
       ),
