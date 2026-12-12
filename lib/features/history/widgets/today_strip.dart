@@ -168,13 +168,22 @@ class TodayStrip extends StatelessWidget {
     ];
     return SizedBox(
       height: heightFor(context),
-      child: ListView.separated(
+      // All the cards are built at once and each keeps its own picture: a
+      // card built as it scrolled into view (a capsule not opened yet draws
+      // a whole pattern) held the row back for a moment (owner, 12 Dec).
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         padding: const EdgeInsets.only(top: 2, bottom: 12),
-        itemCount: cards.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (_, i) => cards[i],
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, card) in cards.indexed) ...[
+              if (i > 0) const SizedBox(width: 12),
+              RepaintBoundary(key: card.key, child: card),
+            ],
+          ],
+        ),
       ),
     );
   }
