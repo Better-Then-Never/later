@@ -17,6 +17,14 @@ abstract final class Directions {
     return Uri.parse('geo:$at?q=$q');
   }
 
+  /// Walking directions in the iPhone's own Maps (owner, 12 Dec: the
+  /// phone's maps, not Google's).
+  @visibleForTesting
+  static Uri appleWalk(GeoPosition to) => Uri.https('maps.apple.com', '/', {
+    'daddr': '${to.latitude},${to.longitude}',
+    'dirflg': 'w',
+  });
+
   /// Walking directions on Google Maps: the app, else the browser.
   @visibleForTesting
   static Uri walk(GeoPosition to) => Uri.https('www.google.com', '/maps/dir/', {
@@ -25,9 +33,9 @@ abstract final class Directions {
     'travelmode': 'walking',
   });
 
-  /// Shows [to] in the phone's maps app, the person's choice of one on
-  /// Android; Google Maps' walking directions elsewhere or when no app
-  /// takes a place. False when nothing could open.
+  /// Shows [to] in the phone's maps app: the person's choice of one on
+  /// Android, Maps with a walking route on an iPhone; Google Maps' walking
+  /// directions elsewhere or when neither opens. False when nothing could open.
   static Future<bool> open(GeoPosition to, {String? label}) async {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       try {
@@ -39,6 +47,18 @@ abstract final class Directions {
         }
       } catch (e) {
         AppLogger.warning('No maps app took the place', error: e);
+      }
+    }
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+      try {
+        if (await launchUrl(
+          appleWalk(to),
+          mode: LaunchMode.externalApplication,
+        )) {
+          return true;
+        }
+      } catch (e) {
+        AppLogger.warning('Maps did not open', error: e);
       }
     }
     try {

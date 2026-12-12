@@ -16,6 +16,13 @@ void main() {
     );
   });
 
+  test('a walking route in the iPhone\'s own Maps', () {
+    expect(
+      '${Directions.appleWalk(spot)}',
+      'https://maps.apple.com/?daddr=52.2297%2C21.0122&dirflg=w',
+    );
+  });
+
   test('walking directions on Google Maps when no app takes a place', () {
     final uri = Directions.walk(spot);
     expect(uri.host, 'www.google.com');
