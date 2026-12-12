@@ -171,5 +171,7 @@
   "stampsOpenPassport": "Abrir pasaporte",
   "stampsLater": "Luego",
   "capsulesForFriendTitle": "Una cápsula para {name}",
-  "capsulesTo": "Para"
+  "capsulesTo": "Para",
+  "capsulesSeeReplies": "{count, plural, one{Ver {count} respuesta} other{Ver {count} respuestas}}",
+  "capsulesHideReplies": "Ocultar"
 }

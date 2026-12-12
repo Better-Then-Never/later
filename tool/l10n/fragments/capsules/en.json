@@ -749,5 +749,18 @@
   "capsulesTo": "To",
   "@capsulesTo": {
     "description": "Label before the friend a capsule is sent to, on the Create page."
+  },
+  "capsulesSeeReplies": "{count, plural, one{See {count} reply} other{See {count} replies}}",
+  "@capsulesSeeReplies": {
+    "description": "Line under a comment that shows its folded replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "capsulesHideReplies": "Hide",
+  "@capsulesHideReplies": {
+    "description": "Line under a comment's shown replies that folds them again."
   }
 }

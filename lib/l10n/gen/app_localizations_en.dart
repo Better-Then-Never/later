@@ -866,6 +866,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsulesFramesTitle => 'Frames';
 
   @override
+  String get capsulesHideReplies => 'Hide';
+
+  @override
   String get capsulesHowAnytimeHint => 'Open it whenever you like';
 
   @override
@@ -1037,6 +1040,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get capsulesReportViolence => 'Violence';
+
+  @override
+  String capsulesSeeReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See $count replies',
+      one: 'See $count reply',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get capsulesShare => 'Share';

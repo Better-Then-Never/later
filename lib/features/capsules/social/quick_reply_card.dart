@@ -181,14 +181,14 @@ class _QuickReplyCardState extends State<QuickReplyCard> {
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(20),
                           borderSide: BorderSide(
-                            color: palette.accentText,
+                            color: palette.textPrimary,
                             width: 1.5,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(20),
                           borderSide: BorderSide(
-                            color: palette.accentText,
+                            color: palette.textPrimary,
                             width: 1.5,
                           ),
                         ),
@@ -216,7 +216,7 @@ class _QuickReplyCardState extends State<QuickReplyCard> {
 }
 
 /// The capsule that goes along (Figma "Attachment"): its photo, title and a
-/// word that it is attached, on a grey pill.
+/// word that it is attached, on a white card with a hairline.
 class _CapsuleChip extends StatelessWidget {
   const _CapsuleChip({required this.capsule});
 
@@ -229,8 +229,9 @@ class _CapsuleChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
       decoration: BoxDecoration(
-        color: palette.pill,
+        color: palette.surface,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: palette.divider),
       ),
       child: Row(
         children: [

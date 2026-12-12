@@ -226,8 +226,8 @@ class _ReportReasonSheetState extends State<ReportReasonSheet> {
 }
 
 /// The six reactions across the width (Figma "Reactions"): an equal mark each, with
-/// how many people chose it; the user's choice is tinted soft green with a
-/// green outline. The heart is the app's own drawing; the other marks are
+/// how many people chose it; the user's choice has a dark ring (owner,
+/// 12 Dec: no pale green). The heart is the app's own drawing; the other marks are
 /// Material placeholders until the owner's drawings exist
 /// (docs/polish/PLACEHOLDER_ICONS.md).
 class CapsuleReactionsBar extends StatelessWidget {
@@ -280,13 +280,11 @@ class CapsuleReactionsBar extends StatelessWidget {
                     height: 42,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: mine == type
-                          ? AppColors.brandGreen.withValues(alpha: 0.25)
-                          : palette.surface,
+                      color: palette.surface,
                       borderRadius: BorderRadius.circular(21),
                       border: Border.all(
                         color: mine == type
-                            ? AppColors.brandGreen
+                            ? palette.textPrimary
                             : palette.divider,
                         width: mine == type ? 1.5 : 1,
                       ),
@@ -320,9 +318,7 @@ class CapsuleReactionsBar extends StatelessWidget {
                                 fontSize: 15,
                                 height: 1.1,
                                 fontWeight: FontWeight.bold,
-                                color: mine == type
-                                    ? palette.accentText
-                                    : palette.textPrimary,
+                                color: palette.textPrimary,
                               ),
                             ),
                           ],

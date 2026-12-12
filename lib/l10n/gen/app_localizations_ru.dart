@@ -899,6 +899,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesFramesTitle => 'Кадры';
 
   @override
+  String get capsulesHideReplies => 'Скрыть';
+
+  @override
   String get capsulesHowAnytimeHint => 'Откройте, когда захотите';
 
   @override
@@ -1072,6 +1075,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get capsulesReportViolence => 'Насилие';
+
+  @override
+  String capsulesSeeReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Показать $count ответа',
+      many: 'Показать $count ответов',
+      few: 'Показать $count ответа',
+      one: 'Показать $count ответ',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get capsulesShare => 'Поделиться';

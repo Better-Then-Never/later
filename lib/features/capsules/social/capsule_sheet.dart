@@ -307,7 +307,8 @@ class _DatesLine extends StatelessWidget {
   }
 }
 
-/// The newest comment as a preview on a grey pill; a tap opens them all.
+/// The newest comment as a preview on a white card with a hairline; a tap
+/// opens them all.
 class _NewestComment extends StatelessWidget {
   const _NewestComment({required this.controller});
 
@@ -336,8 +337,11 @@ class _NewestComment extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Material(
-        color: palette.pill,
-        borderRadius: BorderRadius.circular(16),
+        color: palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: palette.divider),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => CapsuleCommentsSheet.show(context, controller),
@@ -370,7 +374,7 @@ class _NewestComment extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   '${controller.commentCount} ›',
-                  style: line(palette.accentText, bold: true),
+                  style: line(palette.textPrimary, bold: true),
                 ),
               ],
             ),
@@ -514,8 +518,8 @@ class _PhotoButton extends StatelessWidget {
   );
 }
 
-/// At the bottom: the comments (soft) and a reply to the author (outlined)
-/// as pills with words, sharing the width so the name fits.
+/// At the bottom: the comments (grey) and a reply to the author (the one
+/// green button) as pills with words, sharing the width so the name fits.
 class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.capsule,
@@ -543,7 +547,7 @@ class _ActionBar extends StatelessWidget {
             listenable: social!,
             builder: (context, _) => PillV2(
               label: l10n.capsulesCommentsPill(social.commentCount),
-              kind: PillV2Kind.soft,
+              kind: PillV2Kind.neutral,
               onTap: () => CapsuleCommentsSheet.show(context, social),
             ),
           )
@@ -553,7 +557,7 @@ class _ActionBar extends StatelessWidget {
             label: author == null
                 ? l10n.capsulesQuickReply
                 : l10n.capsulesReplyTo(author),
-            kind: PillV2Kind.outline,
+            kind: PillV2Kind.solid,
             onTap: () => QuickReplyCard.show(context, capsule),
           )
         : null;

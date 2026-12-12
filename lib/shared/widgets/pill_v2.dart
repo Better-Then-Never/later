@@ -8,7 +8,9 @@ import '../loading/later_loading.dart';
 
 /// How a [PillV2] is filled: solid green for the one main action, soft
 /// green for a secondary one, outlined for the rest.
-enum PillV2Kind { solid, soft, outline }
+/// [neutral] is the grey one with dark words, for the second action beside
+/// a solid one (owner, 12 Dec: green once, no pale mint).
+enum PillV2Kind { solid, soft, outline, neutral }
 
 /// The two pill sizes: small 28 dp (13 bold), medium 36 dp (15 bold).
 enum PillV2Size { small, medium }
@@ -45,7 +47,11 @@ class PillV2 extends StatelessWidget {
     final small = size == PillV2Size.small;
     final height = small ? 28.0 : 36.0;
     final accent = danger ? AppColors.danger : palette.accentText;
-    final color = kind == PillV2Kind.solid ? AppColors.onAccent : accent;
+    final color = switch (kind) {
+      PillV2Kind.solid => AppColors.onAccent,
+      PillV2Kind.neutral => danger ? AppColors.danger : palette.textPrimary,
+      PillV2Kind.soft || PillV2Kind.outline => accent,
+    };
     final pill = Container(
       height: height,
       padding: EdgeInsets.symmetric(horizontal: small ? 12 : 16),
@@ -54,6 +60,7 @@ class PillV2 extends StatelessWidget {
           PillV2Kind.solid => danger ? AppColors.danger : AppColors.brandGreen,
           PillV2Kind.soft => palette.accentSoft,
           PillV2Kind.outline => null,
+          PillV2Kind.neutral => palette.pill,
         },
         borderRadius: BorderRadius.circular(height / 2),
         border: kind == PillV2Kind.outline

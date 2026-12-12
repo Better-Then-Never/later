@@ -971,6 +971,10 @@
   "@capsulesFramesTitle": {
     "description": "Title of the frame strip of a loop being created."
   },
+  "capsulesHideReplies": "Hide",
+  "@capsulesHideReplies": {
+    "description": "Line under a comment's shown replies that folds them again."
+  },
   "capsulesHowAnytimeHint": "Open it whenever you like",
   "@capsulesHowAnytimeHint": {
     "description": "Under \"Anytime\" in the \"How does it open?\" sheet."
@@ -1162,6 +1166,15 @@
   "capsulesReportSpam": "Spam",
   "capsulesReportTitle": "What is wrong with it?",
   "capsulesReportViolence": "Violence",
+  "capsulesSeeReplies": "{count, plural, one{See {count} reply} other{See {count} replies}}",
+  "@capsulesSeeReplies": {
+    "description": "Line under a comment that shows its folded replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "capsulesShare": "Share",
   "@capsulesShare": {
     "description": "Screen reader label of the share button in a capsule."

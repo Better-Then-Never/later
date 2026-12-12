@@ -143,16 +143,7 @@ class PlacesIndex {
       places.sort((a, b) => b.count.compareTo(a.count));
       towns.add(HistoryTownPlaces(town, list, places));
     }
-    // A town's colour: by when its first capsule was left, so a new town
-    // changes no other town's.
-    DateTime first(HistoryTownPlaces t) =>
-        t.capsules.last.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-    final byAge = [...towns]
-      ..sort((a, b) {
-        final byDay = first(a).compareTo(first(b));
-        return byDay != 0 ? byDay : a.name.compareTo(b.name);
-      });
-    final townShade = {for (final (i, t) in byAge.indexed) t.name: i};
+    final townShade = townShades(capsules);
     towns.sort((a, b) => b.count.compareTo(a.count));
     return PlacesIndex._(towns, placeOf, townShade);
   }
@@ -161,6 +152,38 @@ class PlacesIndex {
   final List<HistoryTownPlaces> towns;
   final Map<String, HistoryPlace> _placeOf;
   final Map<String, int> _townShade;
+
+  /// Which of the places' colours each town of [capsules] has: by when its
+  /// first capsule was left, so a new town changes no other town's.
+  static Map<String, int> townShades(Iterable<Capsule> capsules) {
+    final first = <String, DateTime>{};
+    final zero = DateTime.fromMillisecondsSinceEpoch(0);
+    for (final capsule in capsules) {
+      final town = capsule.placeName?.trim();
+      if (town == null || town.isEmpty) continue;
+      final at = capsule.createdAt ?? zero;
+      final known = first[town];
+      if (known == null || at.isBefore(known)) first[town] = at;
+    }
+    final towns = first.keys.toList()
+      ..sort((a, b) {
+        final byDay = first[a]!.compareTo(first[b]!);
+        return byDay != 0 ? byDay : a.compareTo(b);
+      });
+    return {for (final (i, t) in towns.indexed) t: i};
+  }
+
+  /// The colour of [town] for a person whose towns are [shades]: its own
+  /// there, else one past theirs, steady for the name.
+  static int shadeOf(Map<String, int> shades, String town) {
+    final known = shades[town];
+    if (known != null) return known;
+    var sum = 0;
+    for (final unit in town.codeUnits) {
+      sum = (sum * 31 + unit) & 0xffff;
+    }
+    return shades.length + sum % 24;
+  }
 
   /// Which of the places' colours [town] has.
   int townShade(String town) => _townShade[town] ?? 0;

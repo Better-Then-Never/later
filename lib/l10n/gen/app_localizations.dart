@@ -1454,6 +1454,12 @@ abstract class AppLocalizations {
   /// **'Frames'**
   String get capsulesFramesTitle;
 
+  /// Line under a comment's shown replies that folds them again.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get capsulesHideReplies;
+
   /// Under "Anytime" in the "How does it open?" sheet.
   ///
   /// In en, this message translates to:
@@ -1741,6 +1747,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Violence'**
   String get capsulesReportViolence;
+
+  /// Line under a comment that shows its folded replies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{See {count} reply} other{See {count} replies}}'**
+  String capsulesSeeReplies(int count);
 
   /// Screen reader label of the share button in a capsule.
   ///

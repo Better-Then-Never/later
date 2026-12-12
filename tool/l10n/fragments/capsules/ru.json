@@ -171,5 +171,7 @@
   "stampsOpenPassport": "Открыть паспорт",
   "stampsLater": "Позже",
   "capsulesForFriendTitle": "Капсула для: {name}",
-  "capsulesTo": "Кому"
+  "capsulesTo": "Кому",
+  "capsulesSeeReplies": "{count, plural, one{Показать {count} ответ} few{Показать {count} ответа} many{Показать {count} ответов} other{Показать {count} ответа}}",
+  "capsulesHideReplies": "Скрыть"
 }

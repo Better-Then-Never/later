@@ -408,7 +408,13 @@ void main() {
       await tester.tap(find.text('Comments · 2'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Author'), findsOneWidget, reason: "Olga's reply");
+      // The reply is folded under its comment until asked for.
+      expect(inComments('Thank you'), findsNothing);
+      await tester.tap(find.text('See 1 reply'));
+      await tester.pumpAndSettle();
+      expect(inComments('Thank you'), findsOneWidget);
+      expect(find.text('· Author'), findsOneWidget, reason: "Olga's reply");
+      expect(find.text('Hide'), findsOneWidget);
 
       await tester.longPress(inComments('Lovely place'));
       await tester.pumpAndSettle();
@@ -416,9 +422,15 @@ void main() {
       expect(find.text('Report'), findsOneWidget, reason: "Zoe's comment");
       expect(find.text('Delete comment'), findsNothing);
 
+      // Reply keeps the same field, which names who the answer is for; a
+      // tap on the dimmed list calls it off.
       await tester.tap(find.text('Reply').last);
       await tester.pumpAndSettle();
       expect(find.text('Replying to Zoe'), findsOneWidget);
+      await tester.tap(inComments('Lovely place'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.text('Replying to Zoe'), findsNothing);
+      expect(find.text('Add a comment...'), findsOneWidget);
       c.dispose();
     });
 
