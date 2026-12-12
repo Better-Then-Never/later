@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/core/errors/app_failure.dart';
+import 'package:later/core/theme/app_colors.dart';
 import 'package:later/data/models/capsule.dart';
 import 'package:later/data/models/geo_position.dart';
 import 'package:later/data/models/user_profile.dart';
@@ -341,6 +342,15 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('April 2024'), findsNothing);
     expect(tester.takeException(), isNull);
+
+    // At the very end of the page the rail marks the last month, though
+    // January cannot reach the top.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -9000));
+    await tester.pumpAndSettle();
+    Color? ink(String month) =>
+        tester.widget<Text>(find.text(month)).style?.color;
+    expect(ink('Jan'), AppColors.onAccent);
+    expect(ink('May'), isNot(AppColors.onAccent));
 
     // The title lists the years, plainly; another year shows.
     await tester.tap(find.text('2024').first);

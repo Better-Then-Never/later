@@ -173,6 +173,9 @@ class _YearGridState extends State<_YearGrid> {
   /// The month at the top of the page.
   final _top = ValueNotifier<int>(0);
 
+  /// The month the rail marks: [_top], but the last one at the page's end.
+  final _mark = ValueNotifier<int>(0);
+
   /// The label of the first month has gone under the header.
   final _stuck = ValueNotifier<bool>(false);
 
@@ -197,6 +200,7 @@ class _YearGridState extends State<_YearGrid> {
   void dispose() {
     _scroll.dispose();
     _top.dispose();
+    _mark.dispose();
     _stuck.dispose();
     _finger.dispose();
     super.dispose();
@@ -211,6 +215,21 @@ class _YearGridState extends State<_YearGrid> {
     }
     _top.value = i;
     _stuck.value = at > _labelHeight - 8;
+    // The rail's month. The year's last months never reach the top, so
+    // over the last screen of the page the line that is read moves from
+    // the top of the screen to its bottom: at the end the rail is on the
+    // last month (owner, 12 Dec: it stayed on May).
+    final position = _scroll.position;
+    final max = position.maxScrollExtent;
+    final screen = position.viewportDimension;
+    final from = (max - screen).clamp(0.0, max);
+    final part = max <= from ? 0.0 : ((at - from) / (max - from)).clamp(0, 1);
+    final line = at + _labelHeight - 6 + part * screen;
+    var j = 0;
+    while (j + 1 < _starts.length && _starts[j + 1] <= line) {
+      j++;
+    }
+    _mark.value = j;
   }
 
   /// The finger on the rail, [dy] from its top: to that month.
@@ -223,6 +242,7 @@ class _YearGridState extends State<_YearGrid> {
     }
     // The year's last months may not reach the top: the finger's month.
     _top.value = i;
+    _mark.value = i;
     _fingerAt(global);
     if (i != before) unawaited(HapticFeedback.selectionClick());
   }
@@ -366,7 +386,7 @@ class _YearGridState extends State<_YearGrid> {
                     onVerticalDragEnd: (_) => _finger.value = null,
                     onVerticalDragCancel: () => _finger.value = null,
                     child: ValueListenableBuilder<int>(
-                      valueListenable: _top,
+                      valueListenable: _mark,
                       builder: (context, top, _) => Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
