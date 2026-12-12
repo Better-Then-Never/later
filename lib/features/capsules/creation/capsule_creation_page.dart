@@ -486,6 +486,17 @@ class _CapsuleCreationView extends StatelessWidget {
                                     iconPath: AppIcons.capsulePinColor,
                                     title: l10n.capsulesCreationColor,
                                     value: controller.color.localized(l10n),
+                                    // The pin itself in the colour chosen:
+                                    // the dot by the place is the town's,
+                                    // the pin is the capsule's (12 Dec).
+                                    valueMark: Image.asset(
+                                      AppIcons.capsulePin(
+                                        controller.color.name,
+                                      ),
+                                      width: 22,
+                                      height: 22,
+                                      excludeFromSemantics: true,
+                                    ),
                                     onTap: () => _chooseColor(context),
                                   ),
                                   if (controller.isLoop) ...[
@@ -665,9 +676,13 @@ class _RowV2 extends StatelessWidget {
     required this.onTap,
     this.tint = false,
     this.subtitle,
+    this.valueMark,
   });
 
   final String iconPath;
+
+  /// A small picture before the [value] (the pin of the colour chosen).
+  final Widget? valueMark;
 
   /// A grey line under the title.
   final String? subtitle;
@@ -726,6 +741,10 @@ class _RowV2 extends StatelessWidget {
                 ),
                 if (value case final words?) ...[
                   const SizedBox(width: 14),
+                  if (valueMark case final mark?) ...[
+                    mark,
+                    const SizedBox(width: 6),
+                  ],
                   // As wide as its words, up to 150 dp.
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 150),

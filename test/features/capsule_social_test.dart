@@ -431,6 +431,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Replying to Zoe'), findsNothing);
       expect(find.text('Add a comment...'), findsOneWidget);
+
+      // An answer to a reply joins the thread and says whose it answers.
+      await tester.tap(find.text('Reply').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Replying to Olga'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Any time');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      final sent = social.comments['cap']!.last;
+      expect(sent.replyTo, 'c1');
+      expect(sent.replyToAuthorId, 'owner');
+      expect(inComments('Any time'), findsOneWidget);
+      expect(find.text('Olga'), findsWidgets, reason: 'You ▸ Olga');
       c.dispose();
     });
 

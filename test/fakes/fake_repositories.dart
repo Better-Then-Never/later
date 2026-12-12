@@ -1309,6 +1309,7 @@ class FakeSocialRepository implements SocialRepository {
     required String authorId,
     required String text,
     String? replyTo,
+    String? replyToAuthorId,
   }) async {
     _check();
     comments
@@ -1321,6 +1322,7 @@ class FakeSocialRepository implements SocialRepository {
             text: text,
             createdAt: DateTime(2026, 1, 1).add(Duration(minutes: _ids)),
             replyTo: replyTo,
+            replyToAuthorId: replyToAuthorId,
           ),
         );
     changed();

@@ -421,7 +421,8 @@ service cloud.firestore {
         allow update: if false;
 
         function validComment(d) {
-          return d.keys().hasOnly(['authorId', 'text', 'createdAt', 'replyTo'])
+          return d.keys().hasOnly(['authorId', 'text', 'createdAt', 'replyTo',
+              'replyToAuthor'])
             && d.authorId == me()
             && d.text is string && d.text.size() > 0 && d.text.size() <= 500
             && isServerTime(d.createdAt)
@@ -429,7 +430,13 @@ service cloud.firestore {
               || (d.replyTo is string
                 && exists(/databases/$(database)/documents/capsules/$(capsuleId)/comments/$(d.replyTo))
                 && get(/databases/$(database)/documents/capsules/$(capsuleId)/comments/$(d.replyTo))
-                  .data.get('replyTo', null) == null));
+                  .data.get('replyTo', null) == null))
+            // Whose reply it answers inside that thread: only on a reply.
+            && (!d.keys().hasAny(['replyToAuthor'])
+              || (d.keys().hasAny(['replyTo'])
+                && d.replyToAuthor is string
+                && d.replyToAuthor.size() > 0
+                && d.replyToAuthor.size() <= 128));
         }
       }
 

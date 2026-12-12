@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/session/session_controller.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
@@ -106,6 +107,8 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
     final failure = await _c.addComment(
       _text.text,
       replyTo: reply == null ? null : (reply.replyTo ?? reply.id),
+      // An answer to a reply says whose ("You ▸ Bob").
+      replyToAuthorId: reply?.replyTo == null ? null : reply?.authorId,
     );
     if (!mounted) return;
     setState(() => _sending = false);
@@ -679,6 +682,14 @@ class _CommentRow extends StatelessWidget {
         : context.select<UserDirectory, String>(
             (d) => d.profile(comment.authorId)?.name ?? '',
           );
+    final to = comment.replyToAuthorId;
+    final toName = to == null
+        ? null
+        : to == context.read<SessionController>().uid
+        ? l10n.capsulesYou
+        : context.select<UserDirectory, String>(
+            (d) => d.profile(to)?.name ?? '',
+          );
     final at = comment.createdAt;
     final reply = comment.replyTo != null;
     TextStyle small(Color color, {bool bold = false, double size = 13}) =>
@@ -705,6 +716,17 @@ class _CommentRow extends StatelessWidget {
                   spacing: 6,
                   children: [
                     Text(name, style: small(palette.textPrimary, bold: true)),
+                    // An answer to a reply: whose.
+                    if (toName != null && toName.isNotEmpty) ...[
+                      RotatedBox(
+                        quarterTurns: 3,
+                        child: Chevron(color: palette.textTertiary),
+                      ),
+                      Text(
+                        toName,
+                        style: small(palette.textSecondary, bold: true),
+                      ),
+                    ],
                     // The author: a word in green, no pill.
                     if (isAuthor)
                       Text(

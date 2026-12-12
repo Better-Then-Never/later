@@ -167,7 +167,11 @@ class CapsuleSocialController extends ChangeNotifier {
     }
   }
 
-  Future<AppFailure?> addComment(String text, {String? replyTo}) async {
+  Future<AppFailure?> addComment(
+    String text, {
+    String? replyTo,
+    String? replyToAuthorId,
+  }) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return null;
     if (trimmed.length > CapsuleComment.maxLength) {
@@ -179,6 +183,7 @@ class CapsuleSocialController extends ChangeNotifier {
         authorId: uid,
         text: trimmed,
         replyTo: replyTo,
+        replyToAuthorId: replyToAuthorId,
       );
       return null;
     } catch (e, st) {
