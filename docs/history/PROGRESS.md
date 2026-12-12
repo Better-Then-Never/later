@@ -144,3 +144,43 @@ Each phase is one or more commits and leaves the app working: until C lands the 
 
 - Landmark names for places (needs a places service).
 - Changes to how capsules are stored on the server, beyond what F needs.
+
+## 12 Dec, round 3: the owner's list from the phone (Figma page 24, 7406:2)
+
+Drawn as proposals A-F on page 24, the owner chose the same day; built in
+`e7d64b4d` (plus `ab78a81e` the held capsule's menu, `f4b174f9` the
+passport photo, `42c11985` the Today row's stall).
+
+- **A month** (`MonthPage`): `HistoryScaffold(searchAlways: true)` keeps the
+  search field under the title, no search button. `MonthPage.placeChips`:
+  the month's towns, or the places of its one town, as `PlaceChips`
+  (most capsules first, centred while they fit, swipes when not). It
+  replaced `MonthThread` and `MonthPlacesSheet` (the "+1" counted wrongly:
+  two districts of one town showed as one stop and "+1"). A held chip:
+  `PlaceMenuSheet` (a `ProfileSheet`). The first page uses the same chips.
+- **A town** (`TownPage`): with more than two named places the header has
+  All, one place (the chosen one, else the biggest) and "Other places N"
+  that opens `TownPlacesSheet`. The owner changed the drawing: one place,
+  not two. No search inside that sheet yet.
+- **A year** (`YearPage`): the owner dropped the drawn row of month letters:
+  no chips at all; the months are a rail at the right edge with its own
+  room beside the squares (a touch or a drag goes to that month, named
+  beside the finger). The title has a chevron and lists the years in a
+  plain menu (`PageHeaderV2.onTitleTap`).
+- **Other months** (`MonthGrid`): only months with capsules; the empty ones
+  up to today are one line ("No capsules: January, February").
+- **Other years**: one card a year (`_YearCard`): squares, the last one
+  "+N", green "Open 2025", Share twice (round button and a line). The
+  shared picture (`YearPicture`) has the logo and "Get Later".
+- **Today is never empty** (`TodayStrip`): the streak card first when it
+  ends tonight, else an invitation when nothing was left today; today's
+  capsule once left; the next waiting capsule last. Texts are short on
+  purpose: a card is 168 dp wide.
+
+Checked by pictures (`flutter test tool/dev/history_render_test.dart`
+writes build/history/*.png) and by the tests; not seen on the phone (it
+runs the owner's account on production).
+
+Open: what the owner finds "old" about the town page's header; a search
+inside "Other places" for towns with dozens of places.
+
