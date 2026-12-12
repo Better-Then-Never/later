@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:camera/camera.dart';
@@ -94,10 +95,12 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   double get _zoom => _zoomNow.value;
   double _zoomAtStart = 1;
 
-  /// The zoom the camera was last asked for, and the one wanted now: only
-  /// the newest is sent while the camera is still busy with the one before.
+  /// The zoom not yet sent to the camera. It is sent once per frame at
+  /// most and never waited for: the camera answers only when the zoom
+  /// shows, a tenth of a second or more later, and waiting for that made
+  /// every pinch and every step jump (owner, 12 Dec).
   double? _zoomWanted;
-  bool _zoomSending = false;
+  Timer? _zoomBeat;
 
   /// The timer: 0 (off), 3 or 10 seconds; and the seconds left while it
   /// runs.
@@ -212,6 +215,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     _zoomHint?.cancel();
+    _zoomBeat?.cancel();
     _countdownTick?.cancel();
     _exposureHint?.cancel();
     _zoomNow.dispose();
@@ -515,8 +519,8 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     if (_looping) setState(() => _looping = false);
   }
 
-  /// Shows [zoom] at once and asks the camera for it; while the camera is
-  /// busy only the newest wish is kept, so a pinch never queues up.
+  /// Shows [zoom] at once and hands it to the camera, the newest value
+  /// once per frame.
   void _setZoom(double zoom) {
     final lens = _lensZoom;
     final next = zoom
@@ -524,29 +528,34 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         .toDouble();
     _zoomNow.value = next;
     _zoomWanted = next / lens;
-    if (!_zoomSending) unawaited(_sendZoom());
-  }
-
-  Future<void> _sendZoom() async {
-    _zoomSending = true;
-    try {
-      while (_zoomWanted != null) {
-        final controller = _controller;
-        final zoom = _zoomWanted!;
-        _zoomWanted = null;
-        if (controller == null || !controller.value.isInitialized) break;
-        try {
-          await controller.setZoomLevel(zoom);
-        } on CameraException catch (e) {
-          AppLogger.debug('Zoom failed: ${e.code}');
-        }
+    if (_zoomBeat != null) return;
+    _sendZoom();
+    _zoomBeat = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+      if (_zoomWanted == null || !mounted) {
+        timer.cancel();
+        _zoomBeat = null;
+        return;
       }
-    } finally {
-      _zoomSending = false;
-    }
+      _sendZoom();
+    });
   }
 
-  /// Eases the zoom to [target] in a few steps (about 150 ms).
+  void _sendZoom() {
+    final controller = _controller;
+    final zoom = _zoomWanted;
+    _zoomWanted = null;
+    if (zoom == null || controller == null || !controller.value.isInitialized) {
+      return;
+    }
+    // Not awaited: a newer zoom replaces one the camera has not shown yet.
+    unawaited(
+      controller.setZoomLevel(zoom).catchError((Object e) {
+        AppLogger.debug('Zoom failed: $e');
+      }),
+    );
+  }
+
+  /// Glides the zoom to [target], a step a frame (a quarter of a second).
   Future<void> _zoomTo(double target) async {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
@@ -561,13 +570,14 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       return;
     }
     final from = _zoom;
-    final steps = AppMotion.reduced(context) ? 1 : 6;
+    final steps = AppMotion.reduced(context) ? 1 : 15;
     for (var i = 1; i <= steps; i++) {
-      final t = AppMotion.standardCurve.transform(i / steps);
+      final t = AppMotion.emphasizedCurve.transform(i / steps);
       if (!mounted) return;
-      _setZoom(from + (target - from) * t);
+      // Evenly to the eye: by ratio, not by difference.
+      _setZoom(from * math.pow(target / from, t));
       if (i < steps) {
-        await Future<void>.delayed(const Duration(milliseconds: 25));
+        await Future<void>.delayed(const Duration(milliseconds: 16));
       }
     }
   }
