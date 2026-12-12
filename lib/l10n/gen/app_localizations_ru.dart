@@ -638,6 +638,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get capsulesCameraHoldForLoop => 'Удерживайте для лупа';
 
   @override
+  String get capsulesCameraLoopRelease => 'Отпустите, чтобы закончить';
+
+  @override
   String get capsulesCameraModeLoop => 'Луп';
 
   @override

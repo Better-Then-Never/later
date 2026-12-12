@@ -3,11 +3,59 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/capsules/camera/camera_controls.dart';
+import 'package:later/features/capsules/camera/camera_lenses.dart';
 import 'package:later/features/capsules/creation/creation_draft.dart';
 
 import '../helpers/test_app.dart';
 
 void main() {
+  group('which camera is the wide one', () {
+    // A Galaxy S20 FE as it reports itself: main, front, wide, front.
+    const lenses = [
+      CameraLens(
+        id: '0',
+        facing: 'back',
+        focal: 5.4,
+        sensorWidth: 7.2576,
+        sensorHeight: 5.4432,
+      ),
+      CameraLens(
+        id: '1',
+        facing: 'front',
+        focal: 3.72,
+        sensorWidth: 5.2224,
+        sensorHeight: 3.9168,
+      ),
+      CameraLens(
+        id: '2',
+        facing: 'back',
+        focal: 1.74,
+        sensorWidth: 4.48,
+        sensorHeight: 3.36,
+      ),
+      CameraLens(
+        id: '3',
+        facing: 'front',
+        focal: 3.72,
+        sensorWidth: 5.2224,
+        sensorHeight: 3.9168,
+      ),
+    ];
+
+    test('the back camera has a wide one at .5', () {
+      expect(CameraLenses.pickWide('0', lenses), ('2', 0.5));
+    });
+
+    test('the front camera has none: its twin sees the same', () {
+      expect(CameraLenses.pickWide('1', lenses), isNull);
+    });
+
+    test('an unknown camera, or a phone with one lens: none', () {
+      expect(CameraLenses.pickWide('9', lenses), isNull);
+      expect(CameraLenses.pickWide('0', [lenses.first]), isNull);
+    });
+  });
+
   group('zoom in numbers', () {
     test('the steps: the wide lens when there is one, then 1, 2 and 5', () {
       expect(CameraZoom.stops(1, 8), [1.0, 2.0, 5.0]);

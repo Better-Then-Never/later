@@ -152,6 +152,7 @@
   "capsulesCameraFlashTorchBadge": "Ф",
   "capsulesCameraGrid": "Сетка",
   "capsulesCameraHoldForLoop": "Удерживайте для лупа",
+  "capsulesCameraLoopRelease": "Отпустите, чтобы закончить",
   "capsulesCameraModeLoop": "Луп",
   "capsulesCameraModePhoto": "Фото",
   "capsulesCameraStartFailed": "Не удалось запустить камеру",

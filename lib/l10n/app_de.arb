@@ -152,6 +152,7 @@
   "capsulesCameraFlashTorchBadge": "L",
   "capsulesCameraGrid": "Raster",
   "capsulesCameraHoldForLoop": "Halten für einen Loop",
+  "capsulesCameraLoopRelease": "Loslassen zum Beenden",
   "capsulesCameraModeLoop": "Loop",
   "capsulesCameraModePhoto": "Foto",
   "capsulesCameraStartFailed": "Die Kamera konnte nicht gestartet werden",

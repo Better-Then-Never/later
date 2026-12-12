@@ -828,5 +828,9 @@
         "example": "3"
       }
     }
+  },
+  "capsulesCameraLoopRelease": "Release to finish",
+  "@capsulesCameraLoopRelease": {
+    "description": "Under the camera's shutter while a loop is recorded by holding it."
   }
 }

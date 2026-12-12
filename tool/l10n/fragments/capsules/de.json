@@ -182,5 +182,6 @@
   "capsulesCameraTimerOff": "Timer aus",
   "capsulesCameraTimerOn": "Timer, {seconds} Sekunden",
   "capsulesCameraTimerSeconds": "{seconds}s",
-  "capsulesCameraTimerHint": "Foto in {seconds} s"
+  "capsulesCameraTimerHint": "Foto in {seconds} s",
+  "capsulesCameraLoopRelease": "Loslassen zum Beenden"
 }

@@ -182,5 +182,6 @@
   "capsulesCameraTimerOff": "Таймер выключен",
   "capsulesCameraTimerOn": "Таймер, {seconds} с",
   "capsulesCameraTimerSeconds": "{seconds}с",
-  "capsulesCameraTimerHint": "Фото через {seconds} с"
+  "capsulesCameraTimerHint": "Фото через {seconds} с",
+  "capsulesCameraLoopRelease": "Отпустите, чтобы закончить"
 }

@@ -1016,6 +1016,12 @@ abstract class AppLocalizations {
   /// **'Hold for a loop'**
   String get capsulesCameraHoldForLoop;
 
+  /// Under the camera's shutter while a loop is recorded by holding it.
+  ///
+  /// In en, this message translates to:
+  /// **'Release to finish'**
+  String get capsulesCameraLoopRelease;
+
   /// Camera mode switch: a loop of frames.
   ///
   /// In en, this message translates to:

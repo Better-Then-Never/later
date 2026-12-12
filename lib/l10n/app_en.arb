@@ -684,6 +684,10 @@
   "@capsulesCameraHoldForLoop": {
     "description": "Under the shutter: hold it to record several frames played as a loop"
   },
+  "capsulesCameraLoopRelease": "Release to finish",
+  "@capsulesCameraLoopRelease": {
+    "description": "Under the camera's shutter while a loop is recorded by holding it."
+  },
   "capsulesCameraModeLoop": "Loop",
   "@capsulesCameraModeLoop": {
     "description": "Camera mode switch: a loop of frames."

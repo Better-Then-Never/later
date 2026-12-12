@@ -152,6 +152,7 @@
   "capsulesCameraFlashTorchBadge": "L",
   "capsulesCameraGrid": "Cuadrícula",
   "capsulesCameraHoldForLoop": "Mantén para un bucle",
+  "capsulesCameraLoopRelease": "Suelta para terminar",
   "capsulesCameraModeLoop": "Bucle",
   "capsulesCameraModePhoto": "Foto",
   "capsulesCameraStartFailed": "No se pudo iniciar la cámara",

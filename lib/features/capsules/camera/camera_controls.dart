@@ -187,10 +187,8 @@ class _Stops extends StatelessWidget {
                   child: SizedBox.square(
                     dimension: 44,
                     child: Center(
-                      child: Text(
-                        stop == nearest
-                            ? '${CameraZoom.label(zoom)}×'
-                            : CameraZoom.label(stop),
+                      child: AnimatedDefaultTextStyle(
+                        duration: AppMotion.of(context, AppMotion.standard),
                         style: TextStyle(
                           fontFamily: kAppFontFamily,
                           fontSize: stop == nearest ? 17 : 15,
@@ -201,6 +199,11 @@ class _Stops extends StatelessWidget {
                           shadows: const [
                             Shadow(color: AppColors.mediaScrim, blurRadius: 6),
                           ],
+                        ),
+                        child: Text(
+                          stop == nearest
+                              ? '${CameraZoom.label(zoom)}×'
+                              : CameraZoom.label(stop),
                         ),
                       ),
                     ),
@@ -407,7 +410,8 @@ class CameraTopButton extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: AppMotion.of(context, AppMotion.standard),
           width: 44,
           height: 44,
           alignment: Alignment.center,
@@ -483,7 +487,8 @@ class _SignPainter extends CustomPainter {
       old.sign != sign || old.color != color;
 }
 
-/// The unfinished capsule beside the shutter: its photo with a yellow dot.
+/// The unfinished capsule beside the shutter: its photo, round, in a yellow
+/// ring.
 /// There is only ever one; a tap opens [CameraDraftCard].
 class CameraDraftThumb extends StatelessWidget {
   const CameraDraftThumb({super.key, required this.draft, required this.onTap});
@@ -499,40 +504,28 @@ class CameraDraftThumb extends StatelessWidget {
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
+      // A round photo in a yellow ring: unfinished, waiting to be taken up.
       child: SizedBox.square(
         dimension: 64,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.onMedia, width: 2.5),
-              ),
-              clipBehavior: Clip.antiAlias,
+        child: Center(
+          child: Container(
+            width: 54,
+            height: 54,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.placeYellow, width: 2),
+            ),
+            child: ClipOval(
               child: Image.file(
                 File(draft.imagePath),
                 fit: BoxFit.cover,
                 cacheWidth: 160,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                errorBuilder: (_, _, _) =>
+                    const ColoredBox(color: AppColors.mediaScrim),
               ),
             ),
-            Positioned(
-              top: 1,
-              right: 1,
-              child: Container(
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.placeYellow,
-                  border: Border.all(color: AppColors.mediaBlack, width: 2.5),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),

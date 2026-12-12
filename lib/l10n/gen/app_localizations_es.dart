@@ -615,6 +615,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get capsulesCameraHoldForLoop => 'Mantén para un bucle';
 
   @override
+  String get capsulesCameraLoopRelease => 'Suelta para terminar';
+
+  @override
   String get capsulesCameraModeLoop => 'Bucle';
 
   @override

@@ -25,6 +25,8 @@ import 'package:later/core/theme/app_motion.dart';
 import 'package:later/core/theme/app_text_styles.dart';
 import '../creation/creation_draft.dart';
 import 'camera_controls.dart';
+import 'camera_lenses.dart';
+import 'loop_frames.dart';
 import '../../../app/session/session_controller.dart';
 
 /// Why the camera cannot be shown. The message is chosen when the error view
@@ -167,11 +169,32 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
   /// The sensor's full size, as the phone's own camera takes it (camera
   /// rework): the picture is 3:4 and nothing of it is off screen.
-  /// A loop is many frames one after another, shown small: those stay at
-  /// 720p or 1080p as before, or each would take seconds to take and send.
-  ResolutionPreset get _preset =>
-      _loopMode ? _loopPreset : ResolutionPreset.max;
-  ResolutionPreset _loopPreset = ResolutionPreset.high;
+  static const _preset = ResolutionPreset.max;
+
+  /// The wide camera beside the one in use (".5"), when the phone has one,
+  /// and whether it is the one showing now.
+  WideLens? _wide;
+  CameraLensDirection? _wideKnownFor;
+  bool _onWide = false;
+
+  /// The main camera's furthest zoom, kept while the wide one shows.
+  double _mainMaxZoom = 1;
+
+  /// What the zoom numbers are multiplied by on the camera showing.
+  double get _lensZoom => _onWide ? (_wide?.zoom ?? 1) : 1;
+
+  /// The zoom as shown: from the wide lens (when there is one) to the main
+  /// camera's furthest.
+  double get _shownMin => _wide?.zoom ?? _minZoom * _lensZoom;
+  double get _shownMax => _onWide ? _mainMaxZoom : _maxZoom;
+
+  /// Half turns of the switch-camera sign, one per flip.
+  int _flips = 0;
+  bool _shutterDown = false;
+
+  /// The picture as it was when the camera was last swapped (flipped, or
+  /// to and from the wide one): shown soft until the new one is ready.
+  ui.Image? _still;
 
   @override
   void initState() {
@@ -182,9 +205,6 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     if (device.startCamera == StartCamera.front) {
       _lens = CameraLensDirection.front;
     }
-    _loopPreset = device.photoQuality == PhotoQuality.high
-        ? ResolutionPreset.veryHigh
-        : ResolutionPreset.high;
     unawaited(_setup());
     if (!widget.retake) unawaited(_loadDraft());
   }
@@ -198,6 +218,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     _pinching.dispose();
     _keys.dispose();
     _frozen?.dispose();
+    _still?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_controller?.dispose());
     super.dispose();
@@ -253,22 +274,50 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     orElse: () => _cameras.first,
   );
 
-  Future<void> _start() async {
+  /// Starts the camera in use; [zoom] is the zoom to show first.
+  Future<void> _start({double? zoom}) async {
     if (_cameras.isEmpty) return;
+    final main = _cameraFor(_lens);
+    if (_wideKnownFor != _lens) {
+      _wideKnownFor = _lens;
+      _wide = await CameraLenses.wideFor(main, _cameras);
+      if (!mounted) return;
+    }
+    if (_wide == null) _onWide = false;
     final controller = CameraController(
-      _cameraFor(_lens),
+      _onWide ? _wide!.camera : main,
       _preset,
       enableAudio: false,
     );
     final old = _controller;
-    _controller = controller;
+    // The picture so far stays, soft, until the new camera shows.
+    final still = old == null ? null : _freeze();
+    if (!mounted) return;
+    setState(() {
+      _still?.dispose();
+      _still = still;
+      _controller = controller;
+    });
     await old?.dispose();
     try {
       await controller.initialize();
       await controller.setFlashMode(_flash);
       final minZoom = await controller.getMinZoomLevel();
-      final maxZoom = await controller.getMaxZoomLevel();
-      if (minZoom < 1) await controller.setZoomLevel(1);
+      final maxZoom = (await controller.getMaxZoomLevel()).clamp(
+        minZoom,
+        CameraZoom.most,
+      );
+      final lens = _lensZoom;
+      // 1× is the main lens; below it is the wide one.
+      final shown = (zoom ?? (_onWide ? lens : 1.0)).clamp(
+        minZoom * lens,
+        _onWide ? 1.0 : maxZoom,
+      );
+      if ((shown / lens - minZoom).abs() > 0.01 || minZoom < 1) {
+        await controller.setZoomLevel(
+          (shown / lens).clamp(minZoom, maxZoom).toDouble(),
+        );
+      }
       var minExposure = 0.0, maxExposure = 0.0;
       try {
         minExposure = await controller.getMinExposureOffset();
@@ -276,17 +325,18 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       } on CameraException catch (e) {
         AppLogger.debug('No exposure control: ${e.code}');
       }
-      if (mounted) {
+      if (mounted && identical(_controller, controller)) {
         setState(() {
           _error = null;
           _minZoom = minZoom;
-          _maxZoom = maxZoom.clamp(minZoom, CameraZoom.most);
-          // 1× is the main lens; below it is the wide one, where there is one.
-          _zoomNow.value = minZoom > 1 ? minZoom : 1;
+          _maxZoom = maxZoom;
+          if (!_onWide) _mainMaxZoom = maxZoom;
+          _zoomNow.value = shown.toDouble();
           _zoomWanted = null;
           _minExposure = minExposure;
           _maxExposure = maxExposure;
           _exposure = 0;
+          _focusAt = null;
         });
       }
     } on CameraException catch (e) {
@@ -311,6 +361,9 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     _lens = _lens == CameraLensDirection.back
         ? CameraLensDirection.front
         : CameraLensDirection.back;
+    _onWide = false;
+    unawaited(HapticFeedback.selectionClick());
+    setState(() => _flips++);
     await _start();
   }
 
@@ -427,8 +480,13 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       AppLogger.warning('Recording the loop failed', error: e);
     }
     if (!mounted) return;
-    _looping = false;
-    final frames = List.of(_frames);
+    setState(() => _looping = false);
+    var frames = List.of(_frames);
+    // Shown small: made small now, so sending them is quick.
+    if (frames.length > 1) {
+      frames = await Future.wait(frames.map(LoopFrames.shrink));
+      if (!mounted) return;
+    }
     if (frames.isEmpty) {
       setState(() => _capturing = false);
       return;
@@ -460,9 +518,12 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
   /// Shows [zoom] at once and asks the camera for it; while the camera is
   /// busy only the newest wish is kept, so a pinch never queues up.
   void _setZoom(double zoom) {
-    final next = zoom.clamp(_minZoom, _maxZoom).toDouble();
+    final lens = _lensZoom;
+    final next = zoom
+        .clamp(_minZoom * lens, _onWide ? 1.0 : _maxZoom)
+        .toDouble();
     _zoomNow.value = next;
-    _zoomWanted = next;
+    _zoomWanted = next / lens;
     if (!_zoomSending) unawaited(_sendZoom());
   }
 
@@ -490,6 +551,15 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     final controller = _controller;
     if (controller == null || !controller.value.isInitialized) return;
     unawaited(HapticFeedback.selectionClick());
+    // Below 1× is the wide camera, from 1× the main one: the other camera
+    // starts at the zoom asked for.
+    final wide = target < 0.95 && _wide != null;
+    if (wide != _onWide) {
+      if (_capturing) return;
+      _onWide = wide;
+      await _start(zoom: target);
+      return;
+    }
     final from = _zoom;
     final steps = AppMotion.reduced(context) ? 1 : 6;
     for (var i = 1; i <= steps; i++) {
@@ -526,7 +596,10 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
   void _onScaleUpdate(ScaleUpdateDetails details) {
     if (_controller == null || details.pointerCount < 2) return;
-    final next = (_zoomAtStart * details.scale).clamp(_minZoom, _maxZoom);
+    final next = (_zoomAtStart * details.scale).clamp(
+      _minZoom * _lensZoom,
+      _onWide ? 1.0 : _maxZoom,
+    );
     if ((next - _zoom).abs() < 0.005) return;
     _zoomHint?.cancel();
     _pinching.value = true;
@@ -681,17 +754,21 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         },
       );
     }
-    final controller = _controller;
-    // Starting the camera: nothing for 300 ms, then the Later loader
-    // (Figma "Loading states", rules 1 and 3).
-    if (controller == null || !controller.value.isInitialized) {
-      return const Center(child: LaterLoader());
-    }
-
+    final ready = switch (_controller) {
+      final c? when c.value.isInitialized => c,
+      _ => null,
+    };
     final device = context.watch<DeviceSettingsStore>();
     final busy = _capturing || _countdown != null;
-    final hint = !FeatureFlags.loopCapsules
-        ? null
+    final recording = _looping || (_capturing && _frames.isNotEmpty);
+    final hint = recording
+        ? (_loopMode
+              ? l10n.capsulesCameraStopLoop
+              : l10n.capsulesCameraLoopRelease)
+        : busy || !FeatureFlags.loopCapsules
+        ? ''
+        : _timerSeconds > 0 && !_loopMode
+        ? l10n.capsulesCameraTimerHint(_timerSeconds)
         : _loopMode
         ? l10n.capsulesCameraTapForLoop
         : l10n.capsulesCameraHoldForLoop;
@@ -714,9 +791,42 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                   // The whole picture, as it will be taken: nothing of it
                   // is off screen and nothing covers it but the zoom.
                   Expanded(
-                    child: Center(child: _picture(controller, l10n, device)),
+                    child: Center(
+                      // One camera fades into the next (a flip, the wide
+                      // lens): the picture so far goes soft underneath and
+                      // the new one comes up over it. The old preview is
+                      // gone at once: its camera is being closed.
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (ready == null || _still != null) _waiting(),
+                          if (ready != null)
+                            TweenAnimationBuilder<double>(
+                              key: ObjectKey(ready),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: AppMotion.of(context, AppMotion.entry),
+                              // Its first frames are not there yet.
+                              curve: const Interval(
+                                0.4,
+                                1,
+                                curve: AppMotion.enter,
+                              ),
+                              onEnd: () {
+                                if (_still == null || !mounted) return;
+                                setState(() {
+                                  _still?.dispose();
+                                  _still = null;
+                                });
+                              },
+                              builder: (context, t, child) =>
+                                  Opacity(opacity: t, child: child),
+                              child: _picture(ready, l10n, device),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                  _bottomBar(l10n, hint, busy),
+                  _bottomBar(l10n, hint, busy, recording),
                 ],
               ),
               if (_draft case final draft?) _draftLayer(draft),
@@ -736,7 +846,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
           label: l10n.commonBack,
           child: GestureDetector(
             onTap: () => Navigator.maybePop(context),
-            child: Image.asset(AppIcons.cameraBack, width: 50, height: 50),
+            child: Image.asset(AppIcons.cameraBack, width: 44, height: 44),
           ),
         ),
         const Spacer(),
@@ -773,51 +883,84 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: _toggleFlash,
-            // A 44 dp target around the 40 dp picture.
-            child: Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              child: SizedBox(
-                width: 40,
-                height: 40,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Image.asset(
-                      _flash == FlashMode.off
-                          ? AppIcons.cameraFlashOff
-                          : AppIcons.cameraFlashOn,
-                      width: 40,
-                      height: 40,
-                    ),
-                    // Automatic: the lit bolt with an "A"; the light that
-                    // stays on: with its own letter.
-                    if (_flash == FlashMode.auto || _flash == FlashMode.torch)
-                      Positioned(
-                        right: -4,
-                        bottom: -2,
-                        child: ExcludeSemantics(
-                          child: Text(
-                            _flash == FlashMode.auto
-                                ? l10n.capsulesCameraFlashAutoBadge
-                                : l10n.capsulesCameraFlashTorchBadge,
-                            style: const TextStyle(
-                              fontFamily: kAppFontFamily,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.onMedia,
+            // A 44 dp target around a sign as large as its neighbours.
+            child: SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.fast),
+                  transitionBuilder: (child, animation) => ScaleTransition(
+                    scale: Tween<double>(begin: 0.7, end: 1).animate(animation),
+                    child: FadeTransition(opacity: animation, child: child),
+                  ),
+                  child: SizedBox.square(
+                    key: ValueKey(_flash),
+                    dimension: 28,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Image.asset(
+                          _flash == FlashMode.off
+                              ? AppIcons.cameraFlashOff
+                              : AppIcons.cameraFlashOn,
+                          width: 28,
+                          height: 28,
+                        ),
+                        // Automatic: the lit bolt with an "A"; the light
+                        // that stays on: with its own letter.
+                        if (_flash == FlashMode.auto ||
+                            _flash == FlashMode.torch)
+                          Positioned(
+                            right: -5,
+                            bottom: -4,
+                            child: ExcludeSemantics(
+                              child: Text(
+                                _flash == FlashMode.auto
+                                    ? l10n.capsulesCameraFlashAutoBadge
+                                    : l10n.capsulesCameraFlashTorchBadge,
+                                style: const TextStyle(
+                                  fontFamily: kAppFontFamily,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.onMedia,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ],
+    ),
+  );
+
+  /// The camera is starting or being swapped: the picture so far, soft, or
+  /// black with the Later loader after a moment (Figma "Loading states").
+  Widget _waiting() => AspectRatio(
+    key: const ValueKey('waiting'),
+    aspectRatio: 3 / 4,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(25),
+      child: switch (_still) {
+        final still? => TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 18),
+          duration: AppMotion.of(context, AppMotion.standard),
+          builder: (context, sigma, child) => ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+            child: child,
+          ),
+          child: RawImage(image: still, fit: BoxFit.cover),
+        ),
+        _ => const ColoredBox(
+          color: AppColors.mediaBlack,
+          child: Center(child: LaterLoader()),
+        ),
+      },
     ),
   );
 
@@ -907,8 +1050,13 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         ),
       ),
       // Over the picture, outside what is frozen and kept.
-      if (device.cameraGrid && _frozen == null)
-        const Positioned.fill(child: CameraGridLines()),
+      Positioned.fill(
+        child: AnimatedOpacity(
+          opacity: device.cameraGrid && _frozen == null ? 1 : 0,
+          duration: AppMotion.of(context, AppMotion.standard),
+          child: const CameraGridLines(),
+        ),
+      ),
       if (widget.guideUrl case final guide? when guide.isNotEmpty) ...[
         Positioned.fill(
           child: IgnorePointer(
@@ -970,16 +1118,27 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         Positioned.fill(
           child: IgnorePointer(
             child: Center(
-              child: Text(
-                '$left',
-                style: const TextStyle(
-                  fontFamily: kAppFontFamily,
-                  fontSize: 120,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.onMedia,
-                  shadows: [
-                    Shadow(color: AppColors.mediaScrim, blurRadius: 16),
-                  ],
+              // Each second lands: large, then its size.
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey(left),
+                tween: Tween(begin: 0, end: 1),
+                duration: AppMotion.of(context, AppMotion.reveal),
+                curve: AppMotion.emphasizedCurve,
+                builder: (context, t, child) => Opacity(
+                  opacity: t,
+                  child: Transform.scale(scale: 1.5 - 0.5 * t, child: child),
+                ),
+                child: Text(
+                  '$left',
+                  style: const TextStyle(
+                    fontFamily: kAppFontFamily,
+                    fontSize: 120,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.onMedia,
+                    shadows: [
+                      Shadow(color: AppColors.mediaScrim, blurRadius: 16),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -987,7 +1146,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
         ),
       // The zoom on the picture's lower edge: numbers, or the ruler while
       // it is dragged or the picture pinched.
-      if (_maxZoom > _minZoom && !_capturing)
+      if (_shownMax > _shownMin && !_capturing)
         Positioned(
           left: 0,
           right: 0,
@@ -999,8 +1158,8 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
             child: CameraZoomControl(
               zoom: _zoomNow,
               pinching: _pinching,
-              min: _minZoom,
-              max: _maxZoom,
+              min: _shownMin,
+              max: _shownMax,
               semanticLabel: l10n.capsulesCameraZoomTo,
               onZoom: _setZoom,
               onJump: (stop) => unawaited(_zoomTo(stop)),
@@ -1010,46 +1169,77 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
     ],
   );
 
-  Widget _bottomBar(AppLocalizations l10n, String? hint, bool busy) => Padding(
+  Widget _bottomBar(
+    AppLocalizations l10n,
+    String hint,
+    bool busy,
+    bool recording,
+  ) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Photo or loop, until something is being taken.
-        if (FeatureFlags.loopCapsules)
-          IgnorePointer(
-            ignoring: busy,
-            child: AnimatedOpacity(
-              opacity: busy ? 0 : 1,
-              duration: AppMotion.of(context, AppMotion.fast),
-              child: _ModeSwitch(
-                loop: _loopMode,
-                onChanged: (loop) {
-                  if (loop == _loopMode) return;
-                  unawaited(HapticFeedback.selectionClick());
-                  setState(() => _loopMode = loop);
-                  // The other mode takes its pictures at another size.
-                  unawaited(_start());
-                },
+        // Photo or loop; while a loop is recorded, how far it is.
+        SizedBox(
+          height: 50,
+          child: AnimatedSwitcher(
+            duration: AppMotion.of(context, AppMotion.standard),
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.9, end: 1).animate(animation),
+                child: child,
               ),
             ),
+            child: recording
+                ? _LoopCount(
+                    key: const ValueKey('count'),
+                    taken: _frames.length,
+                    most: _maxFrames,
+                  )
+                : !FeatureFlags.loopCapsules || busy
+                ? const SizedBox.shrink(key: ValueKey('none'))
+                : _ModeSwitch(
+                    key: const ValueKey('mode'),
+                    loop: _loopMode,
+                    onChanged: (loop) {
+                      if (loop == _loopMode) return;
+                      unawaited(HapticFeedback.selectionClick());
+                      setState(() => _loopMode = loop);
+                    },
+                  ),
           ),
+        ),
         const SizedBox(height: 6),
         Row(
           children: [
             // The unfinished capsule, when there is one; else nothing.
             Expanded(
               child: Align(
-                child: switch (_draft) {
-                  final draft? when !busy => CameraDraftThumb(
-                    draft: draft,
-                    onTap: () {
-                      unawaited(HapticFeedback.selectionClick());
-                      setState(() => _draftOpen = true);
-                    },
+                child: AnimatedSwitcher(
+                  duration: AppMotion.of(context, AppMotion.standard),
+                  transitionBuilder: (child, animation) => ScaleTransition(
+                    scale: CurvedAnimation(
+                      parent: animation,
+                      curve: AppMotion.emphasizedCurve,
+                    ),
+                    child: FadeTransition(opacity: animation, child: child),
                   ),
-                  _ => const SizedBox.square(dimension: 64),
-                },
+                  child: switch (_draft) {
+                    final draft? when !busy => CameraDraftThumb(
+                      key: ValueKey(draft.imagePath),
+                      draft: draft,
+                      onTap: () {
+                        unawaited(HapticFeedback.selectionClick());
+                        setState(() => _draftOpen = true);
+                      },
+                    ),
+                    _ => const SizedBox.square(
+                      key: ValueKey('no draft'),
+                      dimension: 64,
+                    ),
+                  },
+                ),
               ),
             ),
             Semantics(
@@ -1061,54 +1251,101 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
                   : _looping
                   ? l10n.capsulesCameraStopLoop
                   : l10n.capsulesCameraStartLoop,
-              child: GestureDetector(
-                onTap: _shutter,
-                onLongPressStart:
-                    FeatureFlags.loopCapsules &&
-                        !_loopMode &&
-                        _countdown == null
-                    ? (_) => unawaited(_startLoop())
-                    : null,
-                onLongPressEnd:
-                    FeatureFlags.loopCapsules &&
-                        !_loopMode &&
-                        _countdown == null
-                    ? (_) => _stopLoop()
-                    : null,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Image.asset(
-                      AppIcons.cameraShutter,
-                      width: 100,
-                      height: 100,
-                    ),
-                    // How much of the loop is recorded.
-                    if (_looping || _frames.isNotEmpty)
-                      SizedBox(
-                        width: 108,
-                        height: 108,
-                        child: CircularProgressIndicator(
-                          value: _frames.length / _maxFrames,
-                          strokeWidth: 5,
-                          color: AppColors.brandGreen,
+              child: Listener(
+                onPointerDown: (_) => setState(() => _shutterDown = true),
+                onPointerUp: (_) => setState(() => _shutterDown = false),
+                onPointerCancel: (_) => setState(() => _shutterDown = false),
+                child: GestureDetector(
+                  onTap: _shutter,
+                  onLongPressStart:
+                      FeatureFlags.loopCapsules &&
+                          !_loopMode &&
+                          _countdown == null
+                      ? (_) => unawaited(_startLoop())
+                      : null,
+                  onLongPressEnd:
+                      FeatureFlags.loopCapsules &&
+                          !_loopMode &&
+                          _countdown == null
+                      ? (_) => _stopLoop()
+                      : null,
+                  child: SizedBox.square(
+                    dimension: 112,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // How much of the loop is recorded: a ring that
+                        // fills around the shutter.
+                        Positioned.fill(
+                          child: AnimatedOpacity(
+                            opacity: recording ? 1 : 0,
+                            duration: AppMotion.of(context, AppMotion.fast),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(
+                                end: recording
+                                    ? _frames.length / _maxFrames
+                                    : 0,
+                              ),
+                              duration: AppMotion.of(
+                                context,
+                                AppMotion.emphasized,
+                              ),
+                              builder: (context, value, _) =>
+                                  CustomPaint(painter: _LoopRingPainter(value)),
+                            ),
+                          ),
                         ),
-                      ),
-                  ],
+                        // Pressed in; smaller while a loop is recorded.
+                        AnimatedScale(
+                          scale: _shutterDown
+                              ? 0.9
+                              : recording
+                              ? 0.86
+                              : 1,
+                          duration: AppMotion.of(context, AppMotion.quick),
+                          curve: AppMotion.standardCurve,
+                          child: Image.asset(
+                            AppIcons.cameraShutter,
+                            width: 100,
+                            height: 100,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
             Expanded(
               child: Align(
-                child: Semantics(
-                  button: true,
-                  label: l10n.capsulesCameraSwitch,
-                  child: GestureDetector(
-                    onTap: _switchCamera,
-                    child: Image.asset(
-                      AppIcons.cameraSwitch,
-                      width: 50,
-                      height: 50,
+                child: IgnorePointer(
+                  ignoring: busy,
+                  child: AnimatedOpacity(
+                    opacity: busy ? 0.35 : 1,
+                    duration: AppMotion.of(context, AppMotion.fast),
+                    child: Semantics(
+                      button: true,
+                      label: l10n.capsulesCameraSwitch,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _switchCamera,
+                        child: SizedBox.square(
+                          dimension: 64,
+                          child: Center(
+                            // Half a turn per flip.
+                            child: AnimatedRotation(
+                              turns: _flips / 2,
+                              duration: AppMotion.of(context, AppMotion.reveal),
+                              curve: AppMotion.emphasizedCurve,
+                              child: Image.asset(
+                                AppIcons.cameraSwitch,
+                                width: 44,
+                                height: 44,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1116,22 +1353,22 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
             ),
           ],
         ),
-        // How to record a loop, or what the timer will do.
+        // How to record a loop, what the timer will do, how to stop.
         SizedBox(
           height: 22,
           child: ExcludeSemantics(
-            child: Text(
-              busy
-                  ? ''
-                  : _timerSeconds > 0 && !_loopMode
-                  ? l10n.capsulesCameraTimerHint(_timerSeconds)
-                  : hint ?? '',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: kAppFontFamily,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: AppColors.onMediaMuted,
+            child: AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.fast),
+              child: Text(
+                hint,
+                key: ValueKey(hint),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: kAppFontFamily,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.onMediaMuted,
+                ),
               ),
             ),
           ),
@@ -1147,7 +1384,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       ignoring: !_draftOpen,
       child: AnimatedOpacity(
         opacity: _draftOpen ? 1 : 0,
-        duration: AppMotion.of(context, AppMotion.fast),
+        duration: AppMotion.of(context, AppMotion.standard),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _draftOpen = false),
@@ -1157,10 +1394,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
               alignment: Alignment.bottomCenter,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 150),
+                // Grows out of its photo by the shutter.
                 child: AnimatedScale(
-                  scale: _draftOpen ? 1 : 0.96,
-                  alignment: Alignment.bottomLeft,
-                  duration: AppMotion.of(context, AppMotion.standard),
+                  scale: _draftOpen ? 1 : 0.6,
+                  alignment: const Alignment(-0.72, 1.3),
+                  duration: AppMotion.of(context, AppMotion.emphasized),
                   curve: AppMotion.emphasizedCurve,
                   // Taps on the card are its own.
                   child: GestureDetector(
@@ -1351,57 +1589,158 @@ class _ExposurePainter extends CustomPainter {
   bool shouldRepaint(_ExposurePainter old) => old.position != position;
 }
 
-/// "Photo | Loop" above the shutter: a dark pill, the chosen side white.
+/// "Photo | Loop" above the shutter: the white pill slides to the chosen
+/// side and the words change colour with it.
 class _ModeSwitch extends StatelessWidget {
-  const _ModeSwitch({required this.loop, required this.onChanged});
+  const _ModeSwitch({super.key, required this.loop, required this.onChanged});
 
   final bool loop;
   final ValueChanged<bool> onChanged;
 
+  static const _side = 84.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final duration = AppMotion.of(context, AppMotion.emphasized);
     Widget side(String text, bool selected, bool value) => Semantics(
       button: true,
       selected: selected,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => onChanged(value),
-        child: AnimatedContainer(
-          duration: AppMotion.of(context, AppMotion.fast),
-          curve: AppMotion.standardCurve,
-          constraints: const BoxConstraints(minHeight: 44, minWidth: 76),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.onMedia : Colors.transparent,
-            borderRadius: BorderRadius.circular(22),
-          ),
-          child: Text(
-            text,
-            style: TextStyle(
-              fontFamily: kAppFontFamily,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: selected ? AppColors.mediaBlack : AppColors.onMedia,
+        child: SizedBox(
+          width: _side,
+          height: 44,
+          child: Center(
+            child: AnimatedDefaultTextStyle(
+              duration: duration,
+              style: TextStyle(
+                fontFamily: kAppFontFamily,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: selected ? AppColors.mediaBlack : AppColors.onMedia,
+              ),
+              child: Text(text, maxLines: 1),
             ),
           ),
         ),
       ),
     );
-    return Container(
-      padding: const EdgeInsets.all(3),
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: AppColors.onMedia.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: SizedBox(
+          width: _side * 2,
+          height: 44,
+          child: Stack(
+            children: [
+              AnimatedAlign(
+                alignment: loop ? Alignment.centerRight : Alignment.centerLeft,
+                duration: duration,
+                curve: AppMotion.emphasizedCurve,
+                child: Container(
+                  width: _side,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.onMedia,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  side(l10n.capsulesCameraModePhoto, !loop, false),
+                  side(l10n.capsulesCameraModeLoop, loop, true),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "4 / 12" while a loop is recorded: a red dot and how many frames so far.
+class _LoopCount extends StatelessWidget {
+  const _LoopCount({super.key, required this.taken, required this.most});
+
+  final int taken;
+  final int most;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.mediaScrim,
-        borderRadius: BorderRadius.circular(25),
+        color: AppColors.onMedia.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(19),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          side(l10n.capsulesCameraModePhoto, !loop, false),
-          side(l10n.capsulesCameraModeLoop, loop, true),
+          Container(
+            width: 10,
+            height: 10,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.danger,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '$taken / $most',
+            style: const TextStyle(
+              fontFamily: kAppFontFamily,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppColors.onMedia,
+              fontFeatures: [ui.FontFeature.tabularFigures()],
+            ),
+          ),
         ],
       ),
-    );
+    ),
+  );
+}
+
+/// The ring around the shutter while a loop is recorded: a faint track and
+/// the part recorded so far in green, from the top.
+class _LoopRingPainter extends CustomPainter {
+  const _LoopRingPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(3);
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawArc(
+        rect,
+        0,
+        6.2832,
+        false,
+        pen..color = AppColors.onMedia.withValues(alpha: 0.22),
+      )
+      ..drawArc(
+        rect,
+        -1.5708,
+        6.2832 * progress.clamp(0.0, 1.0),
+        false,
+        pen..color = AppColors.brandGreen,
+      );
   }
+
+  @override
+  bool shouldRepaint(_LoopRingPainter old) => old.progress != progress;
 }

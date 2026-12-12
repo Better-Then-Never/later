@@ -635,6 +635,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get capsulesCameraHoldForLoop => 'Przytrzymaj, by nagrać pętlę';
 
   @override
+  String get capsulesCameraLoopRelease => 'Puść, aby zakończyć';
+
+  @override
   String get capsulesCameraModeLoop => 'Pętla';
 
   @override

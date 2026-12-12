@@ -611,6 +611,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get capsulesCameraHoldForLoop => 'Hold for a loop';
 
   @override
+  String get capsulesCameraLoopRelease => 'Release to finish';
+
+  @override
   String get capsulesCameraModeLoop => 'Loop';
 
   @override

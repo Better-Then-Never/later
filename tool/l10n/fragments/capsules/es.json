@@ -182,5 +182,6 @@
   "capsulesCameraTimerOff": "Temporizador apagado",
   "capsulesCameraTimerOn": "Temporizador, {seconds} segundos",
   "capsulesCameraTimerSeconds": "{seconds}s",
-  "capsulesCameraTimerHint": "Foto en {seconds} s"
+  "capsulesCameraTimerHint": "Foto en {seconds} s",
+  "capsulesCameraLoopRelease": "Suelta para terminar"
 }

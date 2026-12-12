@@ -182,5 +182,6 @@
   "capsulesCameraTimerOff": "Samowyzwalacz wyłączony",
   "capsulesCameraTimerOn": "Samowyzwalacz, {seconds} s",
   "capsulesCameraTimerSeconds": "{seconds}s",
-  "capsulesCameraTimerHint": "Zdjęcie za {seconds} s"
+  "capsulesCameraTimerHint": "Zdjęcie za {seconds} s",
+  "capsulesCameraLoopRelease": "Puść, aby zakończyć"
 }
