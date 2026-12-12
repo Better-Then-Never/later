@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,7 +8,9 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/app_notification.dart';
+import '../../../core/logging/app_logger.dart';
 import '../../../data/models/friend_request.dart';
+import '../../../data/repositories/repositories.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
@@ -108,6 +112,17 @@ class NotificationItem extends StatelessWidget {
                         quiet: selectionMode,
                         fade: 0.35,
                         child: _RequestAnswer(from: n.fromUserId!),
+                      ),
+                    // Asked to be a co-author: answered right here too.
+                    if (n.type == NotificationType.coAuthorInvite &&
+                        n.capsuleId != null)
+                      _Quiet(
+                        quiet: selectionMode,
+                        fade: 0.35,
+                        child: _CoAuthorAnswer(
+                          key: ValueKey('ask ${n.capsuleId}'),
+                          capsuleId: n.capsuleId!,
+                        ),
                       ),
                   ],
                 ),
@@ -306,6 +321,129 @@ class _RequestAnswer extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Yes or no to being a capsule's co-author, from its notification;
+/// afterwards what came of it. Until yes, the person is not shown as one
+/// anywhere (owner, 12 Dec).
+class _CoAuthorAnswer extends StatefulWidget {
+  const _CoAuthorAnswer({super.key, required this.capsuleId});
+
+  final String capsuleId;
+
+  @override
+  State<_CoAuthorAnswer> createState() => _CoAuthorAnswerState();
+}
+
+class _CoAuthorAnswerState extends State<_CoAuthorAnswer> {
+  /// Null until it is known.
+  CoAuthorAsk? _standing;
+  bool _busy = false;
+
+  /// What this person answered here (the line under the row).
+  bool? _answered;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    // Whose notifications these are.
+    final uid = context.read<FriendsStore>().uid;
+    if (uid == null) return;
+    final standing = await context.read<CapsuleRepository>().coAuthorAsk(
+      widget.capsuleId,
+      uid,
+    );
+    if (mounted) setState(() => _standing = standing);
+  }
+
+  Future<void> _answer(bool accept) async {
+    // Whose notifications these are.
+    final uid = context.read<FriendsStore>().uid;
+    if (uid == null || _busy) return;
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    try {
+      await context.read<CapsuleRepository>().answerCoAuthorAsk(
+        widget.capsuleId,
+        uid,
+        accept: accept,
+      );
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _answered = accept;
+        _standing = accept ? CoAuthorAsk.coAuthor : CoAuthorAsk.none;
+      });
+    } catch (e) {
+      AppLogger.warning('Answering a co-author request failed', error: e);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      PopupNotificationService.showError(
+        context: context,
+        message: l10n.notificationsCoAuthorAnswerFailed,
+      );
+      // It may be gone or answered elsewhere: show what is true now.
+      unawaited(_load());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    Widget line(String text, Color color) => Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        text,
+        style: AppTextStyles.body.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      ),
+    );
+    return AppSwap(
+      child: switch (_standing) {
+        CoAuthorAsk.asked => Padding(
+          key: const ValueKey('asked'),
+          padding: const EdgeInsets.only(top: 8),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              PillV2(
+                label: l10n.friendsAccept,
+                size: PillV2Size.small,
+                onTap: _busy ? null : () => _answer(true),
+              ),
+              PillV2(
+                label: l10n.friendsReject,
+                kind: PillV2Kind.outline,
+                size: PillV2Size.small,
+                onTap: _busy ? null : () => _answer(false),
+              ),
+            ],
+          ),
+        ),
+        CoAuthorAsk.coAuthor => KeyedSubtree(
+          key: const ValueKey('yes'),
+          child: line(l10n.notificationsCoAuthorAccepted, palette.accentText),
+        ),
+        CoAuthorAsk.none when _answered == false => KeyedSubtree(
+          key: const ValueKey('no'),
+          child: line(
+            l10n.notificationsCoAuthorDeclined,
+            palette.textSecondary,
+          ),
+        ),
+        _ => const SizedBox(key: ValueKey('nothing')),
+      },
     );
   }
 }

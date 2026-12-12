@@ -74,5 +74,10 @@
   "notificationsEmptyCapsules": "Aquí aparecerán reacciones, comentarios y cápsulas abiertas",
   "notificationsEmptyPlaces": "Aquí aparecerán las cápsulas que te esperan en sus lugares",
   "notificationsEmptyTitle": "Nada nuevo todavía",
-  "notificationsReactionBodyWithTitle": "{name} reaccionó a tu cápsula «{title}»"
+  "notificationsReactionBodyWithTitle": "{name} reaccionó a tu cápsula «{title}»",
+  "notificationsTypeCoAuthorInvite": "Solicitud de coautoría",
+  "notificationsCoAuthorInviteBody": "{name} quiere añadirte como coautor",
+  "notificationsCoAuthorAccepted": "Ahora eres coautor",
+  "notificationsCoAuthorDeclined": "Rechazada",
+  "notificationsCoAuthorAnswerFailed": "No se pudo guardar tu respuesta. Inténtalo de nuevo."
 }

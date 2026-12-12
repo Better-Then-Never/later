@@ -234,6 +234,7 @@ abstract final class FirestoreMappers {
     'thumbUrl',
     'placeName',
     'coAuthors',
+    'coAuthorInvites',
     'countryCode',
     'crop',
   };
@@ -244,6 +245,7 @@ abstract final class FirestoreMappers {
   static const capsuleFieldsAddedLatest = {
     'thumbUrl',
     'coAuthors',
+    'coAuthorInvites',
     'countryCode',
     // Capsule v3 (Adjust): rules from before it refuse it.
     'crop',
@@ -305,8 +307,10 @@ abstract final class FirestoreMappers {
       'utcOffsetMinutes': draft.utcOffsetMinutes!.clamp(-840, 840),
     // Defaults are left out (absent means true / exact).
     if (!draft.showAuthor) 'showAuthor': false,
+    // The friends chosen are asked; each is a co-author once they accept
+    // (owner, 12 Dec).
     if (draft.coAuthors.isNotEmpty)
-      'coAuthors': draft.coAuthors.take(Capsule.maxCoAuthors).toList(),
+      'coAuthorInvites': draft.coAuthors.take(Capsule.maxCoAuthors).toList(),
     if (!draft.allowComments) 'allowComments': false,
     if (!draft.allowReactions) 'allowReactions': false,
     if (draft.locationPrecision != LocationPrecision.exact)

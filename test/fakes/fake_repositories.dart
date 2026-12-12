@@ -1239,6 +1239,22 @@ class FakeCapsuleRepository implements CapsuleRepository {
   Stream<List<Capsule>> watchCoAuthored(String uid) =>
       seeded(() => coAuthored, _coAuthored.stream);
 
+  /// Where each (capsule, uid) stands with a co-author request.
+  final Map<(String, String), CoAuthorAsk> asks = {};
+
+  @override
+  Future<CoAuthorAsk> coAuthorAsk(String capsuleId, String uid) async =>
+      asks[(capsuleId, uid)] ?? CoAuthorAsk.none;
+
+  @override
+  Future<void> answerCoAuthorAsk(
+    String capsuleId,
+    String uid, {
+    required bool accept,
+  }) async {
+    asks[(capsuleId, uid)] = accept ? CoAuthorAsk.coAuthor : CoAuthorAsk.none;
+  }
+
   @override
   Future<void> leaveCoAuthors(String capsuleId, String uid) async {
     left.add((capsuleId, uid));

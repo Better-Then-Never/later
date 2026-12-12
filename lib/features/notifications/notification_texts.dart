@@ -15,6 +15,7 @@ extension NotificationTypeL10n on NotificationType {
     NotificationType.friendAccepted => l10n.notificationsTypeFriendAccepted,
     NotificationType.achievement => l10n.notificationsTypeAchievement,
     NotificationType.coAuthor => l10n.notificationsTypeCoAuthor,
+    NotificationType.coAuthorInvite => l10n.notificationsTypeCoAuthorInvite,
     NotificationType.capsuleOpen => l10n.notificationsTypeCapsuleOpen,
     NotificationType.capsuleReady => l10n.notificationsTypeCapsuleReady,
     NotificationType.capsuleNearby => l10n.notificationsTypeCapsuleNearby,
@@ -74,6 +75,8 @@ abstract final class NotificationTexts {
         _name,
       ),
       NotificationType.coAuthor => strings.notificationsCoAuthorBody(_name),
+      NotificationType.coAuthorInvite =>
+        strings.notificationsCoAuthorInviteBody(_name),
       NotificationType.capsuleOpen => strings.notificationsCapsuleOpenBody(
         n.capsuleTitle ?? '',
         _name,

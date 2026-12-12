@@ -95,12 +95,14 @@ async function deleteUserData({ db, bucket }, uid) {
   await deleteDocs(db, caused.docs.map((d) => d.ref));
   report.notifications = caused.size;
 
-  const [sharedWith, madeWith] = await Promise.all([
+  const [sharedWith, madeWith, askedFor] = await Promise.all([
     db.collection('capsules').where('sharedWith', 'array-contains', uid).get(),
     db.collection('capsules').where('coAuthors', 'array-contains', uid).get(),
+    db.collection('capsules').where('coAuthorInvites', 'array-contains', uid).get(),
   ]);
   for (const c of sharedWith.docs) await c.ref.update({ sharedWith: FieldValue.arrayRemove(uid) });
   for (const c of madeWith.docs) await c.ref.update({ coAuthors: FieldValue.arrayRemove(uid) });
+  for (const c of askedFor.docs) await c.ref.update({ coAuthorInvites: FieldValue.arrayRemove(uid) });
   report.shared = sharedWith.size + madeWith.size;
 
   const pinned = await db.collectionGroup('settings').where('pinnedFriends', 'array-contains', uid).get();

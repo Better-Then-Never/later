@@ -3695,6 +3695,14 @@
   "notificationsChannelMessagesSilentDescription": "New messages, without sound or vibration",
   "notificationsChannelOther": "Other notifications",
   "notificationsChannelOtherDescription": "Other notifications from Later",
+  "notificationsCoAuthorAccepted": "You are a co-author now",
+  "@notificationsCoAuthorAccepted": {
+    "description": "Under a co-author request notification once accepted."
+  },
+  "notificationsCoAuthorAnswerFailed": "Could not save your answer. Try again.",
+  "@notificationsCoAuthorAnswerFailed": {
+    "description": "Error when accepting or declining a co-author request could not be saved."
+  },
   "notificationsCoAuthorBody": "{name} made a capsule with you",
   "@notificationsCoAuthorBody": {
     "description": "Notification: a friend added the user as a co-author of a new capsule.",
@@ -3702,6 +3710,19 @@
       "name": {
         "type": "String",
         "example": "Anna"
+      }
+    }
+  },
+  "notificationsCoAuthorDeclined": "Declined",
+  "@notificationsCoAuthorDeclined": {
+    "description": "Under a co-author request notification once declined."
+  },
+  "notificationsCoAuthorInviteBody": "{name} wants to add you as a co-author",
+  "@notificationsCoAuthorInviteBody": {
+    "description": "Notification: a friend asks the user to be a co-author of a capsule; the user accepts or declines.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -3991,6 +4012,10 @@
   "notificationsTypeCoAuthor": "Made Together",
   "@notificationsTypeCoAuthor": {
     "description": "Title of a notification: a friend made a capsule with the user (co-author)."
+  },
+  "notificationsTypeCoAuthorInvite": "Co-author Request",
+  "@notificationsTypeCoAuthorInvite": {
+    "description": "Title of a notification: a friend asks the user to be a co-author of their capsule."
   },
   "notificationsTypeComment": "New Comment",
   "notificationsTypeFollow": "New Follower",

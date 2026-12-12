@@ -74,6 +74,33 @@ class FirebaseCapsuleRepository implements CapsuleRepository {
       });
 
   @override
+  Future<CoAuthorAsk> coAuthorAsk(String capsuleId, String uid) async {
+    try {
+      final data = (await _capsules.doc(capsuleId).get()).data();
+      if (data == null) return CoAuthorAsk.none;
+      bool has(String field) => switch (data[field]) {
+        final List<dynamic> list => list.contains(uid),
+        _ => false,
+      };
+      if (has('coAuthors')) return CoAuthorAsk.coAuthor;
+      return has('coAuthorInvites') ? CoAuthorAsk.asked : CoAuthorAsk.none;
+    } on FirebaseException {
+      // Not theirs to see: no longer asked.
+      return CoAuthorAsk.none;
+    }
+  }
+
+  @override
+  Future<void> answerCoAuthorAsk(
+    String capsuleId,
+    String uid, {
+    required bool accept,
+  }) => _capsules.doc(capsuleId).update({
+    'coAuthorInvites': FieldValue.arrayRemove([uid]),
+    if (accept) 'coAuthors': FieldValue.arrayUnion([uid]),
+  });
+
+  @override
   Future<Capsule?> getById(String id) async {
     try {
       final doc = await _capsules.doc(id).get();
@@ -367,7 +394,8 @@ class FirebaseCapsuleRepository implements CapsuleRepository {
       capturedAt: draft.capturedAt,
       utcOffsetMinutes: draft.utcOffsetMinutes,
       showAuthor: draft.showAuthor,
-      coAuthors: draft.coAuthors,
+      // Asked, not co-authors yet: each becomes one by accepting.
+      coAuthors: const [],
       allowComments: draft.allowComments,
       allowReactions: draft.allowReactions,
       locationPrecision: draft.locationPrecision,

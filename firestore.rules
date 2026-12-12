@@ -378,8 +378,10 @@ service cloud.firestore {
             && resource.data.ownerId in myFriends())
           // A capsule sent to a friend (see validCapsule).
           || me() in resource.data.get('sharedWith', [])
-          // Its co-authors.
-          || me() in resource.data.get('coAuthors', []);
+          // Its co-authors, and those asked to be one (to see what
+          // they are asked about).
+          || me() in resource.data.get('coAuthors', [])
+          || me() in resource.data.get('coAuthorInvites', []);
       }
 
       allow get: if signedIn() && (resource == null || canSee());
@@ -394,6 +396,24 @@ service cloud.firestore {
           == resource.data.coAuthors.toSet().difference([me()].toSet())
         && request.resource.data.coAuthors.size()
           == resource.data.coAuthors.size() - 1;
+      // Someone asked to be a co-author answers for themselves only: yes
+      // moves them from the asked to the co-authors, no takes them off the
+      // asked. Nothing else changes.
+      allow update: if signedIn()
+        && me() in resource.data.get('coAuthorInvites', [])
+        && request.resource.data.coAuthorInvites.toSet()
+          == resource.data.coAuthorInvites.toSet().difference([me()].toSet())
+        && request.resource.data.coAuthorInvites.size()
+          == resource.data.coAuthorInvites.size() - 1
+        && (changed().hasOnly(['coAuthorInvites'])
+          || (changed().hasOnly(['coAuthorInvites', 'coAuthors'])
+            && !(me() in resource.data.get('coAuthors', []))
+            && request.resource.data.coAuthors.toSet()
+              == resource.data.get('coAuthors', []).toSet()
+                .union([me()].toSet())
+            && request.resource.data.coAuthors.size()
+              == resource.data.get('coAuthors', []).size() + 1
+            && request.resource.data.coAuthors.size() <= 5));
 
       // Reactions: one per person (document id = uid), counted by a function.
       match /reactions/{uid} {
@@ -511,6 +531,7 @@ service cloud.firestore {
             'sharedWith', 'capturedAt', 'utcOffsetMinutes', 'showAuthor',
             'allowComments', 'allowReactions', 'locationPrecision', 'frames',
             'frameDelayMs', 'thumbUrl', 'placeName', 'coAuthors', 'countryCode',
+            'coAuthorInvites',
             'crop', 'sealed', 'openWhere'])
           && d.keys().hasAll(['ownerId', 'title', 'location',
             'privacy', 'createdAt', 'color'])
@@ -547,6 +568,12 @@ service cloud.firestore {
           && (d.get('isScheduled', false) is bool)
           && (d.get('openAt', null) == null || d.openAt is timestamp)
           && validCoAuthors(d.get('coAuthors', []))
+          // Friends asked to be co-authors: they become one when they say
+          // yes. Nobody is both, and five in all.
+          && validCoAuthors(d.get('coAuthorInvites', []))
+          && d.get('coAuthors', []).size()
+            + d.get('coAuthorInvites', []).size() <= 5
+          && !d.get('coAuthors', []).hasAny(d.get('coAuthorInvites', []))
           // Sent to a friend: shared with exactly the owner and the recipient.
           && (!d.keys().hasAny(['sharedWith'])
             || (d.sharedWith is list && d.sharedWith.size() == 2

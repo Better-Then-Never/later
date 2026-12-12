@@ -338,6 +338,18 @@ class PlaceCapsulesUnavailable implements Exception {
   const PlaceCapsulesUnavailable();
 }
 
+/// Where someone stands with a capsule they were asked to co-author.
+enum CoAuthorAsk {
+  /// Asked, not answered yet.
+  asked,
+
+  /// Said yes (or was added by an earlier version of the app).
+  coAuthor,
+
+  /// Said no, was never asked, or the capsule is gone.
+  none,
+}
+
 abstract interface class CapsuleRepository {
   Stream<List<Capsule>> watchOwn(String uid);
 
@@ -357,6 +369,17 @@ abstract interface class CapsuleRepository {
 
   /// [uid] takes themselves off capsule [capsuleId] as a co-author.
   Future<void> leaveCoAuthors(String capsuleId, String uid);
+
+  /// Where [uid] stands with being a co-author of [capsuleId].
+  Future<CoAuthorAsk> coAuthorAsk(String capsuleId, String uid);
+
+  /// [uid], asked to be a co-author of [capsuleId], says yes ([accept]) or
+  /// no. Only yes makes them one.
+  Future<void> answerCoAuthorAsk(
+    String capsuleId,
+    String uid, {
+    required bool accept,
+  });
 
   /// Friends-only capsules of [friendIds] (chunked `whereIn`).
   Stream<List<Capsule>> watchFriends(List<String> friendIds);

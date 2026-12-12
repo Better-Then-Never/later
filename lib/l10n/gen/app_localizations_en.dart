@@ -3136,8 +3136,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Other notifications from Later';
 
   @override
+  String get notificationsCoAuthorAccepted => 'You are a co-author now';
+
+  @override
+  String get notificationsCoAuthorAnswerFailed =>
+      'Could not save your answer. Try again.';
+
+  @override
   String notificationsCoAuthorBody(String name) {
     return '$name made a capsule with you';
+  }
+
+  @override
+  String get notificationsCoAuthorDeclined => 'Declined';
+
+  @override
+  String notificationsCoAuthorInviteBody(String name) {
+    return '$name wants to add you as a co-author';
   }
 
   @override
@@ -3360,6 +3375,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsTypeCoAuthor => 'Made Together';
+
+  @override
+  String get notificationsTypeCoAuthorInvite => 'Co-author Request';
 
   @override
   String get notificationsTypeComment => 'New Comment';

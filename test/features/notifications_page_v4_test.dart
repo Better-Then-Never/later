@@ -96,8 +96,10 @@ void main() {
   late FakeNotificationRepository notes;
   late FakeFriendsRepository friendsRepo;
   late FakeUserRepository users;
+  late FakeCapsuleRepository capsules;
 
   setUp(() {
+    capsules = FakeCapsuleRepository();
     notes = FakeNotificationRepository();
     friendsRepo = FakeFriendsRepository();
     users = FakeUserRepository()
@@ -133,6 +135,7 @@ void main() {
           ChangeNotifierProvider.value(value: settings),
           ChangeNotifierProvider.value(value: friends),
           Provider<SocialRepository>.value(value: FakeSocialRepository()),
+          Provider<CapsuleRepository>.value(value: capsules),
           ChangeNotifierProvider(create: (_) => UserDirectory(users)),
           ChangeNotifierProvider(
             create: (_) => ProfileImageCache(FakeImageStorageRepository()),
@@ -143,6 +146,56 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  AppNotification ask(String capsuleId) => AppNotification(
+    id: 'ask $capsuleId',
+    type: NotificationType.coAuthorInvite,
+    fromUserName: 'bob',
+    message: 'wants to add you as a co-author',
+    isRead: false,
+    fromUserId: 'bob',
+    capsuleId: capsuleId,
+    timestamp: DateTime.now(),
+  );
+
+  testWidgets('a co-author request is accepted from its row', (tester) async {
+    capsules.asks[('c1', 'me')] = CoAuthorAsk.asked;
+    notes.put('me', [ask('c1')]);
+    await pump(tester, const NotificationsPage());
+    expect(
+      find.textContaining(
+        'wants to add you as a co-author',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Accept'));
+    await tester.pumpAndSettle();
+    expect(capsules.asks[('c1', 'me')], CoAuthorAsk.coAuthor);
+    expect(find.text('You are a co-author now'), findsOneWidget);
+    expect(find.text('Accept'), findsNothing);
+  });
+
+  testWidgets('a co-author request is declined from its row', (tester) async {
+    capsules.asks[('c1', 'me')] = CoAuthorAsk.asked;
+    notes.put('me', [ask('c1')]);
+    await pump(tester, const NotificationsPage());
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(capsules.asks[('c1', 'me')], CoAuthorAsk.none);
+    expect(find.text('Declined'), findsOneWidget);
+    expect(find.text('You are a co-author now'), findsNothing);
+  });
+
+  testWidgets('a request already answered, or gone, offers nothing', (
+    tester,
+  ) async {
+    capsules.asks[('c1', 'me')] = CoAuthorAsk.coAuthor;
+    notes.put('me', [ask('c1'), ask('gone')]);
+    await pump(tester, const NotificationsPage());
+    expect(find.text('Accept'), findsNothing);
+    expect(find.text('You are a co-author now'), findsOneWidget);
+  });
 
   testWidgets('the pills filter by kind; All shows everything', (tester) async {
     final now = DateTime.now();
