@@ -317,7 +317,12 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
         ),
         child: ColoredBox(
           color: AppColors.unsealNight,
-          child: SizedBox.expand(
+          // Clear of the phone's own buttons at the bottom.
+          child: Container(
+            constraints: const BoxConstraints.expand(),
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewPaddingOf(context).bottom,
+            ),
             child: FittedBox(
               child: SizedBox(
                 width: _w,
