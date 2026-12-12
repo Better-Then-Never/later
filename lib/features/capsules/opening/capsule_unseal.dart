@@ -557,14 +557,19 @@ class _CapsuleUnsealState extends State<CapsuleUnseal>
               child: _Roll(width: length, thick: thick, twine: !_untied),
             ),
           ),
-          if (_phase == _Phase.unroll && pulled < 4)
+          // The arrow fades as the scroll is pulled and comes back as it
+          // rolls up, with it: never switched on and off.
+          if (_phase == _Phase.unroll)
             Positioned(
               left: (_w - 24) / 2,
               top: _paperTop + 52,
               child: _FadeIn(
-                child: CustomPaint(
-                  size: const Size(24, 96),
-                  painter: _ArrowPainter(palette.textFaint),
+                child: Opacity(
+                  opacity: (1 - pulled / 40).clamp(0.0, 1.0),
+                  child: CustomPaint(
+                    size: const Size(24, 96),
+                    painter: _ArrowPainter(palette.textFaint),
+                  ),
                 ),
               ),
             ),
