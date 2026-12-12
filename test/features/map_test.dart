@@ -13,6 +13,8 @@ import 'package:later/data/models/geo_position.dart';
 import 'package:later/features/capsules/opening/capsule_openings.dart';
 import 'package:later/core/l10n/app_dates.dart';
 import 'package:later/features/map/widgets/capsule_info_panel.dart';
+import 'package:later/features/history/widgets/capsule_square.dart';
+import 'package:later/shared/widgets/app_network_image.dart';
 
 import 'package:later/data/models/user_profile.dart';
 
@@ -204,9 +206,13 @@ void main() {
       final bobs = _panelCapsule(owner: 'bob');
       await tester.pumpWidget(_panel(bobs, openings: openings));
       expect(find.text('Yours to open'), findsOneWidget);
+      // Its wrapping, never its photo, until it is unwrapped.
+      expect(find.byType(CapsuleSquare), findsOneWidget);
+      expect(find.byType(AppNetworkImage), findsNothing);
       await openings.markOpened('me', bobs.id);
       await tester.pump();
       expect(find.text('Open anytime'), findsOneWidget);
+      expect(find.byType(CapsuleSquare), findsNothing);
     });
 
     testWidgets('speaks the app language', (tester) async {

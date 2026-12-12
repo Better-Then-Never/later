@@ -23,6 +23,8 @@ import '../../capsules/opening/capsule_openings.dart';
 import '../../capsules/social/capsule_sheet.dart';
 import '../../capsules/opening/capsule_locks.dart';
 import '../current_location.dart';
+import '../../history/history_index.dart';
+import '../../history/widgets/capsule_square.dart';
 import '../../../data/services/location_service.dart';
 import '../directions.dart';
 import '../../../data/models/geo_position.dart';
@@ -283,6 +285,8 @@ class _CapsuleInfoPanelState extends State<CapsuleInfoPanel> {
               // A sealed capsule's picture once it may open (B3).
               capsule: locks?.resolve(capsule, _now) ?? capsule,
               isOpen: isOpen,
+              wrapped: wrapped,
+              now: _now,
               size: math.min(76, box.hasBoundedHeight ? box.maxHeight : 76),
             ),
             const SizedBox(width: 12),
@@ -593,23 +597,40 @@ class _WaitLine extends StatelessWidget {
 }
 
 /// The card's picture: the photo of an open capsule (the opened capsule
-/// grows out of it), or the capsule's pin on a muted tile while it is locked.
+/// grows out of it), its wrapping while it is yours to open, or the capsule's pin on a muted tile while it is locked.
 class _Thumbnail extends StatelessWidget {
   const _Thumbnail({
     super.key,
     required this.capsule,
     required this.isOpen,
+    required this.wrapped,
+    required this.now,
     required this.size,
   });
 
   final Capsule capsule;
   final bool isOpen;
+
+  /// Yours to open, not unwrapped yet: its wrapping, never its photo.
+  final bool wrapped;
+  final DateTime now;
   final double size;
 
   static const double radius = 14;
 
   @override
   Widget build(BuildContext context) {
+    // What it holds stays a surprise until it is unwrapped: the square of
+    // "My capsules", not the photo (owner, 12 Dec).
+    if (isOpen && wrapped) {
+      return CapsuleSquare(
+        capsule: capsule,
+        standing: CapsuleStanding.yours,
+        now: now,
+        size: size,
+        radius: radius,
+      );
+    }
     final url = capsule.thumbUrl ?? capsule.imageUrl;
     if (isOpen && url != null) {
       return ClipRRect(
