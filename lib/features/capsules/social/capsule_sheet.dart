@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../app/session/session_controller.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/config/feature_flags.dart';
 import '../../../core/l10n/app_dates.dart';
@@ -410,13 +409,9 @@ class _PhotoActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final link = CapsuleSheet.shareable(capsule);
-    // Your own private capsule shares its photo instead of a link (known
-    // from who is signed in: it may have no reactions or comments).
-    final me = context.read<SessionController>().uid;
-    final mine =
-        me != null && (capsule.ownerId == me || capsule.coAuthors.contains(me));
-    final share = link || mine;
+    // A link to the capsule, never the photo itself (owner, 12 Dec); a
+    // private capsule's link would open for nobody, so it has no Share.
+    final share = CapsuleSheet.shareable(capsule);
     final choices = _choices;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -424,15 +419,8 @@ class _PhotoActions extends StatelessWidget {
         if (share)
           _PhotoButton(
             label: l10n.capsulesShare,
-            onTap: () => link
-                ? SharingService.shareCapsule(
-                    context: context,
-                    capsule: capsule,
-                  )
-                : SharingService.shareCapsulePhoto(
-                    context: context,
-                    capsule: capsule,
-                  ),
+            onTap: () =>
+                SharingService.shareCapsule(context: context, capsule: capsule),
             child: Image.asset(AppIcons.shareWhite, width: 20),
           ),
         if (share && choices.isNotEmpty) const SizedBox(width: 8),
