@@ -16,6 +16,8 @@ import '../../../../shared/styles/box_decorations.dart';
 import '../../../../shared/widgets/app_network_image.dart';
 import '../../../capsules/social/capsule_detail_dialog.dart';
 import '../../../map/map_focus.dart';
+import '../../../../shared/widgets/drawn_icon.dart';
+import '../../../../core/assets/app_assets.dart';
 
 /// A friend's public and friends-only capsules, newest first (F-54: the
 /// section used to be a fixed placeholder). Open ones open in place; locked
@@ -165,8 +167,8 @@ class _Card extends StatelessWidget {
                       if (locked)
                         const ColoredBox(
                           color: AppColors.mediaScrim,
-                          child: Icon(
-                            Icons.lock_clock,
+                          child: DrawnIcon(
+                            AppIcons.drawnLockedCapsule,
                             color: AppColors.onMedia,
                             size: 32,
                           ),

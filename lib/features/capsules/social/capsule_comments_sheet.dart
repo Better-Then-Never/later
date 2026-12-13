@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../app/session/session_controller.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
@@ -38,6 +39,12 @@ class CapsuleCommentsSheet extends StatefulWidget {
   const CapsuleCommentsSheet({super.key, required this.controller});
 
   final CapsuleSocialController controller;
+
+  /// Opens the profile of whoever wrote a comment (a tap on their picture
+  /// or name); the router's, replaced in tests.
+  @visibleForTesting
+  static Future<void> Function(BuildContext context, String uid) openProfile =
+      AppRoutes.toProfile;
 
   static Future<void> show(
     BuildContext context,
@@ -170,50 +177,45 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
           isAuthor: comment.authorId == _c.capsule.ownerId,
           pressed: comment.id == _pressedId,
           onReply: () => _startReply(comment),
+          // Your own picture leads nowhere: you are on your own capsule.
+          onProfile: comment.authorId == _c.uid
+              ? null
+              : () =>
+                    CapsuleCommentsSheet.openProfile(context, comment.authorId),
           onLongPress: () => _options(comment, row),
         );
       },
     );
     final items = <Widget Function(BuildContext)>[];
-    String? openRoot;
-    void close() {
-      final root = openRoot;
-      if (root == null) return;
-      openRoot = null;
-      items.add(
-        (_) => _RepliesLine(
-          label: l10n.capsulesHideReplies,
-          open: true,
-          onTap: () => setState(() => _open.remove(root)),
-        ),
-      );
-    }
-
     for (final comment in thread) {
       final to = comment.replyTo;
       if (to == null) {
-        close();
         items.add((_) => row(comment));
         final count = replies[comment.id] ?? 0;
         if (count == 0) continue;
-        if (_open.contains(comment.id)) {
-          openRoot = comment.id;
-        } else {
-          items.add(
-            (_) => _RepliesLine(
-              label: l10n.capsulesSeeReplies(count),
-              open: false,
-              onTap: () => setState(() => _open.add(comment.id)),
+        // Its replies unfold under it, and fold back.
+        final open = _open.contains(comment.id);
+        items.add(
+          (_) => _Replies(
+            key: ValueKey('replies ${comment.id}'),
+            open: open,
+            label: open
+                ? l10n.capsulesHideReplies
+                : l10n.capsulesSeeReplies(count),
+            onToggle: () => setState(
+              () => open ? _open.remove(comment.id) : _open.add(comment.id),
             ),
-          );
-        }
-      } else if (!roots.contains(to) || _open.contains(to)) {
+            rows: [
+              for (final reply in thread)
+                if (reply.replyTo == comment.id) row(reply),
+            ],
+          ),
+        );
+      } else if (!roots.contains(to)) {
         // A reply whose comment is gone stays visible.
-        if (!roots.contains(to)) close();
         items.add((_) => row(comment));
       }
     }
-    close();
     return items;
   }
 
@@ -321,101 +323,121 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
         ),
         child: Column(
           children: [
-            const SheetHandle.v2(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Row(
+            Expanded(
+              child: Stack(
                 children: [
-                  Text(l10n.capsulesComments, style: title),
-                  ListenableBuilder(
-                    listenable: _c,
-                    builder: (context, _) => _c.commentCount == 0
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
-                              '${_c.commentCount}',
-                              style: title.copyWith(color: palette.textMuted),
+                  Positioned.fill(
+                    child: Column(
+                      children: [
+                        const SheetHandle.v2(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                          child: Row(
+                            children: [
+                              Text(l10n.capsulesComments, style: title),
+                              ListenableBuilder(
+                                listenable: _c,
+                                builder: (context, _) => _c.commentCount == 0
+                                    ? const SizedBox.shrink()
+                                    : Padding(
+                                        padding: const EdgeInsets.only(left: 8),
+                                        child: Text(
+                                          '${_c.commentCount}',
+                                          style: title.copyWith(
+                                            color: palette.textMuted,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: ListenableBuilder(
+                            listenable: _c,
+                            builder: (context, _) {
+                              if (!_c.commentsLoaded) {
+                                // Comment rows in their shape (Figma "Loading states").
+                                return const CommentsSkeleton();
+                              }
+                              final thread = _c.thread;
+                              if (thread.isEmpty) {
+                                return _Empty(
+                                  hint: owner == null
+                                      ? l10n.capsulesCommentsEmptyHint
+                                      : l10n.capsulesCommentsEmptyHintFor(
+                                          owner,
+                                        ),
+                                );
+                              }
+                              // The first row offers older comments when there are.
+                              final more = _c.canLoadMoreComments ? 1 : 0;
+                              final items = _items(thread);
+                              final list = SheetList(
+                                list: ListView.builder(
+                                  shrinkWrap: true,
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  itemCount: items.length + more,
+                                  itemBuilder: (context, index) {
+                                    if (index < more) {
+                                      return Center(
+                                        child: _c.isLoadingMoreComments
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(12),
+                                                child: LaterLoader(
+                                                  size: LaterLoaderSize.refresh,
+                                                ),
+                                              )
+                                            : TextButton(
+                                                onPressed: _c.loadMoreComments,
+                                                child: Text(
+                                                  l10n.capsulesCommentsEarlier,
+                                                ),
+                                              ),
+                                      );
+                                    }
+                                    return items[index - more](context);
+                                  },
+                                ),
+                              );
+                              return Align(
+                                alignment: Alignment.topCenter,
+                                child: list,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // While replying, all of the sheet above the field is
+                  // dimmed, its title too (only the list was; owner,
+                  // 13 Dec); a tap there calls the reply off.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: _replyTo == null,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _cancelReply,
+                        child: AnimatedOpacity(
+                          opacity: _replyTo == null ? 0 : 1,
+                          duration: AppMotion.of(context, AppMotion.fast),
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(28),
+                            ),
+                            child: ColoredBox(
+                              color: AppColors.mediaBlack.withValues(
+                                alpha: 0.2,
+                              ),
+                              child: const SizedBox.expand(),
                             ),
                           ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
-              ),
-            ),
-            Expanded(
-              child: ListenableBuilder(
-                listenable: _c,
-                builder: (context, _) {
-                  if (!_c.commentsLoaded) {
-                    // Comment rows in their shape (Figma "Loading states").
-                    return const CommentsSkeleton();
-                  }
-                  final thread = _c.thread;
-                  if (thread.isEmpty) {
-                    return _Empty(
-                      hint: owner == null
-                          ? l10n.capsulesCommentsEmptyHint
-                          : l10n.capsulesCommentsEmptyHintFor(owner),
-                    );
-                  }
-                  // The first row offers older comments when there are.
-                  final more = _c.canLoadMoreComments ? 1 : 0;
-                  final items = _items(thread);
-                  final list = SheetList(
-                    list: ListView.builder(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.only(bottom: 12),
-                      itemCount: items.length + more,
-                      itemBuilder: (context, index) {
-                        if (index < more) {
-                          return Center(
-                            child: _c.isLoadingMoreComments
-                                ? const Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: LaterLoader(
-                                      size: LaterLoaderSize.refresh,
-                                    ),
-                                  )
-                                : TextButton(
-                                    onPressed: _c.loadMoreComments,
-                                    child: Text(l10n.capsulesCommentsEarlier),
-                                  ),
-                          );
-                        }
-                        return items[index - more](context);
-                      },
-                    ),
-                  );
-                  // While replying the list is dimmed; a tap calls it off.
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: list,
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          ignoring: _replyTo == null,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _cancelReply,
-                            child: AnimatedOpacity(
-                              opacity: _replyTo == null ? 0 : 1,
-                              duration: AppMotion.of(context, AppMotion.fast),
-                              child: ColoredBox(
-                                color: AppColors.mediaBlack.withValues(
-                                  alpha: 0.2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
               ),
             ),
             Container(
@@ -598,6 +620,83 @@ class _Empty extends StatelessWidget {
   }
 }
 
+/// The replies of a comment, folded away until asked for: they unfold
+/// under it and fold back (they used to appear and vanish at once; owner,
+/// 13 Dec), with the line that shows or hides them under them.
+class _Replies extends StatefulWidget {
+  const _Replies({
+    super.key,
+    required this.open,
+    required this.label,
+    required this.onToggle,
+    required this.rows,
+  });
+
+  final bool open;
+  final String label;
+  final VoidCallback onToggle;
+  final List<Widget> rows;
+
+  @override
+  State<_Replies> createState() => _RepliesState();
+}
+
+class _RepliesState extends State<_Replies>
+    with SingleTickerProviderStateMixin {
+  late final _unfold = AnimationController(
+    vsync: this,
+    value: widget.open ? 1 : 0,
+  )..addStatusListener((_) => setState(() {}));
+
+  @override
+  void didUpdateWidget(_Replies old) {
+    super.didUpdateWidget(old);
+    if (widget.open == old.open) return;
+    _unfold.duration = AppMotion.of(context, AppMotion.standard);
+    widget.open ? _unfold.forward() : _unfold.reverse();
+  }
+
+  @override
+  void dispose() {
+    _unfold.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curve = CurvedAnimation(
+      parent: _unfold,
+      curve: AppMotion.standardCurve,
+      reverseCurve: AppMotion.standardCurve.flipped,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Folded away, the replies are not there at all.
+        if (!_unfold.isDismissed)
+          ClipRect(
+            child: SizeTransition(
+              sizeFactor: curve,
+              axisAlignment: -1,
+              child: FadeTransition(
+                opacity: curve,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: widget.rows,
+                ),
+              ),
+            ),
+          ),
+        _RepliesLine(
+          label: widget.label,
+          open: widget.open,
+          onTap: widget.onToggle,
+        ),
+      ],
+    );
+  }
+}
+
 /// "See 2 replies" under a comment, "Hide" under its shown replies: a
 /// short line and grey words, under the words of the comment.
 class _RepliesLine extends StatelessWidget {
@@ -638,8 +737,10 @@ class _RepliesLine extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              RotatedBox(
-                quarterTurns: open ? 2 : 0,
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: AppMotion.of(context, AppMotion.standard),
+                curve: AppMotion.standardCurve,
                 child: Chevron(color: palette.textSecondary),
               ),
             ],
@@ -657,6 +758,7 @@ class _CommentRow extends StatelessWidget {
     required this.isAuthor,
     required this.pressed,
     required this.onReply,
+    required this.onProfile,
     required this.onLongPress,
   });
 
@@ -671,6 +773,9 @@ class _CommentRow extends StatelessWidget {
 
   /// An answer to a reply joins the same thread (one level only).
   final VoidCallback? onReply;
+
+  /// A tap on the writer's picture or name: their profile.
+  final VoidCallback? onProfile;
   final VoidCallback onLongPress;
 
   @override
@@ -705,7 +810,14 @@ class _CommentRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UserRoundAvatar(userId: comment.authorId, radius: reply ? 13 : 16),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onProfile,
+            child: UserRoundAvatar(
+              userId: comment.authorId,
+              radius: reply ? 13 : 16,
+            ),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -715,7 +827,14 @@ class _CommentRow extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   children: [
-                    Text(name, style: small(palette.textPrimary, bold: true)),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onProfile,
+                      child: Text(
+                        name,
+                        style: small(palette.textPrimary, bold: true),
+                      ),
+                    ),
                     // An answer to a reply: whose.
                     if (toName != null && toName.isNotEmpty) ...[
                       RotatedBox(

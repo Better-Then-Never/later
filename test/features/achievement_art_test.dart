@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/achievements/achievement_icon.dart';
+import 'package:later/core/assets/app_assets.dart';
+import 'package:later/shared/widgets/drawn_icon.dart';
 
 /// An asset bundle with one achievement artwork (a 1 × 1 PNG).
 class _ArtBundle extends CachingAssetBundle {
@@ -20,7 +22,8 @@ class _ArtBundle extends CachingAssetBundle {
         ],
       })!;
     }
-    if (key == 'assets/achievements/collector.png') {
+    if (key == 'assets/achievements/collector.png' ||
+        key.startsWith('assets/drawn/')) {
       return ByteData.sublistView(_png);
     }
     throw FlutterError('no asset $key');
@@ -48,13 +51,13 @@ void main() {
             children: [
               AchievementIcon(
                 id: 'collector',
-                icon: Icons.collections,
+                icon: AppIcons.drawnBadgeCollection,
                 tier: 1,
                 tiers: 4,
               ),
               AchievementIcon(
                 id: 'streak',
-                icon: Icons.local_fire_department,
+                icon: AppIcons.drawnFlame,
                 tier: 0,
                 tiers: 5,
               ),
@@ -63,8 +66,18 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.byIcon(Icons.local_fire_department), findsOneWidget);
-    expect(find.byIcon(Icons.collections), findsNothing);
+    expect(find.byType(DrawnIcon), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is DrawnIcon && w.asset == AppIcons.drawnFlame,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is DrawnIcon && w.asset == AppIcons.drawnBadgeCollection,
+      ),
+      findsNothing,
+    );
   });
 }

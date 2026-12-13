@@ -112,6 +112,9 @@ flutter:
     - assets/icons/messages/
     - assets/icons/navbar/
     - assets/icons/profile/
+    # The owner's drawings that replace Material icons; one black drawing
+    # each, coloured in code (DrawnIcon), so no dark copies.
+    - assets/drawn/
     # Dark-theme variants (tool/make_dark_icons.dart), served by ThemedAssetBundle.
     - assets/icons_dark/auth/
     - assets/icons_dark/camera/

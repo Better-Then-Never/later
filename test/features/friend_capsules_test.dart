@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 
 import '../fakes/fake_repositories.dart';
 import '../helpers/test_app.dart';
+import 'package:later/core/assets/app_assets.dart';
+import 'package:later/shared/widgets/drawn_icon.dart';
 
 Capsule _c(String id, CapsulePrivacy privacy, {DateTime? openAt}) => Capsule(
   id: id,
@@ -40,7 +42,13 @@ void main() {
     expect(find.text('Capsule 1'), findsOneWidget);
     expect(find.text('Capsule 2'), findsOneWidget);
     expect(find.text('Capsule 3'), findsNothing);
-    expect(find.byIcon(Icons.lock_clock), findsOneWidget, reason: 'locked');
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is DrawnIcon && w.asset == AppIcons.drawnLockedCapsule,
+      ),
+      findsOneWidget,
+      reason: 'locked',
+    );
   });
 
   testWidgets('nothing shared: the empty line', (tester) async {

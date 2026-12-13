@@ -20,6 +20,8 @@ import 'package:provider/provider.dart';
 import '../fakes/fake_repositories.dart';
 import '../helpers/capsule_host.dart';
 import '../helpers/test_app.dart';
+import 'package:later/core/assets/app_assets.dart';
+import 'package:later/shared/widgets/drawn_icon.dart';
 
 const _capsule = Capsule(
   id: 'cap',
@@ -489,7 +491,11 @@ void main() {
       // The newest comment shows under the reactions.
       expect(find.text('Lovely place'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.local_fire_department));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is DrawnIcon && w.asset == AppIcons.drawnReactionFire,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(social.reactions['cap']!['me'], ReactionType.fire);
       expect(find.text('1'), findsOneWidget, reason: 'the count by the fire');
@@ -538,6 +544,33 @@ void main() {
       expect(inComments('Thank you'), findsOneWidget);
       expect(find.text('· Author'), findsOneWidget, reason: "Olga's reply");
       expect(find.text('Hide'), findsOneWidget);
+
+      // A tap on a writer's name or picture opens their profile.
+      final opened = <String>[];
+      final router = CapsuleCommentsSheet.openProfile;
+      CapsuleCommentsSheet.openProfile = (_, uid) async => opened.add(uid);
+      addTearDown(() => CapsuleCommentsSheet.openProfile = router);
+      await tester.tap(inComments('Zoe'));
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(CapsuleCommentsSheet),
+              matching: find.byType(UserRoundAvatar),
+            )
+            .first,
+      );
+      expect(opened, ['zoe', 'zoe']);
+
+      // One comment does not slide about: there is nothing to scroll.
+      final list = find.descendant(
+        of: find.byType(CapsuleCommentsSheet),
+        matching: find.byType(Scrollable),
+      );
+      final at = tester.getTopLeft(inComments('Lovely place'));
+      await tester.drag(list.first, const Offset(0, -80));
+      await tester.pump();
+      expect(tester.getTopLeft(inComments('Lovely place')), at);
+      await tester.pumpAndSettle();
 
       await tester.longPress(inComments('Lovely place'));
       await tester.pumpAndSettle();

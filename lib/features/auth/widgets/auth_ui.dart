@@ -8,6 +8,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/loading/later_loading.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// The pieces every sign-in page is made of (Figma "20 · Sign in rework",
 /// 411 dp frames): the text styles, the button, the card of fields, the
@@ -433,7 +434,7 @@ class AuthNote extends StatelessWidget {
             if (tone == AuthNoteTone.error) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 1),
-                child: Icon(Icons.info_outline, size: 15, color: color),
+                child: DrawnIcon(AppIcons.drawnInfo, size: 15, color: color),
               ),
               const SizedBox(width: 6),
             ],

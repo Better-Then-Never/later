@@ -9,6 +9,8 @@ import 'package:later/features/profile/postcard/profile_postcard.dart';
 import 'package:later/shared/widgets/user/profile_stamp.dart';
 
 import '../helpers/test_app.dart';
+import 'package:later/core/assets/app_assets.dart';
+import 'package:later/shared/widgets/drawn_icon.dart';
 
 ScrollMetrics _metrics(double pixels) => FixedScrollMetrics(
   minScrollExtent: 0,
@@ -158,7 +160,12 @@ void main() {
         home: Scaffold(body: AboutPrompt(onTap: () => taps++)),
       ),
     );
-    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is DrawnIcon && w.asset == AppIcons.drawnEdit,
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(StampSpeechBubble), findsOneWidget);
     await tester.tap(find.text('Add a few words about you'));
     expect(taps, 1);

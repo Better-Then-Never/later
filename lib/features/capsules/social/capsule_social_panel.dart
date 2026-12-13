@@ -20,6 +20,7 @@ import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../history/own_capsules_store.dart';
 import 'capsule_social_controller.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// Takes the user off a capsule they co-authored; it is no longer theirs to
 /// see, so the opened capsule closes.
@@ -235,14 +236,14 @@ class CapsuleReactionsBar extends StatelessWidget {
 
   final CapsuleSocialController controller;
 
-  /// The placeholder mark of each reaction but the heart.
-  static IconData? markOf(ReactionType type) => switch (type) {
+  /// The drawn mark of each reaction but the heart.
+  static String? markOf(ReactionType type) => switch (type) {
     ReactionType.heart => null,
-    ReactionType.laugh => Icons.sentiment_very_satisfied,
-    ReactionType.wow => Icons.sentiment_satisfied,
-    ReactionType.sad => Icons.sentiment_dissatisfied,
-    ReactionType.fire => Icons.local_fire_department,
-    ReactionType.clap => Icons.celebration,
+    ReactionType.laugh => AppIcons.drawnReactionLaugh,
+    ReactionType.wow => AppIcons.drawnReactionWow,
+    ReactionType.sad => AppIcons.drawnReactionSad,
+    ReactionType.fire => AppIcons.drawnReactionFire,
+    ReactionType.clap => AppIcons.drawnReactionClap,
   };
 
   Future<void> _react(BuildContext context, ReactionType type) async {
@@ -298,7 +299,7 @@ class CapsuleReactionsBar extends StatelessWidget {
                           ReactionBurst(
                             active: mine == type,
                             child: switch (markOf(type)) {
-                              final icon? => Icon(
+                              final icon? => DrawnIcon(
                                 icon,
                                 size: 22,
                                 color: palette.icon,

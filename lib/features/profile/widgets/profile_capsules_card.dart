@@ -67,13 +67,13 @@ class ProfileCapsulesCard extends StatelessWidget {
         ? l10n.profileNoCapsules
         : l10n.profileCapsulesCount(own);
     final word = own == 0 ? '' : phrase.replaceFirst(count, '').trim();
-    final lines = own == 0
-        ? [l10n.profileNoCapsulesHint]
-        : [
-            for (final part
-                in l10n.profileCapsulesLine(places, together).split('·'))
-              part.trim(),
-          ];
+    // One line under the count (owner, 13 Dec: the card was too tall and
+    // too empty): "in 4 places · 2 with friends".
+    final lines = [
+      own == 0
+          ? l10n.profileNoCapsulesHint
+          : l10n.profileCapsulesLine(places, together),
+    ];
     // Figma page 18, option 1C (owner, 3 Dec): a little stack of the
     // newest capsules as postcards, the count, where and with whom, and
     // the next capsule as the stack's front square (12 Dec). The card opens My capsules.
@@ -81,11 +81,11 @@ class ProfileCapsulesCard extends StatelessWidget {
       child: InkWell(
         onTap: () => selectedPageNotifier.value = AppTabs.history,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+          padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
           child: Row(
             children: [
               _PostcardStack(capsules: latest),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 // Centred beside the stack (owner, 3 Dec: the words sat
                 // at the top, the cards lower).
@@ -104,7 +104,7 @@ class ProfileCapsulesCard extends StatelessWidget {
                                   TextSpan(
                                     text: '$count ',
                                     style: AppTextStyles.body.copyWith(
-                                      fontSize: 24,
+                                      fontSize: 22,
                                       height: 1.1,
                                       fontWeight: FontWeight.bold,
                                       color: palette.textPrimary,
@@ -126,10 +126,12 @@ class ProfileCapsulesCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
                     for (final line in lines)
                       Text(
                         line,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.body.copyWith(
                           fontSize: 13,
                           height: 1.35,
@@ -159,15 +161,16 @@ class _PostcardStack extends StatelessWidget {
 
   final List<Capsule> capsules;
 
-  static const _width = 112.0;
-  static const _height = 104.0;
+  // Three quarters of the first size (owner, 13 Dec: more compact).
+  static const _width = 84.0;
+  static const _height = 78.0;
 
   /// Back to front: where each card sits and how it is turned.
   static const _places = [
-    (Offset(4, 18), -16.0),
-    (Offset(34, 10), 12.0),
-    (Offset(14, 6), -6.0),
-    (Offset(22, 16), 4.0),
+    (Offset(3, 13.5), -16.0),
+    (Offset(25.5, 7.5), 12.0),
+    (Offset(10.5, 4.5), -6.0),
+    (Offset(16.5, 12), 4.0),
   ];
 
   @override
@@ -216,7 +219,7 @@ class _Card extends StatelessWidget {
   final CapsuleColor fallback;
 
   /// The photo's square inside the white frame.
-  static const _side = 64.0;
+  static const _side = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -227,12 +230,12 @@ class _Card extends StatelessWidget {
       context.palette.surface,
     );
     return Container(
-      width: _side + 8,
-      height: _side + 8,
-      padding: const EdgeInsets.all(4),
+      width: _side + 6,
+      height: _side + 6,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: context.palette.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         boxShadow: [
           BoxShadow(
             color: context.palette.shadowCard,
@@ -250,10 +253,10 @@ class _Card extends StatelessWidget {
               standing: capsuleStandingAt(context, c, DateTime.now()),
               now: DateTime.now(),
               size: _side,
-              radius: 5,
+              radius: 4,
             )
           : ClipRRect(
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(4),
               child: ColoredBox(color: soft),
             ),
     );
@@ -276,12 +279,12 @@ class _NewCard extends StatelessWidget {
       child: GestureDetector(
         onTap: () => AppRoutes.toCamera(context),
         child: Container(
-          width: _Card._side + 8,
-          height: _Card._side + 8,
-          padding: const EdgeInsets.all(4),
+          width: _Card._side + 6,
+          height: _Card._side + 6,
+          padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
             color: palette.surface,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(6),
             boxShadow: [
               BoxShadow(
                 color: palette.shadowCard,
@@ -293,13 +296,13 @@ class _NewCard extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: palette.accentSoft,
-              borderRadius: BorderRadius.circular(5),
+              borderRadius: BorderRadius.circular(4),
             ),
             child: Center(
               child: Text(
                 '+',
                 style: AppTextStyles.body.copyWith(
-                  fontSize: 34,
+                  fontSize: 26,
                   height: 1,
                   fontWeight: FontWeight.bold,
                   color: palette.accentText,

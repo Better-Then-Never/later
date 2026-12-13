@@ -55,6 +55,9 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          # Keeps Gradle's downloads between runs: two releases failed on
+          # 13 Dec when Maven Central answered 429 (too many requests).
+          cache: 'gradle'
 
       - uses: subosito/flutter-action@v2
         with:

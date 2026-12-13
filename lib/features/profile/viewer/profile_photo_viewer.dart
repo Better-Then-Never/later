@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -138,9 +139,9 @@ class _ProfilePhotoViewerState extends State<ProfilePhotoViewer> {
             url,
             width: AppImageCache.decodeWidth(shown, dpr),
           );
-    // The room: a tiny copy stretched over the screen is already soft, with
-    // no blur to compute every frame.
-    final room = url == null ? null : AppImageCache.provider(url, width: 24);
+    // The room: a small copy stretched over the screen and blurred. (A
+    // tiny one alone showed its squares on the phone; owner, 13 Dec.)
+    final room = url == null ? null : AppImageCache.provider(url, width: 96);
     final style = profile?.stamp ?? const ProfileStampStyle();
     final what = widget.photo == ViewerPhoto.cover
         ? l10n.viewerCoverPhoto
@@ -195,11 +196,24 @@ class _ProfilePhotoViewerState extends State<ProfilePhotoViewer> {
             if (room != null)
               Opacity(
                 opacity: 1 - pulled,
-                child: Image(
-                  image: room,
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.high,
-                  gaplessPlayback: true,
+                // Painted once and kept: the blur is not worked out again
+                // on every frame of a drag.
+                child: RepaintBoundary(
+                  child: ClipRect(
+                    child: ImageFiltered(
+                      imageFilter: ui.ImageFilter.blur(
+                        sigmaX: 28,
+                        sigmaY: 28,
+                        tileMode: TileMode.clamp,
+                      ),
+                      child: Image(
+                        image: room,
+                        fit: BoxFit.cover,
+                        filterQuality: FilterQuality.medium,
+                        gaplessPlayback: true,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ColoredBox(color: AppColors.mediaBlack.withValues(alpha: 0.42)),
@@ -300,7 +314,8 @@ class _ProfilePhotoViewerState extends State<ProfilePhotoViewer> {
                           Expanded(
                             child: _Action(
                               filled: false,
-                              icon: AppIcons.share,
+                              // The plain sign, not the one in a circle.
+                              icon: AppIcons.shareBlack,
                               label: l10n.profileShare,
                               onTap: () => _share(url),
                             ),

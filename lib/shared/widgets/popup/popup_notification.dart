@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
 import 'package:later/core/theme/app_text_styles.dart';
+import '../drawn_icon.dart';
 
 /// One toast, shown by [PopupNotificationService] at the top of the screen.
 /// It slides down in 300 ms and goes up again in 200 ms when its time is up,
@@ -11,7 +12,7 @@ class PopupNotification extends StatefulWidget {
   final Color backgroundColor;
   final Color textColor;
   final Color iconColor;
-  final IconData? icon;
+  final String? icon;
   final bool enableExitAnimation;
   final VoidCallback onDismiss;
 
@@ -155,7 +156,7 @@ class PopupNotificationState extends State<PopupNotification>
         child: Row(
           children: [
             if (widget.icon != null) ...[
-              Icon(widget.icon, color: widget.iconColor, size: 20),
+              DrawnIcon(widget.icon!, color: widget.iconColor, size: 20),
               const SizedBox(width: 8),
             ],
             Expanded(

@@ -15,6 +15,8 @@ import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
 import '../account_settings.dart';
 import '../widgets/settings_scaffold.dart';
+import '../../../shared/widgets/drawn_icon.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Deletes the account for good, after a last confirmation and the
 /// password (or Google) check.
@@ -124,7 +126,11 @@ class _WarningCard extends StatelessWidget {
                 color: AppColors.danger.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.info_outline, size: 24, color: palette.icon),
+              child: DrawnIcon(
+                AppIcons.drawnInfo,
+                size: 24,
+                color: palette.icon,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
