@@ -73,6 +73,29 @@ abstract final class AppIcons {
   static const drawnFlashOn = 'assets/drawn/flash_on.png';
   static const drawnFlashOff = 'assets/drawn/flash_off.png';
 
+  /// The drawings in colour (20 Dec): shown as drawn, not coloured in code;
+  /// the whole 512 px square, where the black ones are its middle 400.
+  static const drawnInColour = {
+    drawnReactionLaugh,
+    drawnReactionWow,
+    drawnReactionSad,
+    drawnReactionFire,
+    drawnReactionClap,
+    drawnFlame,
+    drawnBadgeCamera,
+    drawnBadgeCollection,
+    drawnBadgeWorld,
+    drawnBadgeLayers,
+    drawnBadgeCompass,
+    drawnBadgePlane,
+    drawnBadgeHeart,
+    drawnBadgeChat,
+    drawnBadgeGroup,
+    drawnBadgeNight,
+    drawnBadgeSunrise,
+    drawnBadgeEye,
+  };
+
   // Auth
   static const authGoogle = 'assets/icons/auth/google.png';
   static const authFacebook = 'assets/icons/auth/facebook.png';

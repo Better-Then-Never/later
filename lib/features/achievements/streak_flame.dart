@@ -7,8 +7,8 @@ import '../../core/theme/app_motion.dart';
 import '../../shared/widgets/drawn_icon.dart';
 import '../../core/assets/app_assets.dart';
 
-/// The streak's flame: the Material fire glyph in the capsule orange, a
-/// placeholder for the owner's drawing (G-01: no emoji in the UI). It swells
+/// The streak's flame: the app's drawn flame, filled with the capsule
+/// orange (G-01: no emoji in the UI). It swells
 /// twice when it appears, then rests; give it a new key to play again (the
 /// streak grew). [greyed]: the streak is at risk (today not counted yet),
 /// the flame has no colour. Reduced motion: still.

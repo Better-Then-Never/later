@@ -3,7 +3,7 @@
 //   dart run tool/dev/cut_icons.dart <drawn sheet.png> [out dir]
 //
 // Reads the squares from build/icon-sheet/later_icons_to_draw.json, writes
-// one 400 × 400 PNG per icon and says where each drawing lies in its square.
+// one PNG per icon (400 × 400 black, or 512 × 512 as drawn when coloured) and says where each drawing lies in its square.
 import 'dart:convert';
 import 'dart:io';
 
@@ -45,17 +45,22 @@ void main(List<String> args) {
         if (py > b) b = py;
       }
     }
-    // The asset: the middle 400 px (the size the stand-in was drawn at, so
-    // a drawing is as big as the Material icon it replaces), pure black,
-    // nearly solid ink made solid (a brush leaves the fill a little thin).
-    final asset = img.copyCrop(cut, x: 56, y: 56, width: 400, height: 400);
-    for (final p in asset) {
-      final a = p.a >= 200 ? 255 : p.a;
-      p
-        ..r = 0
-        ..g = 0
-        ..b = 0
-        ..a = a;
+    // The asset. A black drawing: the middle 400 px (the size the stand-in
+    // was drawn at, so it is as big as the Material icon it replaces), pure
+    // black, nearly solid ink made solid (a brush leaves the fill a little
+    // thin). A coloured drawing: the whole square as drawn (it may reach
+    // past the middle); DrawnIcon shows it 512/400 bigger to match.
+    var asset = cut;
+    if (coloured == 0) {
+      asset = img.copyCrop(cut, x: 56, y: 56, width: 400, height: 400);
+      for (final p in asset) {
+        final a = p.a >= 200 ? 255 : p.a;
+        p
+          ..r = 0
+          ..g = 0
+          ..b = 0
+          ..a = a;
+      }
     }
     File(
       '${out.path}/${icon['name']}.png',

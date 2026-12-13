@@ -10,6 +10,7 @@ import '../../core/theme/app_text_styles.dart';
 import 'achievement_icon.dart';
 import 'achievements_view.dart';
 import '../../shared/widgets/drawn_icon.dart';
+import '../../core/assets/app_assets.dart';
 
 /// An achievement on the Achievements page (Figma page 14, `7191:1084`): a
 /// ring of the progress to the next level around its symbol. Earned (a
@@ -28,13 +29,22 @@ class AchievementMark extends StatelessWidget {
     final earned = standing.unlocked;
     final art = AchievementIcon.artFor(def.id);
     final stroke = size * 0.075;
+    // The flame is white inside its line and takes a filling: white on the
+    // green of an earned mark, its own orange before that.
     final symbolColor = earned
         ? AppColors.onAccent
+        : def.icon == AppIcons.drawnFlame
+        ? AppColors.capsuleOrange
         : standing.started
         ? palette.icon
         : palette.iconMuted;
     final Widget symbol = art == null
-        ? DrawnIcon(def.icon, size: size * 0.36, color: symbolColor)
+        ? DrawnIcon(
+            def.icon,
+            size: size * 0.36,
+            color: symbolColor,
+            greyed: !standing.started,
+          )
         : Padding(
             padding: EdgeInsets.all(size * 0.2),
             child: Image.asset(
