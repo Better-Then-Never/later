@@ -198,3 +198,17 @@ At the owner's request ("remove trash but first check", then "can you set up all
 Undo: `gcloud firestore databases update --no-enable-pitr --no-delete-protection`;
 `gcloud firestore backups schedules delete`.
 
+## 13 Dec 2026: the pages behind shared links
+
+At the owner's request ("yes, deploy and merge"), from `feature/share-links` (functions tests 83/83):
+- `gcloud functions deploy linkPage --gen2 --trigger-http --allow-unauthenticated` in `us-central1` with the
+  `later-functions` service and build accounts (a first creation), then
+  `firebase deploy --only functions:linkPage --force` (✓): the function that writes the pages for `/`,
+  `/u/<username>` and `/c/<capsuleId>` with the card a messenger shows.
+- `firebase deploy --only hosting` (✓): the site in the app's look, the rewrites to `linkPage`, `/ios.html`
+  (the steps to install on an iPhone) and `/.well-known/assetlinks.json` (Android opens the links in the app).
+  The one static landing page is gone; `?userId=` and `?capsuleId=` links lead on to the new addresses.
+- Checked live: `/`, `/c/<a real capsule>` (card with title, author and photo), the old capsule link (302),
+  `/u/<a name nobody has>` (404), the static pages and `assetlinks.json` (200).
+Rollback: `firebase hosting:rollback` (or redeploy `public/` and `firebase.json` from main at v0.0.47);
+`linkPage` can stay, nothing else calls it.
