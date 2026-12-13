@@ -60,7 +60,15 @@ class DrawnIcon extends StatelessWidget {
     if (greyed) picture = ColorFiltered(colorFilter: _grey, child: picture);
     return SizedBox.square(
       dimension: size,
-      child: OverflowBox(maxWidth: whole, maxHeight: whole, child: picture),
+      // Its own size whatever the box is made to be (a parent may stretch
+      // it), centred.
+      child: OverflowBox(
+        minWidth: 0,
+        minHeight: 0,
+        maxWidth: whole,
+        maxHeight: whole,
+        child: picture,
+      ),
     );
   }
 }
