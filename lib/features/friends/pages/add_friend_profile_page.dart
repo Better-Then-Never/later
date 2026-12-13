@@ -9,7 +9,6 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/friend_request.dart';
 import '../../../data/models/user_profile.dart';
-import '../../../shared/widgets/anchored_menu.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
@@ -21,8 +20,7 @@ import '../../profile/share/sharing_service.dart';
 import '../../users/user_directory.dart';
 import '../friend_actions.dart';
 import '../friends_store.dart';
-import '../widgets/block_user.dart';
-import '../widgets/report_user.dart';
+import '../widgets/friend_options_modal.dart';
 
 /// The profile of someone who is not (yet) a friend (Figma page 15,
 /// `7212:1605`): their postcard, then Add friend and Follow side by side
@@ -90,38 +88,6 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
         actions.acceptRequest(widget.userId);
       case FriendRelation.none:
         actions.sendRequest(widget.userId);
-    }
-  }
-
-  /// Report or block someone who is not a friend (strangers can still send
-  /// requests and appear on public capsules).
-  Future<void> _options(BuildContext button) async {
-    final l10n = context.l10n;
-    // The small menu under the button (Figma "More menu").
-    final choice = await showAnchoredMenu<String>(
-      button,
-      width: 200,
-      alignEnd: true,
-      scrim: true,
-      items: [
-        AnchoredMenuItem(
-          value: 'report',
-          label: l10n.friendsReport,
-          danger: true,
-        ),
-        AnchoredMenuItem(
-          value: 'block',
-          label: l10n.friendsBlock,
-          danger: true,
-        ),
-      ],
-    );
-    if (!mounted) return;
-    switch (choice) {
-      case 'report':
-        await reportUser(context, widget.userId);
-      case 'block':
-        await confirmBlockUser(context, widget.userId);
     }
   }
 
@@ -234,12 +200,13 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
             ),
           ),
           if (relation != FriendRelation.self)
-            Builder(
-              builder: (button) => PostcardIconButton(
-                asset: AppIcons.openMenu,
-                label: MaterialLocalizations.of(context).showMenuTooltip,
-                onTap: () => _options(button),
-              ),
+            // The friend's pop-up, without what only a friend has (owner,
+            // 13 Dec): share, view photo, follow, block, report.
+            PostcardIconButton(
+              asset: AppIcons.openMenu,
+              label: MaterialLocalizations.of(context).showMenuTooltip,
+              onTap: () =>
+                  FriendOptionsModal.show(context, userId, isFriend: false),
             ),
         ],
       ),

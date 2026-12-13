@@ -37,7 +37,15 @@ enum _FriendMenu { pin, share, photo, remove, block, report }
 class FriendOptionsModal extends StatefulWidget {
   final String friendUid;
 
-  const FriendOptionsModal({super.key, required this.friendUid});
+  /// False for someone who is not a friend: the same pop-up without the
+  /// pin and without Remove friend.
+  final bool isFriend;
+
+  const FriendOptionsModal({
+    super.key,
+    required this.friendUid,
+    this.isFriend = true,
+  });
 
   /// Opens the menu. [leavePage]: removing the friend also leaves the page
   /// (their profile); false where the page lists all friends.
@@ -45,10 +53,11 @@ class FriendOptionsModal extends StatefulWidget {
     BuildContext context,
     String friendUid, {
     bool leavePage = true,
+    bool isFriend = true,
   }) async {
     final choice = await showEdgeSheet<_FriendMenu>(
       context,
-      (_) => FriendOptionsModal(friendUid: friendUid),
+      (_) => FriendOptionsModal(friendUid: friendUid, isFriend: isFriend),
     );
     if (choice == null || !context.mounted) return;
     switch (choice) {
@@ -148,9 +157,12 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
       ),
     );
     final first = profile.name.trim().split(RegExp(r'\s+')).first;
-    final pinned = context.select<SettingsStore, bool>(
-      (s) => s.pinnedFriends.contains(uid),
-    );
+    // Only a friend can be pinned.
+    final pinned =
+        widget.isFriend &&
+        context.select<SettingsStore, bool>(
+          (s) => s.pinnedFriends.contains(uid),
+        );
     // The profile's pop-up style (Figma page 18, 2A; owner, 3 Dec): the
     // friend on top, Share and View photo as tiles, the pin and the
     // notifications as switches, the endings in red together.
@@ -181,12 +193,13 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
         ),
       ],
       below: [
-        ProfileSheetSwitch(
-          icon: ProfileSheetIcons.pin(context),
-          label: l10n.friendsPinToProfile,
-          value: pinned,
-          onChanged: (_) => _close(_FriendMenu.pin),
-        ),
+        if (widget.isFriend)
+          ProfileSheetSwitch(
+            icon: ProfileSheetIcons.pin(context),
+            label: l10n.friendsPinToProfile,
+            value: pinned,
+            onChanged: (_) => _close(_FriendMenu.pin),
+          ),
         ProfileSheetSwitch(
           icon: Center(child: _Bell(ringing: _isFollowing)),
           label: l10n.friendsFollowRow(first),
@@ -202,17 +215,18 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              _MenuRow(
-                leading: Image.asset(
-                  AppIcons.profileMyFriendsBlack,
-                  width: 26,
-                  height: 26,
+              if (widget.isFriend)
+                _MenuRow(
+                  leading: Image.asset(
+                    AppIcons.profileMyFriendsBlack,
+                    width: 26,
+                    height: 26,
+                  ),
+                  title: l10n.friendsRemoveFriend,
+                  // It ends the friendship: red, like Block (owner, 3 Dec).
+                  danger: true,
+                  onTap: () => _close(_FriendMenu.remove),
                 ),
-                title: l10n.friendsRemoveFriend,
-                // It ends the friendship: red, like Block (owner, 3 Dec).
-                danger: true,
-                onTap: () => _close(_FriendMenu.remove),
-              ),
               _MenuRow(
                 title: l10n.friendsBlock,
                 danger: true,
