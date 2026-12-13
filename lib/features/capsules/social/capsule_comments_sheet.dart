@@ -333,101 +333,121 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
         ),
         child: Column(
           children: [
-            const SheetHandle.v2(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Row(
+            Expanded(
+              child: Stack(
                 children: [
-                  Text(l10n.capsulesComments, style: title),
-                  ListenableBuilder(
-                    listenable: _c,
-                    builder: (context, _) => _c.commentCount == 0
-                        ? const SizedBox.shrink()
-                        : Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Text(
-                              '${_c.commentCount}',
-                              style: title.copyWith(color: palette.textMuted),
+                  Positioned.fill(
+                    child: Column(
+                      children: [
+                        const SheetHandle.v2(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                          child: Row(
+                            children: [
+                              Text(l10n.capsulesComments, style: title),
+                              ListenableBuilder(
+                                listenable: _c,
+                                builder: (context, _) => _c.commentCount == 0
+                                    ? const SizedBox.shrink()
+                                    : Padding(
+                                        padding: const EdgeInsets.only(left: 8),
+                                        child: Text(
+                                          '${_c.commentCount}',
+                                          style: title.copyWith(
+                                            color: palette.textMuted,
+                                          ),
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: ListenableBuilder(
+                            listenable: _c,
+                            builder: (context, _) {
+                              if (!_c.commentsLoaded) {
+                                // Comment rows in their shape (Figma "Loading states").
+                                return const CommentsSkeleton();
+                              }
+                              final thread = _c.thread;
+                              if (thread.isEmpty) {
+                                return _Empty(
+                                  hint: owner == null
+                                      ? l10n.capsulesCommentsEmptyHint
+                                      : l10n.capsulesCommentsEmptyHintFor(
+                                          owner,
+                                        ),
+                                );
+                              }
+                              // The first row offers older comments when there are.
+                              final more = _c.canLoadMoreComments ? 1 : 0;
+                              final items = _items(thread);
+                              final list = SheetList(
+                                list: ListView.builder(
+                                  shrinkWrap: true,
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  itemCount: items.length + more,
+                                  itemBuilder: (context, index) {
+                                    if (index < more) {
+                                      return Center(
+                                        child: _c.isLoadingMoreComments
+                                            ? const Padding(
+                                                padding: EdgeInsets.all(12),
+                                                child: LaterLoader(
+                                                  size: LaterLoaderSize.refresh,
+                                                ),
+                                              )
+                                            : TextButton(
+                                                onPressed: _c.loadMoreComments,
+                                                child: Text(
+                                                  l10n.capsulesCommentsEarlier,
+                                                ),
+                                              ),
+                                      );
+                                    }
+                                    return items[index - more](context);
+                                  },
+                                ),
+                              );
+                              return Align(
+                                alignment: Alignment.topCenter,
+                                child: list,
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // While replying, all of the sheet above the field is
+                  // dimmed, its title too (only the list was; owner,
+                  // 13 Dec); a tap there calls the reply off.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      ignoring: _replyTo == null,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _cancelReply,
+                        child: AnimatedOpacity(
+                          opacity: _replyTo == null ? 0 : 1,
+                          duration: AppMotion.of(context, AppMotion.fast),
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(28),
+                            ),
+                            child: ColoredBox(
+                              color: AppColors.mediaBlack.withValues(
+                                alpha: 0.2,
+                              ),
+                              child: const SizedBox.expand(),
                             ),
                           ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
-              ),
-            ),
-            Expanded(
-              child: ListenableBuilder(
-                listenable: _c,
-                builder: (context, _) {
-                  if (!_c.commentsLoaded) {
-                    // Comment rows in their shape (Figma "Loading states").
-                    return const CommentsSkeleton();
-                  }
-                  final thread = _c.thread;
-                  if (thread.isEmpty) {
-                    return _Empty(
-                      hint: owner == null
-                          ? l10n.capsulesCommentsEmptyHint
-                          : l10n.capsulesCommentsEmptyHintFor(owner),
-                    );
-                  }
-                  // The first row offers older comments when there are.
-                  final more = _c.canLoadMoreComments ? 1 : 0;
-                  final items = _items(thread);
-                  final list = SheetList(
-                    list: ListView.builder(
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.only(bottom: 12),
-                      itemCount: items.length + more,
-                      itemBuilder: (context, index) {
-                        if (index < more) {
-                          return Center(
-                            child: _c.isLoadingMoreComments
-                                ? const Padding(
-                                    padding: EdgeInsets.all(12),
-                                    child: LaterLoader(
-                                      size: LaterLoaderSize.refresh,
-                                    ),
-                                  )
-                                : TextButton(
-                                    onPressed: _c.loadMoreComments,
-                                    child: Text(l10n.capsulesCommentsEarlier),
-                                  ),
-                          );
-                        }
-                        return items[index - more](context);
-                      },
-                    ),
-                  );
-                  // While replying the list is dimmed; a tap calls it off.
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          child: list,
-                        ),
-                      ),
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          ignoring: _replyTo == null,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _cancelReply,
-                            child: AnimatedOpacity(
-                              opacity: _replyTo == null ? 0 : 1,
-                              duration: AppMotion.of(context, AppMotion.fast),
-                              child: ColoredBox(
-                                color: AppColors.mediaBlack.withValues(
-                                  alpha: 0.2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
               ),
             ),
             Container(
