@@ -680,7 +680,16 @@ class _SheetListState extends State<SheetList> {
   Widget build(BuildContext context) =>
       NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
-        child: Align(alignment: Alignment.topCenter, child: widget.list),
+        // The list stops at its ends on every phone. An iPhone's springy
+        // list slid a short list about inside its own small window, cut
+        // off, with nothing to scroll, and never told the sheet it was
+        // pulled down.
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(
+            context,
+          ).copyWith(physics: const ClampingScrollPhysics()),
+          child: Align(alignment: Alignment.topCenter, child: widget.list),
+        ),
       );
 }
 

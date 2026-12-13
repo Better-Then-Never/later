@@ -539,6 +539,33 @@ void main() {
       expect(find.text('· Author'), findsOneWidget, reason: "Olga's reply");
       expect(find.text('Hide'), findsOneWidget);
 
+      // A tap on a writer's name or picture opens their profile.
+      final opened = <String>[];
+      final router = CapsuleCommentsSheet.openProfile;
+      CapsuleCommentsSheet.openProfile = (_, uid) async => opened.add(uid);
+      addTearDown(() => CapsuleCommentsSheet.openProfile = router);
+      await tester.tap(inComments('Zoe'));
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(CapsuleCommentsSheet),
+              matching: find.byType(UserRoundAvatar),
+            )
+            .first,
+      );
+      expect(opened, ['zoe', 'zoe']);
+
+      // One comment does not slide about: there is nothing to scroll.
+      final list = find.descendant(
+        of: find.byType(CapsuleCommentsSheet),
+        matching: find.byType(Scrollable),
+      );
+      final at = tester.getTopLeft(inComments('Lovely place'));
+      await tester.drag(list.first, const Offset(0, -80));
+      await tester.pump();
+      expect(tester.getTopLeft(inComments('Lovely place')), at);
+      await tester.pumpAndSettle();
+
       await tester.longPress(inComments('Lovely place'));
       await tester.pumpAndSettle();
       expect(find.text('Copy text'), findsOneWidget);

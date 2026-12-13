@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../app/session/session_controller.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/l10n/l10n.dart';
@@ -38,6 +39,12 @@ class CapsuleCommentsSheet extends StatefulWidget {
   const CapsuleCommentsSheet({super.key, required this.controller});
 
   final CapsuleSocialController controller;
+
+  /// Opens the profile of whoever wrote a comment (a tap on their picture
+  /// or name); the router's, replaced in tests.
+  @visibleForTesting
+  static Future<void> Function(BuildContext context, String uid) openProfile =
+      AppRoutes.toProfile;
 
   static Future<void> show(
     BuildContext context,
@@ -170,6 +177,11 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
           isAuthor: comment.authorId == _c.capsule.ownerId,
           pressed: comment.id == _pressedId,
           onReply: () => _startReply(comment),
+          // Your own picture leads nowhere: you are on your own capsule.
+          onProfile: comment.authorId == _c.uid
+              ? null
+              : () =>
+                    CapsuleCommentsSheet.openProfile(context, comment.authorId),
           onLongPress: () => _options(comment, row),
         );
       },
@@ -657,6 +669,7 @@ class _CommentRow extends StatelessWidget {
     required this.isAuthor,
     required this.pressed,
     required this.onReply,
+    required this.onProfile,
     required this.onLongPress,
   });
 
@@ -671,6 +684,9 @@ class _CommentRow extends StatelessWidget {
 
   /// An answer to a reply joins the same thread (one level only).
   final VoidCallback? onReply;
+
+  /// A tap on the writer's picture or name: their profile.
+  final VoidCallback? onProfile;
   final VoidCallback onLongPress;
 
   @override
@@ -705,7 +721,14 @@ class _CommentRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          UserRoundAvatar(userId: comment.authorId, radius: reply ? 13 : 16),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onProfile,
+            child: UserRoundAvatar(
+              userId: comment.authorId,
+              radius: reply ? 13 : 16,
+            ),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -715,7 +738,14 @@ class _CommentRow extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   children: [
-                    Text(name, style: small(palette.textPrimary, bold: true)),
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onProfile,
+                      child: Text(
+                        name,
+                        style: small(palette.textPrimary, bold: true),
+                      ),
+                    ),
                     // An answer to a reply: whose.
                     if (toName != null && toName.isNotEmpty) ...[
                       RotatedBox(
