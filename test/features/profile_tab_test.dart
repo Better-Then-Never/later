@@ -103,7 +103,12 @@ void main() {
     // Figma page 18, 1C: the stack of postcards, the count and one
     // No capsules yet: the empty words.
     // The next capsule is the stack's front square (owner, 12 Dec).
-    expect(find.text('+'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'New capsule',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('+  New capsule'), findsNothing);
     expect(
       find.textContaining('No capsules yet', findRichText: true),
