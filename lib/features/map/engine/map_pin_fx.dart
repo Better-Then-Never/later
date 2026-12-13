@@ -140,12 +140,14 @@ abstract final class MapPinFx {
   /// The first two are where the pin's drawing has its stars.
   static const _stars = <(double, double, double, double)>[
     (-35, 27, 9, 0.00),
-    (150, 27, 8.5, 0.24),
-    (-125, 27, 7, 0.50),
-    (20, 27, 7.5, 0.74),
+    (150, 27, 8.5, 0.22),
+    (-125, 27, 7, 0.45),
+    (20, 27, 7.5, 0.67),
   ];
 
-  /// How long a star is there, of the loop.
+  /// How long a star is there, of the loop. The last one is gone before the
+  /// loop ends: the first picture, at the tap, has no star (a star from the
+  /// loop's end blinked there, bottom right: owner, 13 Dec).
   static const _starLife = 0.32;
 
   /// The stars of [color] in every frame of their loop.
