@@ -91,6 +91,9 @@ abstract interface class UserRepository {
 
   Future<bool> isUsernameTaken(String username);
 
+  /// Whose [username] is; null when nobody's.
+  Future<String?> uidOfUsername(String username);
+
   /// Creates `users/{uid}` and reserves `usernames/{username}` atomically.
   /// Throws a ValidationFailure when the username is taken.
   Future<void> createProfile({

@@ -40,11 +40,11 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
   bool _back = false;
   bool _sharing = false;
 
-  Future<void> _share(String uid, String name) async {
+  Future<void> _share(String uid, String name, String? username) async {
     if (_sharing) return;
     setState(() => _sharing = true);
     final l10n = context.l10n;
-    final link = SharingService.generateProfileLink(uid);
+    final link = SharingService.generateProfileLink(uid, username: username);
     try {
       final boundary =
           _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -154,7 +154,11 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
                               label: l10n.profileShare,
                               onTap: _sharing
                                   ? null
-                                  : () => _share(uid, profile?.name ?? ''),
+                                  : () => _share(
+                                      uid,
+                                      profile?.name ?? '',
+                                      profile?.username,
+                                    ),
                             ),
                             const SizedBox(width: 10),
                             PillV2(
@@ -163,6 +167,7 @@ class _ShareProfilePageState extends State<ShareProfilePage> {
                               onTap: () => SharingService.copyProfileLink(
                                 context: context,
                                 userId: uid,
+                                username: profile?.username,
                               ),
                             ),
                           ],

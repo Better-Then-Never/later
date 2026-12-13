@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.btn.later",
+      "sha256_cert_fingerprints": [
+        "06:9C:E2:4B:9E:36:C9:1D:D1:A6:E4:26:6F:CA:89:84:89:C7:18:B2:A2:40:F5:74:00:7B:C3:80:7E:66:12:F9",
+        "55:B5:42:C4:66:18:CF:1A:47:E0:A5:A0:7B:2E:C3:2C:BC:9C:B1:4E:CE:3D:99:D3:24:E8:9C:BB:8E:C6:97:7C"
+      ]
+    }
+  }
+]
