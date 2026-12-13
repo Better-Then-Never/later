@@ -108,9 +108,10 @@ class ProfilePlacesCard extends StatelessWidget {
 
 /// The user's own places (the owner chose it from mock-ups, 13 Dec,
 /// variant B): the app's map, still, framed to hold all of the user's
-/// capsules, with the pins of the newest ones where they really are and a
-/// dot for each of the rest. It takes no touch: a tap on the card opens the
-/// big map.
+/// capsules, with a pin where they really are. Capsules that would stand
+/// on top of each other at this size share one pin with their number on it
+/// (a town's worth of them, or a whole country's when the map holds two
+/// continents). It takes no touch: a tap on the card opens the big map.
 class _PlacesMap extends StatelessWidget {
   const _PlacesMap({required this.spots, required this.label});
 
@@ -120,9 +121,32 @@ class _PlacesMap extends StatelessWidget {
   /// "Warszawa · 19 capsules".
   final String label;
 
-  /// The newest capsules get a pin; the rest a dot.
-  static const maxPins = 8;
   static const _pin = 30.0;
+
+  /// Pins nearer than this (dp) become one.
+  static const _together = 26.0;
+
+  /// The pins for [spots] (where each is on the card, newest first): the
+  /// newest capsule of each group gives the place and the colour.
+  @visibleForTesting
+  static List<({Offset at, String colour, int count})> pinsFor(
+    List<Offset> spots,
+    List<String> colours,
+  ) {
+    final groups = <({Offset at, String colour, int count})>[];
+    for (var i = 0; i < spots.length; i++) {
+      final near = groups.indexWhere(
+        (g) => (g.at - spots[i]).distance < _together,
+      );
+      if (near < 0) {
+        groups.add((at: spots[i], colour: colours[i], count: 1));
+      } else {
+        final g = groups[near];
+        groups[near] = (at: g.at, colour: g.colour, count: g.count + 1);
+      }
+    }
+    return groups;
+  }
 
   /// MapLibre's world is 512 dp wide at zoom 0.
   static const _world = 512.0;
@@ -153,7 +177,8 @@ class _PlacesMap extends StatelessWidget {
           box.height <= 0 ? 99.0 : _log2(high / (box.height * _world)),
         )
         // One spot, or a few doors apart: the town round it, not a wall.
-        .clamp(1.0, 12.5);
+        // Out to the whole world when the capsules are oceans apart.
+        .clamp(0.0, 12.5);
     final scale = _world * math.pow(2, zoom);
     return (box.center.translate(0, -(top - bottom) / 2 / scale), zoom);
   }
@@ -179,10 +204,10 @@ class _PlacesMap extends StatelessWidget {
             math.atan(_sinh(math.pi * (1 - 2 * centre.dy))) * 180 / math.pi;
         final longitude = centre.dx * 360 - 180;
         // The pins from north to south: a nearer one over a farther one.
-        final pins = [
-          for (var i = 0; i < spots.length && i < maxPins; i++)
-            (at(points[i]), spots[i].$3),
-        ]..sort((a, b) => a.$1.dy.compareTo(b.$1.dy));
+        final pins = pinsFor(
+          [for (final p in points) at(p)],
+          [for (final s in spots) s.$3],
+        )..sort((a, b) => a.at.dy.compareTo(b.at.dy));
         return Stack(
           clipBehavior: Clip.hardEdge,
           children: [
@@ -221,27 +246,48 @@ class _PlacesMap extends StatelessWidget {
                 ),
               ),
             ),
-            for (var i = maxPins; i < spots.length; i++)
+            for (final pin in pins)
               Positioned(
-                left: at(points[i]).dx - 3,
-                top: at(points[i]).dy - 3,
-                child: Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: palette.textPrimary.withValues(alpha: 0.45),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            for (final (spot, colour) in pins)
-              Positioned(
-                left: spot.dx - _pin / 2,
-                top: spot.dy - _pin * 0.88,
-                child: Image.asset(
-                  AppIcons.mapPin(colour),
-                  width: _pin,
-                  height: _pin,
+                left: pin.at.dx - _pin / 2,
+                top: pin.at.dy - _pin * 0.88,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Image.asset(
+                      AppIcons.mapPin(pin.colour),
+                      width: _pin,
+                      height: _pin,
+                    ),
+                    // How many capsules stand here.
+                    if (pin.count > 1)
+                      Positioned(
+                        right: -7,
+                        top: -6,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 18),
+                          height: 18,
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: palette.textPrimary,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(
+                              color: palette.surface,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Text(
+                            '${pin.count}',
+                            style: AppTextStyles.body.copyWith(
+                              fontSize: 11,
+                              height: 1,
+                              fontWeight: FontWeight.bold,
+                              color: palette.surface,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             Positioned(
