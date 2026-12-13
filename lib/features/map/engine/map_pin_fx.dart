@@ -29,8 +29,10 @@ abstract final class MapPinFx {
   static const _turns = 3;
 
   /// The stars' loop.
-  static const starFrames = 27;
-  static const starFrameMs = 66;
+  // Slow and few (owner, 13 Dec: they blinked too much): a star takes a
+  // good second to come and go, and mostly one is there at a time.
+  static const starFrames = 40;
+  static const starFrameMs = 100;
   static const _starsFromMs = 60;
 
   static String handsName(int frame) => 'fx_hands_$frame';
@@ -115,15 +117,13 @@ abstract final class MapPinFx {
   /// The first two are where the pin's drawing has its stars.
   static const _stars = <(double, double, double, double)>[
     (-35, 27, 9, 0.00),
-    (150, 27, 8.5, 0.07),
-    (-125, 27, 6.5, 0.30),
-    (20, 27, 7.5, 0.44),
-    (-160, 27, 6, 0.62),
-    (-75, 27, 7, 0.80),
+    (150, 27, 8.5, 0.24),
+    (-125, 27, 7, 0.50),
+    (20, 27, 7.5, 0.74),
   ];
 
   /// How long a star is there, of the loop.
-  static const _starLife = 0.42;
+  static const _starLife = 0.32;
 
   /// The stars of [color] in every frame of their loop.
   static Future<Map<String, Uint8List>> stars(
