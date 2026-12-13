@@ -1,5 +1,11 @@
 part of '../map_page.dart';
 
+/// The map refused a source or a layer only because it has one by that
+/// name ("sourceAlreadyExists", "layerAlreadyExists").
+@visibleForTesting
+bool mapAlreadyHas(Object error) =>
+    error is PlatformException && error.code.endsWith('AlreadyExists');
+
 /// The map drawn by MapLibre (docs/map/DECISION.md), behind
 /// [FeatureFlags.mapLibre]: the heat, the bubbles and the pins are layers of
 /// the map itself, drawn on the GPU, their look a function of the zoom the map
@@ -420,6 +426,13 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     return Future.wait([
       for (final (i, step) in steps.indexed)
         step.timeout(_stepAtMost).catchError((Object e, StackTrace st) {
+          // Already there: an iPhone says "style loaded" a second time for
+          // the style it has (reported as errors, 12 Dec). What the step
+          // was for is done, and the data is sent again after the set-up.
+          if (mapAlreadyHas(e)) {
+            AppLogger.debug('Map set-up: ${names[i]} was there already');
+            return;
+          }
           AppLogger.error('Map set-up: ${names[i]}', error: e, stackTrace: st);
         }),
     ]);

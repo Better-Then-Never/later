@@ -9,6 +9,7 @@ import 'package:later/data/models/capsule.dart';
 import 'package:later/features/map/current_location.dart';
 import 'package:later/features/map/map_controller.dart';
 import 'package:later/features/map/map_focus.dart';
+import 'package:later/features/map/map_page.dart';
 import 'package:later/data/models/geo_position.dart';
 import 'package:later/features/capsules/opening/capsule_openings.dart';
 import 'package:later/core/l10n/app_dates.dart';
@@ -91,6 +92,25 @@ String _left() =>
 const _locked = Duration(days: 12, hours: 23, minutes: 59, seconds: 59);
 
 void main() {
+  test('a source or layer the map has already is no set-up error', () {
+    expect(
+      mapAlreadyHas(
+        PlatformException(
+          code: 'layerAlreadyExists',
+          message: 'Layer with id heat already exists.',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      mapAlreadyHas(PlatformException(code: 'sourceAlreadyExists')),
+      isTrue,
+    );
+    // One that is missing still is.
+    expect(mapAlreadyHas(PlatformException(code: 'sourceNotFound')), isFalse);
+    expect(mapAlreadyHas(StateError('x')), isFalse);
+  });
+
   setUpAll(_loadAppFont);
 
   group('capsule info panel', () {
