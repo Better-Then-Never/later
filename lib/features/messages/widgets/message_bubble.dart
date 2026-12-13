@@ -12,6 +12,7 @@ import '../chat_time.dart';
 import '../emoji_only.dart';
 import 'photo_message.dart';
 import 'voice_message.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// One message: brand green on the right for the user's own, a white card on
 /// the left for the friend's. Consecutive messages of one sender form a
@@ -397,8 +398,8 @@ class _CapsulePhoto extends StatelessWidget {
             else
               ColoredBox(
                 color: context.palette.skeleton,
-                child: const Icon(
-                  Icons.lock_clock,
+                child: const DrawnIcon(
+                  AppIcons.drawnLockedCapsule,
                   size: 36,
                   color: AppColors.onMedia,
                 ),

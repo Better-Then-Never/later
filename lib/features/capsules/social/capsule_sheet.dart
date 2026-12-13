@@ -33,6 +33,7 @@ import 'capsule_comments_sheet.dart';
 import 'capsule_social_controller.dart';
 import 'capsule_social_panel.dart';
 import 'quick_reply_card.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// An opened capsule (capsule v3, Figma "v3 Capsule / Opened"): a sheet over
 /// the map, as tall as what it shows, with the photo first (a square; a tap
@@ -455,8 +456,8 @@ class _PhotoActions extends StatelessWidget {
             builder: (button) => _PhotoButton(
               label: l10n.capsulesMore,
               onTap: () => _menu(button, choices),
-              child: const Icon(
-                Icons.more_horiz,
+              child: const DrawnIcon(
+                AppIcons.drawnMore,
                 size: 22,
                 color: AppColors.onMedia,
               ),

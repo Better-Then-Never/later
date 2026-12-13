@@ -5,6 +5,7 @@ import 'package:later/core/theme/app_colors.dart';
 import 'package:later/shared/widgets/popup/popup_notification.dart';
 
 import '../../../core/theme/app_palette.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// The toast after an action (Figma PopupToast; owner, 2 Nov): always at the
 /// top of the screen under the status bar, 16 dp from the sides. It slides
@@ -24,7 +25,7 @@ class PopupNotificationService {
     Color? backgroundColor,
     Color textColor = AppColors.onAccent,
     Color iconColor = AppColors.onAccent,
-    IconData? icon,
+    String? icon,
     Duration duration = defaultDuration,
     bool enableExitAnimation = true,
     String? actionLabel,
@@ -82,7 +83,7 @@ class PopupNotificationService {
       context: context,
       message: message,
       backgroundColor: AppColors.brandGreen,
-      icon: Icons.check_circle,
+      icon: AppIcons.drawnToastDone,
       duration: duration,
       enableExitAnimation: enableExitAnimation,
     );
@@ -99,7 +100,7 @@ class PopupNotificationService {
       context: context,
       message: message,
       backgroundColor: AppColors.errorPopup,
-      icon: Icons.error,
+      icon: AppIcons.drawnToastError,
       duration: duration,
       enableExitAnimation: enableExitAnimation,
     );
@@ -115,7 +116,7 @@ class PopupNotificationService {
       context: context,
       message: message,
       backgroundColor: AppColors.infoBlue,
-      icon: Icons.info,
+      icon: AppIcons.drawnToastInfo,
       duration: duration,
       enableExitAnimation: enableExitAnimation,
     );

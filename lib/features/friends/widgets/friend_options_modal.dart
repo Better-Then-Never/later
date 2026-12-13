@@ -22,6 +22,7 @@ import 'block_user.dart';
 import 'pin_friends_sheet.dart';
 import 'remove_friend.dart';
 import 'report_user.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// What a row of the friend's menu asks for; done after the sheet closed,
 /// with the page's context.
@@ -231,14 +232,18 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
               // the app's are drawn (the rows stood without any; owner,
               // 13 Dec).
               _MenuRow(
-                leading: Icon(Icons.block, size: 24, color: palette.icon),
+                leading: DrawnIcon(
+                  AppIcons.drawnBlock,
+                  size: 24,
+                  color: palette.icon,
+                ),
                 title: l10n.friendsBlock,
                 danger: true,
                 onTap: () => _close(_FriendMenu.block),
               ),
               _MenuRow(
-                leading: Icon(
-                  Icons.flag_outlined,
+                leading: DrawnIcon(
+                  AppIcons.drawnReport,
                   size: 24,
                   color: palette.icon,
                 ),

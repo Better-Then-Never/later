@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:later/core/theme/app_palette.dart';
 import 'package:later/data/services/app_image_cache.dart';
 import 'package:later/shared/loading/later_loading.dart';
+import '../../../shared/widgets/drawn_icon.dart';
+import '../../../core/assets/app_assets.dart';
 
 class NotificationThumbnail extends StatelessWidget {
   final String? thumbnailImage;
@@ -51,7 +53,10 @@ class NotificationThumbnail extends StatelessWidget {
       width: size,
       height: size,
       color: palette.skeleton,
-      child: Icon(Icons.image, color: palette.iconMuted),
+      child: DrawnIcon(
+        AppIcons.drawnPhotoPlaceholder,
+        color: palette.iconMuted,
+      ),
     );
   }
 }

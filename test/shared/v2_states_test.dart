@@ -6,6 +6,7 @@ import 'package:later/shared/widgets/user/user_row_skeleton.dart';
 import 'package:later/shared/widgets/v2/empty_state_v2.dart';
 
 import '../helpers/test_app.dart';
+import 'package:later/shared/widgets/drawn_icon.dart';
 
 void main() {
   testWidgets('an empty state: the icon, the title, the hint', (tester) async {
@@ -55,7 +56,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byIcon(Icons.local_fire_department), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is DrawnIcon && w.asset == AppIcons.drawnFlame,
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(Text), findsNothing);
   });
 }

@@ -24,6 +24,7 @@ import '../widgets/edit_profile_image.dart';
 import '../viewer/profile_photo_viewer.dart';
 import 'postcard_morph.dart';
 import 'profile_postcard.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// The signed-in user's postcard (Profile v4): their cover, their stamp,
 /// name, town, About me and numbers. Tapping the cover or the stamp changes
@@ -211,7 +212,7 @@ class AboutPrompt extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.edit_rounded, size: 16, color: palette.accentText),
+            DrawnIcon(AppIcons.drawnEdit, size: 16, color: palette.accentText),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

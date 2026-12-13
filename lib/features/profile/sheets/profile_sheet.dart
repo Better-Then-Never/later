@@ -8,6 +8,7 @@ import '../../../shared/loading/later_loading.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
 import '../../../shared/widgets/app_sheets.dart';
 import '../../../shared/widgets/options/options_section.dart';
+import '../../../shared/widgets/drawn_icon.dart';
 
 /// The profile's pop-ups (Figma page 18, option 2A, the owner's choice,
 /// 3 Dec): what was tapped on top ([preview]), then the actions as large
@@ -312,8 +313,8 @@ abstract final class ProfileSheetIcons {
 
   static Widget view(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: Icon(
-      Icons.visibility_outlined,
+    child: DrawnIcon(
+      AppIcons.drawnViewFull,
       size: 28,
       color: context.palette.icon,
     ),
@@ -321,7 +322,7 @@ abstract final class ProfileSheetIcons {
 
   static Widget delete(BuildContext context) => const Align(
     alignment: Alignment.centerLeft,
-    child: Icon(Icons.delete_outline, size: 28, color: AppColors.danger),
+    child: DrawnIcon(AppIcons.drawnDelete, size: 28, color: AppColors.danger),
   );
 
   static Widget camera(BuildContext context) =>

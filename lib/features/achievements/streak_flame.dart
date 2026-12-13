@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
+import '../../shared/widgets/drawn_icon.dart';
+import '../../core/assets/app_assets.dart';
 
 /// The streak's flame: the Material fire glyph in the capsule orange, a
 /// placeholder for the owner's drawing (G-01: no emoji in the UI). It swells
@@ -59,8 +61,8 @@ class _StreakFlameState extends State<StreakFlame>
 
   @override
   Widget build(BuildContext context) {
-    Widget flame = Icon(
-      Icons.local_fire_department,
+    Widget flame = DrawnIcon(
+      AppIcons.drawnFlame,
       size: widget.size * 1.15,
       color: AppColors.capsuleOrange,
     );

@@ -37,6 +37,42 @@ abstract final class AppAnimations {
 }
 
 abstract final class AppIcons {
+  // The owner's drawings that took the place of Material icons (13 Dec):
+  // black, shown through DrawnIcon, which colours them.
+  static const drawnReactionLaugh = 'assets/drawn/reaction_laugh.png';
+  static const drawnReactionWow = 'assets/drawn/reaction_wow.png';
+  static const drawnReactionSad = 'assets/drawn/reaction_sad.png';
+  static const drawnReactionFire = 'assets/drawn/reaction_fire.png';
+  static const drawnReactionClap = 'assets/drawn/reaction_clap.png';
+  static const drawnMore = 'assets/drawn/more.png';
+  static const drawnLockedCapsule = 'assets/drawn/locked_capsule.png';
+  static const drawnViewFull = 'assets/drawn/view_full.png';
+  static const drawnDelete = 'assets/drawn/delete.png';
+  static const drawnBlock = 'assets/drawn/block.png';
+  static const drawnReport = 'assets/drawn/report.png';
+  static const drawnEdit = 'assets/drawn/edit.png';
+  static const drawnInfo = 'assets/drawn/info.png';
+  static const drawnVerified = 'assets/drawn/verified.png';
+  static const drawnToastDone = 'assets/drawn/toast_done.png';
+  static const drawnToastError = 'assets/drawn/toast_error.png';
+  static const drawnToastInfo = 'assets/drawn/toast_info.png';
+  static const drawnPhotoPlaceholder = 'assets/drawn/photo_placeholder.png';
+  static const drawnFlame = 'assets/drawn/flame.png';
+  static const drawnBadgeCamera = 'assets/drawn/badge_camera.png';
+  static const drawnBadgeCollection = 'assets/drawn/badge_collection.png';
+  static const drawnBadgeWorld = 'assets/drawn/badge_world.png';
+  static const drawnBadgeLayers = 'assets/drawn/badge_layers.png';
+  static const drawnBadgeCompass = 'assets/drawn/badge_compass.png';
+  static const drawnBadgePlane = 'assets/drawn/badge_plane.png';
+  static const drawnBadgeHeart = 'assets/drawn/badge_heart.png';
+  static const drawnBadgeChat = 'assets/drawn/badge_chat.png';
+  static const drawnBadgeGroup = 'assets/drawn/badge_group.png';
+  static const drawnBadgeNight = 'assets/drawn/badge_night.png';
+  static const drawnBadgeSunrise = 'assets/drawn/badge_sunrise.png';
+  static const drawnBadgeEye = 'assets/drawn/badge_eye.png';
+  static const drawnFlashOn = 'assets/drawn/flash_on.png';
+  static const drawnFlashOff = 'assets/drawn/flash_off.png';
+
   // Auth
   static const authGoogle = 'assets/icons/auth/google.png';
   static const authFacebook = 'assets/icons/auth/facebook.png';

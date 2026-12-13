@@ -20,6 +20,8 @@ import 'package:provider/provider.dart';
 import '../fakes/fake_repositories.dart';
 import '../helpers/capsule_host.dart';
 import '../helpers/test_app.dart';
+import 'package:later/core/assets/app_assets.dart';
+import 'package:later/shared/widgets/drawn_icon.dart';
 
 const _capsule = Capsule(
   id: 'cap',
@@ -489,7 +491,11 @@ void main() {
       // The newest comment shows under the reactions.
       expect(find.text('Lovely place'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.local_fire_department));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is DrawnIcon && w.asset == AppIcons.drawnReactionFire,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(social.reactions['cap']!['me'], ReactionType.fire);
       expect(find.text('1'), findsOneWidget, reason: 'the count by the fire');

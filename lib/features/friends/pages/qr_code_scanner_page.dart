@@ -6,6 +6,8 @@ import 'package:later/app/router/app_link_handler.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/l10n/l10n.dart';
 import 'package:later/shared/widgets/popup/popup_notification_service.dart';
+import '../../../shared/widgets/drawn_icon.dart';
+import '../../../core/assets/app_assets.dart';
 
 class QRScannerPage extends StatefulWidget {
   const QRScannerPage({super.key});
@@ -112,8 +114,10 @@ class _QRScannerPageState extends State<QRScannerPage> {
               child: SizedBox(
                 width: 56,
                 height: 56,
-                child: Icon(
-                  _isTorchEnabled ? Icons.flash_on : Icons.flash_off,
+                child: DrawnIcon(
+                  _isTorchEnabled
+                      ? AppIcons.drawnFlashOn
+                      : AppIcons.drawnFlashOff,
                   color: AppColors.onMedia,
                   size: 24,
                 ),

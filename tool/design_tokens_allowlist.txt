@@ -3,52 +3,15 @@
 # (docs/refactor/screenshots/before) where no custom artwork exists.
 
 # Original design: QR scanner flash, follow bell, history favourites/lock/selection, nested menu
-material-icon lib/features/friends/pages/qr_code_scanner_page.dart Icons.flash_on  # original design
-material-icon lib/features/friends/pages/qr_code_scanner_page.dart Icons.flash_off  # original design
-material-icon lib/features/profile/postcard/own_postcard.dart Icons.edit_rounded  # About me prompt pencil (owner, 3 Dec)
-material-icon lib/features/notifications/widgets/notification_thumbnail.dart Icons.image  # original design (thumbnail placeholder)
-material-icon lib/shared/widgets/popup/popup_notification_service.dart Icons.check_circle  # original design (toasts)
-material-icon lib/shared/widgets/popup/popup_notification_service.dart Icons.error  # original design (toasts)
-material-icon lib/shared/widgets/popup/popup_notification_service.dart Icons.info  # original design (toasts)
 
 
 # UX mission: achievement badges draw a Material symbol inside the app's own
 # badge (AchievementIcon); the server registry names the same symbols.
-material-icon lib/features/achievements/achievement_catalog.dart Icons.photo_camera  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.collections  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.public  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.animation  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.local_fire_department  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.explore  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.flight_takeoff  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.favorite  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.chat_bubble  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.group  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.nightlight  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.wb_twilight  # achievement badge
-material-icon lib/features/achievements/achievement_catalog.dart Icons.visibility  # achievement badge
 # The verified mark is the platform's standard badge (no custom artwork).
-material-icon lib/shared/widgets/user/user_name_and_username.dart Icons.verified  # verified badge
-material-icon lib/shared/widgets/user/verified_name.dart Icons.verified  # verified badge
 # Locked capsule on a friend's profile: the same symbol as the history list.
-material-icon lib/features/friends/widgets/profile/friend_capsules_strip.dart Icons.lock_clock  # locked capsule
 
 # Profile design, 6 Nov: Figma placeholders until the owner draws them
-material-icon lib/features/settings/pages/delete_account_page.dart Icons.info_outline  # profile design, 6 Nov: placeholder until the owner draws it (Delete account warning)
 
 # Capsule v3: Figma placeholders until the owner draws them (docs/polish/PLACEHOLDER_ICONS.md)
-material-icon lib/features/capsules/social/capsule_social_panel.dart Icons.sentiment_very_satisfied  # placeholder (reaction: laugh)
-material-icon lib/features/capsules/social/capsule_social_panel.dart Icons.sentiment_satisfied  # placeholder (reaction: wow)
-material-icon lib/features/capsules/social/capsule_social_panel.dart Icons.sentiment_dissatisfied  # placeholder (reaction: sad)
-material-icon lib/features/capsules/social/capsule_social_panel.dart Icons.local_fire_department  # placeholder (reaction: fire)
-material-icon lib/features/capsules/social/capsule_social_panel.dart Icons.celebration  # placeholder (reaction: clap)
-material-icon lib/features/capsules/social/capsule_sheet.dart Icons.more_horiz  # placeholder (the ⋯ button)
-material-icon lib/features/messages/widgets/message_bubble.dart Icons.lock_clock  # locked capsule (sealed, capsule v3 B3)
 
 # Profile design (6 Nov): the streak flame is the Material fire glyph until the owner draws one (G-01, no emoji).
-material-icon lib/features/achievements/streak_flame.dart Icons.local_fire_department  # G-01 placeholder flame
-material-icon lib/features/profile/sheets/profile_sheet.dart Icons.visibility_outlined  # View full (owner, 3 Dec); no hand-drawn eye yet
-material-icon lib/features/profile/sheets/profile_sheet.dart Icons.delete_outline  # Delete in the profile pop-ups; no hand-drawn bin yet
-material-icon lib/features/auth/widgets/auth_ui.dart Icons.info_outline  # sign-in rework, 4 Dec: the same placeholder as the Delete account warning, until the owner draws it
-material-icon lib/features/friends/widgets/friend_options_modal.dart Icons.block   # until the app's own Block sign is drawn (owner asked for signs on the rows, 13 Dec)
-material-icon lib/features/friends/widgets/friend_options_modal.dart Icons.flag_outlined   # until the app's own Report sign is drawn (owner, 13 Dec)

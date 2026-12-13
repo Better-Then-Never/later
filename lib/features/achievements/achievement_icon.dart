@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/assets/app_assets.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
+import '../../shared/widgets/drawn_icon.dart';
 
 /// An achievement's badge: its symbol on a round plate whose ring shows the
 /// level (more ring segments filled, the higher the level). Locked badges
@@ -11,7 +12,7 @@ import '../../core/theme/app_palette.dart';
 ///
 /// The symbol is the artwork `assets/achievements/<id>.png` when the app
 /// ships it (drop a file in, no code change; see docs/ux/ACHIEVEMENTS.md),
-/// else the Material [icon]. Which artwork exists is read from the asset
+/// else the drawn [icon]. Which artwork exists is read from the asset
 /// manifest once at startup ([preloadArt]), so the badge stays synchronous.
 class AchievementIcon extends StatelessWidget {
   const AchievementIcon({
@@ -26,7 +27,7 @@ class AchievementIcon extends StatelessWidget {
   /// The achievement's id: picks its artwork when there is one.
   final String? id;
 
-  final IconData icon;
+  final String icon;
 
   /// The level reached, from 0; -1 when locked.
   final int tier;
@@ -93,7 +94,7 @@ class AchievementIcon extends StatelessWidget {
                   : color.withValues(alpha: 0.16),
             ),
             child: art == null
-                ? Icon(
+                ? DrawnIcon(
                     icon,
                     size: size * 0.42,
                     color: locked ? palette.iconMuted : color,

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/config/feature_flags.dart';
 import '../../core/l10n/l10n.dart';
 import '../../data/models/user_profile.dart';
+import '../../core/assets/app_assets.dart';
 
 /// The groups the Achievements page shows the catalogue in.
 enum AchievementGroup {
@@ -41,7 +41,7 @@ class AchievementDef {
 
   /// Thresholds of the levels, lowest first.
   final List<num> tiers;
-  final IconData icon;
+  final String icon;
 
   /// The user's current value for this achievement.
   final num Function(UserProfile profile) metric;
@@ -68,7 +68,7 @@ abstract final class AchievementCatalog {
       id: 'first_capsule',
       group: AchievementGroup.capsules,
       tiers: const [1],
-      icon: Icons.photo_camera,
+      icon: AppIcons.drawnBadgeCamera,
       metric: (p) => p.stats.capsules,
       title: (l) => l.achievementFirstCapsule,
       goal: (l, _) => l.achievementFirstCapsuleGoal,
@@ -77,7 +77,7 @@ abstract final class AchievementCatalog {
       id: 'collector',
       group: AchievementGroup.capsules,
       tiers: const [5, 25, 100, 500],
-      icon: Icons.collections,
+      icon: AppIcons.drawnBadgeCollection,
       metric: (p) => p.stats.capsules,
       title: (l) => l.achievementCollector,
       goal: (l, t) => l.achievementCollectorGoal(_i(t)),
@@ -86,7 +86,7 @@ abstract final class AchievementCatalog {
       id: 'open_book',
       group: AchievementGroup.capsules,
       tiers: const [1, 10, 50],
-      icon: Icons.public,
+      icon: AppIcons.drawnBadgeWorld,
       metric: (p) => p.stats.publicCapsules,
       title: (l) => l.achievementOpenBook,
       goal: (l, t) => l.achievementOpenBookGoal(_i(t)),
@@ -95,7 +95,7 @@ abstract final class AchievementCatalog {
       id: 'animator',
       group: AchievementGroup.capsules,
       tiers: const [1, 10],
-      icon: Icons.animation,
+      icon: AppIcons.drawnBadgeLayers,
       metric: (p) => p.stats.loopCapsules,
       title: (l) => l.achievementAnimator,
       goal: (l, t) => l.achievementAnimatorGoal(_i(t)),
@@ -104,7 +104,7 @@ abstract final class AchievementCatalog {
       id: 'streak',
       group: AchievementGroup.habits,
       tiers: const [3, 7, 14, 30, 100],
-      icon: Icons.local_fire_department,
+      icon: AppIcons.drawnFlame,
       metric: (p) => p.stats.streakLongest,
       title: (l) => l.achievementStreak,
       goal: (l, t) => l.achievementStreakGoal(_i(t)),
@@ -113,7 +113,7 @@ abstract final class AchievementCatalog {
       id: 'explorer',
       group: AchievementGroup.places,
       tiers: const [3, 10, 25, 100],
-      icon: Icons.explore,
+      icon: AppIcons.drawnBadgeCompass,
       metric: (p) => p.stats.places,
       title: (l) => l.achievementExplorer,
       goal: (l, t) => l.achievementExplorerGoal(_i(t)),
@@ -122,7 +122,7 @@ abstract final class AchievementCatalog {
       id: 'traveler',
       group: AchievementGroup.places,
       tiers: const [100, 1000, 10000],
-      icon: Icons.flight_takeoff,
+      icon: AppIcons.drawnBadgePlane,
       metric: (p) => p.stats.distanceKm,
       title: (l) => l.achievementTraveler,
       goal: (l, t) => l.achievementTravelerGoal(
@@ -133,7 +133,7 @@ abstract final class AchievementCatalog {
       id: 'crowd_pleaser',
       group: AchievementGroup.friends,
       tiers: const [10, 100, 1000],
-      icon: Icons.favorite,
+      icon: AppIcons.drawnBadgeHeart,
       metric: (p) => p.stats.reactionsReceived,
       title: (l) => l.achievementCrowdPleaser,
       goal: (l, t) => l.achievementCrowdPleaserGoal(_i(t)),
@@ -142,7 +142,7 @@ abstract final class AchievementCatalog {
       id: 'chatterbox',
       group: AchievementGroup.friends,
       tiers: const [1, 25, 100],
-      icon: Icons.chat_bubble,
+      icon: AppIcons.drawnBadgeChat,
       metric: (p) => p.stats.commentsWritten,
       title: (l) => l.achievementChatterbox,
       goal: (l, t) => l.achievementChatterboxGoal(_i(t)),
@@ -151,7 +151,7 @@ abstract final class AchievementCatalog {
       id: 'friendly',
       group: AchievementGroup.friends,
       tiers: const [1, 10, 50],
-      icon: Icons.group,
+      icon: AppIcons.drawnBadgeGroup,
       metric: (p) => p.friends.length,
       title: (l) => l.achievementFriendly,
       goal: (l, t) => l.achievementFriendlyGoal(_i(t)),
@@ -160,7 +160,7 @@ abstract final class AchievementCatalog {
       id: 'night_owl',
       group: AchievementGroup.habits,
       tiers: const [1, 10],
-      icon: Icons.nightlight,
+      icon: AppIcons.drawnBadgeNight,
       metric: (p) => p.stats.nightCapsules,
       title: (l) => l.achievementNightOwl,
       goal: (l, t) => l.achievementNightOwlGoal(_i(t)),
@@ -169,7 +169,7 @@ abstract final class AchievementCatalog {
       id: 'early_bird',
       group: AchievementGroup.habits,
       tiers: const [1, 10],
-      icon: Icons.wb_twilight,
+      icon: AppIcons.drawnBadgeSunrise,
       metric: (p) => p.stats.morningCapsules,
       title: (l) => l.achievementEarlyBird,
       goal: (l, t) => l.achievementEarlyBirdGoal(_i(t)),
@@ -178,7 +178,7 @@ abstract final class AchievementCatalog {
       id: 'curious',
       group: AchievementGroup.friends,
       tiers: const [10, 50, 250, 1000],
-      icon: Icons.visibility,
+      icon: AppIcons.drawnBadgeEye,
       metric: (p) => p.stats.capsulesViewed,
       title: (l) => l.achievementCurious,
       goal: (l, t) => l.achievementCuriousGoal(_i(t)),

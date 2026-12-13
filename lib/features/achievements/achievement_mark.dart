@@ -9,6 +9,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'achievement_icon.dart';
 import 'achievements_view.dart';
+import '../../shared/widgets/drawn_icon.dart';
 
 /// An achievement on the Achievements page (Figma page 14, `7191:1084`): a
 /// ring of the progress to the next level around its symbol. Earned (a
@@ -33,7 +34,7 @@ class AchievementMark extends StatelessWidget {
         ? palette.icon
         : palette.iconMuted;
     final Widget symbol = art == null
-        ? Icon(def.icon, size: size * 0.36, color: symbolColor)
+        ? DrawnIcon(def.icon, size: size * 0.36, color: symbolColor)
         : Padding(
             padding: EdgeInsets.all(size * 0.2),
             child: Image.asset(

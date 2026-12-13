@@ -6,6 +6,8 @@ import '../default_text.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../drawn_icon.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Name above "@username" of any user, from [UserDirectory], with the
 /// verified badge after the name and, with [showCounts], the follower and
@@ -76,8 +78,8 @@ class UserNameAndUsername extends StatelessWidget {
                 SizedBox(width: nameFontSize * 0.2),
                 Semantics(
                   label: context.l10n.profileVerified,
-                  child: Icon(
-                    Icons.verified,
+                  child: DrawnIcon(
+                    AppIcons.drawnVerified,
                     size: nameFontSize * 0.75,
                     color: AppColors.infoBlue,
                   ),
