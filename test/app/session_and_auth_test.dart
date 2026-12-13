@@ -465,9 +465,39 @@ void main() {
         isNull,
       );
       expect(AppLinkHandler.profileUserId('later://profile/'), isNull);
+      // The address since 13 Dec 2026: /u/<username>, or /u/<uid>.
+      expect(
+        AppLinkHandler.profileUserId('https://later-da778.web.app/u/bob.stone'),
+        'bob.stone',
+      );
+      expect(
+        AppLinkHandler.profileUserId('https://later-da778.web.app/u/Ab12Cd'),
+        'Ab12Cd',
+      );
+      expect(
+        AppLinkHandler.profileUserId('https://later-da778.web.app/u/a/b'),
+        isNull,
+      );
+      expect(
+        AppLinkHandler.profileUserId('https://evil.example/u/bob'),
+        isNull,
+      );
+      expect(
+        AppLinkHandler.profileUserId('https://later-da778.web.app/x/bob'),
+        isNull,
+      );
+      expect(AppLinkHandler.isUsername('bob.stone'), isTrue);
+      expect(
+        AppLinkHandler.isUsername('Ab12Cd34Ef56Gh78Ij90Kl12Mn34'),
+        isFalse,
+      );
       expect(
         AppLinkHandler.profileWebLink('u1'),
-        'https://later-da778.web.app/?userId=u1',
+        'https://later-da778.web.app/u/u1',
+      );
+      expect(
+        AppLinkHandler.profileWebLink('u1', username: 'Bob.Stone'),
+        'https://later-da778.web.app/u/bob.stone',
       );
     });
 
@@ -484,8 +514,16 @@ void main() {
       expect(AppLinkHandler.capsuleId('later://capsule/a%2Fb'), isNull);
       expect(AppLinkHandler.capsuleId('later://profile/abc'), isNull);
       expect(
+        AppLinkHandler.capsuleId('https://later-da778.web.app/c/c4'),
+        'c4',
+      );
+      expect(
+        AppLinkHandler.capsuleId('https://later-da778.web.app/u/c4'),
+        isNull,
+      );
+      expect(
         AppLinkHandler.capsuleWebLink('c3'),
-        'https://later-da778.web.app/?capsuleId=c3',
+        'https://later-da778.web.app/c/c3',
       );
       final profiles = <String>[];
       final capsules = <String>[];

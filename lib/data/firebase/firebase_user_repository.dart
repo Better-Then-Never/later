@@ -61,6 +61,19 @@ class FirebaseUserRepository implements UserRepository {
   }
 
   @override
+  Future<String?> uidOfUsername(String username) async {
+    final reservation = await _usernameDoc(username).get();
+    final uid = reservation.data()?['uid'];
+    if (uid is String && uid.isNotEmpty) return uid;
+    // Accounts created before username reservations existed.
+    final legacy = await _users
+        .where('username', isEqualTo: username)
+        .limit(1)
+        .get();
+    return legacy.docs.isEmpty ? null : legacy.docs.first.id;
+  }
+
+  @override
   Future<bool> isUsernameTaken(String username) async {
     final reservation = await _usernameDoc(username).get();
     if (reservation.exists) return true;

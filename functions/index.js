@@ -14,6 +14,7 @@ const admin = require('firebase-admin');
 const functionsV1 = require('firebase-functions/v1');
 const notify = require('./lib/notify');
 const account = require('./lib/account');
+const links = require('./lib/links');
 const social = require('./lib/social');
 const gamification = require('./lib/gamification');
 const broadcast = require('./lib/broadcast');
@@ -76,6 +77,25 @@ exports.getUserData = onRequest({ cors: true }, async (req, res) => {
     res.status(500).json({ displayName: 'Your friend', photoURL: null });
   }
 });
+
+// The pages behind shared links: /u/<username>, /c/<capsuleId> and the
+// home page, each with the card a messenger shows (lib/links.js; hosting
+// rewrites them here).
+exports.linkPage = onRequest(
+  { serviceAccount: 'later-functions@later-da778.iam.gserviceaccount.com', memory: '256MiB', maxInstances: 10 },
+  async (req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.status(405).send('Method not allowed');
+      return;
+    }
+    try {
+      await links.handle(services(), req, res);
+    } catch (error) {
+      logger.error('linkPage failed', error);
+      res.status(500).send('Something went wrong. Try again in a moment.');
+    }
+  },
+);
 
 // Push for "started following you" notifications.
 exports.sendFollowerNotification = onDocumentCreated(

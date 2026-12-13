@@ -182,9 +182,21 @@ abstract final class AppRoutes {
   static Future<void> scanProfileQr(BuildContext context) async {
     final result = await toQrScanner(context);
     if (result == null || !AppLinkHandler.isProfileLink(result)) return;
-    final userId = AppLinkHandler.profileUserId(result);
-    if (userId != null && context.mounted) {
-      await toAddFriendProfile(context, userId);
+    final ref = AppLinkHandler.profileUserId(result);
+    if (ref == null || !context.mounted) return;
+    final userId = await profileIdOf(context, ref);
+    if (context.mounted) await toAddFriendProfile(context, userId);
+  }
+
+  /// The account behind [ref] from a profile link: a username is looked
+  /// up; anything else, or a name nobody has, is taken for the id itself.
+  static Future<String> profileIdOf(BuildContext context, String ref) async {
+    if (!AppLinkHandler.isUsername(ref)) return ref;
+    try {
+      return await context.read<UserRepository>().uidOfUsername(ref) ?? ref;
+    } catch (e) {
+      AppLogger.warning('Looking up a linked username failed', error: e);
+      return ref;
     }
   }
 
@@ -220,9 +232,10 @@ abstract final class AppRoutes {
 
   /// Profile link from outside (deep link, QR): opens the add-friend profile
   /// on top of the current screen.
-  static void openProfileFromLink(String userId) {
+  static Future<void> openProfileFromLink(String ref) async {
     final context = navigatorKey.currentContext;
     if (context == null) return;
-    toAddFriendProfile(context, userId);
+    final userId = await profileIdOf(context, ref);
+    if (context.mounted) await toAddFriendProfile(context, userId);
   }
 }

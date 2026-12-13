@@ -284,6 +284,14 @@ class FakeUserRepository implements UserRepository {
       takenUsernames.contains(username);
 
   @override
+  Future<String?> uidOfUsername(String username) async {
+    for (final p in profiles.values) {
+      if (p.username == username) return p.uid;
+    }
+    return null;
+  }
+
+  @override
   Future<void> createProfile({
     required String uid,
     required String name,

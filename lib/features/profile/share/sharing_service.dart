@@ -9,8 +9,8 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SharingService {
-  static String generateProfileLink(String userId) {
-    return AppLinkHandler.profileWebLink(userId);
+  static String generateProfileLink(String userId, {String? username}) {
+    return AppLinkHandler.profileWebLink(userId, username: username);
   }
 
   static Future<void> shareUserProfile({
@@ -22,7 +22,10 @@ class SharingService {
     try {
       final profiles = await context.read<UserDirectory>().resolveAll([userId]);
       final friendName = profiles[userId]?.name ?? l10n.commonUnknownUser;
-      final link = generateProfileLink(userId);
+      final link = generateProfileLink(
+        userId,
+        username: profiles[userId]?.username,
+      );
 
       await SharePlus.instance.share(
         ShareParams(
@@ -70,9 +73,10 @@ class SharingService {
   static Future<void> copyProfileLink({
     required BuildContext context,
     required String userId,
+    String? username,
   }) async {
     try {
-      final link = generateProfileLink(userId);
+      final link = generateProfileLink(userId, username: username);
       await Clipboard.setData(ClipboardData(text: link));
 
       if (context.mounted) {

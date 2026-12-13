@@ -1,0 +1,108 @@
+/* The pages behind shared links, and the legal pages: the app's own look
+   (white cards on light grey, Inria Sans, the green of Later). */
+@font-face { font-family: 'Inria Sans'; src: url('/fonts/InriaSans-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inria Sans'; src: url('/fonts/InriaSans-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+:root {
+  --bg: #f6f6f6; --surface: #fff; --muted-surface: #eaeaea; --text: #000; --text-2: #5e5e5e;
+  --green: #56c92e; --green-text: #2f8a16; --line: #e4e4e4;
+  --red: #ff3b30; --blue: #40a9ff; --yellow: #ffd900; --orange: #ff9500; --purple: #af52de;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141414; --surface: #212121; --muted-surface: #2c2c2c; --text: #fff; --text-2: #a8a8a8; --green-text: #6fdc48; --line: #333; }
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inria Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.45;
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px 16px;
+}
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+.card {
+  background: var(--surface); border-radius: 28px; width: 100%; max-width: 400px;
+  padding: 28px 24px 24px; text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 32px rgba(0, 0, 0, .06);
+}
+h1 { font-size: 26px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; text-wrap: balance; }
+.muted { color: var(--text-2); }
+.small { font-size: 14px; }
+.card > p { margin-top: 6px; font-size: 16px; }
+.about { margin-top: 12px !important; overflow-wrap: anywhere; }
+.lead { font-size: 19px !important; font-weight: 700; margin-top: 10px !important; text-wrap: balance; }
+
+/* A person. */
+.avatar {
+  width: 112px; height: 112px; border-radius: 50%; object-fit: cover; display: block;
+  margin: 0 auto 16px; background: var(--muted-surface);
+}
+.avatar.letter {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46px; font-weight: 700; color: var(--green-text);
+}
+
+/* A capsule: its photo as the square it is in the app, or its wrapping. */
+.photo, .wrap {
+  width: 100%; aspect-ratio: 1; border-radius: 20px; display: block; margin-bottom: 18px;
+  object-fit: cover; background: var(--muted-surface);
+}
+.wrap {
+  display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+  --c: var(--red);
+  background:
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 16%, var(--surface)) 0 22px, color-mix(in srgb, var(--c) 28%, var(--surface)) 22px 44px);
+}
+.wrap img { width: 42%; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .18)); }
+.c-red { --c: var(--red); } .c-blue { --c: var(--blue); } .c-green { --c: var(--green); }
+.c-yellow { --c: var(--yellow); } .c-orange { --c: var(--orange); } .c-purple { --c: var(--purple); }
+.place { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; margin-top: 10px !important; }
+.place img { width: 20px; height: 20px; }
+.state { font-weight: 700; color: var(--green-text); margin-top: 10px !important; }
+
+/* Later itself. */
+.logo { width: 132px; height: auto; display: block; margin: 4px auto 14px; }
+
+.actions { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 54px; padding: 0 22px; border-radius: 27px;
+  background: var(--green); color: #000; font-weight: 700; font-size: 18px; text-decoration: none;
+  transition: transform .12s ease, filter .12s ease;
+}
+.btn:hover { filter: brightness(1.05); }
+.btn:active { transform: scale(.97); }
+.get { font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.get .link { font-weight: 700; color: var(--green-text); text-decoration: none; }
+.get .link:hover { text-decoration: underline; }
+.get .btn { width: 100%; gap: 0; }
+a:focus-visible { outline: 3px solid var(--green-text); outline-offset: 3px; }
+
+footer { margin-top: 20px; display: flex; gap: 18px; font-size: 14px; color: var(--text-2); }
+footer a { text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* Privacy and terms: the same card, wide, read from the left. */
+body.legal { justify-content: flex-start; }
+.legal main {
+  background: var(--surface); border-radius: 28px; width: 100%; max-width: 760px; padding: 36px 28px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 32px rgba(0, 0, 0, .06); line-height: 1.55;
+}
+.legal h1 { font-size: 30px; margin-bottom: 4px; }
+.legal .updated { color: var(--text-2); margin-bottom: 24px; }
+.legal h2 { font-size: 21px; margin: 30px 0 8px; }
+.legal h3 { font-size: 17px; margin: 18px 0 6px; }
+.legal p, .legal li { font-size: 16px; }
+.legal p { margin-bottom: 10px; }
+.legal ul { margin: 0 0 12px 22px; }
+.legal li { margin-bottom: 6px; }
+.legal a { color: var(--green-text); }
+.legal .summary { background: var(--bg); border-radius: 18px; padding: 18px 20px; margin-bottom: 8px; }
+.legal .summary ul { margin-bottom: 0; }
+.legal nav { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--text-2); }
+
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }

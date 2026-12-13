@@ -10,7 +10,8 @@ import '../../core/logging/app_logger.dart';
 class AppLinkHandler {
   AppLinkHandler({required this.onOpenProfile, this.onOpenCapsule});
 
-  /// Opens the profile of [userId]; provided by the router.
+  /// Opens the profile of [userId], an account id or a username;
+  /// provided by the router.
   final void Function(String userId) onOpenProfile;
 
   /// Opens capsule [capsuleId] (if the user may see it); provided by the
@@ -44,28 +45,53 @@ class AppLinkHandler {
     }
   }
 
-  /// Accepts `later://profile/<uid>` and `https://later-da778.web.app/?userId=<uid>`.
+  /// Whether [uri] is one of the app's own web addresses.
+  static bool _ours(Uri uri) => uri.scheme == 'https' && uri.host == _webHost;
+
+  /// The second part of `/<kind>/<what>` on the app's web address.
+  static String? _webPath(Uri uri, String kind) {
+    final parts = uri.pathSegments.where((p) => p.isNotEmpty).toList();
+    return _ours(uri) && parts.length == 2 && parts.first == kind
+        ? parts.last
+        : null;
+  }
+
+  /// Whose profile [link] is: an account id or a username (see
+  /// [isUsername]). Accepts `later://profile/<uid>`,
+  /// `https://later-da778.web.app/u/<username or uid>` and the address from
+  /// before 13 Dec 2026, `https://later-da778.web.app/?userId=<uid>`.
   static String? profileUserId(String link) {
     final uri = Uri.tryParse(link.trim());
     if (uri == null) return null;
     String? id;
     if (uri.scheme == 'later' && uri.host == 'profile') {
       id = uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
-    } else if (uri.scheme == 'https' && uri.host == _webHost) {
-      id = uri.queryParameters['userId'];
+    } else if (_ours(uri)) {
+      id = _webPath(uri, 'u') ?? uri.queryParameters['userId'];
     }
-    // Only what an account id can be: never a path into the database.
-    return id != null && _userId.hasMatch(id) ? id : null;
+    // Only what an account id or a username can be: never a path into the
+    // database.
+    return id != null && _userRef.hasMatch(id) ? id : null;
   }
 
-  static final _userId = RegExp(r'^[A-Za-z0-9_-]{1,128}$');
+  static final _userRef = RegExp(r'^[A-Za-z0-9._-]{1,128}$');
+  static final _username = RegExp(r'^[a-z0-9._-]{3,30}$');
+
+  /// Whether [ref] from a profile link may be a username (firestore.rules,
+  /// validUsername): then it is looked up before it is taken for an id.
+  static bool isUsername(String ref) => _username.hasMatch(ref);
 
   static bool isProfileLink(String link) => profileUserId(link) != null;
 
-  static String profileWebLink(String userId) =>
-      'https://$_webHost/?userId=$userId';
+  /// The link to share for a profile: `/u/<username>`, or `/u/<uid>` where
+  /// the link must outlive a change of username (a printed QR code).
+  static String profileWebLink(String userId, {String? username}) {
+    final name = username?.trim().toLowerCase() ?? '';
+    return 'https://$_webHost/u/${isUsername(name) ? name : userId}';
+  }
 
-  /// Accepts `later://capsule/<id>` and
+  /// Accepts `later://capsule/<id>`, `https://later-da778.web.app/c/<id>`
+  /// and the address from before 13 Dec 2026,
   /// `https://later-da778.web.app/?capsuleId=<id>`.
   static String? capsuleId(String link) {
     final uri = Uri.tryParse(link.trim());
@@ -73,16 +99,17 @@ class AppLinkHandler {
     String? id;
     if (uri.scheme == 'later' && uri.host == 'capsule') {
       id = uri.pathSegments.isNotEmpty ? uri.pathSegments.first : null;
-    } else if (uri.scheme == 'https' && uri.host == _webHost) {
-      id = uri.queryParameters['capsuleId'];
+    } else if (_ours(uri)) {
+      id = _webPath(uri, 'c') ?? uri.queryParameters['capsuleId'];
     }
     return id == null || !RegExp(r'^[A-Za-z0-9_-]{1,64}$').hasMatch(id)
         ? null
         : id;
   }
 
-  /// The link to share for capsule [id]: a web page that opens the app.
-  static String capsuleWebLink(String id) => 'https://$_webHost/?capsuleId=$id';
+  /// The link to share for capsule [id]: a page with its card that opens
+  /// the app.
+  static String capsuleWebLink(String id) => 'https://$_webHost/c/$id';
 
   void handleLink(String link) {
     final capsule = capsuleId(link);

@@ -20,6 +20,19 @@
 				<string>$(GOOGLE_IOS_REVERSED_CLIENT_ID)</string>
 			</array>
 		</dict>
+		<!-- "Open in Later" on the pages behind shared links:
+		     later://profile/<uid> and later://capsule/<id>
+		     (AppDelegate hands them to AppLinkHandler). -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.btn.later.links</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>later</string>
+			</array>
+		</dict>
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
