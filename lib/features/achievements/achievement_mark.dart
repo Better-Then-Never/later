@@ -14,8 +14,8 @@ import '../../core/assets/app_assets.dart';
 
 /// An achievement on the Achievements page (Figma page 14, `7191:1084`): a
 /// ring of the progress to the next level around its symbol. Earned (a
-/// level reached) the inside is filled green and the symbol is white;
-/// otherwise the symbol sits on a grey plate, greyed until it starts.
+/// level reached or not, the symbol sits on a grey plate, in its colours,
+/// greyed until it starts.
 class AchievementMark extends StatelessWidget {
   const AchievementMark({super.key, required this.standing, this.size = 72});
 
@@ -26,14 +26,11 @@ class AchievementMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final def = standing.def;
-    final earned = standing.unlocked;
     final art = AchievementIcon.artFor(def.id);
     final stroke = size * 0.075;
-    // The flame is white inside its line and takes a filling: white on the
-    // green of an earned mark, its own orange before that.
-    final symbolColor = earned
-        ? AppColors.onAccent
-        : def.icon == AppIcons.drawnFlame
+    // A black drawing is dark once started; the flame, white inside its
+    // line, is filled with its own orange.
+    final symbolColor = def.icon == AppIcons.drawnFlame
         ? AppColors.capsuleOrange
         : standing.started
         ? palette.icon
@@ -74,7 +71,9 @@ class AchievementMark extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: earned ? AppColors.brandGreen : palette.surfaceMuted,
+              // Grey also when earned (owner, 13 Dec: the drawings are in
+              // colour and were lost on the green); the ring says it.
+              color: palette.surfaceMuted,
             ),
             child: Center(child: symbol),
           ),
