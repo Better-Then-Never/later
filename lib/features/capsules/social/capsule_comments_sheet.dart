@@ -187,45 +187,35 @@ class _CapsuleCommentsSheetState extends State<CapsuleCommentsSheet> {
       },
     );
     final items = <Widget Function(BuildContext)>[];
-    String? openRoot;
-    void close() {
-      final root = openRoot;
-      if (root == null) return;
-      openRoot = null;
-      items.add(
-        (_) => _RepliesLine(
-          label: l10n.capsulesHideReplies,
-          open: true,
-          onTap: () => setState(() => _open.remove(root)),
-        ),
-      );
-    }
-
     for (final comment in thread) {
       final to = comment.replyTo;
       if (to == null) {
-        close();
         items.add((_) => row(comment));
         final count = replies[comment.id] ?? 0;
         if (count == 0) continue;
-        if (_open.contains(comment.id)) {
-          openRoot = comment.id;
-        } else {
-          items.add(
-            (_) => _RepliesLine(
-              label: l10n.capsulesSeeReplies(count),
-              open: false,
-              onTap: () => setState(() => _open.add(comment.id)),
+        // Its replies unfold under it, and fold back.
+        final open = _open.contains(comment.id);
+        items.add(
+          (_) => _Replies(
+            key: ValueKey('replies ${comment.id}'),
+            open: open,
+            label: open
+                ? l10n.capsulesHideReplies
+                : l10n.capsulesSeeReplies(count),
+            onToggle: () => setState(
+              () => open ? _open.remove(comment.id) : _open.add(comment.id),
             ),
-          );
-        }
-      } else if (!roots.contains(to) || _open.contains(to)) {
+            rows: [
+              for (final reply in thread)
+                if (reply.replyTo == comment.id) row(reply),
+            ],
+          ),
+        );
+      } else if (!roots.contains(to)) {
         // A reply whose comment is gone stays visible.
-        if (!roots.contains(to)) close();
         items.add((_) => row(comment));
       }
     }
-    close();
     return items;
   }
 
@@ -630,6 +620,83 @@ class _Empty extends StatelessWidget {
   }
 }
 
+/// The replies of a comment, folded away until asked for: they unfold
+/// under it and fold back (they used to appear and vanish at once; owner,
+/// 13 Dec), with the line that shows or hides them under them.
+class _Replies extends StatefulWidget {
+  const _Replies({
+    super.key,
+    required this.open,
+    required this.label,
+    required this.onToggle,
+    required this.rows,
+  });
+
+  final bool open;
+  final String label;
+  final VoidCallback onToggle;
+  final List<Widget> rows;
+
+  @override
+  State<_Replies> createState() => _RepliesState();
+}
+
+class _RepliesState extends State<_Replies>
+    with SingleTickerProviderStateMixin {
+  late final _unfold = AnimationController(
+    vsync: this,
+    value: widget.open ? 1 : 0,
+  )..addStatusListener((_) => setState(() {}));
+
+  @override
+  void didUpdateWidget(_Replies old) {
+    super.didUpdateWidget(old);
+    if (widget.open == old.open) return;
+    _unfold.duration = AppMotion.of(context, AppMotion.standard);
+    widget.open ? _unfold.forward() : _unfold.reverse();
+  }
+
+  @override
+  void dispose() {
+    _unfold.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curve = CurvedAnimation(
+      parent: _unfold,
+      curve: AppMotion.standardCurve,
+      reverseCurve: AppMotion.standardCurve.flipped,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Folded away, the replies are not there at all.
+        if (!_unfold.isDismissed)
+          ClipRect(
+            child: SizeTransition(
+              sizeFactor: curve,
+              axisAlignment: -1,
+              child: FadeTransition(
+                opacity: curve,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: widget.rows,
+                ),
+              ),
+            ),
+          ),
+        _RepliesLine(
+          label: widget.label,
+          open: widget.open,
+          onTap: widget.onToggle,
+        ),
+      ],
+    );
+  }
+}
+
 /// "See 2 replies" under a comment, "Hide" under its shown replies: a
 /// short line and grey words, under the words of the comment.
 class _RepliesLine extends StatelessWidget {
@@ -670,8 +737,10 @@ class _RepliesLine extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              RotatedBox(
-                quarterTurns: open ? 2 : 0,
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: AppMotion.of(context, AppMotion.standard),
+                curve: AppMotion.standardCurve,
                 child: Chevron(color: palette.textSecondary),
               ),
             ],
