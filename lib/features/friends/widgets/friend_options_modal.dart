@@ -227,12 +227,24 @@ class _FriendOptionsModalState extends State<FriendOptionsModal> {
                   danger: true,
                   onTap: () => _close(_FriendMenu.remove),
                 ),
+              // Red signs from the system set until the app's are drawn
+              // (the rows stood without any; owner, 13 Dec).
               _MenuRow(
+                leading: const Icon(
+                  Icons.block,
+                  size: 24,
+                  color: AppColors.danger,
+                ),
                 title: l10n.friendsBlock,
                 danger: true,
                 onTap: () => _close(_FriendMenu.block),
               ),
               _MenuRow(
+                leading: const Icon(
+                  Icons.flag_outlined,
+                  size: 24,
+                  color: AppColors.danger,
+                ),
                 title: l10n.friendsReport,
                 danger: true,
                 last: true,
