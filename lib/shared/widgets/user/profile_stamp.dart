@@ -82,6 +82,11 @@ class ProfileStamp extends StatelessWidget {
       width: size,
       height: height,
       child: Stack(
+        // Never cut: the Polaroid's caption can reach a hair below the
+        // paper, and the stack then cut everything at its edge, the
+        // paper's shadow too; white paper was lost on a white card (owner,
+        // 13 Dec).
+        clipBehavior: Clip.none,
         children: [
           Positioned.fill(
             child: CustomPaint(
