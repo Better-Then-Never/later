@@ -73,6 +73,30 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
   /// The whole list takes the tabs' swipe, not only the tabs' part of it.
   final _swipes = AppTabPagerSwipes();
 
+  /// The page's list. A tab scrolled down glides back to the top as the
+  /// other tab slides in, point for point with it: the other tab may be
+  /// much shorter, and the page then jumped to the top when it arrived
+  /// (owner, 13 Dec).
+  final _scroll = ScrollController();
+  double _lastPosition = 0;
+  double _leftTab = 0;
+  double _leftAt = 0;
+
+  void _glideWithTabs() {
+    final position = _position.value;
+    final resting = position == position.roundToDouble();
+    final wasResting = _lastPosition == _lastPosition.roundToDouble();
+    if (wasResting && !resting && _scroll.hasClients) {
+      _leftTab = _lastPosition;
+      _leftAt = _scroll.offset;
+    }
+    _lastPosition = position;
+    if (!_scroll.hasClients || _leftAt <= 0) return;
+    final gone = (position - _leftTab).abs().clamp(0.0, 1.0);
+    _scroll.jumpTo(_leftAt * (1 - gone));
+    if (resting) _leftAt = 0;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -87,11 +111,13 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
       if (searching != _searching) setState(() => _searching = searching);
     });
     if (widget.query.isNotEmpty) _suggestions.search(widget.query);
+    _position.addListener(_glideWithTabs);
   }
 
   @override
   void dispose() {
     _position.dispose();
+    _scroll.dispose();
     PopupNotificationService.hide();
     _searchController.dispose();
     _searchFocus.dispose();
@@ -183,6 +209,10 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             child: AppTabPagerArea(
               swipes: _swipes,
               child: ListView(
+                controller: _scroll,
+                // With little in it the page still gives under the finger,
+                // as it did before it had its own controller.
+                physics: const AlwaysScrollableScrollPhysics(),
                 clipBehavior: Clip.none,
                 padding: EdgeInsets.fromLTRB(
                   16,
