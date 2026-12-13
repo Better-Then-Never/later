@@ -324,15 +324,10 @@ class _NewCard extends StatelessWidget {
                 ] else
                   ColoredBox(color: palette.accentSoft),
                 Center(
-                  child: Text(
-                    '+',
-                    style: AppTextStyles.body.copyWith(
-                      fontSize: 26,
-                      height: 1,
-                      fontWeight: FontWeight.bold,
-                      color: latest == null
-                          ? palette.accentText
-                          : AppColors.onMedia,
+                  child: CustomPaint(
+                    size: const Size.square(16),
+                    painter: _PlusPainter(
+                      latest == null ? palette.accentText : AppColors.onMedia,
                     ),
                   ),
                 ),
@@ -343,4 +338,26 @@ class _NewCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A plus with rounded ends (owner, 13 Dec).
+class _PlusPainter extends CustomPainter {
+  const _PlusPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final c = size.center(Offset.zero), r = size.width / 2 - 1.5;
+    canvas
+      ..drawLine(c.translate(-r, 0), c.translate(r, 0), paint)
+      ..drawLine(c.translate(0, -r), c.translate(0, r), paint);
+  }
+
+  @override
+  bool shouldRepaint(_PlusPainter old) => old.color != color;
 }
