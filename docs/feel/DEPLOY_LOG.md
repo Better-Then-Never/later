@@ -220,3 +220,11 @@ At the owner's request ("yes"), from `fix/link-no-photo` (functions tests 83/83)
   author and place; its photo is neither on the page nor in the card a messenger shows (in the app it is seen
   only by unwrapping). Hosting keeps a page for up to 5 minutes, so the photo was gone a little later.
 Rollback: `functions/lib/links.js` from main at v0.0.48 and redeploy.
+
+## 13 Dec 2026: a profile link's card shows the person's picture
+
+At the owner's request ("yes, deploy and merge"), from `fix/link-profile-photo` (functions tests 84/84):
+- `firebase deploy --only functions:linkPage --force` (✓): `/u/<username>/photo.jpg` sends the person's
+  picture as a picture (storage hands the app's uploads out as `application/octet-stream`, which a messenger
+  will not show), and the profile page's card points there. Checked live: `image/jpeg`, 9 KB.
+Rollback: `functions/lib/links.js` from main at 4bf06742 and redeploy.
