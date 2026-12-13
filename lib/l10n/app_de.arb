@@ -946,7 +946,6 @@
   "profileChoosePinned": "Freunde anpinnen",
   "profileCopyLink": "Kopieren",
   "profileCountries": "{count, plural, =1{1 Land} other{{count} Länder}}",
-  "profileCountriesOfWorld": "{count} von 195 Ländern",
   "profileCountriesTowns": "{countries} · {towns}",
   "profileCoverSeenBy": "Alle, die dein Profil öffnen, sehen es",
   "profileErrorCopyLink": "Link konnte nicht kopiert werden",

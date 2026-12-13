@@ -48,7 +48,6 @@
   "profilePlacesSection": "Lugares",
   "profileFriendPassport": "Pasaporte de {name}",
   "profileCountriesTowns": "{countries} · {towns}",
-  "profileCountriesOfWorld": "{count} de 195 países",
   "profileTowns": "{count, plural, =1{1 ciudad} other{{count} ciudades}}",
   "profileFriendCapsules": "Cápsulas de {name}",
   "stampTitle": "Tu sello",

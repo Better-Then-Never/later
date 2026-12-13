@@ -3739,11 +3739,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String profileCountriesOfWorld(int count) {
-    return '$count von 195 Ländern';
-  }
-
-  @override
   String profileCountriesTowns(String countries, String towns) {
     return '$countries · $towns';
   }
