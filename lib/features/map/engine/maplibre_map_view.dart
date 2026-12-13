@@ -30,6 +30,10 @@ const _bubblesLayer = 'bubbles';
 const _meLayer = 'me';
 const _shadowLayer = 'selected_shadow';
 
+/// Over a tapped pin: its spinning hands and its stars (MapPinFx).
+const _handsLayer = 'selected_hands';
+const _starsLayer = 'selected_stars';
+
 /// For tuning on the phone (debug): start at this zoom.
 final double? _debugZoom = double.tryParse(
   const String.fromEnvironment('MAP_START_ZOOM'),
@@ -91,6 +95,16 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
 
   /// The posed pins' ids as last sent (the shadow's filter).
   var _posedIds = <String>{};
+
+  // The tapped pin's hands and stars (MapPinFx): their pictures are made
+  // and given to the map after it shows (the hands) and at a colour's
+  // first tap (its stars); until then a pin just jumps.
+  bool _handsReady = false;
+  final _starsReady = <CapsuleColor>{};
+  final _starsLoading = <CapsuleColor>{};
+  var _handsIds = <String>{};
+  String? _starsId;
+  int _fxStyle = 0;
   late final Ticker _ticker = createTicker(_tick);
   late final _stage = _GroupStage(vsync: this)
     ..onSent = _onPictureSent
@@ -561,6 +575,25 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         ],
       ),
     );
+    for (final layer in const [_handsLayer, _starsLayer]) {
+      added.add(
+        c.addSymbolLayer(
+          _capsulesSource,
+          layer,
+          ml.SymbolLayerProperties(
+            iconImage: MapPinFx.handsName(0),
+            iconAnchor: 'bottom',
+            iconSize: pose['icon-size'],
+            iconOffset: pose['icon-offset'],
+            iconRotate: pose['icon-rotate'],
+            iconAllowOverlap: true,
+            iconIgnorePlacement: true,
+          ),
+          filter: _posedFilter(const {}),
+          enableInteraction: false,
+        ),
+      );
+    }
     added.add(
       c.addSymbolLayer(
         _capsulesSource,
@@ -587,6 +620,8 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
       'heat layer',
       'shadow layer',
       'pins layer',
+      'hands layer',
+      'stars layer',
       'bubbles layer',
       if (me != null) 'position layer',
     ], added);
@@ -613,6 +648,7 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     if (!mounted) return;
     StartupReport.mark('style');
     setState(() => _styled = true);
+    unawaited(_loadHands(c));
     if (_shown case final shown?) _showSelected(shown, jump: false);
     if (_focus.pending != null) unawaited(_showFocusedCapsule());
   }
@@ -963,12 +999,9 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
       _stage.posed = [if (_landingPin case (final c, _)?) c, ?_shown];
       unawaited(c.setFilter(_shadowLayer, _posedFilter(ids)));
     }
-    unawaited(
-      c.setLayerProperties(
-        _pinsLayer,
-        _Props(_pinPose(poses, _lifeT, _stage.groups.fanOf)),
-      ),
-    );
+    final pinPose = _pinPose(poses, _lifeT, _stage.groups.fanOf);
+    unawaited(c.setLayerProperties(_pinsLayer, _Props(pinPose)));
+    _pinPoseSent = pinPose;
     unawaited(
       c.setLayerProperties(
         _shadowLayer,
@@ -991,7 +1024,112 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         }),
       ),
     );
+    _sendFx(c, poses);
   }
+
+  Map<String, Object> _pinPoseSent = const {};
+
+  /// The hands' pictures, once after each style: made in the background,
+  /// the map has shown by then.
+  Future<void> _loadHands(ml.MapLibreMapController c) async {
+    final style = ++_fxStyle;
+    _handsReady = false;
+    _starsReady.clear();
+    _starsLoading.clear();
+    _handsIds = {};
+    _starsId = null;
+    try {
+      final ratio = MediaQuery.devicePixelRatioOf(context);
+      final hands = await MapPinFx.hands(ratio);
+      if (!mounted || style != _fxStyle) return;
+      await Future.wait([
+        for (final MapEntry(:key, :value) in hands.entries)
+          c.addImage(key, value),
+      ]);
+      if (mounted && style == _fxStyle) _handsReady = true;
+    } on Object catch (e, st) {
+      AppLogger.warning('Map: the pin\'s hands', error: e, stackTrace: st);
+    }
+  }
+
+  /// The stars of [color], at its first tap.
+  Future<void> _loadStars(CapsuleColor color) async {
+    final c = _controller;
+    if (c == null || _starsReady.contains(color) || !_starsLoading.add(color)) {
+      return;
+    }
+    final style = _fxStyle;
+    try {
+      final ratio = MediaQuery.devicePixelRatioOf(context);
+      final stars = await MapPinFx.stars(color, ratio);
+      if (!mounted || style != _fxStyle) return;
+      await Future.wait([
+        for (final MapEntry(:key, :value) in stars.entries)
+          c.addImage(key, value),
+      ]);
+      if (mounted && style == _fxStyle) _starsReady.add(color);
+    } on Object catch (e, st) {
+      AppLogger.warning('Map: the pin\'s stars', error: e, stackTrace: st);
+    } finally {
+      _starsLoading.remove(color);
+    }
+  }
+
+  /// Over the tapped pin, in its pose: the hands in their frame of the
+  /// spin, the stars in theirs. A pin that lands has its hands at rest and
+  /// no stars. Reduced motion: neither.
+  void _sendFx(ml.MapLibreMapController c, Map<String, SelectedPinPose> poses) {
+    final shown = _shown;
+    final still = AppMotion.reduced(context);
+    final up = shown != null && !_motion.landing && !still;
+    // The hands only while they turn: at rest the pin's own are the same.
+    final handsFrame = up ? MapPinFx.handsFrameAt(_motion.ms) : 0;
+    final handsIds = <String>{
+      if (_handsReady && up && handsFrame != 0) shown.id,
+    };
+    if (handsIds.length != _handsIds.length ||
+        !handsIds.containsAll(_handsIds)) {
+      _handsIds = handsIds;
+      unawaited(c.setFilter(_handsLayer, _posedFilter(handsIds)));
+    }
+    if (handsIds.isNotEmpty) {
+      unawaited(
+        c.setLayerProperties(
+          _handsLayer,
+          _Props({..._fxPose, 'icon-image': MapPinFx.handsName(handsFrame)}),
+        ),
+      );
+    }
+    final starsFrame = up ? MapPinFx.starsFrameAt(_motion.ms) : null;
+    if (up) unawaited(_loadStars(shown.color));
+    final starsId =
+        up && starsFrame != null && _starsReady.contains(shown.color)
+        ? shown.id
+        : null;
+    if (starsId != _starsId) {
+      _starsId = starsId;
+      unawaited(
+        c.setFilter(_starsLayer, _posedFilter([if (starsId != null) starsId])),
+      );
+    }
+    if (starsId != null) {
+      unawaited(
+        c.setLayerProperties(
+          _starsLayer,
+          _Props({
+            ..._fxPose,
+            'icon-image': MapPinFx.starsName(shown!.color, starsFrame!),
+          }),
+        ),
+      );
+    }
+  }
+
+  /// The pin's pose for what is drawn over it.
+  Map<String, Object> get _fxPose => {
+    for (final key in const ['icon-size', 'icon-offset', 'icon-rotate'])
+      if (_pinPoseSent[key] case final value?) key: value,
+  };
 
   /// How far the screen reaches from its middle (dp): half its diagonal,
   /// so a turned map counts its corners too.

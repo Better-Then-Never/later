@@ -170,6 +170,19 @@ abstract final class AppIcons {
     return 'assets/icons/map/pin_${_capsulePinColors.contains(name) ? name : 'red'}.png';
   }
 
+  /// The pin as it stands on the map: without its stars (they come when it
+  /// is tapped, MapPinFx), every colour on the same canvas.
+  static String mapPinPlain(String colorName) {
+    final name = colorName.toLowerCase();
+    return 'assets/icons/map/parts/plain_${_capsulePinColors.contains(name) ? name : 'red'}.png';
+  }
+
+  /// One star in the pin's colour.
+  static String mapPinStar(String colorName) {
+    final name = colorName.toLowerCase();
+    return 'assets/icons/map/parts/star_${_capsulePinColors.contains(name) ? name : 'red'}.png';
+  }
+
   // Messages
   static const messagesNew = 'assets/icons/messages/new_message.png';
   static const messagesChatMenu = 'assets/icons/messages/chat_menu.png';

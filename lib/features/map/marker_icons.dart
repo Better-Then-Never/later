@@ -46,7 +46,7 @@ class MarkerIcons {
     }
     for (final color in CapsuleColor.values) {
       try {
-        final data = await rootBundle.load(AppIcons.mapPin(color.name));
+        final data = await rootBundle.load(AppIcons.mapPinPlain(color.name));
         final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
         final pin = (await codec.getNextFrame()).image;
         _selectedPins[color] = BitmapDescriptor.bytes(
@@ -142,7 +142,7 @@ class MarkerIcons {
         ui.PlatformDispatcher.instance.implicitView?.devicePixelRatio ?? 3;
     final capsules = <CapsuleColor, BitmapDescriptor>{};
     for (final color in CapsuleColor.values) {
-      final data = await rootBundle.load(AppIcons.mapPin(color.name));
+      final data = await rootBundle.load(AppIcons.mapPinPlain(color.name));
       final codec = await ui.instantiateImageCodec(
         data.buffer.asUint8List(),
         targetWidth: (48 * ratio).round(),
