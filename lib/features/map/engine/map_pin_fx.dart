@@ -62,6 +62,36 @@ abstract final class MapPinFx {
   static const _short = 32.0;
   static const _stroke = 18.0;
 
+  static String bareName(CapsuleColor color) => 'fx_bare_${color.name}';
+
+  /// The pin of [color] with an empty face: what stands under the turning
+  /// hands. (A white patch over the drawn hands would do on a solid pin,
+  /// not on a see-through one, far out: owner, 13 Dec.)
+  static Future<MapEntry<String, Uint8List>> bare(
+    CapsuleColor color,
+    double ratio,
+  ) async {
+    final side = SelectedPin.side * ratio;
+    final data = await rootBundle.load(AppIcons.mapPinPlain(color.name));
+    final codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(),
+      targetWidth: side.round(),
+    );
+    final pin = (await codec.getNextFrame()).image;
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder)
+      ..drawImage(pin, Offset.zero, ui.Paint())
+      ..scale(side / _art)
+      ..drawCircle(
+        _face,
+        _faceRadius,
+        ui.Paint()
+          ..color = _faceWhite
+          ..isAntiAlias = true,
+      );
+    return MapEntry(bareName(color), await _png(recorder, side, side));
+  }
+
   /// The hands in every frame of their spin, on the pin's own canvas.
   static Future<Map<String, Uint8List>> hands(double ratio) async {
     final side = SelectedPin.side * ratio;
@@ -71,13 +101,6 @@ abstract final class MapPinFx {
         () async {
           final recorder = ui.PictureRecorder();
           final canvas = ui.Canvas(recorder)..scale(k);
-          canvas.drawCircle(
-            _face,
-            _faceRadius,
-            ui.Paint()
-              ..color = _faceWhite
-              ..isAntiAlias = true,
-          );
           final ink = ui.Paint()
             ..color = AppColors.mediaBlack
             ..strokeWidth = _stroke

@@ -1043,7 +1043,15 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
     _starsId = null;
     try {
       final ratio = MediaQuery.devicePixelRatioOf(context);
-      final hands = await MapPinFx.hands(ratio);
+      final hands = {
+        ...await MapPinFx.hands(ratio),
+        ...Map.fromEntries(
+          await Future.wait([
+            for (final color in CapsuleColor.values)
+              MapPinFx.bare(color, ratio),
+          ]),
+        ),
+      };
       if (!mounted || style != _fxStyle) return;
       await Future.wait([
         for (final MapEntry(:key, :value) in hands.entries)
@@ -1094,6 +1102,26 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
         !handsIds.containsAll(_handsIds)) {
       _handsIds = handsIds;
       unawaited(c.setFilter(_handsLayer, _posedFilter(handsIds)));
+      // Under the turning hands the pin's face is empty.
+      unawaited(
+        c.setLayerProperties(
+          _pinsLayer,
+          _Props({
+            'icon-image': handsIds.isEmpty
+                ? const ['get', 'm']
+                : [
+                    'case',
+                    [
+                      '==',
+                      ['get', 'id'],
+                      shown!.id,
+                    ],
+                    MapPinFx.bareName(shown.color),
+                    ['get', 'm'],
+                  ],
+          }),
+        ),
+      );
     }
     if (handsIds.isNotEmpty) {
       unawaited(
