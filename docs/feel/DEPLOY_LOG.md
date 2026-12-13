@@ -184,3 +184,17 @@ At the owner's request ("yes" to deploying the rules and the functions), from `f
   `coAuthorInvites` too.
 Rollback: `firestore.rules`, `functions/lib/notify.js`, `functions/lib/account.js` and `functions/lib/i18n.js`
 from main at v0.0.45 and redeploy; a newer app then loses the co-authors chosen on a new capsule.
+
+## 13 Dec 2026: backups and clean-up of the database
+
+At the owner's request ("remove trash but first check", then "can you set up all of this"), on `later-da778`:
+- Clean-up, each document saved first to `D:\Projects\Later\firestore-backups\cleanup-2026-12-13.json` (outside the
+  repository): the 27 documents of the old top-level `notifications` (nothing reads or writes it), one `users`
+  document with only `followingCount` and no account, 5 friend requests with a person who has no account, 4
+  notifications about deleted capsules, one chat without messages. 38 documents.
+- `gcloud firestore databases update --enable-pitr --delete-protection` (✓): any moment of the last 7 days can be
+  read back, and the database cannot be deleted by mistake.
+- `gcloud firestore backups schedules create`: daily kept 7 days, weekly (Sunday) kept 4 weeks (✓).
+Undo: `gcloud firestore databases update --no-enable-pitr --no-delete-protection`;
+`gcloud firestore backups schedules delete`.
+
