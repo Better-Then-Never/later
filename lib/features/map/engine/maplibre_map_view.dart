@@ -588,6 +588,9 @@ class _MapLibreMapViewState extends State<MapLibreMapView>
             iconRotate: pose['icon-rotate'],
             iconAllowOverlap: true,
             iconIgnorePlacement: true,
+            // See-through with the pin when the map is far out (owner,
+            // 13 Dec: a solid face and stars stood on a faded pin).
+            iconOpacity: opacity,
           ),
           filter: _posedFilter(const {}),
           enableInteraction: false,

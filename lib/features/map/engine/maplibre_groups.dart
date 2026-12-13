@@ -437,6 +437,27 @@ class _GroupStage {
     }
   }
 
+  /// The one capsule of [bubble] (shown at [level]) that is not posed, as a
+  /// pin; null when there is none. Looked up once per bubble and selection.
+  GroupNode? _onlyOther(GroupNode bubble, int level, Set<String> posedIds) {
+    final key = '$level ${bubble.id} ${posedIds.join(' ')}';
+    if (_onlyKey == key) return _only;
+    _onlyKey = key;
+    _only = null;
+    const finest = CapsuleGroups.maxLevel + 1;
+    for (final n in groups.at(finest)) {
+      if (posedIds.contains(n.id) || n.isBubble) continue;
+      if (groups.ancestor(n, finest, level).id == bubble.id) {
+        _only = n;
+        break;
+      }
+    }
+    return _only;
+  }
+
+  String? _onlyKey;
+  GroupNode? _only;
+
   Map<String, dynamic> _picture() {
     final level = _level!;
     final transition = _transition;
@@ -483,8 +504,56 @@ class _GroupStage {
       if (probe) sent[n.id] = (x: px, y: py, opacity: opacity, scale: scale);
     }
 
+    // A posed pin stands on its own, so the bubble that holds it at this
+    // level is drawn without it: one less in its number, or, with one
+    // capsule left, that capsule's pin (owner, 13 Dec: a selected pin stood
+    // beside a "2" that counted it).
+    final posedIds = {for (final n in _posed) n.id};
+    final out = <String, int>{};
+    for (final n in _posed) {
+      final holder = groups.ancestor(n, CapsuleGroups.maxLevel + 1, level);
+      if (holder.isBubble) out[holder.id] = (out[holder.id] ?? 0) + 1;
+    }
+    void addHeld(
+      GroupNode n,
+      double px,
+      double py, {
+      int? count,
+      double scale = 1,
+      double opacity = 1,
+    }) {
+      if (!n.isBubble) {
+        // A pin on its way into a bubble that is not drawn (below) stays.
+        final holder = groups.ancestor(n, CapsuleGroups.maxLevel + 1, level);
+        final less = holder.isBubble ? out[holder.id] : null;
+        if (less != null && holder.count - less == 1) return add(n, n.x, n.y);
+        return add(n, px, py, count: count, scale: scale, opacity: opacity);
+      }
+      final less = out[n.id];
+      if (less == null) {
+        return add(n, px, py, count: count, scale: scale, opacity: opacity);
+      }
+      final left = (count ?? n.count) - less;
+      if (left <= 0) return;
+      if (left > 1 || n.count - less > 1) {
+        return add(
+          n,
+          px,
+          py,
+          count: math.max(left, 2),
+          scale: scale,
+          opacity: opacity,
+        );
+      }
+      // One capsule left: its own pin, on its own spot.
+      final only = _onlyOther(n, level, posedIds);
+      if (only != null) add(only, only.x, only.y);
+    }
+
     for (final (flight, frame) in transition.frames(_now)) {
-      add(
+      // The posed pin itself stays where it floats.
+      if (posedIds.contains(flight.node.id)) continue;
+      addHeld(
         flight.node,
         frame.x,
         frame.y,
@@ -494,7 +563,9 @@ class _GroupStage {
       );
     }
     for (final n in groups.at(level)) {
-      if (!moving.contains(n.id) && near(n)) add(n, n.x, n.y);
+      if (!moving.contains(n.id) && near(n)) {
+        addHeld(n, n.x, n.y);
+      }
     }
     for (final n in _posed) {
       add(n, n.x, n.y);
