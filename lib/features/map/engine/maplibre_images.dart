@@ -28,7 +28,7 @@ abstract final class MapLibreImages {
   /// `bubble_<label>`, `me`. A selected pin is its pin grown by the layer.
   /// Bump when a picture is drawn differently or its artwork changes (a new
   /// app version renews the cache by itself).
-  static const drawing = 1;
+  static const drawing = 2;
 
   /// [all], from this phone's cache when drawn before for this density,
   /// theme, drawing and app version: drawing them took 0.5 s of every cold
@@ -157,7 +157,7 @@ abstract final class MapLibreImages {
   static Future<Uint8List> _pin(CapsuleColor color, double ratio) async => _png(
     MarkerIcons.pinPicture(color) ??
         await _decode(
-          AppIcons.mapPin(color.name),
+          AppIcons.mapPinPlain(color.name),
           (SelectedPin.side * ratio).round(),
         ),
   );

@@ -32,6 +32,7 @@ import '../shell/selected_page.dart';
 import 'package:provider/provider.dart';
 import 'app_link_handler.dart';
 import 'app_page_route.dart';
+import '../../core/theme/app_colors.dart';
 
 /// Every navigation in the app goes through here. All pages use the same
 /// short fade (AppMotion.fast); "Add friends" slides up like a sheet.
@@ -85,7 +86,11 @@ abstract final class AppRoutes {
     // From the navigation bar's button the camera grows out of it and the
     // button becomes the shutter; from anywhere else it rises like a sheet.
     final route = from == null
-        ? appSheetRoute<void>(page)
+        // On solid black: the camera's own ground lets a little through,
+        // and the page it rises over showed in it (owner, 13 Dec).
+        ? appSheetRoute<void>(
+            ColoredBox(color: AppColors.mediaBlack, child: page),
+          )
         : CameraOpenRoute<void>(builder: (_) => page, origin: from);
     final nav = Navigator.of(context);
     return replace ? nav.pushReplacement(route) : nav.push(route);

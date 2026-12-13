@@ -437,6 +437,33 @@ class _GroupStage {
     }
   }
 
+  /// The one capsule of [bubble] that is not posed, as a pin; null when
+  /// there is none. Remembered per bubble and selection.
+  GroupNode? _onlyOther(GroupNode bubble, Set<String> posedIds) {
+    final key = '${bubble.id} ${posedIds.join(' ')}';
+    if (!identical(_onlyOf, groups) || _only.length > 64) {
+      _onlyOf = groups;
+      _only.clear();
+    }
+    if (_only.containsKey(key)) return _only[key];
+    const finest = CapsuleGroups.maxLevel + 1;
+    GroupNode? found;
+    search:
+    for (final n in groups.at(finest)) {
+      if (posedIds.contains(n.id) || n.isBubble) continue;
+      for (var l = CapsuleGroups.minLevel; l < finest; l++) {
+        if (groups.ancestor(n, finest, l).id == bubble.id) {
+          found = n;
+          break search;
+        }
+      }
+    }
+    return _only[key] = found;
+  }
+
+  CapsuleGroups? _onlyOf;
+  final _only = <String, GroupNode?>{};
+
   Map<String, dynamic> _picture() {
     final level = _level!;
     final transition = _transition;
@@ -483,8 +510,76 @@ class _GroupStage {
       if (probe) sent[n.id] = (x: px, y: py, opacity: opacity, scale: scale);
     }
 
+    // A posed pin stands on its own, so the bubble that holds it at this
+    // level is drawn without it: one less in its number, or, with one
+    // capsule left, that capsule's pin (owner, 13 Dec: a selected pin stood
+    // beside a "2" that counted it).
+    final posedIds = {for (final n in _posed) n.id};
+    // At every level: while the level changes, the bubbles of the one
+    // before are still drawn, opening or closing.
+    const finest = CapsuleGroups.maxLevel + 1;
+    final out = <String, int>{};
+    for (final n in _posed) {
+      final holders = <String>{};
+      for (var l = CapsuleGroups.minLevel; l < finest; l++) {
+        final holder = groups.ancestor(n, finest, l);
+        if (holder.isBubble) holders.add(holder.id);
+      }
+      for (final id in holders) {
+        out[id] = (out[id] ?? 0) + 1;
+      }
+    }
+    // The capsules that stand as pins in place of such a bubble: they do
+    // not fly into it or out of it.
+    final stay = <String, GroupNode>{};
+    if (out.isNotEmpty) {
+      for (final n in [
+        for (final f in transition.flights) f.node,
+        ...groups.at(level),
+      ]) {
+        final less = n.isBubble ? out[n.id] : null;
+        if (less == null || n.count - less != 1) continue;
+        final only = _onlyOther(n, posedIds);
+        if (only != null) stay[only.id] = only;
+      }
+    }
+    void addHeld(
+      GroupNode n,
+      double px,
+      double py, {
+      int? count,
+      double scale = 1,
+      double opacity = 1,
+    }) {
+      if (!n.isBubble) {
+        if (stay.containsKey(n.id)) return add(n, n.x, n.y);
+        return add(n, px, py, count: count, scale: scale, opacity: opacity);
+      }
+      final less = out[n.id];
+      if (less == null) {
+        return add(n, px, py, count: count, scale: scale, opacity: opacity);
+      }
+      final left = (count ?? n.count) - less;
+      if (left <= 0) return;
+      if (left > 1 || n.count - less > 1) {
+        return add(
+          n,
+          px,
+          py,
+          count: math.max(left, 2),
+          scale: scale,
+          opacity: opacity,
+        );
+      }
+      // One capsule left: its own pin, on its own spot.
+      final only = _onlyOther(n, posedIds);
+      if (only != null) add(only, only.x, only.y);
+    }
+
     for (final (flight, frame) in transition.frames(_now)) {
-      add(
+      // The posed pin itself stays where it floats.
+      if (posedIds.contains(flight.node.id)) continue;
+      addHeld(
         flight.node,
         frame.x,
         frame.y,
@@ -494,7 +589,9 @@ class _GroupStage {
       );
     }
     for (final n in groups.at(level)) {
-      if (!moving.contains(n.id) && near(n)) add(n, n.x, n.y);
+      if (!moving.contains(n.id) && near(n)) {
+        addHeld(n, n.x, n.y);
+      }
     }
     for (final n in _posed) {
       add(n, n.x, n.y);

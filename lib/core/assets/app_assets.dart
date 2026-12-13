@@ -73,6 +73,29 @@ abstract final class AppIcons {
   static const drawnFlashOn = 'assets/drawn/flash_on.png';
   static const drawnFlashOff = 'assets/drawn/flash_off.png';
 
+  /// The drawings in colour (20 Dec): shown as drawn, not coloured in code;
+  /// the whole 512 px square, where the black ones are its middle 400.
+  static const drawnInColour = {
+    drawnReactionLaugh,
+    drawnReactionWow,
+    drawnReactionSad,
+    drawnReactionFire,
+    drawnReactionClap,
+    drawnFlame,
+    drawnBadgeCamera,
+    drawnBadgeCollection,
+    drawnBadgeWorld,
+    drawnBadgeLayers,
+    drawnBadgeCompass,
+    drawnBadgePlane,
+    drawnBadgeHeart,
+    drawnBadgeChat,
+    drawnBadgeGroup,
+    drawnBadgeNight,
+    drawnBadgeSunrise,
+    drawnBadgeEye,
+  };
+
   // Auth
   static const authGoogle = 'assets/icons/auth/google.png';
   static const authFacebook = 'assets/icons/auth/facebook.png';
@@ -145,6 +168,19 @@ abstract final class AppIcons {
   static String mapPin(String colorName) {
     final name = colorName.toLowerCase();
     return 'assets/icons/map/pin_${_capsulePinColors.contains(name) ? name : 'red'}.png';
+  }
+
+  /// The pin as it stands on the map: without its stars (they come when it
+  /// is tapped, MapPinFx), every colour on the same canvas.
+  static String mapPinPlain(String colorName) {
+    final name = colorName.toLowerCase();
+    return 'assets/icons/map/parts/plain_${_capsulePinColors.contains(name) ? name : 'red'}.png';
+  }
+
+  /// One star in the pin's colour.
+  static String mapPinStar(String colorName) {
+    final name = colorName.toLowerCase();
+    return 'assets/icons/map/parts/star_${_capsulePinColors.contains(name) ? name : 'red'}.png';
   }
 
   // Messages

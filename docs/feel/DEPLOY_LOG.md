@@ -228,3 +228,10 @@ At the owner's request ("yes, deploy and merge"), from `fix/link-profile-photo` 
   picture as a picture (storage hands the app's uploads out as `application/octet-stream`, which a messenger
   will not show), and the profile page's card points there. Checked live: `image/jpeg`, 9 KB.
 Rollback: `functions/lib/links.js` from main at 4bf06742 and redeploy.
+
+## 13 Dec 2026: a username changed by hand
+
+At the owner's request: the username `va_d9` became `va_d999` (one user; the new name was free). In one
+transaction, as the app does it: `users/{uid}.username`, the new `usernames/va_d999` made, the old
+`usernames/va_d9` removed. Checked after: the profile reads `va_d999`, `/u/va_d999` opens.
+Rollback: the same change the other way round.

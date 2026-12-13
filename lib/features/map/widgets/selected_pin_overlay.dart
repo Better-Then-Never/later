@@ -41,7 +41,7 @@ class SelectedPinOverlay extends StatefulWidget {
   /// The pins are on screen at once when a pin is tapped (none to wait for).
   static Future<void> precache(BuildContext context) => Future.wait([
     for (final c in CapsuleColor.values)
-      precacheImage(AssetImage(AppIcons.mapPin(c.name)), context),
+      precacheImage(AssetImage(AppIcons.mapPinPlain(c.name)), context),
   ]);
 
   @override
@@ -175,7 +175,7 @@ class _SelectedPinOverlayState extends State<SelectedPinOverlay>
                   // Swings around its spot on the ground.
                   origin: Offset(0, side / 2 + lift),
                   child: Image.asset(
-                    AppIcons.mapPin(widget.color.name),
+                    AppIcons.mapPinPlain(widget.color.name),
                     width: side,
                     height: side,
                     filterQuality: FilterQuality.medium,

@@ -65,6 +65,7 @@ import 'engine/map_camera_memory.dart';
 import 'engine/capsule_groups.dart';
 import 'engine/map_limits.dart';
 import 'engine/group_motion.dart';
+import 'engine/map_pin_fx.dart';
 import '../achievements/streak_pill.dart';
 
 part 'engine/maplibre_map_view.dart';

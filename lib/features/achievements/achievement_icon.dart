@@ -98,6 +98,7 @@ class AchievementIcon extends StatelessWidget {
                     icon,
                     size: size * 0.42,
                     color: locked ? palette.iconMuted : color,
+                    greyed: locked,
                   )
                 : Padding(
                     padding: EdgeInsets.all(size * 0.14),

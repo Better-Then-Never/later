@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import '../../../app/router/app_routes.dart';
 import '../../../app/session/session_controller.dart';
 import '../../../app/shell/selected_page.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/capsule.dart';
@@ -192,7 +194,7 @@ class _PostcardStack extends StatelessWidget {
               child: Transform.rotate(
                 angle: _places[i].$2 * math.pi / 180,
                 child: i == n - 1
-                    ? const _NewCard()
+                    ? _NewCard(latest: capsules.firstOrNull)
                     : _Card(
                         capsule: i < n - 1 - cards.length
                             ? null
@@ -267,7 +269,12 @@ class _Card extends StatelessWidget {
 /// with a plus; a tap opens the camera (owner, 12 Dec: instead of the
 /// "New capsule" pill).
 class _NewCard extends StatelessWidget {
-  const _NewCard();
+  const _NewCard({required this.latest});
+
+  /// The newest capsule: its square, blurred and darkened, lies under the
+  /// plus (Artem, 13 Dec: the green square fell out of the card's colours).
+  /// Null without capsules: the soft green square stays.
+  final Capsule? latest;
 
   @override
   Widget build(BuildContext context) {
@@ -293,25 +300,64 @@ class _NewCard extends StatelessWidget {
               ),
             ],
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.accentSoft,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Center(
-              child: Text(
-                '+',
-                style: AppTextStyles.body.copyWith(
-                  fontSize: 26,
-                  height: 1,
-                  fontWeight: FontWeight.bold,
-                  color: palette.accentText,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (latest case final c?) ...[
+                  ImageFiltered(
+                    imageFilter: ui.ImageFilter.blur(
+                      sigmaX: 5,
+                      sigmaY: 5,
+                      tileMode: TileMode.clamp,
+                    ),
+                    child: CapsuleSquare(
+                      capsule: c,
+                      standing: capsuleStandingAt(context, c, DateTime.now()),
+                      now: DateTime.now(),
+                      size: _Card._side,
+                      radius: 0,
+                    ),
+                  ),
+                  const ColoredBox(color: AppColors.mediaShade),
+                ] else
+                  ColoredBox(color: palette.accentSoft),
+                Center(
+                  child: CustomPaint(
+                    size: const Size.square(16),
+                    painter: _PlusPainter(
+                      latest == null ? palette.accentText : AppColors.onMedia,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// A plus with rounded ends (owner, 13 Dec).
+class _PlusPainter extends CustomPainter {
+  const _PlusPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    final c = size.center(Offset.zero), r = size.width / 2 - 1.5;
+    canvas
+      ..drawLine(c.translate(-r, 0), c.translate(r, 0), paint)
+      ..drawLine(c.translate(0, -r), c.translate(0, r), paint);
+  }
+
+  @override
+  bool shouldRepaint(_PlusPainter old) => old.color != color;
 }

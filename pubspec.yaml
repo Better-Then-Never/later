@@ -107,6 +107,8 @@ flutter:
     - assets/icons/friends/
     - assets/icons/history/
     - assets/icons/map/
+    # The map pins taken apart for the tap animation (tool/make_map_pin_parts.dart).
+    - assets/icons/map/parts/
     # MapLibre map styles (tool/map/make_map_style.js, docs/map/DECISION.md).
     - assets/map/
     - assets/icons/messages/

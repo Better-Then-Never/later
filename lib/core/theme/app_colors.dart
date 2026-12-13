@@ -135,6 +135,9 @@ abstract final class AppColors {
   static const mediaScrim = Color(0x73000000);
   static const mediaScrimStrong = Color(0xDD000000);
   static const mediaBlack = Color(0xFF000000);
+
+  /// The white of a map pin's clock face, as in its artwork.
+  static const pinFace = Color(0xFFFDFDFD);
   static const mediaShade = Color(0x78000000);
 
   /// Darker shades of [infoBlue] for text on its tinted cards.

@@ -236,9 +236,9 @@ class CapsuleReactionsBar extends StatelessWidget {
 
   final CapsuleSocialController controller;
 
-  /// The drawn mark of each reaction but the heart.
-  static String? markOf(ReactionType type) => switch (type) {
-    ReactionType.heart => null,
+  /// The drawn mark of each reaction.
+  static String markOf(ReactionType type) => switch (type) {
+    ReactionType.heart => AppIcons.drawnBadgeHeart,
     ReactionType.laugh => AppIcons.drawnReactionLaugh,
     ReactionType.wow => AppIcons.drawnReactionWow,
     ReactionType.sad => AppIcons.drawnReactionSad,
@@ -298,17 +298,7 @@ class CapsuleReactionsBar extends StatelessWidget {
                         children: [
                           ReactionBurst(
                             active: mine == type,
-                            child: switch (markOf(type)) {
-                              final icon? => DrawnIcon(
-                                icon,
-                                size: 22,
-                                color: palette.icon,
-                              ),
-                              null => Image.asset(
-                                AppIcons.capsuleFavorites,
-                                width: 22,
-                              ),
-                            },
+                            child: DrawnIcon(markOf(type), size: 22),
                           ),
                           if ((counts[type] ?? 0) > 0) ...[
                             const SizedBox(width: 3),
