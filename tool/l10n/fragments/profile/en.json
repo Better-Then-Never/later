@@ -231,6 +231,15 @@
       }
     }
   },
+  "profileCountriesOfWorld": "{count} of 195 countries",
+  "@profileCountriesOfWorld": {
+    "description": "A small label on the profile's world map: in how many of the world's countries the user has left capsules.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileTowns": "{count, plural, =1{1 town} other{{count} towns}}",
   "@profileTowns": {
     "description": "How many towns have someone's capsules.",

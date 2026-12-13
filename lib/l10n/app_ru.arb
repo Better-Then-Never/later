@@ -946,6 +946,7 @@
   "profileChoosePinned": "Закрепить друзей",
   "profileCopyLink": "Копировать",
   "profileCountries": "{count, plural, one{{count} страна} few{{count} страны} many{{count} стран} other{{count} страны}}",
+  "profileCountriesOfWorld": "{count} из 195 стран",
   "profileCountriesTowns": "{countries} · {towns}",
   "profileCoverSeenBy": "Его видят все, кто открывает ваш профиль",
   "profileErrorCopyLink": "Не удалось скопировать ссылку",

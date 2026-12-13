@@ -48,6 +48,7 @@
   "profilePlacesSection": "Miejsca",
   "profileFriendPassport": "Paszport: {name}",
   "profileCountriesTowns": "{countries} · {towns}",
+  "profileCountriesOfWorld": "{count} ze 195 krajów",
   "profileTowns": "{count, plural, one{{count} miasto} few{{count} miasta} many{{count} miast} other{{count} miasta}}",
   "profileFriendCapsules": "Kapsuły: {name}",
   "stampTitle": "Twój znaczek",

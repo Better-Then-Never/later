@@ -3823,6 +3823,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String profileCountriesOfWorld(int count) {
+    return '$count из 195 стран';
+  }
+
+  @override
   String profileCountriesTowns(String countries, String towns) {
     return '$countries · $towns';
   }

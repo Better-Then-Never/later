@@ -5780,6 +5780,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 country} other{{count} countries}}'**
   String profileCountries(int count);
 
+  /// A small label on the profile's world map: in how many of the world's countries the user has left capsules.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 195 countries'**
+  String profileCountriesOfWorld(int count);
+
   /// Under a Passport row: the countries and the towns, each already worded ("7 countries", "15 towns").
   ///
   /// In en, this message translates to:

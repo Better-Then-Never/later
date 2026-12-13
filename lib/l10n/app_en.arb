@@ -4387,6 +4387,15 @@
       }
     }
   },
+  "profileCountriesOfWorld": "{count} of 195 countries",
+  "@profileCountriesOfWorld": {
+    "description": "A small label on the profile's world map: in how many of the world's countries the user has left capsules.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileCountriesTowns": "{countries} · {towns}",
   "@profileCountriesTowns": {
     "description": "Under a Passport row: the countries and the towns, each already worded (\"7 countries\", \"15 towns\").",

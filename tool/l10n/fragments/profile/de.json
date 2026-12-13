@@ -48,6 +48,7 @@
   "profilePlacesSection": "Orte",
   "profileFriendPassport": "Reisepass von {name}",
   "profileCountriesTowns": "{countries} · {towns}",
+  "profileCountriesOfWorld": "{count} von 195 Ländern",
   "profileTowns": "{count, plural, =1{1 Ort} other{{count} Orte}}",
   "profileFriendCapsules": "Kapseln von {name}",
   "stampTitle": "Deine Briefmarke",

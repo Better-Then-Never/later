@@ -50,3 +50,5 @@ material-icon lib/features/achievements/streak_flame.dart Icons.local_fire_depar
 material-icon lib/features/profile/sheets/profile_sheet.dart Icons.visibility_outlined  # View full (owner, 3 Dec); no hand-drawn eye yet
 material-icon lib/features/profile/sheets/profile_sheet.dart Icons.delete_outline  # Delete in the profile pop-ups; no hand-drawn bin yet
 material-icon lib/features/auth/widgets/auth_ui.dart Icons.info_outline  # sign-in rework, 4 Dec: the same placeholder as the Delete account warning, until the owner draws it
+material-icon lib/features/friends/widgets/friend_options_modal.dart Icons.block   # until the app's own Block sign is drawn (owner asked for signs on the rows, 13 Dec)
+material-icon lib/features/friends/widgets/friend_options_modal.dart Icons.flag_outlined   # until the app's own Report sign is drawn (owner, 13 Dec)

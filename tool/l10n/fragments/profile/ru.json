@@ -48,6 +48,7 @@
   "profilePlacesSection": "Места",
   "profileFriendPassport": "Паспорт: {name}",
   "profileCountriesTowns": "{countries} · {towns}",
+  "profileCountriesOfWorld": "{count} из 195 стран",
   "profileTowns": "{count, plural, one{{count} город} few{{count} города} many{{count} городов} other{{count} города}}",
   "profileFriendCapsules": "Капсулы: {name}",
   "stampTitle": "Твоя марка",
