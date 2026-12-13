@@ -8,9 +8,10 @@
 // page here (Open Graph). On a phone with Later the link opens the app
 // itself (Android App Links); elsewhere the page has "Open in Later".
 //
-// Nothing private leaves: a capsule shows its photo and words only when it
-// is public and open; a waiting one shows its title and its day; any other
-// shows nothing of itself.
+// Nothing private leaves, and nothing is spoiled: a capsule's photo is
+// never shown here, since in the app it is seen only by unwrapping it. A
+// public capsule shows its title, author and place (a waiting one its
+// day); any other shows nothing of itself.
 'use strict';
 
 const USERNAME = /^[a-z0-9._-]{3,30}$/;
@@ -94,7 +95,7 @@ const date = (v) => (v && typeof v.toDate === 'function' ? v.toDate() : null);
 
 /**
  * What of capsule [id] may be shown to anyone holding its link:
- * `open` (public and open: all of it), `waiting` (public, not open yet: its
+ * `open` (public and open: its title, author and place, not its photo), `waiting` (public, not open yet: its
  * title and its day), `closed` (anything else: nothing of it); null when
  * there is no such capsule.
  */
@@ -117,14 +118,12 @@ async function loadCapsule({ db }, id, now = new Date()) {
   if (waits) {
     return { id, state: 'waiting', color, title, author, openAt: openAt && openAt > now ? openAt : null, here };
   }
-  const image = [c.imageUrl, c.thumbUrl].find((u) => typeof u === 'string' && u.startsWith('https://')) || null;
   return {
     id,
     state: 'open',
     color,
     title,
     author,
-    image,
     place: typeof c.placeName === 'string' ? c.placeName.trim().slice(0, 80) : '',
     left: date(c.capturedAt) || date(c.createdAt),
   };
@@ -227,10 +226,10 @@ function describe(view, origin) {
         app,
         title: c.title ? `${c.title} · a time capsule on Later` : 'A time capsule on Later',
         text: [c.author ? `Left by ${c.author}` : '', where].filter(Boolean).join(' · ') || 'Open it in Later.',
-        image: c.image || fallback,
+        image: fallback,
         small: false,
         body:
-          (c.image ? `<img class="photo" src="${esc(c.image)}" alt="">` : wrapped) +
+          wrapped +
           `<h1>${esc(c.title) || w('capsule')}</h1>${by}` +
           (c.place ? `<p class="place"><img src="/img/pin_${c.color}.png" alt="">${esc(c.place)}</p>` : '') +
           (c.left ? `<p class="muted small">${w('left')} <time datetime="${c.left.toISOString()}">${day(c.left)}</time></p>` : ''),

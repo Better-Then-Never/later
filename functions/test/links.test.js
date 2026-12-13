@@ -58,7 +58,7 @@ describe('shared links', () => {
     assert.equal((await ask('/u/nobody')).code, 404);
   });
 
-  test('a public open capsule shows its photo and words', async () => {
+  test('a public open capsule shows its words; its photo is for unwrapping in the app', async () => {
     await addUser('owner', { name: 'Ann' });
     await ctx.db.collection('capsules').doc('open1').set({
       ownerId: 'owner', privacy: 'public', title: 'Sunset', color: 'blue', placeName: 'Gdańsk',
@@ -68,7 +68,8 @@ describe('shared links', () => {
     assert.equal(c.state, 'open');
     const page = await ask('/c/open1');
     assert.match(page.body, /og:title" content="Sunset · a time capsule on Later"/);
-    assert.match(page.body, /og:image" content="https:\/\/img\.example\/p\.jpg"/);
+    assert.ok(!page.body.includes('p.jpg'), 'the photo is never on the page');
+    assert.match(page.body, /og:image" content="https:\/\/later\.example\/img\/share\.png"/);
     assert.match(page.body, /Left by Ann · Gdańsk/);
     assert.match(page.body, /href="later:\/\/capsule\/open1"/);
     assert.equal((await ask('/', { capsuleId: 'open1' })).to, '/c/open1');

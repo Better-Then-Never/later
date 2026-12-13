@@ -212,3 +212,11 @@ At the owner's request ("yes, deploy and merge"), from `feature/share-links` (fu
   `/u/<a name nobody has>` (404), the static pages and `assetlinks.json` (200).
 Rollback: `firebase hosting:rollback` (or redeploy `public/` and `firebase.json` from main at v0.0.47);
 `linkPage` can stay, nothing else calls it.
+
+## 13 Dec 2026: a capsule's photo is not on its shared page
+
+At the owner's request ("yes"), from `fix/link-no-photo` (functions tests 83/83):
+- `firebase deploy --only functions:linkPage --force` (✓): a public open capsule shows its wrapping, title,
+  author and place; its photo is neither on the page nor in the card a messenger shows (in the app it is seen
+  only by unwrapping). Hosting keeps a page for up to 5 minutes, so the photo was gone a little later.
+Rollback: `functions/lib/links.js` from main at v0.0.48 and redeploy.
