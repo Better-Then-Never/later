@@ -206,11 +206,12 @@ void main() {
                   top: 170,
                   width: 2500,
                   child: Text(
-                    'Draw each icon inside its square (512 × 512). Keep the '
-                    'canvas size and do not move the squares. Small picture '
-                    'above a square = what the app shows now. Colours are '
-                    'welcome where the icon is coloured (reactions, flame, '
-                    'pop-up messages); the rest in black.',
+                    'Draw each icon on a new layer over the pale one in its '
+                    'square (512 × 512), then switch this layer off and '
+                    'export a PNG. Keep the canvas size and do not move '
+                    'anything. Colours are welcome where the icon is '
+                    'coloured (reactions, flame, pop-up messages); the rest '
+                    'in black.',
                     style: _text(38, colour: _soft),
                   ),
                 ),
@@ -273,6 +274,18 @@ void main() {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                  // The stand-in inside its square, pale: the owner draws over
+                  // it on a layer of their own and switches this one off.
+                  Positioned.fromRect(
+                    rect: _squareOf(i),
+                    child: Center(
+                      child: Icon(
+                        _icons[i].$4,
+                        size: 400,
+                        color: const Color(0xFFCFCFCF),
+                      ),
                     ),
                   ),
                   // The frame lies just outside the square: it is not cut.
