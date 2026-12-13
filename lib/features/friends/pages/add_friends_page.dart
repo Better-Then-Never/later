@@ -182,61 +182,137 @@ class _AddFriendsPageState extends State<AddFriendsPage> {
             // searching).
             child: AppTabPagerArea(
               swipes: _swipes,
-              child: ListView(
-                clipBehavior: Clip.none,
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  12,
-                  16,
-                  24 + MediaQuery.viewPaddingOf(context).bottom,
-                ),
+              child: Column(
                 children: [
-                  AppFadeSwitcher(
-                    child: _searching
-                        ? SuggestedFriendsList(
-                            key: const ValueKey('results'),
-                            controller: _suggestions,
-                            actions: actions,
-                            label: l10n.friendsSearchResults,
-                          )
-                        : Column(
-                            key: const ValueKey('tabs'),
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              const _Tiles(),
-                              const SizedBox(height: 8),
-                              // Side by side; the tiles above stay.
-                              AppTabPager(
-                                position: _position,
-                                area: _swipes,
-                                index: tab,
-                                count: 2,
-                                onChanged: (i) => setState(() => _tab = i),
-                                builder: (context, i) => i == 0
-                                    ? _Requests(actions: actions)
-                                    : Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          if (FeatureFlags.contactSuggestions &&
-                                              ContactsService.isSupported)
-                                            const FromContactsButton(),
-                                          SuggestedFriendsList(
-                                            controller: _suggestions,
-                                            actions: actions,
-                                            label: l10n.friendsPeopleYouMayKnow,
-                                          ),
-                                        ],
-                                      ),
-                              ),
-                            ],
+                  // The two tiles stay in place; the list moves under
+                  // them (owner, 13 Dec). They step aside for a search.
+                  _TilesStrip(shown: !_searching),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: _list(l10n, actions, tab)),
+                        // Rows fade out under the tiles, not cut on a line.
+                        if (!_searching)
+                          const Positioned(
+                            left: 0,
+                            right: 0,
+                            top: 0,
+                            height: _listFade,
+                            child: _TopFade(),
                           ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// How far under the tiles the rows fade out.
+  static const _listFade = 20.0;
+
+  /// The list under the tiles: the tabs' pages, or what a search found.
+  Widget _list(AppLocalizations l10n, FriendActions actions, int tab) =>
+      ListView(
+        // Searching, the list is right under the header and shows in
+        // its corners; otherwise it ends at the tiles.
+        clipBehavior: _searching ? Clip.none : Clip.hardEdge,
+        padding: EdgeInsets.fromLTRB(
+          16,
+          12,
+          16,
+          24 + MediaQuery.viewPaddingOf(context).bottom,
+        ),
+        children: [
+          AppFadeSwitcher(
+            child: _searching
+                ? SuggestedFriendsList(
+                    key: const ValueKey('results'),
+                    controller: _suggestions,
+                    actions: actions,
+                    label: l10n.friendsSearchResults,
+                  )
+                : Column(
+                    key: const ValueKey('tabs'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Side by side; the tiles above stay.
+                      AppTabPager(
+                        position: _position,
+                        area: _swipes,
+                        index: tab,
+                        count: 2,
+                        onChanged: (i) => setState(() => _tab = i),
+                        builder: (context, i) => i == 0
+                            ? _Requests(actions: actions)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (FeatureFlags.contactSuggestions &&
+                                      ContactsService.isSupported)
+                                    const FromContactsButton(),
+                                  SuggestedFriendsList(
+                                    controller: _suggestions,
+                                    actions: actions,
+                                    label: l10n.friendsPeopleYouMayKnow,
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      );
+}
+
+/// The two tiles above the list, gone while searching. With motion turned
+/// off they go at once (an [AnimatedSize] of no length fails in layout).
+class _TilesStrip extends StatelessWidget {
+  const _TilesStrip({required this.shown});
+
+  final bool shown;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppMotion.of(context, AppMotion.standard);
+    final child = shown
+        ? const Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: _Tiles(),
+          )
+        : const SizedBox(width: double.infinity);
+    return duration == Duration.zero
+        ? child
+        : AnimatedSize(
+            duration: duration,
+            curve: AppMotion.standardCurve,
+            alignment: Alignment.topCenter,
+            child: child,
+          );
+  }
+}
+
+/// The page's grey thinning out downwards: rows slide under it.
+class _TopFade extends StatelessWidget {
+  const _TopFade();
+
+  @override
+  Widget build(BuildContext context) {
+    final grey = context.palette.background;
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [grey, grey.withValues(alpha: 0)],
+          ),
+        ),
       ),
     );
   }
@@ -395,6 +471,9 @@ class _Requests extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             child: Column(
+              // The whole width: the words sit in the middle of the page
+              // (they hugged the left when they were short).
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   l10n.friendsRequestsEmptyTitle,

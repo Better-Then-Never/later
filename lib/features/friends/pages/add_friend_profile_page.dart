@@ -5,12 +5,11 @@ import '../../../app/router/app_routes.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/config/feature_flags.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/friend_request.dart';
 import '../../../data/models/user_profile.dart';
-import '../../../shared/widgets/options_menu.dart';
+import '../../../shared/widgets/anchored_menu.dart';
 import '../../../shared/widgets/pill_v2.dart';
 import '../../../shared/widgets/popup/popup_notification_service.dart';
 import '../../../shared/widgets/v2/card_v2.dart';
@@ -96,27 +95,26 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
 
   /// Report or block someone who is not a friend (strangers can still send
   /// requests and appear on public capsules).
-  Future<void> _options() async {
+  Future<void> _options(BuildContext button) async {
     final l10n = context.l10n;
-    final choice = await showCenteredSheet<String>(
-      context,
-      OptionsMenu(
-        children: [
-          OptionsMenuItem(
-            text: l10n.friendsReport,
-            textColor: AppColors.danger,
-            isFirst: true,
-            onPressed: () => Navigator.of(context).pop('report'),
-          ),
-          const OptionsMenuDivider(),
-          OptionsMenuItem(
-            text: l10n.friendsBlock,
-            textColor: AppColors.danger,
-            isLast: true,
-            onPressed: () => Navigator.of(context).pop('block'),
-          ),
-        ],
-      ),
+    // The small menu under the button (Figma "More menu").
+    final choice = await showAnchoredMenu<String>(
+      button,
+      width: 200,
+      alignEnd: true,
+      scrim: true,
+      items: [
+        AnchoredMenuItem(
+          value: 'report',
+          label: l10n.friendsReport,
+          danger: true,
+        ),
+        AnchoredMenuItem(
+          value: 'block',
+          label: l10n.friendsBlock,
+          danger: true,
+        ),
+      ],
     );
     if (!mounted) return;
     switch (choice) {
@@ -236,10 +234,12 @@ class _AddFriendProfilePageState extends State<AddFriendProfilePage> {
             ),
           ),
           if (relation != FriendRelation.self)
-            PostcardIconButton(
-              asset: AppIcons.openMenu,
-              label: MaterialLocalizations.of(context).showMenuTooltip,
-              onTap: _options,
+            Builder(
+              builder: (button) => PostcardIconButton(
+                asset: AppIcons.openMenu,
+                label: MaterialLocalizations.of(context).showMenuTooltip,
+                onTap: () => _options(button),
+              ),
             ),
         ],
       ),
