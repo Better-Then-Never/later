@@ -144,7 +144,7 @@ const WORDS = {
     tagline: 'Leave a photo where it happened. Open it later.',
     how: 'Later keeps your moments as time capsules on a map: yours, your friends’, and the ones left for you.',
     gone: 'This link leads nowhere', goneHint: 'The capsule or the person may have been removed.',
-    privacy: 'Privacy', terms: 'Terms', ios: 'Later for iPhone is not in the App Store yet.', android: 'for Android',
+    privacy: 'Privacy', terms: 'Terms', iphone: 'for iPhone', android: 'for Android',
     profile: 'on Later',
   },
   de: {
@@ -154,7 +154,7 @@ const WORDS = {
     tagline: 'Lass ein Foto dort, wo es passiert ist. Öffne es später.',
     how: 'Later bewahrt deine Momente als Zeitkapseln auf einer Karte: deine, die deiner Freunde und die, die für dich hinterlassen wurden.',
     gone: 'Dieser Link führt nirgendwohin', goneHint: 'Die Kapsel oder die Person wurde vielleicht entfernt.',
-    privacy: 'Datenschutz', terms: 'Bedingungen', ios: 'Later für das iPhone ist noch nicht im App Store.', android: 'für Android',
+    privacy: 'Datenschutz', terms: 'Bedingungen', iphone: 'für das iPhone', android: 'für Android',
     profile: 'auf Later',
   },
   es: {
@@ -164,7 +164,7 @@ const WORDS = {
     tagline: 'Deja una foto donde ocurrió. Ábrela después.',
     how: 'Later guarda tus momentos como cápsulas del tiempo en un mapa: las tuyas, las de tus amigos y las que te dejaron.',
     gone: 'Este enlace no lleva a ningún sitio', goneHint: 'Puede que la cápsula o la persona ya no estén.',
-    privacy: 'Privacidad', terms: 'Condiciones', ios: 'Later para iPhone aún no está en el App Store.', android: 'para Android',
+    privacy: 'Privacidad', terms: 'Condiciones', iphone: 'para iPhone', android: 'para Android',
     profile: 'en Later',
   },
   pl: {
@@ -174,7 +174,7 @@ const WORDS = {
     tagline: 'Zostaw zdjęcie tam, gdzie to się stało. Otwórz je później.',
     how: 'Later przechowuje twoje chwile jako kapsuły czasu na mapie: twoje, twoich znajomych i te zostawione dla ciebie.',
     gone: 'Ten link prowadzi donikąd', goneHint: 'Kapsuła lub osoba mogły zostać usunięte.',
-    privacy: 'Prywatność', terms: 'Regulamin', ios: 'Later na iPhone’a nie ma jeszcze w App Store.', android: 'na Androida',
+    privacy: 'Prywatność', terms: 'Regulamin', iphone: 'na iPhone’a', android: 'na Androida',
     profile: 'w Later',
   },
   ru: {
@@ -184,7 +184,7 @@ const WORDS = {
     tagline: 'Оставь фото там, где это случилось. Открой его позже.',
     how: 'Later хранит ваши моменты как капсулы времени на карте: ваши, ваших друзей и оставленные для вас.',
     gone: 'Эта ссылка никуда не ведёт', goneHint: 'Возможно, капсулу или человека удалили.',
-    privacy: 'Конфиденциальность', terms: 'Условия', ios: 'Later для iPhone пока нет в App Store.', android: 'для Android',
+    privacy: 'Конфиденциальность', terms: 'Условия', iphone: 'для iPhone', android: 'для Android',
     profile: 'в Later',
   },
 };
@@ -321,7 +321,6 @@ ${d.body}
 ${open}
 <p class="get"><span class="muted">${view.kind === 'home' ? '' : w('noApp')}</span>
 <a ${open ? 'class="link"' : 'class="btn"'} id="get" href="${DOWNLOAD}">${w('get')} <span id="for">${w('android')}</span></a></p>
-<p class="muted small" id="ios" hidden>${w('ios')}</p>
 </div>
 </main>
 <footer><a href="/">Later</a><a href="/privacy.html">${w('privacy')}</a><a href="/terms.html">${w('terms')}</a></footer>
@@ -344,9 +343,11 @@ ${open}
   });
   var ua = navigator.userAgent;
   var open = document.getElementById('open');
+  var get = document.getElementById('get');
   if (/iPhone|iPad|iPod/.test(ua)) {
-    document.getElementById('ios').hidden = false;
-    document.getElementById('get').hidden = true;
+    // Not in the App Store yet: the page with the steps to install it.
+    get.setAttribute('href', '/ios.html');
+    document.getElementById('for').textContent = (words || W.en).iphone;
   } else if (/Android/.test(ua) && open) {
     // Chrome on Android opens an app only from an "intent" link.
     var app = open.getAttribute('href').replace('later://', '');
@@ -354,8 +355,10 @@ ${open}
   } else if (open && !/Mobi/.test(ua)) {
     // A computer has no Later to open.
     open.hidden = true;
-    document.getElementById('get').className = 'btn';
+    get.className = 'btn';
   }
+  // A computer gets both builds from the same place.
+  if (!/Mobi|Android|iPhone|iPad|iPod/.test(ua)) document.getElementById('for').hidden = true;
 })();
 </script>
 </body>

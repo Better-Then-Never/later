@@ -82,6 +82,15 @@ h1 { font-size: 26px; line-height: 1.2; font-weight: 700; overflow-wrap: anywher
 .get .btn { width: 100%; gap: 0; }
 a:focus-visible { outline: 3px solid var(--green-text); outline-offset: 3px; }
 
+/* The steps to install on an iPhone. */
+.steps ol { text-align: left; margin: 20px 0 16px; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 16px; }
+.steps li { counter-increment: step; position: relative; padding-left: 40px; font-size: 16px; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--green); color: #000; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center;
+}
+.steps li .btn { margin-top: 10px; min-height: 46px; font-size: 16px; }
+
 footer { margin-top: 20px; display: flex; gap: 18px; font-size: 14px; color: var(--text-2); }
 footer a { text-decoration: none; }
 footer a:hover { text-decoration: underline; }

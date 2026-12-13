@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Later on iPhone</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/img/icon.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<main class="card steps">
+<img class="logo" src="/img/logo.png" alt="Later">
+<h1 data-w="t">Later on iPhone</h1>
+<p class="muted" data-w="lead">Later is not in the App Store yet, so it is installed by hand. It takes a computer and about ten minutes.</p>
+<ol>
+<li><span data-w="s1">On a computer, download the newest file ending in .ipa.</span>
+<a class="btn" href="https://github.com/Better-Then-Never/later/releases" data-w="dl">Open the downloads</a></li>
+<li data-w="s2">Install iloader on the computer: a free program that puts apps on an iPhone.</li>
+<li data-w="s3">Connect the iPhone by cable, sign in to iloader with your Apple ID and choose the downloaded file.</li>
+<li data-w="s4">On the iPhone: Settings, General, VPN & Device Management, and trust your Apple ID. Then open Later.</li>
+</ol>
+<p class="muted small" data-w="note">With a free Apple ID the app has to be installed again every 7 days. That is Apple’s rule for apps outside the App Store.</p>
+</main>
+<footer><a href="/" data-w="back">About Later</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></footer>
+<script>
+(function () {
+  var W = {"de": {"t": "Later auf dem iPhone", "lead": "Later ist noch nicht im App Store und wird deshalb von Hand installiert. Du brauchst einen Computer und etwa zehn Minuten.", "s1": "Lade am Computer die neueste Datei mit der Endung .ipa herunter.", "dl": "Downloads öffnen", "s2": "Installiere iloader auf dem Computer: ein kostenloses Programm, das Apps auf ein iPhone bringt.", "s3": "Verbinde das iPhone per Kabel, melde dich in iloader mit deiner Apple-ID an und wähle die heruntergeladene Datei.", "s4": "Auf dem iPhone: Einstellungen, Allgemein, VPN und Geräteverwaltung, deiner Apple-ID vertrauen. Dann Later öffnen.", "note": "Mit einer kostenlosen Apple-ID muss die App alle 7 Tage neu installiert werden. Das ist Apples Regel für Apps außerhalb des App Store.", "back": "Über Later"}, "es": {"t": "Later en iPhone", "lead": "Later aún no está en el App Store, así que se instala a mano. Hace falta un ordenador y unos diez minutos.", "s1": "En un ordenador, descarga el archivo más reciente que termina en .ipa.", "dl": "Abrir las descargas", "s2": "Instala iloader en el ordenador: un programa gratuito que pone apps en un iPhone.", "s3": "Conecta el iPhone por cable, inicia sesión en iloader con tu Apple ID y elige el archivo descargado.", "s4": "En el iPhone: Ajustes, General, VPN y gestión de dispositivos, y confía en tu Apple ID. Luego abre Later.", "note": "Con un Apple ID gratuito hay que volver a instalar la app cada 7 días. Es la norma de Apple para apps de fuera del App Store.", "back": "Sobre Later"}, "pl": {"t": "Later na iPhonie", "lead": "Later nie ma jeszcze w App Store, więc instaluje się go ręcznie. Potrzebny jest komputer i około dziesięciu minut.", "s1": "Na komputerze pobierz najnowszy plik z końcówką .ipa.", "dl": "Otwórz pliki do pobrania", "s2": "Zainstaluj na komputerze iloader: darmowy program, który wgrywa aplikacje na iPhone’a.", "s3": "Podłącz iPhone’a kablem, zaloguj się w iloader swoim Apple ID i wybierz pobrany plik.", "s4": "Na iPhonie: Ustawienia, Ogólne, VPN i zarządzanie urządzeniem, zaufaj swojemu Apple ID. Potem otwórz Later.", "note": "Z darmowym Apple ID aplikację trzeba instalować ponownie co 7 dni. To zasada Apple dla aplikacji spoza App Store.", "back": "O Later"}, "ru": {"t": "Later на iPhone", "lead": "Later пока нет в App Store, поэтому он ставится вручную. Нужен компьютер и минут десять.", "s1": "На компьютере скачайте самый новый файл с окончанием .ipa.", "dl": "Открыть загрузки", "s2": "Установите на компьютер iloader: бесплатную программу, которая ставит приложения на iPhone.", "s3": "Подключите iPhone кабелем, войдите в iloader со своим Apple ID и выберите скачанный файл.", "s4": "На iPhone: Настройки, Основные, VPN и управление устройством, доверьтесь своему Apple ID. Затем откройте Later.", "note": "С бесплатным Apple ID приложение нужно ставить заново каждые 7 дней. Это правило Apple для приложений не из App Store.", "back": "О Later"}};
+  var lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  var words = W[lang];
+  if (!words) return;
+  document.documentElement.lang = lang;
+  document.title = words.t;
+  document.querySelectorAll('[data-w]').forEach(function (el) {
+    var t = words[el.getAttribute('data-w')];
+    if (t) el.textContent = t;
+  });
+})();
+</script>
+</body>
+</html>
