@@ -32,35 +32,29 @@ function route(path, query = {}) {
     if (typeof query.userId === 'string') return { kind: 'profile', ref: query.userId };
     return { kind: 'home' };
   }
-  if (parts.length !== 2) return null;
   let ref;
   try {
-    ref = decodeURIComponent(parts[1]);
+    ref = decodeURIComponent(parts[1] || '');
   } catch (_) {
     return null;
   }
+  // A person's picture, served from here as a picture (see sendPhoto).
+  if (parts.length === 3 && parts[0] === 'u' && parts[2] === 'photo.jpg') return { kind: 'photo', ref };
+  if (parts.length !== 2) return null;
   if (parts[0] === 'u') return { kind: 'profile', ref };
   if (parts[0] === 'c') return { kind: 'capsule', id: ref };
   return null;
 }
 
-/** A download link for the newest of [names] under a person's images. */
-async function imageOf(bucket, userId, names) {
-  for (const name of names) {
-    const filePath = `userdata/${userId}/assets/images/${name}`;
+const PHOTOS = ['profile_image_small', 'profile_image'];
+
+/** A person's picture in storage, the small one first; null when none. */
+async function photoFile(bucket, userId) {
+  for (const name of PHOTOS) {
     try {
-      const file = bucket.file(filePath);
+      const file = bucket.file(`userdata/${userId}/assets/images/${name}`);
       const [exists] = await file.exists();
-      if (!exists) continue;
-      const [meta] = await file.getMetadata();
-      const tokens = meta.metadata && meta.metadata.firebaseStorageDownloadTokens;
-      const token = typeof tokens === 'string' ? tokens.split(',')[0] : null;
-      if (token) {
-        return (
-          `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/` +
-          `${encodeURIComponent(filePath)}?alt=media&token=${token}`
-        );
-      }
+      if (exists) return file;
     } catch (_) {
       // No picture is fine.
     }
@@ -68,16 +62,54 @@ async function imageOf(bucket, userId, names) {
   return null;
 }
 
-/** The profile behind [ref], a username or an account id; null when none. */
-async function loadProfile({ db, bucket }, ref) {
+/** What kind of picture [bytes] are, by their first bytes; null when none we serve. */
+function pictureType(bytes) {
+  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg';
+  if (bytes.length > 8 && bytes[0] === 0x89 && bytes.toString('latin1', 1, 4) === 'PNG') return 'image/png';
+  if (bytes.length > 12 && bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP') {
+    return 'image/webp';
+  }
+  return null;
+}
+
+/** The account [ref] (a username or an account id) names; null when none. */
+async function uidOf(db, ref) {
   if (typeof ref !== 'string') return null;
-  let uid = null;
   const name = ref.toLowerCase();
   if (USERNAME.test(name)) {
     const reserved = await db.collection('usernames').doc(name).get();
-    if (reserved.exists && typeof reserved.get('uid') === 'string') uid = reserved.get('uid');
+    if (reserved.exists && typeof reserved.get('uid') === 'string') return reserved.get('uid');
   }
-  if (!uid && USER_ID.test(ref)) uid = ref;
+  return USER_ID.test(ref) ? ref : null;
+}
+
+/**
+ * Sends the picture of the person [ref] names. Storage hands the app's
+ * uploads out as plain bytes of no kind, which a messenger will not show
+ * in a card, so the picture goes out from here under its real kind.
+ */
+async function sendPhoto({ db, bucket }, ref, res) {
+  const uid = await uidOf(db, ref);
+  const file = uid && (await photoFile(bucket, uid));
+  if (file) {
+    const [bytes] = await file.download();
+    const type = pictureType(bytes);
+    if (type && bytes.length <= 8 * 1024 * 1024) {
+      res.status(200);
+      res.set('Content-Type', type);
+      res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+      res.send(bytes);
+      return;
+    }
+  }
+  res.status(404);
+  res.set('Cache-Control', 'public, max-age=60');
+  res.send('No picture');
+}
+
+/** The profile behind [ref], a username or an account id; null when none. */
+async function loadProfile({ db, bucket }, ref) {
+  const uid = await uidOf(db, ref);
   if (!uid) return null;
   const doc = await db.collection('users').doc(uid).get();
   if (!doc.exists || !doc.get('username')) return null;
@@ -87,7 +119,7 @@ async function loadProfile({ db, bucket }, ref) {
     name: String(user.name || user.username),
     username: String(user.username),
     about: typeof user.about === 'string' ? user.about.trim().slice(0, 200) : '',
-    photo: await imageOf(bucket, uid, ['profile_image', 'profile_image_small']),
+    photo: (await photoFile(bucket, uid)) ? `/u/${encodeURIComponent(String(user.username))}/photo.jpg` : null,
   };
 }
 
@@ -202,7 +234,7 @@ function describe(view, origin) {
       app: `later://profile/${p.uid}`,
       title: `${p.name} (@${p.username}) on Later`,
       text: p.about || `Add ${p.name} on Later and leave time capsules together.`,
-      image: p.photo || fallback,
+      image: p.photo ? `${origin}${p.photo}` : fallback,
       small: Boolean(p.photo),
       body:
         (p.photo
@@ -369,6 +401,10 @@ ${open}
 async function handle(services, req, res) {
   const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host || 'later-da778.web.app'}`;
   const wanted = route(req.path, req.query);
+  if (wanted && wanted.kind === 'photo') {
+    await sendPhoto(services, wanted.ref, res);
+    return;
+  }
   let view = { kind: 'missing' };
   if (wanted && wanted.kind === 'home') {
     view = { kind: 'home' };

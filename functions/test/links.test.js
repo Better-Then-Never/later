@@ -58,6 +58,34 @@ describe('shared links', () => {
     assert.equal((await ask('/u/nobody')).code, 404);
   });
 
+  test('a person\'s picture goes out from here, as a picture', async () => {
+    await addUser('uid2', { name: 'Eve', username: 'eve' });
+    await ctx.db.collection('usernames').doc('eve').set({ uid: 'uid2' });
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+    const stored = { 'userdata/uid2/assets/images/profile_image': jpeg };
+    const withPhoto = {
+      name: 'b',
+      file: (path) => ({ exists: async () => [path in stored], download: async () => [stored[path]] }),
+    };
+    const get = async (path) => {
+      const res = reply();
+      await links.handle({ db: ctx.db, bucket: withPhoto }, { path, query: {}, headers: { host: 'later.example' } }, res);
+      return res;
+    };
+    assert.deepEqual(links.route('/u/eve/photo.jpg'), { kind: 'photo', ref: 'eve' });
+    const page = await get('/u/eve');
+    assert.match(page.body, /og:image" content="https:\/\/later\.example\/u\/eve\/photo\.jpg"/);
+    const photo = await get('/u/eve/photo.jpg');
+    assert.equal(photo.code, 200);
+    assert.equal(photo.headers['Content-Type'], 'image/jpeg');
+    assert.deepEqual(photo.body, jpeg);
+    // Bytes that are no picture are not handed out; nor is a picture nobody has.
+    stored['userdata/uid2/assets/images/profile_image'] = Buffer.from('<script>alert(1)</script>');
+    assert.equal((await get('/u/eve/photo.jpg')).code, 404);
+    assert.equal((await ask('/u/eve/photo.jpg')).code, 404);
+    assert.equal((await ask('/u/nobody/photo.jpg')).code, 404);
+  });
+
   test('a public open capsule shows its words; its photo is for unwrapping in the app', async () => {
     await addUser('owner', { name: 'Ann' });
     await ctx.db.collection('capsules').doc('open1').set({
