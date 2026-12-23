@@ -1,0 +1,268 @@
+import 'dart:math' as math;
+import 'dart:ui' show Offset;
+
+import 'package:flutter/foundation.dart';
+
+import 'snow_crumbs.dart';
+
+/// The snow lying along the top of a bar: how high it is in each column.
+///
+/// It grows by itself to a full, wavy shape, breaks where a finger passes
+/// ([sweep]) and slides off a bar that leans too far. Only growing adds snow:
+/// whatever leaves the drift flies off as [SnowCrumbs].
+///
+/// Places are in dp from the bar's top left corner, y down. Column `i` stands
+/// at `i * spacing`; its snow reaches from [edge]`[i]` up by [heights]`[i]`.
+/// Painters read these lists and repaint when the drift notifies. A resting
+/// clock has to be woken after [resize] and [sweep]: there is room to grow.
+class SnowDrift extends ChangeNotifier {
+  /// [snowedFor]: how long it has been snowing already (s). The bar starts
+  /// with the snow it would have by then.
+  SnowDrift(this._crumbs, {double snowedFor = 0, math.Random? random})
+    : _snowedFor = snowedFor,
+      _dice = random ?? math.Random();
+
+  final SnowCrumbs _crumbs;
+  final double _snowedFor;
+  final math.Random _dice;
+
+  /// The most snow a column can hold (dp). The waves leave about four fifths
+  /// of it on average. Any higher and it would cover what stands above the
+  /// bars: cards sit 12 dp above the navbar, and the text of the chat's reply
+  /// bar ends about 17 dp above the field.
+  static const double highest = 14;
+
+  /// Every so many seconds the snow gains two thirds of what it misses:
+  /// quickly at first, then slower, until it is full after about 30.
+  static const double _pace = 6;
+
+  /// Between two columns (dp), about.
+  static const double _column = 3;
+
+  /// Growth nobody sees (dp): not worth a repaint.
+  static const double _unseen = 0.1;
+
+  /// How far around itself a finger clears (dp), and what it leaves there.
+  static const double _finger = 26;
+  static const double _thinLine = 0.6;
+
+  /// A finger this far below the bar's edge (dp) is on the bar, not in the
+  /// snow: tapping a button leaves the snow alone.
+  static const double _onBar = 10;
+
+  /// Snow that makes one crumb (dp²).
+  @visibleForTesting
+  static const double crumb = 50;
+
+  /// How fast sliding snow gains speed on a bar standing upright (dp/s²), and
+  /// how soon it stops once the bar is level again (s).
+  static const double _slip = 800;
+  static const double _stop = 0.1;
+
+  double _width = 0;
+  double _radius = 0;
+
+  double get spacing => _spacing;
+  double _spacing = 0;
+
+  Float64List get heights => _heights;
+  Float64List _heights = Float64List(0);
+
+  /// How far below its top the bar's edge lies: 0 but at the rounded ends.
+  Float64List get edge => _edge;
+  Float64List _edge = Float64List(0);
+
+  /// What each column can hold, and what it grows to.
+  Float64List _room = Float64List(0);
+  Float64List _full = Float64List(0);
+
+  /// Where the waves of the full shape begin: no two drifts look alike.
+  late final double _longWave = _dice.nextDouble() * 2 * math.pi;
+  late final double _shortWave = _dice.nextDouble() * 2 * math.pi;
+
+  /// Seconds of growth that do not show yet.
+  double _waited = 0;
+
+  /// The slide that is going on: its speed (dp/s), how far it got (dp), and
+  /// the snow as it lay before.
+  double _speed = 0;
+  double _slid = 0;
+  Float64List _unslid = Float64List(0);
+
+  /// Snow that left the drift but is too little for a crumb yet (dp²).
+  double _loose = 0;
+
+  /// Fits the drift to a bar [width] dp wide with corners of [radius]. The
+  /// snow stays where it lies; what a wider bar adds is bare. Does not
+  /// notify: a painter may call it.
+  void resize(double width, double radius) {
+    if (width <= 0 || (width == _width && radius == _radius)) return;
+    _width = width;
+    _radius = radius;
+    final before = _heights;
+    final spacingBefore = _spacing;
+    final count = math.max(2, (width / _column).round() + 1);
+    _spacing = width / (count - 1);
+    _heights = Float64List(count);
+    _edge = Float64List(count);
+    _room = Float64List(count);
+    _full = Float64List(count);
+    _unslid = Float64List(count);
+    final corner = math.max(1.0, math.min(radius, width / 2));
+    for (var i = 0; i < count; i++) {
+      final x = i * _spacing;
+      // A quarter circle over each corner: 0 at the very end, 1 on the flat.
+      final beside = 1 - (math.min(x, width - x) / corner).clamp(0.0, 1.0);
+      final round = math.sqrt(1 - beside * beside);
+      // A long and a short wave, at most 1 together.
+      final wave =
+          0.81 +
+          0.12 * math.sin(x / 24 + _longWave) +
+          0.07 * math.sin(x / 10.5 + _shortWave);
+      _edge[i] = corner * (1 - round);
+      _room[i] = highest * round;
+      _full[i] = _room[i] * wave;
+      _heights[i] = before.isEmpty
+          ? _full[i] * (1 - _missingAfter(_snowedFor))
+          : math.min(_full[i], _at(before, x / spacingBefore));
+    }
+    _waited = 0;
+    _slid = 0;
+  }
+
+  /// A `SnowStep`. [pull] is how hard a leaning bar pulls its snow along: 1
+  /// all the way to the right, -1 to the left, 0 while the snow holds.
+  double step(double dt, {double pull = 0}) {
+    if (pull != 0 && _heights.every((height) => height == 0)) {
+      _speed = 0;
+      return double.infinity;
+    }
+    if (pull == 0 && _speed == 0) return _grow(dt);
+    final before = _speed;
+    if (pull != 0) {
+      _speed += pull * _slip * dt;
+    } else {
+      _speed = before.abs() < 4 ? 0 : before * math.exp(-dt / _stop);
+    }
+    _slide((before + _speed) / 2 * dt);
+    return 0;
+  }
+
+  /// A finger went [from] one place [to] another, [speed] dp a second to the
+  /// right. Returns whether it touched any snow.
+  bool sweep(Offset from, Offset to, {double speed = 0}) {
+    if (_heights.isEmpty) return false;
+    final left = math.min(from.dx, to.dx);
+    final right = math.max(from.dx, to.dx);
+    final first = math.max(0, ((left - _finger) / _spacing).ceil());
+    final last = math.min(
+      _heights.length - 1,
+      ((right + _finger) / _spacing).floor(),
+    );
+    var swept = false;
+    for (var i = first; i <= last; i++) {
+      // Where the finger was as it passed closest to this column.
+      final x = (i * _spacing).clamp(left, right);
+      final y = left == right
+          ? to.dy
+          : from.dy + (to.dy - from.dy) * (x - from.dx) / (to.dx - from.dx);
+      if (y > _edge[i] + _onBar) continue;
+      // Down to the finger's lower side, with smooth walls. They reach up to
+      // full snow, not to what is left of it: a finger held still takes
+      // nothing more.
+      final under = math.max(_thinLine, _edge[i] - y - _finger);
+      final away = (i * _spacing - x).abs() / _finger;
+      final wall = away * away * (3 - 2 * away);
+      final top = math.max(_full[i], _heights[i]);
+      final stays = under + (top - under) * wall;
+      if (_heights[i] <= stays) continue;
+      // Thrown up, and along at a tenth of the finger's speed.
+      _shed(
+        i,
+        (_heights[i] - stays) * _spacing,
+        (speed / 10).clamp(-80.0, 80.0),
+        -30,
+      );
+      _heights[i] = stays;
+      swept = true;
+    }
+    if (swept) _changed();
+    return swept;
+  }
+
+  /// The share of its full height a bare column still misses after [seconds].
+  static double _missingAfter(double seconds) => math.exp(-seconds / _pace);
+
+  /// Seconds until a column that misses [missing] dp gains enough to see.
+  static double _untilSeen(double missing) =>
+      missing < _unseen ? double.infinity : _unseen / missing * _pace;
+
+  double _grow(double dt) {
+    _waited += dt;
+    var missing = 0.0;
+    for (var i = 0; i < _heights.length; i++) {
+      missing = math.max(missing, _full[i] - _heights[i]);
+    }
+    if (_waited >= _untilSeen(missing)) {
+      final left = _missingAfter(_waited);
+      for (var i = 0; i < _heights.length; i++) {
+        final gap = _full[i] - _heights[i];
+        if (gap > 0) _heights[i] = _full[i] - gap * left;
+      }
+      missing *= left;
+      _changed();
+    }
+    return _untilSeen(missing) - _waited;
+  }
+
+  /// Slides all of the snow by [distance], in one piece. What the low end has
+  /// no room for falls off there.
+  void _slide(double distance) {
+    // Each step moves the snow as it lay before the slide: moving it on from
+    // step to step would wear its shape down. Turning back is a new slide,
+    // or what fell off would return.
+    if (_slid * distance <= 0) {
+      _unslid.setAll(0, _heights);
+      _slid = 0;
+    }
+    final slid = _slid + distance;
+    var gone = 0.0;
+    for (var i = 0; i < _heights.length; i++) {
+      final stays = math.min(_room[i], _at(_unslid, i - slid / _spacing));
+      gone += _heights[i] - stays;
+      _heights[i] = stays;
+    }
+    // Outwards and down, from somewhere over the rounded corner.
+    final fromEnd = _dice.nextDouble() * math.min(_radius, _width / 2);
+    final x = distance > 0 ? _width - fromEnd : fromEnd;
+    _shed((x / _spacing).round(), gone * _spacing, 30 * distance.sign, 30);
+    _changed();
+    _slid = slid;
+  }
+
+  /// [amount] of snow (dp²) leaves column [i] at about ([vx], [vy]) dp a
+  /// second. Too little for a crumb waits for more.
+  void _shed(int i, double amount, double vx, double vy) {
+    _loose += amount;
+    while (_loose >= crumb) {
+      _loose -= crumb;
+      final y = _edge[i] - _heights[i] * _dice.nextDouble();
+      _crumbs.add(i * _spacing, y, vx, vy);
+    }
+  }
+
+  /// The snow lies differently: it grows, or slides, on from this shape.
+  void _changed() {
+    _waited = 0;
+    _slid = 0;
+    notifyListeners();
+  }
+
+  /// The height at [place], between two columns; nothing past the ends.
+  static double _at(Float64List heights, double place) {
+    final i = place.floor();
+    final left = i >= 0 && i < heights.length ? heights[i] : 0.0;
+    final right = i >= -1 && i < heights.length - 1 ? heights[i + 1] : 0.0;
+    return left + (right - left) * (place - i);
+  }
+}
