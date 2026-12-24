@@ -4606,6 +4606,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSectionSize => 'TAMAÑO';
 
   @override
+  String get settingsSectionSnowAmount => 'CANTIDAD';
+
+  @override
+  String get settingsSectionSnowSpeed => 'VELOCIDAD';
+
+  @override
   String get settingsSectionStreak => 'RACHA';
 
   @override
@@ -4638,6 +4644,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsSizeStandard => 'Estándar';
+
+  @override
+  String get settingsSnow => 'Nieve';
+
+  @override
+  String get settingsSnowAmountAuto => 'Automática';
+
+  @override
+  String get settingsSnowAmountAutoHint =>
+      'Toda la que este teléfono pueda mostrar con fluidez';
+
+  @override
+  String get settingsSnowAmountHeavy => 'Mucha';
+
+  @override
+  String get settingsSnowAmountLight => 'Poca';
+
+  @override
+  String get settingsSnowAmountNormal => 'Normal';
+
+  @override
+  String get settingsSnowDescription =>
+      'Cae desde el 1 de diciembre hasta finales de febrero';
+
+  @override
+  String get settingsSnowMotionReduced =>
+      'Tu teléfono reduce las animaciones, así que no cae nieve.';
+
+  @override
+  String get settingsSnowMovement => 'Reaccionar al movimiento';
+
+  @override
+  String get settingsSnowMovementHint =>
+      'Inclina el teléfono y la nieve se moverá con él. Gasta un poco más de batería.';
+
+  @override
+  String get settingsSnowOff => 'Desactivada';
+
+  @override
+  String get settingsSnowOn => 'Activada';
+
+  @override
+  String get settingsSnowPilesUp => 'La nieve se acumula';
+
+  @override
+  String get settingsSnowPilesUpHint =>
+      'En el menú y en el campo de mensaje. Quítala con el dedo.';
+
+  @override
+  String get settingsSnowSpeedBrisk => 'Rápida';
+
+  @override
+  String get settingsSnowSpeedCalm => 'Tranquila';
+
+  @override
+  String get settingsSnowSpeedNormal => 'Normal';
 
   @override
   String get settingsSoon => 'Pronto';

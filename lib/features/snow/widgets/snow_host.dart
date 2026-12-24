@@ -23,6 +23,13 @@ class SnowHost extends StatefulWidget {
   final SnowSettings settings;
   final Widget child;
 
+  /// Whether the phone asks for less motion, so that no snow falls whatever
+  /// the settings say. iPhones report it apart from the media query, so a change
+  /// there does not rebuild [context].
+  static bool isMotionReduced(BuildContext context) =>
+      AppMotion.reduced(context) ||
+      WidgetsBinding.instance.accessibilityFeatures.reduceMotion;
+
   @override
   State<SnowHost> createState() => _SnowHostState();
 }
@@ -75,15 +82,11 @@ class _SnowHostState extends State<SnowHost> with WidgetsBindingObserver {
   void _onChanged() => setState(_update);
 
   void _update() {
-    final binding = WidgetsBinding.instance;
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
     _weather.update(
       widget.settings,
-      // iPhones report the second, which is not in the media query.
-      motionReduced:
-          AppMotion.reduced(context) ||
-          binding.accessibilityFeatures.reduceMotion,
-      isHidden: switch (binding.lifecycleState) {
+      motionReduced: SnowHost.isMotionReduced(context),
+      isHidden: switch (WidgetsBinding.instance.lifecycleState) {
         null ||
         AppLifecycleState.resumed ||
         AppLifecycleState.inactive => false,

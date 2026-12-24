@@ -4584,6 +4584,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSectionSize => 'SIZE';
 
   @override
+  String get settingsSectionSnowAmount => 'AMOUNT';
+
+  @override
+  String get settingsSectionSnowSpeed => 'SPEED';
+
+  @override
   String get settingsSectionStreak => 'STREAK';
 
   @override
@@ -4616,6 +4622,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSizeStandard => 'Standard';
+
+  @override
+  String get settingsSnow => 'Snow';
+
+  @override
+  String get settingsSnowAmountAuto => 'Auto';
+
+  @override
+  String get settingsSnowAmountAutoHint =>
+      'As much as this phone can show smoothly';
+
+  @override
+  String get settingsSnowAmountHeavy => 'Heavy';
+
+  @override
+  String get settingsSnowAmountLight => 'Light';
+
+  @override
+  String get settingsSnowAmountNormal => 'Normal';
+
+  @override
+  String get settingsSnowDescription =>
+      'Falls from 1 December to the end of February';
+
+  @override
+  String get settingsSnowMotionReduced =>
+      'Your phone is set to reduce animations, so no snow falls.';
+
+  @override
+  String get settingsSnowMovement => 'React to phone movement';
+
+  @override
+  String get settingsSnowMovementHint =>
+      'Tilt your phone and the snow goes with it. Uses a little more battery.';
+
+  @override
+  String get settingsSnowOff => 'Off';
+
+  @override
+  String get settingsSnowOn => 'On';
+
+  @override
+  String get settingsSnowPilesUp => 'Snow piles up';
+
+  @override
+  String get settingsSnowPilesUpHint =>
+      'On the menu and the message field. Sweep it off with your finger.';
+
+  @override
+  String get settingsSnowSpeedBrisk => 'Brisk';
+
+  @override
+  String get settingsSnowSpeedCalm => 'Calm';
+
+  @override
+  String get settingsSnowSpeedNormal => 'Normal';
 
   @override
   String get settingsSoon => 'Soon';
