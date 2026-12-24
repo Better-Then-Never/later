@@ -4733,6 +4733,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsSectionSize => 'РАЗМЕР';
 
   @override
+  String get settingsSectionSnowAmount => 'СНЕГОПАД';
+
+  @override
+  String get settingsSectionSnowSpeed => 'СКОРОСТЬ';
+
+  @override
   String get settingsSectionStreak => 'СЕРИЯ';
 
   @override
@@ -4765,6 +4771,61 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSizeStandard => 'Обычный';
+
+  @override
+  String get settingsSnow => 'Снег';
+
+  @override
+  String get settingsSnowAmountAuto => 'Авто';
+
+  @override
+  String get settingsSnowAmountAutoHint =>
+      'Столько, сколько телефон покажет плавно';
+
+  @override
+  String get settingsSnowAmountHeavy => 'Сильный';
+
+  @override
+  String get settingsSnowAmountLight => 'Слабый';
+
+  @override
+  String get settingsSnowAmountNormal => 'Обычный';
+
+  @override
+  String get settingsSnowDescription => 'Идёт с 1 декабря до конца февраля';
+
+  @override
+  String get settingsSnowMotionReduced =>
+      'На телефоне включено уменьшение анимации, поэтому снег не идёт.';
+
+  @override
+  String get settingsSnowMovement => 'Реагировать на движение';
+
+  @override
+  String get settingsSnowMovementHint =>
+      'Наклоните телефон, и снег потянется следом. Батарея расходуется чуть быстрее.';
+
+  @override
+  String get settingsSnowOff => 'Выключен';
+
+  @override
+  String get settingsSnowOn => 'Включён';
+
+  @override
+  String get settingsSnowPilesUp => 'Сугробы';
+
+  @override
+  String get settingsSnowPilesUpHint =>
+      'Снег ложится на меню и на поле сообщения. Смахните его пальцем.';
+
+  @override
+  String get settingsSnowSpeedBrisk => 'Быстрая';
+
+  @override
+  String get settingsSnowSpeedCalm => 'Спокойная';
+
+  @override
+  String get settingsSnowSpeedNormal => 'Обычная';
 
   @override
   String get settingsSoon => 'Скоро';

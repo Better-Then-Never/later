@@ -5077,6 +5077,14 @@
   "settingsSectionQuestions": "QUESTIONS",
   "settingsSectionQuietHours": "QUIET HOURS",
   "settingsSectionSize": "SIZE",
+  "settingsSectionSnowAmount": "AMOUNT",
+  "@settingsSectionSnowAmount": {
+    "description": "Settings > Snow: upper-case label above Auto, Light, Normal and Heavy."
+  },
+  "settingsSectionSnowSpeed": "SPEED",
+  "@settingsSectionSnowSpeed": {
+    "description": "Settings > Snow: upper-case label above Calm, Normal and Brisk."
+  },
   "settingsSectionStreak": "STREAK",
   "@settingsSectionStreak": {
     "description": "Notification settings section: the daily streak reminder."
@@ -5097,6 +5105,74 @@
   "settingsSizeLarge": "Large",
   "settingsSizeSmall": "Small",
   "settingsSizeStandard": "Standard",
+  "settingsSnow": "Snow",
+  "@settingsSnow": {
+    "description": "Settings row, page title and the page's first switch: the snow that falls over the app in winter."
+  },
+  "settingsSnowAmountAuto": "Auto",
+  "@settingsSnowAmountAuto": {
+    "description": "Settings > Snow, amount: the app decides by how fast the phone is."
+  },
+  "settingsSnowAmountAutoHint": "As much as this phone can show smoothly",
+  "@settingsSnowAmountAutoHint": {
+    "description": "Settings > Snow, under Auto."
+  },
+  "settingsSnowAmountHeavy": "Heavy",
+  "@settingsSnowAmountHeavy": {
+    "description": "Settings > Snow, amount: many flakes."
+  },
+  "settingsSnowAmountLight": "Light",
+  "@settingsSnowAmountLight": {
+    "description": "Settings > Snow, amount: few flakes."
+  },
+  "settingsSnowAmountNormal": "Normal",
+  "@settingsSnowAmountNormal": {
+    "description": "Settings > Snow, amount: the usual number of flakes."
+  },
+  "settingsSnowDescription": "Falls from 1 December to the end of February",
+  "@settingsSnowDescription": {
+    "description": "Settings > Snow, under the title \"Snow\": when it snows in the app."
+  },
+  "settingsSnowMotionReduced": "Your phone is set to reduce animations, so no snow falls.",
+  "@settingsSnowMotionReduced": {
+    "description": "Settings > Snow, under the Snow switch while it is on but the phone's accessibility settings reduce motion (Android: Remove animations; iOS: Reduce Motion): why nothing falls."
+  },
+  "settingsSnowMovement": "React to phone movement",
+  "@settingsSnowMovement": {
+    "description": "Settings > Snow, a switch: the snow follows the phone's tilt."
+  },
+  "settingsSnowMovementHint": "Tilt your phone and the snow goes with it. Uses a little more battery.",
+  "@settingsSnowMovementHint": {
+    "description": "Under the switch \"React to phone movement\". True with and without snow that has piled up."
+  },
+  "settingsSnowOff": "Off",
+  "@settingsSnowOff": {
+    "description": "On the right of the Snow row: it is off. Agrees with the word for snow."
+  },
+  "settingsSnowOn": "On",
+  "@settingsSnowOn": {
+    "description": "On the right of the Snow row: it is on. Agrees with the word for snow."
+  },
+  "settingsSnowPilesUp": "Snow piles up",
+  "@settingsSnowPilesUp": {
+    "description": "Settings > Snow, a switch: snow also lies on the menu at the bottom and on the message field."
+  },
+  "settingsSnowPilesUpHint": "On the menu and the message field. Sweep it off with your finger.",
+  "@settingsSnowPilesUpHint": {
+    "description": "Under the switch \"Snow piles up\": where, and what one can do with it."
+  },
+  "settingsSnowSpeedBrisk": "Brisk",
+  "@settingsSnowSpeedBrisk": {
+    "description": "Settings > Snow, speed: the flakes fall fast."
+  },
+  "settingsSnowSpeedCalm": "Calm",
+  "@settingsSnowSpeedCalm": {
+    "description": "Settings > Snow, speed: the flakes fall slowly."
+  },
+  "settingsSnowSpeedNormal": "Normal",
+  "@settingsSnowSpeedNormal": {
+    "description": "Settings > Snow, speed: the usual one."
+  },
   "settingsSoon": "Soon",
   "@settingsSoon": {
     "description": "Settings > Appearance: an option that is not available yet (the dark theme, Same as phone)."

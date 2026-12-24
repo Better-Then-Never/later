@@ -4735,6 +4735,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsSectionSize => 'ROZMIAR';
 
   @override
+  String get settingsSectionSnowAmount => 'ILE ŚNIEGU';
+
+  @override
+  String get settingsSectionSnowSpeed => 'TEMPO';
+
+  @override
   String get settingsSectionStreak => 'SERIA';
 
   @override
@@ -4767,6 +4773,61 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsSizeStandard => 'Standardowy';
+
+  @override
+  String get settingsSnow => 'Śnieg';
+
+  @override
+  String get settingsSnowAmountAuto => 'Automatycznie';
+
+  @override
+  String get settingsSnowAmountAutoHint =>
+      'Tyle, ile ten telefon pokaże płynnie';
+
+  @override
+  String get settingsSnowAmountHeavy => 'Dużo';
+
+  @override
+  String get settingsSnowAmountLight => 'Mało';
+
+  @override
+  String get settingsSnowAmountNormal => 'Normalnie';
+
+  @override
+  String get settingsSnowDescription => 'Pada od 1 grudnia do końca lutego';
+
+  @override
+  String get settingsSnowMotionReduced =>
+      'Twój telefon ogranicza animacje, więc śnieg nie pada.';
+
+  @override
+  String get settingsSnowMovement => 'Reaguj na ruch telefonu';
+
+  @override
+  String get settingsSnowMovementHint =>
+      'Przechyl telefon, a śnieg podąży za nim. Zużywa trochę więcej baterii.';
+
+  @override
+  String get settingsSnowOff => 'Wyłączony';
+
+  @override
+  String get settingsSnowOn => 'Włączony';
+
+  @override
+  String get settingsSnowPilesUp => 'Leżący śnieg';
+
+  @override
+  String get settingsSnowPilesUpHint =>
+      'Zbiera się na menu i na polu wiadomości. Zgarnij go palcem.';
+
+  @override
+  String get settingsSnowSpeedBrisk => 'Szybkie';
+
+  @override
+  String get settingsSnowSpeedCalm => 'Spokojne';
+
+  @override
+  String get settingsSnowSpeedNormal => 'Normalne';
 
   @override
   String get settingsSoon => 'Wkrótce';

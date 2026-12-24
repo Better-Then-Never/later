@@ -1,21 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:snow_fall_animation/snow_fall_animation.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/themed_asset_bundle.dart';
 import '../features/settings/settings_store.dart';
+import '../features/snow/snow.dart';
 import 'appearance/appearance_controller.dart';
 import 'appearance/appearance_crossfade.dart';
 import 'appearance/ui_scale_view.dart';
 import 'router/app_routes.dart';
 import 'session/auth_gate.dart';
-
-/// Snow falls from December 31st through the end of February.
-bool isSnowSeason(DateTime now) =>
-    (now.month == 12 && now.day >= 31) || now.month == 1 || now.month == 2;
 
 /// System bars over the app: transparent, icons dark on light pages and light
 /// on dark ones. Screens over photos set their own region.
@@ -40,7 +36,6 @@ class LaterApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final snow = isSnowSeason(DateTime.now());
     final appearance = context.watch<AppearanceController>();
     return MaterialApp(
       navigatorKey: AppRoutes.navigatorKey,
@@ -66,24 +61,14 @@ class LaterApp extends StatelessWidget {
             value: systemBarsFor(brightness),
             child: ThemedAssets(
               dark: brightness == Brightness.dark,
-              child: UiScaleView(
-                scale: appearance.uiSize.scale,
-                // Seasonal snowfall drawn over every screen (part of the design).
-                child: Stack(
-                  children: [
-                    child ?? const SizedBox(),
-                    if (snow)
-                      const IgnorePointer(
-                        child: SnowFallAnimation(
-                          config: SnowfallConfig(
-                            numberOfSnowflakes: 15,
-                            speed: 0.5,
-                            useEmoji: true,
-                            customEmojis: ['❄️', '❅', '❆'],
-                          ),
-                        ),
-                      ),
-                  ],
+              // Seasonal snowfall drawn over every screen (part of the design).
+              // Around the scale view: that rebuilds what is in it when the
+              // interface size changes.
+              child: SnowHost(
+                settings: context.read<SnowSettings>(),
+                child: UiScaleView(
+                  scale: appearance.uiSize.scale,
+                  child: child ?? const SizedBox(),
                 ),
               ),
             ),

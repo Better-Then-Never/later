@@ -4646,6 +4646,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsSectionSize => 'GRÖSSE';
 
   @override
+  String get settingsSectionSnowAmount => 'MENGE';
+
+  @override
+  String get settingsSectionSnowSpeed => 'TEMPO';
+
+  @override
   String get settingsSectionStreak => 'SERIE';
 
   @override
@@ -4678,6 +4684,62 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSizeStandard => 'Standard';
+
+  @override
+  String get settingsSnow => 'Schnee';
+
+  @override
+  String get settingsSnowAmountAuto => 'Automatisch';
+
+  @override
+  String get settingsSnowAmountAutoHint =>
+      'So viel, wie dieses Handy flüssig zeigen kann';
+
+  @override
+  String get settingsSnowAmountHeavy => 'Viel';
+
+  @override
+  String get settingsSnowAmountLight => 'Wenig';
+
+  @override
+  String get settingsSnowAmountNormal => 'Normal';
+
+  @override
+  String get settingsSnowDescription =>
+      'Fällt vom 1. Dezember bis Ende Februar';
+
+  @override
+  String get settingsSnowMotionReduced =>
+      'Dein Handy reduziert Animationen, deshalb fällt kein Schnee.';
+
+  @override
+  String get settingsSnowMovement => 'Auf Handybewegungen reagieren';
+
+  @override
+  String get settingsSnowMovementHint =>
+      'Kipp dein Handy, und der Schnee geht mit. Braucht etwas mehr Akku.';
+
+  @override
+  String get settingsSnowOff => 'Aus';
+
+  @override
+  String get settingsSnowOn => 'An';
+
+  @override
+  String get settingsSnowPilesUp => 'Schnee bleibt liegen';
+
+  @override
+  String get settingsSnowPilesUpHint =>
+      'Auf dem Menü und dem Nachrichtenfeld. Wisch ihn mit dem Finger weg.';
+
+  @override
+  String get settingsSnowSpeedBrisk => 'Flott';
+
+  @override
+  String get settingsSnowSpeedCalm => 'Ruhig';
+
+  @override
+  String get settingsSnowSpeedNormal => 'Normal';
 
   @override
   String get settingsSoon => 'Bald';

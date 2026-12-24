@@ -7280,6 +7280,18 @@ abstract class AppLocalizations {
   /// **'SIZE'**
   String get settingsSectionSize;
 
+  /// Settings > Snow: upper-case label above Auto, Light, Normal and Heavy.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOUNT'**
+  String get settingsSectionSnowAmount;
+
+  /// Settings > Snow: upper-case label above Calm, Normal and Brisk.
+  ///
+  /// In en, this message translates to:
+  /// **'SPEED'**
+  String get settingsSectionSnowSpeed;
+
   /// Notification settings section: the daily streak reminder.
   ///
   /// In en, this message translates to:
@@ -7345,6 +7357,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Standard'**
   String get settingsSizeStandard;
+
+  /// Settings row, page title and the page's first switch: the snow that falls over the app in winter.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get settingsSnow;
+
+  /// Settings > Snow, amount: the app decides by how fast the phone is.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get settingsSnowAmountAuto;
+
+  /// Settings > Snow, under Auto.
+  ///
+  /// In en, this message translates to:
+  /// **'As much as this phone can show smoothly'**
+  String get settingsSnowAmountAutoHint;
+
+  /// Settings > Snow, amount: many flakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy'**
+  String get settingsSnowAmountHeavy;
+
+  /// Settings > Snow, amount: few flakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsSnowAmountLight;
+
+  /// Settings > Snow, amount: the usual number of flakes.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settingsSnowAmountNormal;
+
+  /// Settings > Snow, under the title "Snow": when it snows in the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls from 1 December to the end of February'**
+  String get settingsSnowDescription;
+
+  /// Settings > Snow, under the Snow switch while it is on but the phone's accessibility settings reduce motion (Android: Remove animations; iOS: Reduce Motion): why nothing falls.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is set to reduce animations, so no snow falls.'**
+  String get settingsSnowMotionReduced;
+
+  /// Settings > Snow, a switch: the snow follows the phone's tilt.
+  ///
+  /// In en, this message translates to:
+  /// **'React to phone movement'**
+  String get settingsSnowMovement;
+
+  /// Under the switch "React to phone movement". True with and without snow that has piled up.
+  ///
+  /// In en, this message translates to:
+  /// **'Tilt your phone and the snow goes with it. Uses a little more battery.'**
+  String get settingsSnowMovementHint;
+
+  /// On the right of the Snow row: it is off. Agrees with the word for snow.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsSnowOff;
+
+  /// On the right of the Snow row: it is on. Agrees with the word for snow.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsSnowOn;
+
+  /// Settings > Snow, a switch: snow also lies on the menu at the bottom and on the message field.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow piles up'**
+  String get settingsSnowPilesUp;
+
+  /// Under the switch "Snow piles up": where, and what one can do with it.
+  ///
+  /// In en, this message translates to:
+  /// **'On the menu and the message field. Sweep it off with your finger.'**
+  String get settingsSnowPilesUpHint;
+
+  /// Settings > Snow, speed: the flakes fall fast.
+  ///
+  /// In en, this message translates to:
+  /// **'Brisk'**
+  String get settingsSnowSpeedBrisk;
+
+  /// Settings > Snow, speed: the flakes fall slowly.
+  ///
+  /// In en, this message translates to:
+  /// **'Calm'**
+  String get settingsSnowSpeedCalm;
+
+  /// Settings > Snow, speed: the usual one.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get settingsSnowSpeedNormal;
 
   /// Settings > Appearance: an option that is not available yet (the dark theme, Same as phone).
   ///

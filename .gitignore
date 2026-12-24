@@ -160,3 +160,4 @@ android/app/release.keystore
 
 # Local Claude Code state (agent worktrees)
 .claude/
+.envrc

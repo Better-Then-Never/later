@@ -20,6 +20,7 @@ import '../../../core/logging/perf_marks.dart';
 import '../../../data/models/capsule.dart';
 import '../../../data/services/app_image_cache.dart';
 import '../../settings/device_settings_store.dart';
+import '../../snow/snow.dart';
 import 'package:later/shared/loading/later_loading.dart';
 import 'package:later/core/theme/app_colors.dart';
 import 'package:later/core/theme/app_motion.dart';
@@ -765,9 +766,11 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.mediaScrimStrong,
-      body: _buildBody(),
+    return SnowPause(
+      child: Scaffold(
+        backgroundColor: AppColors.mediaScrimStrong,
+        body: _buildBody(),
+      ),
     );
   }
 

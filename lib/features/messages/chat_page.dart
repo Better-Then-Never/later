@@ -601,6 +601,7 @@ class _ChatViewState extends State<_ChatView> {
                       onPhotoTap: controller.canSendPhotos ? _sendPhoto : null,
                       onChanged: controller.onInputChanged,
                       focusNode: _inputFocus,
+                      isReplying: controller.replyingTo != null,
                       onCapsuleTap: friendUid == null
                           ? null
                           : () => AppRoutes.toCamera(

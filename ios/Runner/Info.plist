@@ -81,6 +81,8 @@
 	<string>Later uses your location to pin time capsules where you create them and to show capsules nearby.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Later uses the microphone to record voice messages in your chats.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Later uses your phone's motion to let the falling snow and the shine of your Passport follow how you tilt it.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Later uses the camera to take the photo of a time capsule and to scan friends' QR codes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

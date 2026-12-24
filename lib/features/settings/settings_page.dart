@@ -14,6 +14,7 @@ import '../../shared/widgets/options/options_settings_row.dart';
 import '../friends/friends_store.dart';
 import '../profile/edit_profile_page.dart';
 import '../profile/postcard/own_postcard.dart';
+import '../snow/snow.dart';
 import 'app_info.dart';
 import 'device_settings_store.dart';
 import 'pages/about_page.dart';
@@ -29,6 +30,7 @@ import 'pages/notification_settings_page.dart';
 import 'pages/password_settings_page.dart';
 import 'pages/permissions_settings_page.dart';
 import 'pages/privacy_settings_page.dart';
+import 'pages/snow_settings_page.dart';
 import 'pages/storage_settings_page.dart';
 import 'pages/username_settings_page.dart';
 import 'settings_store.dart';
@@ -59,6 +61,8 @@ class SettingsPage extends StatelessWidget {
     final themeMode = context.select<AppearanceController, ThemeMode>(
       (a) => a.themeMode,
     );
+    final isWinter = context.select<SnowSettings, bool>((s) => s.inSeason);
+    final snowOn = context.select<SnowSettings, bool>((s) => s.enabled);
     // Rebuilds when the language changes (the row shows its name).
     context.select<AppearanceController, String?>((a) => a.language);
     final defaultVisibility = context.select<SettingsStore, CapsulePrivacy>(
@@ -153,6 +157,12 @@ class SettingsPage extends StatelessWidget {
               value: AppearanceSettingsPage.themeName(l10n, themeMode),
               navigateTo: const AppearanceSettingsPage(),
             ),
+            if (isWinter)
+              OptionsSettingsRow(
+                title: l10n.settingsSnow,
+                value: snowOn ? l10n.settingsSnowOn : l10n.settingsSnowOff,
+                navigateTo: const SnowSettingsPage(),
+              ),
             OptionsSettingsRow(
               title: l10n.settingsLanguage,
               value: LanguageSettingsPage.currentName(context),
