@@ -527,12 +527,14 @@ void main() {
       expect(bank.crumbs.areFlying, isTrue);
       await letSnow(tester, 3);
       expect(bank.crumbs.areFlying, isFalse);
+      await finger.up();
 
       // Touches elsewhere are none of its business.
       await letSnow(tester, 60);
       steps = 0;
-      await finger.moveTo(const Offset(190, 400));
-      await finger.up();
+      final other = await tester.startGesture(const Offset(190, 200));
+      await other.moveTo(const Offset(190, 400));
+      await other.up();
       await letSnow(tester, 1);
       expect(steps, 0);
     });

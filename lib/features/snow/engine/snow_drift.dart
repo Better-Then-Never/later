@@ -187,9 +187,9 @@ class SnowDrift extends ChangeNotifier {
   /// right. Returns whether it touched any snow.
   bool sweep(Offset from, Offset to, {double speed = 0}) {
     if (_heights.isEmpty) return false;
-    // As if it rested at every column it passed: it leaves the same however
+    // As if it rested every few dp of its way: it leaves the same however
     // fast it goes.
-    final stops = ((to.dx - from.dx).abs() / _spacing).ceil();
+    final stops = ((to - from).distance / _spacing).ceil();
     var swept = false;
     for (var i = 0; i <= stops; i++) {
       final place = stops == 0 ? to : Offset.lerp(from, to, i / stops)!;

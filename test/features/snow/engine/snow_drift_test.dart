@@ -361,6 +361,25 @@ void main() {
       });
     });
 
+    test('a flick straight up takes as much as a slow drag', () {
+      double takenIn(int events) {
+        final drift = _drift(SnowCrumbs());
+        final before = _heightAt(drift, 190);
+        const from = Offset(190, 60);
+        const to = Offset(190, -80);
+        for (var i = 0; i < events; i++) {
+          drift.sweep(
+            Offset.lerp(from, to, i / events)!,
+            Offset.lerp(from, to, (i + 1) / events)!,
+          );
+        }
+        return before - _heightAt(drift, 190);
+      }
+
+      expect(takenIn(70), greaterThan(5));
+      expect(takenIn(1), closeTo(takenIn(70), 0.5));
+    });
+
     test('swept snow grows back', () {
       final drift = _drift(SnowCrumbs())
         ..sweep(const Offset(100, -5), const Offset(280, -5));
