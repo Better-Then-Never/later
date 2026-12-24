@@ -1,5 +1,7 @@
 // The snow on one bar and the fingers on the screen: each sweeps where it
 // passes itself, and nowhere else.
+import 'dart:ui';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/snow/engine/snow_bank.dart';
@@ -23,7 +25,7 @@ SnowBank _bank({Offset? Function(Offset onScreen)? toBar, SnowTilt? tilt}) {
     snowedFor: 60,
   );
   bank.drift.resize(380, 30);
-  bank.crumbs.resize(68, pixelRatio: 1);
+  bank.crumbs.resize(const Size(380, 68), pixelRatio: 1);
   addTearDown(bank.dispose);
   return bank;
 }
@@ -151,6 +153,17 @@ void main() {
     isLaidOut = false;
     expect(bank.claims(place), isFalse);
   });
+
+  for (final scale in [1.0, 1.12]) {
+    test('it leaves the strip for the back swipe alone, at scale $scale', () {
+      final bank = _bank(toBar: (place) => place / scale - _bar);
+      bool claims(double x) =>
+          bank.claims(Offset(x, _bar.dy + 5) * scale, backSwipe: 24);
+      expect(bank.claims(Offset(23, _bar.dy + 5) * scale), isTrue);
+      expect(claims(23), isFalse);
+      expect(claims(25), isTrue);
+    });
+  }
 
   test('it claims nothing while the phone leans and the snow slides off', () {
     final tilt = _Tilt();

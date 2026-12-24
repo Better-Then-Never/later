@@ -2,10 +2,13 @@
 // leaning phone takes it off, and none of it vanishes on the way: what
 // leaves the bar flies off as crumbs.
 import 'dart:math';
+import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/snow/engine/snow_crumbs.dart';
 import 'package:later/features/snow/engine/snow_drift.dart';
+
+import 'sprite_reader.dart';
 
 const _highest = SnowDrift.highest;
 
@@ -17,11 +20,11 @@ const _radius = 30.0;
 
 /// Remembers every crumb thrown into it.
 class _Crumbs extends SnowCrumbs {
-  final thrown = <({double x, double y, double vx})>[];
+  final thrown = <({double x, double y, double vx, double vy})>[];
 
   @override
   void add(double x, double y, double vx, double vy) {
-    thrown.add((x: x, y: y, vx: vx));
+    thrown.add((x: x, y: y, vx: vx, vy: vy));
     super.add(x, y, vx, vy);
   }
 }
@@ -176,20 +179,58 @@ void main() {
       final rest = lost - crumbs.thrown.length * SnowDrift.crumb;
       expect(rest, inInclusiveRange(-1e-6, SnowDrift.crumb));
       for (final crumb in crumbs.thrown) {
-        expect(crumb.vx, 72, reason: 'the way the finger went');
+        // About the way the finger went, and up.
+        expect(crumb.vx, inInclusiveRange(75, 165));
+        expect(crumb.vy, lessThan(0));
         expect(crumb.x, inInclusiveRange(10, 370));
         expect(crumb.y, inInclusiveRange(-_highest, _radius));
       }
     });
 
-    test('all the snow on a phone can be in the air at once', () {
-      for (var seed = 0; seed < 20; seed++) {
-        final crumbs = _Crumbs();
-        // The navbar of a phone 430 dp wide.
-        SnowDrift(crumbs, snowedFor: 60, random: Random(seed))
-          ..resize(398, 34)
-          ..sweep(const Offset(0, -5), const Offset(398, -5));
-        expect(crumbs.thrown.length, inInclusiveRange(40, SnowCrumbs.most));
+    test('all the snow on any bar can be in the air at once', () {
+      // A button in a chat, its text field, and the navbar of a phone and of a
+      // tablet.
+      for (final (width, radius) in [
+        (52.0, 26.0),
+        (266.0, 25.0),
+        (398.0, 34.0),
+        (768.0, 34.0),
+      ]) {
+        for (var seed = 0; seed < 20; seed++) {
+          final crumbs = _Crumbs()..resize(Size(width, 68), pixelRatio: 1);
+          SnowDrift(crumbs, snowedFor: 60, random: Random(seed))
+            ..resize(width, radius)
+            ..sweep(const Offset(0, -5), Offset(width, -5));
+          final room = crumbs.sprites.count;
+          expect(crumbs.thrown.length, inInclusiveRange(room ~/ 4, room));
+        }
+      }
+    });
+
+    test('crumbs fly up over the snow, on a button as on a bar', () {
+      for (final (width, radius) in [(380.0, 30.0), (52.0, 26.0)]) {
+        final tops = <double>[];
+        for (var seed = 0; seed < 10; seed++) {
+          final crumbs = _Crumbs()..resize(Size(width, 68), pixelRatio: 1);
+          final drift = SnowDrift(crumbs, snowedFor: 60, random: Random(seed))
+            ..resize(width, radius);
+          final high = _heightAt(drift, width / 2);
+          drift.sweep(const Offset(0, -5), Offset(width, -5), speed: 300);
+          final top = List.filled(crumbs.thrown.length, 0.0);
+          for (var step = 0; crumbs.areFlying && step < 300; step++) {
+            crumbs.step(1 / 60);
+            for (var i = 0; i < top.length; i++) {
+              top[i] = max(top[i], -crumbs.sprites.middle(i).dy / high);
+            }
+          }
+          tops.addAll(top);
+        }
+        tops.sort();
+        // As in the snow this is modelled on: most about as high as the snow lay, some
+        // half as high again, none much higher.
+        expect(tops[tops.length ~/ 2], inInclusiveRange(0.75, 1.3));
+        expect(tops[tops.length * 9 ~/ 10], inInclusiveRange(1.25, 1.8));
+        expect(tops.last, lessThan(2.5));
       }
     });
 
@@ -369,6 +410,21 @@ void main() {
     final place = Offset(rim * drift.spacing + 25, -5);
     expect(drift.sweep(place, place), isTrue);
     expect(drift.heights[rim], closeTo(before, 0.3));
+  });
+
+  test('on a round button lies a round cap, lower than on a bar', () {
+    for (var seed = 0; seed < 20; seed++) {
+      final drift = SnowDrift(SnowCrumbs(), snowedFor: 60, random: Random(seed))
+        ..resize(52, 26);
+      final heights = drift.heights;
+      expect(heights.reduce(max), inInclusiveRange(7, 12));
+      expect([heights.first, heights.last], [0, 0]);
+      // No peak where the shoulders from both sides meet.
+      for (var i = heights.length ~/ 3; i < heights.length * 2 / 3; i++) {
+        final bend = heights[i - 1] + heights[i + 1] - 2 * heights[i];
+        expect(bend, greaterThan(-0.4), reason: 'column $i');
+      }
+    }
   });
 
   group('a limit', () {

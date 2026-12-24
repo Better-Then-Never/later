@@ -37,9 +37,12 @@ class DriftPainter extends CustomPainter {
   final _outline = Path();
 
   /// How far the snow hangs down over the bar's edge (dp), and how much
-  /// farther at most round a corner, where its underside cuts across.
+  /// farther at most round a corner, where its underside cuts across. It does
+  /// so where the corner ends in a flat this long to the middle (dp), and not
+  /// at all on a round button: there it follows the edge.
   static const double _hang = 3.6;
   static const double _hangAtCorner = 5.5;
+  static const double _flat = 24;
 
   /// Snow this high (dp) hangs over half as far. Thinner snow hardly does.
   static const double _thin = 3;
@@ -133,10 +136,11 @@ class DriftPainter extends CustomPainter {
     final way = math.min(1.0, inwards / math.max(1.0, radius * 1.1));
     // Rises at once and fades out softly; 1 at a third of the way.
     final corner = way * (1 - way) * (1 - way) * 27 / 4;
+    final flat = ((width / 2 - radius) / _flat).clamp(0.0, 1.0);
     // Not quite straight on the flat either.
     final wave = 0.8 * way * math.sin(x / 17);
     final thickness = drift.heights[i] * drift.heights[i];
-    return (_hang * way + _hangAtCorner * corner + wave) *
+    return (_hang * way + _hangAtCorner * corner * flat + wave) *
         thickness /
         (thickness + _thin * _thin);
   }

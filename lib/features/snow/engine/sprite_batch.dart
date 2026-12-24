@@ -23,6 +23,7 @@ class SpriteBatch {
       rects[i * 4 + 2] = left + side;
       rects[i * 4 + 3] = side;
       fade(i, 1);
+      place(i, 0, 0, 0, 0);
     }
   }
 
@@ -36,11 +37,16 @@ class SpriteBatch {
   /// White, as see-through as [fade] made it: for `BlendMode.modulate`.
   final Int32List colors;
 
+  /// Too small to be seen, but not 0: Skia, which draws on Android 9 and
+  /// older, leaves out every sprite after one of no size.
+  static const double _hidden = 0.001;
+
   /// Puts the middle of sprite [i] at ([x], [y]) dp, turned by [angle] and
   /// [scale] times as big as its picture. Scale 0 hides it.
   void place(int i, double x, double y, double angle, double scale) {
-    final cos = math.cos(angle) * scale;
-    final sin = math.sin(angle) * scale;
+    final size = math.max(scale, _hidden);
+    final cos = math.cos(angle) * size;
+    final sin = math.sin(angle) * size;
     final half = cell / 2;
     transforms[i * 4] = cos / pixelRatio;
     transforms[i * 4 + 1] = sin / pixelRatio;

@@ -26,15 +26,15 @@ class _Picture {
   final Uint8List _bytes;
   final int _width;
 
-  static Future<_Picture> of(CustomPainter painter) async {
+  static Future<_Picture> of(CustomPainter painter, [Size bar = _bar]) async {
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder)
       ..translate(_margin.toDouble(), _margin.toDouble());
-    painter.paint(canvas, _bar);
-    final width = _bar.width.round() + 2 * _margin;
+    painter.paint(canvas, bar);
+    final width = bar.width.round() + 2 * _margin;
     final image = recorder.endRecording().toImageSync(
       width,
-      _bar.height.round() + 2 * _margin,
+      bar.height.round() + 2 * _margin,
     );
     final bytes = await image.toByteData(
       format: ImageByteFormat.rawStraightRgba,
@@ -119,6 +119,23 @@ void main() {
       // Nearly see-through, but for the pixel that the snow begins in.
       expect(above.first, lessThan(0x10));
       expect(above[above.length - 2], lessThan(0x30));
+    });
+
+    test('bends round a button and leaves its icon free', () async {
+      final picture = await _Picture.of(
+        painter(drift(), radius: 26),
+        const Size(52, 52),
+      );
+      for (var x = 6; x <= 46; x += 4) {
+        final edge = 26 - sqrt(26 * 26 - (x - 26) * (x - 26));
+        expect(picture.isSnow(x, edge.floor() - 2), isTrue, reason: 'at $x');
+        // Its soft edge is still there, but hardly to be seen.
+        final under = (edge + 6).ceil();
+        expect(picture.at(x, under)[3], lessThan(0x20), reason: 'under $x');
+      }
+      for (var x = 14; x <= 38; x++) {
+        expect(picture.at(x, 11)[3], lessThan(0x20), reason: 'the icon at $x');
+      }
     });
 
     test('is not there on a bare bar', () async {

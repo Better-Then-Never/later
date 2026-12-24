@@ -104,8 +104,9 @@ class SnowWeather {
   }
 
   /// Whether a finger there is the snow's: a sideways drag from there is a
-  /// sweep.
-  bool claims(Offset onScreen) => _banks.any((bank) => bank.claims(onScreen));
+  /// sweep. Not in the strip of [backSwipe] dp along the screen's left edge.
+  bool claims(Offset onScreen, {double backSwipe = 0}) =>
+      _banks.any((bank) => bank.claims(onScreen, backSwipe: backSwipe));
 
   void dispose() {
     clock.stop();

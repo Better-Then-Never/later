@@ -28,6 +28,14 @@ class _Phone {
 
   bool drawWell(double seconds) => draw(seconds, late: 5);
 
+  /// Draws frames of [late] ms until the snow is down to [level].
+  void drawDownTo(SnowLevel level, {int late = 25}) {
+    for (var second = 0; quality.level != level; second++) {
+      expect(second, lessThan(60), reason: '$level is never reached');
+      draw(1, late: late);
+    }
+  }
+
   FrameTiming _frame({required int raster}) {
     final start = _now;
     _now += 16667;
@@ -86,14 +94,25 @@ void main() {
     expect(levels, [SnowLevel.fewer, SnowLevel.slower, SnowLevel.driftsOnly]);
   });
 
-  test('it goes as far as it has to and never back', () {
+  test('a phone too slow for 60 steps a second gets no flakes at 30', () {
     final quality = SnowQuality();
     final phone = _Phone(quality)..drawWell(5);
-    // 25 ms is late for 60 steps a second, but in time for 30.
-    phone.draw(60);
-    expect(quality.level, SnowLevel.slower);
-    phone.drawWell(600);
-    expect(quality.level, SnowLevel.slower);
+    phone.drawDownTo(SnowLevel.slower, late: 23);
+    expect(phone.draw(8, late: 23), isTrue);
+    expect(quality.level, SnowLevel.driftsOnly);
+    expect(quality.level.flakes, 0);
+  });
+
+  test('it goes as far as it has to and never back', () {
+    for (final enough in [SnowLevel.fewer, SnowLevel.slower]) {
+      final quality = SnowQuality();
+      final phone = _Phone(quality)..drawWell(5);
+      phone
+        ..drawDownTo(enough)
+        // From here on it keeps up, if only just.
+        ..draw(600, late: 17);
+      expect(quality.level, enough);
+    }
   });
 
   test('a slow build counts like a slow raster', () {

@@ -49,10 +49,14 @@ class SnowBank {
 
   /// Whether a finger there is this snow's, and can reach it. Not while the
   /// phone leans: the snow slides off and none grows back, however long
-  /// someone reads lying down.
-  bool claims(Offset onScreen) {
-    final place = isCovered || _tilt.pull != 0 ? null : _toBar(onScreen);
-    return place != null && drift.claims(place);
+  /// someone reads lying down. And not within [backSwipe] dp of the screen's
+  /// left edge.
+  bool claims(Offset onScreen, {double backSwipe = 0}) {
+    if (isCovered || _tilt.pull != 0) return false;
+    final place = _toBar(onScreen);
+    final edge = _toBar(Offset.zero);
+    if (place == null || edge == null) return false;
+    return place.dx - edge.dx >= backSwipe && drift.claims(place);
   }
 
   /// Follows every finger on the screen, also those that come from somewhere

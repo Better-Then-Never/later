@@ -31,8 +31,8 @@ class CrumbPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Nobody else is told how high the bar is.
-    crumbs.resize(size.height, pixelRatio: pictures.pixelRatio);
+    // Nobody else is told how big the bar is.
+    crumbs.resize(size, pixelRatio: pictures.pixelRatio);
     if (crumbs.areFlying) crumbs.sprites.draw(canvas, pictures.crumbs);
   }
 

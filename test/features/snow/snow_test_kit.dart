@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:later/app/appearance/ui_scale_view.dart';
 import 'package:later/core/l10n/l10n.dart';
 import 'package:later/data/services/preferences_store.dart';
+import 'package:later/features/snow/engine/snow_crumbs.dart';
 import 'package:later/features/snow/engine/snow_drift.dart';
 import 'package:later/features/snow/engine/snow_weather.dart';
 import 'package:later/features/snow/painting/drift_painter.dart';
+import 'package:later/features/snow/painting/particle_painters.dart';
 import 'package:later/features/snow/snow.dart';
 import 'package:later/features/snow/widgets/snow_scope.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,13 +56,38 @@ class PaintProbe extends CustomPainter {
 SnowWeather weatherIn(WidgetTester tester) =>
     tester.widget<SnowScope>(find.byType(SnowScope)).weather;
 
-/// The snow on the only bar in the tree; null while that is bare.
-SnowDrift? driftIn(WidgetTester tester) => tester
-    .widgetList<CustomPaint>(find.byType(CustomPaint))
+/// The bar in the tree: the longest, as a chat has snow on the buttons beside
+/// its text field too.
+Finder barIn(WidgetTester tester) {
+  final bars = find.byType(SnowLedge).evaluate().toList();
+  double width(Element bar) => bar.size!.width;
+  bars.sort((a, b) => width(b).compareTo(width(a)));
+  return find.byElementPredicate((element) => element == bars.first);
+}
+
+/// All the snow in [bar]; none while that is bare.
+List<SnowDrift> driftsIn(WidgetTester tester, Finder bar) => [
+  for (final layer in tester.widgetList<CustomPaint>(
+    find.descendant(of: bar, matching: find.byType(CustomPaint)),
+  ))
+    if (layer.painter case final DriftPainter painter) painter.drift,
+];
+
+/// The crumbs from the snow on [bar].
+SnowCrumbs crumbsIn(WidgetTester tester, Finder bar) => tester
+    .widgetList<CustomPaint>(
+      find.descendant(of: bar, matching: find.byType(CustomPaint)),
+    )
     .map((layer) => layer.painter)
-    .whereType<DriftPainter>()
-    .singleOrNull
-    ?.drift;
+    .whereType<CrumbPainter>()
+    .single
+    .crumbs;
+
+/// The snow on [barIn]; null while that is bare.
+SnowDrift? driftIn(WidgetTester tester) =>
+    find.byType(SnowLedge).evaluate().isNotEmpty
+    ? driftsIn(tester, barIn(tester)).singleOrNull
+    : null;
 
 /// How much snow lies there (dp²).
 double snowIn(SnowDrift drift) =>

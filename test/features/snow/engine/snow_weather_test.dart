@@ -89,7 +89,7 @@ void main() {
   SnowBank addBar() {
     final bank = weather.addBank((onScreen) => onScreen);
     bank.drift.resize(380, 30);
-    bank.crumbs.resize(68, pixelRatio: 1);
+    bank.crumbs.resize(const Size(380, 68), pixelRatio: 1);
     return bank;
   }
 
@@ -488,6 +488,35 @@ void main() {
       expect(snowIn(bank.drift), greaterThan(3000));
       // A tenth of a dp each, not thirty a second.
       expect(steps, lessThan(SnowDrift.highest * 10));
+    });
+
+    testWeather('has several bars grow in the same frames', (tester) async {
+      quality.level = SnowLevel.driftsOnly;
+      update();
+      weather.clock.add((_) {
+        steps++;
+        return double.infinity;
+      });
+      Future<int> stepsToFull(List<double> widths) async {
+        final banks = [
+          for (final width in widths)
+            weather.addBank((_) => null)..drift.resize(width, 26),
+        ];
+        for (final bank in banks) {
+          bank.drift.sweep(Offset.zero, const Offset(400, 0));
+        }
+        steps = 0;
+        for (var i = 0; i < 40 * 60; i++) {
+          await tester.pump(const Duration(microseconds: 16667));
+        }
+        banks.forEach(weather.removeBank);
+        return steps;
+      }
+
+      final one = await stepsToFull([266]);
+      expect(one, greaterThan(100));
+      // On their own the caps would add more than half.
+      expect(await stepsToFull([52, 266, 52]), lessThan(one * 1.25));
     });
 
     testWeather('wakes under a finger', (tester) async {

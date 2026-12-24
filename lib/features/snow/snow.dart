@@ -5,7 +5,8 @@
 /// * [SnowHost] goes around the whole app, once (`later_app.dart`). It snows
 ///   in winter, unless the user switched it off or reduced motion.
 /// * [SnowLedge] goes around a bar that snow should pile up on:
-///   `SnowLedge(radius: 30, child: bar)`. The bar looks and works as before.
+///   `SnowLedge(radius: 30, child: bar)`, or on a round button. The bar looks
+///   and works as before.
 /// * [SnowPause] goes around a page without any snow, such as the camera.
 /// * [SnowSettings] is what the user chose (Settings > Snow).
 ///

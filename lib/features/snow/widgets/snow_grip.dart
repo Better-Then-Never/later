@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/router/app_page_route.dart';
 import '../engine/snow_weather.dart';
 
 /// Keeps a sweep to the snow: a sideways drag that starts where snow lies, or
@@ -12,8 +13,9 @@ import '../engine/snow_weather.dart';
 /// So this lies on top of the app, unseen, and enters such a drag into the
 /// gesture arena before anything of the page. Everything else goes to the page
 /// as if this was not there: taps, long presses, drags up or down, and drags
-/// from beside the snow. So does a pinch with one finger on the snow and one
-/// beside it: a map that got only the other finger could not zoom.
+/// from beside the snow or from the screen's left edge, which go back. So does
+/// a pinch with one finger on the snow and one beside it: a map that got only
+/// the other finger could not zoom.
 class SnowGrip extends LeafRenderObjectWidget {
   const SnowGrip({super.key, required this.weather});
 
@@ -68,7 +70,7 @@ class RenderSnowGrip extends RenderBox {
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
     if (event is PointerDownEvent) {
-      if (_onPage.isEmpty && weather.claims(event.position)) {
+      if (_onPage.isEmpty && _isSweep(event.position)) {
         _drag.addPointer(event);
       } else {
         _onPage.add(event.pointer);
@@ -78,6 +80,11 @@ class RenderSnowGrip extends RenderBox {
       _onPage.remove(event.pointer);
     }
   }
+
+  /// Whether a sideways drag from there is one. Where a page is swiped back
+  /// it is not, snow or no snow: there may be no other way back.
+  bool _isSweep(Offset place) =>
+      weather.claims(place, backSwipe: AppPageRoute.backSwipeEdge);
 
   @override
   void dispose() {

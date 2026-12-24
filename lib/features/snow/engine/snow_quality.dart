@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' show FramePhase, FrameTiming;
 
 import '../../../core/logging/app_logger.dart';
@@ -29,10 +28,16 @@ class SnowQuality {
   static const int _mayBeLate = 15;
   static const int _patience = 4;
 
-  /// A frame is late when it keeps a thread busy for this many steps. Not
-  /// for one: waiting for the display to take the last frame can fill a step
-  /// to the brim on a phone that keeps up.
-  static const double _tooLong = 1.2;
+  /// A frame is late when it keeps a thread busy for longer than this: a
+  /// fifth more than a sixtieth of a second. Not for just that long: waiting
+  /// for the display to take the last frame can fill it to the brim on a phone
+  /// that keeps up.
+  ///
+  /// The same at 30 steps a second, though a frame has more time there. A
+  /// phone this slow would be in time and still be busy with the snow for as
+  /// long as the screen is on. It is better off with the drifts, which cost
+  /// nothing once they lie.
+  static const Duration _tooLong = Duration(milliseconds: 20);
 
   /// A start and a return to the app are busy whatever falls.
   static const Duration _warmUp = Duration(seconds: 3);
@@ -65,14 +70,8 @@ class SnowQuality {
     return _level != before;
   }
 
-  bool _isLate(FrameTiming frame) {
-    final longest = math.max(
-      frame.buildDuration.inMicroseconds,
-      frame.rasterDuration.inMicroseconds,
-    );
-    final step = Duration.microsecondsPerSecond / _level.stepsPerSecond;
-    return longest > step * _tooLong;
-  }
+  static bool _isLate(FrameTiming frame) =>
+      frame.buildDuration > _tooLong || frame.rasterDuration > _tooLong;
 
   void _closeWindow() {
     _lateWindows = _late > _mayBeLate ? _lateWindows + 1 : 0;

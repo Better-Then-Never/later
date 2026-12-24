@@ -32,8 +32,13 @@ class SnowDrift extends ChangeNotifier {
   /// over the navbar. Where that has to stay readable, [resize] takes a limit.
   static const double highest = 20;
 
+  /// No higher than this share of the bar's width: on a round button lies a
+  /// cap, not a tall hat.
+  static const double _share = 0.22;
+
   /// The snow's ends rise over this much longer a way than the bar's corners
-  /// (dp): round shoulders instead of a lid.
+  /// (dp), but no farther than to its middle: round shoulders instead of a
+  /// lid.
   static const double _shoulder = 12;
 
   /// Every so many seconds the snow gains two thirds of what it misses:
@@ -58,10 +63,13 @@ class SnowDrift extends ChangeNotifier {
   /// message of a chat ends 24 dp above the field, and swipes there are its.
   static const double _nearMiss = highest < 22 ? 22 - highest : 0;
 
-  /// Snow that makes one crumb (dp²). All the snow on a phone's bar makes no
-  /// more than [SnowCrumbs.most].
+  /// Snow that makes one crumb (dp²).
   @visibleForTesting
   static const double crumb = 70;
+
+  /// How high a finger tosses crumbs at most, as a share of the snow's own
+  /// height. With the drag of the air it comes to a quarter less.
+  static const double _tossed = 1.6;
 
   /// How fast sliding snow gains speed on a bar standing upright (dp/s²), and
   /// how soon it stops once the bar is level again (s).
@@ -127,6 +135,8 @@ class SnowDrift extends ChangeNotifier {
     _full = Float64List(count);
     _unslid = Float64List(count);
     final corner = math.max(1.0, math.min(radius, width / 2));
+    final shoulder = math.min(corner + _shoulder, math.max(corner, width / 2));
+    final top = math.min(limit, width * _share);
     for (var i = 0; i < count; i++) {
       final x = i * _spacing;
       final inwards = math.min(x, width - x);
@@ -136,7 +146,7 @@ class SnowDrift extends ChangeNotifier {
           0.12 * math.sin(x / 24 + _longWave) +
           0.07 * math.sin(x / 10.5 + _shortWave);
       _edge[i] = corner * (1 - _arc(inwards / corner));
-      _room[i] = limit * _arc(inwards / (corner + _shoulder));
+      _room[i] = top * _arc(inwards / shoulder);
       _full[i] = _room[i] * wave;
       _heights[i] = before.isEmpty
           ? _full[i] * (1 - _missingAfter(_snowedFor))
@@ -201,13 +211,7 @@ class SnowDrift extends ChangeNotifier {
       final top = math.max(_full[i], _heights[i]);
       final stays = under + (top - under) * wall;
       if (_heights[i] <= stays) continue;
-      // Thrown up, and along at a tenth of the finger's speed.
-      _shed(
-        i,
-        (_heights[i] - stays) * _spacing,
-        (speed / 10).clamp(-80.0, 80.0),
-        -30,
-      );
+      _shed((_heights[i] - stays) * _spacing, () => _toss(i, top, speed));
       _heights[i] = stays;
       swept = true;
     }
@@ -228,7 +232,9 @@ class SnowDrift extends ChangeNotifier {
     for (var i = 0; i < _heights.length; i++) {
       missing = math.max(missing, _full[i] - _heights[i]);
     }
-    if (_waited >= _untilSeen(missing)) {
+    // Also if it is due before another step as long as this one: so the
+    // drifts on several bars grow in the same frames while the clock sleeps.
+    if (_waited + dt / 2 >= _untilSeen(missing)) {
       final left = _missingAfter(_waited);
       for (var i = 0; i < _heights.length; i++) {
         final gap = _full[i] - _heights[i];
@@ -257,25 +263,44 @@ class SnowDrift extends ChangeNotifier {
       gone += _heights[i] - stays;
       _heights[i] = stays;
     }
-    // Outwards and down, from somewhere over the rounded corner.
+    // From somewhere over the rounded corner.
     final fromEnd = _dice.nextDouble() * math.min(_radius, _width / 2);
     final x = distance > 0 ? _width - fromEnd : fromEnd;
-    _shed((x / _spacing).round(), gone * _spacing, 30 * distance.sign, 30);
+    final end = (x / _spacing).round();
+    _shed(gone * _spacing, () => _drop(end, distance.sign));
     _changed();
     _slid = slid;
     _carried += distance;
   }
 
-  /// [amount] of snow (dp²) leaves column [i] at about ([vx], [vy]) dp a
-  /// second. Too little for a crumb waits for more.
-  void _shed(int i, double amount, double vx, double vy) {
+  /// [amount] of snow (dp²) leaves the drift: [throwOne] for every crumb it
+  /// makes. Too little for a crumb waits for more.
+  void _shed(double amount, void Function() throwOne) {
     _loose += amount;
     while (_loose >= crumb) {
       _loose -= crumb;
-      final y = _edge[i] - _heights[i] * _dice.nextDouble();
-      _crumbs.add(i * _spacing, y, vx, vy);
+      throwOne();
     }
   }
+
+  /// A finger tosses a crumb out of column [i], [height] dp high when full: up
+  /// to a little higher than that, and along at a sixth of the finger's
+  /// [speed].
+  void _toss(int i, double height, double speed) => _crumbs.add(
+    i * _spacing,
+    _edge[i] - height * _dice.nextDouble(),
+    (speed / 6).clamp(-150.0, 150.0) + 90 * (_dice.nextDouble() - 0.5),
+    -SnowCrumbs.speedToRise(height * _tossed * _dice.nextDouble()),
+  );
+
+  /// A crumb falls off the end of sliding snow, outwards to the right or, with
+  /// [side] -1, to the left.
+  void _drop(int i, double side) => _crumbs.add(
+    i * _spacing,
+    _edge[i] - _heights[i] * _dice.nextDouble(),
+    30 * side + 60 * (_dice.nextDouble() - 0.5),
+    30 - 70 * _dice.nextDouble(),
+  );
 
   /// The snow lies differently: it grows, or slides, on from this shape.
   void _changed() {

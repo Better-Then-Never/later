@@ -1,14 +1,16 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/snow/engine/snow_crumbs.dart';
 
 import 'sprite_reader.dart';
 
-const _barHeight = 68.0;
+const _bar = Size(380, 68);
+final _barHeight = _bar.height;
 
 SnowCrumbs _crumbs() =>
-    SnowCrumbs(random: Random(1))..resize(_barHeight, pixelRatio: 2.75);
+    SnowCrumbs(random: Random(1))..resize(_bar, pixelRatio: 2.75);
 
 void main() {
   test('a crumb flies up a little, falls and ends just under the bar', () {
@@ -32,14 +34,18 @@ void main() {
     expect(highest, inInclusiveRange(-25, -10));
     expect(last.dy, inInclusiveRange(_barHeight, _barHeight + 16));
     expect(smallest, lessThan(0.25), reason: 'it shrinks away');
-    expect(crumbs.sprites.scale(0), 0, reason: 'nothing of it is left behind');
+    expect(
+      crumbs.sprites.scale(0),
+      lessThan(0.002),
+      reason: 'nothing of it is left behind',
+    );
 
     expect(painted, closeTo(seconds * 60, 0.5));
     expect(crumbs.step(1 / 60), double.infinity);
     expect(painted, closeTo(seconds * 60, 0.5));
   });
 
-  test('crumbs are 5 to 7 dp and shrink only under the bar', () {
+  test('crumbs are 5 to 7 dp and come out whole under the bar', () {
     final crumbs = _crumbs();
     for (var i = 0; i < 50; i++) {
       crumbs.add(100, 0, 0, 0);
@@ -52,9 +58,21 @@ void main() {
       expect(crumbs.sprites.angle(i).abs(), lessThan(0.51));
     }
     final before = crumbs.sprites.scale(0);
-    while (crumbs.sprites.middle(0).dy < _barHeight - 5) {
+    while (crumbs.sprites.middle(0).dy < _barHeight + 2) {
       expect(crumbs.sprites.scale(0), closeTo(before, 1e-6));
       crumbs.step(1 / 60);
+    }
+  });
+
+  test('it can be thrown to about a height', () {
+    for (final height in [5.0, 20.0]) {
+      final crumbs = _crumbs()..add(100, 0, 0, -SnowCrumbs.speedToRise(height));
+      var top = 0.0;
+      for (var i = 0; crumbs.areFlying && i < 300; i++) {
+        crumbs.step(1 / 60);
+        top = max(top, -crumbs.sprites.middle(0).dy);
+      }
+      expect(top, inInclusiveRange(height * 0.6, height));
     }
   });
 
@@ -79,6 +97,33 @@ void main() {
     expect(crumbs.sprites.count, pool);
     expect(crumbs.sprites.middle(0).dx, closeTo(pool, 0.01));
     expect(crumbs.sprites.middle(1).dx, closeTo(1, 0.01));
+  });
+
+  test('a small bar gets a small pool', () {
+    final crumbs = _crumbs();
+    final large = crumbs.sprites.count;
+    // More than the small one holds: it has to start over.
+    for (var i = 0; i < large / 2; i++) {
+      crumbs.add(100, 0, 0, 0);
+    }
+    // A higher bar changes nothing in the air, a narrower one clears it.
+    crumbs
+      ..resize(const Size(380, 150), pixelRatio: 2.75)
+      ..step(0);
+    expect(crumbs.areFlying, isTrue);
+    crumbs.resize(const Size(52, 52), pixelRatio: 2.75);
+    expect(crumbs.areFlying, isFalse);
+    expect(crumbs.sprites.count, lessThan(large / 5));
+    crumbs
+      ..add(20, 0, 0, 0)
+      ..step(0);
+    expect(crumbs.areFlying, isTrue);
+  });
+
+  test('without a bar there is nothing to fall from', () {
+    final crumbs = SnowCrumbs()..add(20, 0, 0, 0);
+    expect(crumbs.areFlying, isFalse);
+    expect(crumbs.step(1 / 60), double.infinity);
   });
 
   test('no time moves nothing; after a very long time all are gone', () {

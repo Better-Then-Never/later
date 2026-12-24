@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/app/appearance/appearance_controller.dart';
+import 'package:later/app/router/app_page_route.dart';
 import 'package:later/app/shell/navbar_widget.dart';
 import 'package:later/data/models/user_profile.dart';
 import 'package:later/data/repositories/repositories.dart';
@@ -105,7 +106,7 @@ void main() {
 
   /// A place in the middle of the snow on the bar, over its middle.
   Offset onSnow(WidgetTester tester) =>
-      tester.getRect(find.byType(SnowLedge)).topCenter - const Offset(0, 6);
+      tester.getRect(barIn(tester)).topCenter - const Offset(0, 6);
 
   /// Right above it, where no finger touches the snow.
   Offset aboveSnow(WidgetTester tester) =>
@@ -327,6 +328,46 @@ void main() {
       });
     }
 
+    for (final size in [UiSize.standard, UiSize.large]) {
+      testPage('a back swipe starts in the snow at the edge, a sweep beside '
+          'it, at size ${size.name}', (tester) async {
+        onPhone(tester);
+        await tester.pumpWidget(await app(const Scaffold(), scale: size.scale));
+        final pages = tester.state<NavigatorState>(find.byType(Navigator));
+        unawaited(pages.push(appRoute(const ChatPage(friendUid: 'u0'))));
+        await letSnow(tester, 35);
+
+        // On the snow of the button beside the field, in the strip where a
+        // back swipe starts and right after it.
+        final button = tester.getRect(find.byType(SnowLedge).first);
+        final edge = AppPageRoute.backSwipeEdge * size.scale;
+        final snow = snowIn(
+          driftsIn(tester, find.byType(SnowLedge).first).single,
+        );
+        for (final (x, leaves) in [(edge + 6, false), (edge - 2, true)]) {
+          // Low in the snow, right over the round edge.
+          final radius = button.width / 2;
+          final across = x - button.center.dx;
+          final up = sqrt(radius * radius - across * across);
+          final place = Offset(x, button.center.dy - up - 3);
+          expect(weatherIn(tester).claims(place), isTrue, reason: 'snow at $x');
+          await swipe(tester, place, const Offset(330, 0));
+          expect(find.byType(ReplyBar), findsNothing);
+          expect(
+            find.byType(ChatPage),
+            leaves ? findsNothing : findsOneWidget,
+            reason: 'from $x',
+          );
+          if (leaves) break;
+          expect(
+            snowIn(driftsIn(tester, find.byType(SnowLedge).first).single),
+            lessThan(snow * 0.6),
+          );
+          await letSnow(tester, 35);
+        }
+      });
+    }
+
     testPage('an open reply is not snowed in, and the field stays as it is', (
       tester,
     ) async {
@@ -338,14 +379,20 @@ void main() {
 
       final drift = driftIn(tester)!;
       final field = tester.state<EditableTextState>(find.byType(EditableText));
-      final place = tester.getRect(find.byType(SnowLedge));
+      final place = tester.getRect(barIn(tester));
       double top() => drift.heights.reduce(max);
+      // The bar stands over the buttons beside the field too.
+      Iterable<double> tops() => [
+        for (final bar in find.byType(SnowLedge).evaluate())
+          for (final drift in driftsIn(tester, find.byWidget(bar.widget)))
+            drift.heights.reduce(max),
+      ];
       void expectSameField() {
         expect(driftIn(tester), same(drift));
         expect(tester.state(find.byType(EditableText)), same(field));
         expect(field.textEditingValue.text, 'On my way');
         expect(field.widget.focusNode.hasFocus, isTrue);
-        expect(tester.getRect(find.byType(SnowLedge)), place);
+        expect(tester.getRect(barIn(tester)), place);
       }
 
       final usual = top();
@@ -357,6 +404,8 @@ void main() {
       for (var i = 0; i < 40; i++) {
         // Where its text ends if that is enlarged.
         expect(top(), inInclusiveRange(10, 13));
+        expect(tops(), hasLength(3));
+        expect(tops(), everyElement(inInclusiveRange(7, 13)));
         await letSnow(tester, 1);
       }
 
@@ -548,7 +597,7 @@ void main() {
       await letSnow(tester, 35);
       final before = snowIn(driftIn(tester)!);
       // Where the last message of a chat ends.
-      final edge = tester.getRect(find.byType(SnowLedge)).topCenter;
+      final edge = tester.getRect(barIn(tester)).topCenter;
       await swipe(tester, edge - const Offset(80, 24), const Offset(160, 20));
       expect(got, ['swipe']);
       expect(snowIn(driftIn(tester)!), lessThan(before - 300));

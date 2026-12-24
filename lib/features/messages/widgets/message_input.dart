@@ -86,6 +86,9 @@ class _MessageInputState extends State<MessageInput> {
     final screen = MediaQuery.sizeOf(context);
     final onCapsuleTap = widget.onCapsuleTap;
     final buttonSize = screen.height * 0.058;
+    // The text of the message that is answered ends 16 dp above this row, 13 dp
+    // where text is enlarged.
+    final snowLimit = widget.isReplying ? 12.0 : null;
 
     return SafeArea(
       top: false,
@@ -100,14 +103,18 @@ class _MessageInputState extends State<MessageInput> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             if (onCapsuleTap != null) ...[
-              _RoundButton(
-                size: buttonSize,
-                color: context.palette.surface,
-                tooltip: context.l10n.messagesSendCapsule,
-                onTap: onCapsuleTap,
-                child: Padding(
-                  padding: EdgeInsets.all(buttonSize * 0.14),
-                  child: Image.asset(AppIcons.sendCapsule),
+              SnowLedge(
+                radius: buttonSize / 2,
+                limit: snowLimit,
+                child: _RoundButton(
+                  size: buttonSize,
+                  color: context.palette.surface,
+                  tooltip: context.l10n.messagesSendCapsule,
+                  onTap: onCapsuleTap,
+                  child: Padding(
+                    padding: EdgeInsets.all(buttonSize * 0.14),
+                    child: Image.asset(AppIcons.sendCapsule),
+                  ),
                 ),
               ),
               SizedBox(width: screen.width * 0.02),
@@ -115,9 +122,7 @@ class _MessageInputState extends State<MessageInput> {
             Expanded(
               child: SnowLedge(
                 radius: AppRadii.l,
-                // The text of that message ends 16 dp above the field, 13 dp
-                // where text is enlarged.
-                limit: widget.isReplying ? 12 : null,
+                limit: snowLimit,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: context.palette.surface,
@@ -200,39 +205,44 @@ class _MessageInputState extends State<MessageInput> {
               ),
             ),
             SizedBox(width: screen.width * 0.02),
-            // Send, or the microphone while there is nothing to send.
-            AnimatedSwitcher(
-              duration: AppMotion.of(context, AppMotion.fast),
-              switchInCurve: AppMotion.enter,
-              switchOutCurve: AppMotion.exit,
-              transitionBuilder: (child, animation) =>
-                  ScaleTransition(scale: animation, child: child),
-              child: !_hasText && widget.onVoiceTap != null
-                  ? _RoundButton(
-                      key: const ValueKey('voice'),
-                      size: buttonSize,
-                      color: AppColors.brandGreen,
-                      tooltip: context.l10n.messagesRecordVoice,
-                      onTap: widget.onVoiceTap,
-                      child: Padding(
-                        padding: EdgeInsets.all(buttonSize * 0.22),
-                        child: Image.asset(
-                          AppIcons.capsuleMicrophone,
-                          color: AppColors.onAccent,
+            // Send, or the microphone while there is nothing to send. The snow
+            // lies on both.
+            SnowLedge(
+              radius: buttonSize / 2,
+              limit: snowLimit,
+              child: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.fast),
+                switchInCurve: AppMotion.enter,
+                switchOutCurve: AppMotion.exit,
+                transitionBuilder: (child, animation) =>
+                    ScaleTransition(scale: animation, child: child),
+                child: !_hasText && widget.onVoiceTap != null
+                    ? _RoundButton(
+                        key: const ValueKey('voice'),
+                        size: buttonSize,
+                        color: AppColors.brandGreen,
+                        tooltip: context.l10n.messagesRecordVoice,
+                        onTap: widget.onVoiceTap,
+                        child: Padding(
+                          padding: EdgeInsets.all(buttonSize * 0.22),
+                          child: Image.asset(
+                            AppIcons.capsuleMicrophone,
+                            color: AppColors.onAccent,
+                          ),
+                        ),
+                      )
+                    : _RoundButton(
+                        key: const ValueKey('send'),
+                        size: buttonSize,
+                        color: AppColors.brandGreen,
+                        tooltip: context.l10n.messagesSend,
+                        onTap: _hasText ? _send : null,
+                        child: Padding(
+                          padding: EdgeInsets.all(buttonSize * 0.18),
+                          child: Image.asset(AppIcons.messagesSend),
                         ),
                       ),
-                    )
-                  : _RoundButton(
-                      key: const ValueKey('send'),
-                      size: buttonSize,
-                      color: AppColors.brandGreen,
-                      tooltip: context.l10n.messagesSend,
-                      onTap: _hasText ? _send : null,
-                      child: Padding(
-                        padding: EdgeInsets.all(buttonSize * 0.18),
-                        child: Image.asset(AppIcons.messagesSend),
-                      ),
-                    ),
+              ),
             ),
           ],
         ),
