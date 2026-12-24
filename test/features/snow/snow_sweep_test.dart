@@ -3,9 +3,9 @@
 import 'dart:async';
 import 'dart:ui' show GestureSettings;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/app/appearance/appearance_controller.dart';
 import 'package:later/app/shell/navbar_widget.dart';
@@ -40,23 +40,24 @@ class _NoPush implements PushMessagingService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Wants every touch, but only once nobody else does: as the map, which is a
-/// platform view.
-class _LastInLine extends OneSequenceGestureRecognizer {
-  var got = 0;
+/// What a native view is told of the touches, such as the map.
+class _Map extends PlatformViewController {
+  /// The fingers it knows of, by where they came down.
+  final fingers = <Offset>[];
 
   @override
-  void acceptGesture(int pointer) => got++;
+  int get viewId => 0;
 
   @override
-  void handleEvent(PointerEvent event) =>
-      stopTrackingIfPointerNoLongerDown(event);
+  Future<void> dispatchPointerEvent(PointerEvent event) async {
+    if (event is PointerDownEvent) fingers.add(event.position);
+  }
 
   @override
-  void didStopTrackingLastPointer(int pointer) {}
+  Future<void> clearFocus() async {}
 
   @override
-  String get debugDescription => 'last in line';
+  Future<void> dispose() async {}
 }
 
 void main() {
@@ -380,37 +381,95 @@ void main() {
       expect(got, ['tap', 'long press']);
     });
 
-    testWidgets('a map gets a drag up at once and a tap in the end', (
-      tester,
-    ) async {
-      onPhone(tester);
-      final map = _LastInLine();
-      addTearDown(map.dispose);
-      await tester.pumpWidget(
-        simpleApp(
-          Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: map.addPointer,
-            child: const SizedBox.expand(),
+    group('on a map', () {
+      late _Map map;
+
+      /// The place on the snow, once enough of it lies there.
+      Future<Offset> pump(WidgetTester tester) async {
+        onPhone(tester);
+        map = _Map();
+        await tester.pumpWidget(
+          simpleApp(
+            PlatformViewSurface(
+              controller: map,
+              hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+              gestureRecognizers: const {},
+            ),
           ),
-        ),
-      );
+        );
+        await letSnow(tester, 35);
+        return onSnow(tester);
+      }
+
+      testWidgets('a drag up at once, a tap in the end, a sweep never', (
+        tester,
+      ) async {
+        final place = await pump(tester);
+        final up = await tester.startGesture(place - const Offset(60, 0));
+        await up.moveBy(const Offset(3, -7));
+        expect(map.fingers, isEmpty);
+        await up.moveBy(const Offset(1, -5));
+        expect(map.fingers, hasLength(1));
+        await up.up();
+
+        await tester.tapAt(place + const Offset(60, 0));
+        expect(map.fingers, hasLength(2));
+
+        await swipe(tester, place, right);
+        expect(map.fingers, hasLength(2));
+      });
+
+      for (final snowFirst in [true, false]) {
+        testWidgets('a pinch, the finger on the snow '
+            '${snowFirst ? 'first' : 'last'}', (tester) async {
+          final onSnow = await pump(tester);
+          final beside = onSnow - const Offset(40, 200);
+          final places = [onSnow, beside];
+          final fingers = [
+            for (final place in snowFirst ? places : places.reversed)
+              await tester.startGesture(place),
+          ];
+          await tester.pump();
+          // Even while both rest.
+          expect(map.fingers, unorderedEquals(places));
+          for (final finger in fingers) {
+            await finger.up();
+          }
+
+          // And the next finger alone sweeps again.
+          await swipe(tester, onSnow + const Offset(60, 0), right);
+          expect(map.fingers, hasLength(2));
+        });
+      }
+
+      testWidgets('two fingers on the snow once one goes up', (tester) async {
+        final place = await pump(tester);
+        final one = await tester.startGesture(place - const Offset(60, 0));
+        final other = await tester.startGesture(place + const Offset(60, 0));
+        await tester.pump();
+        expect(map.fingers, isEmpty);
+        await one.moveBy(const Offset(0, -12));
+        expect(map.fingers, hasLength(2));
+        await one.up();
+        await other.up();
+      });
+    });
+
+    testWidgets('but not a sweep with two fingers', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
       await letSnow(tester, 35);
       final place = onSnow(tester);
-
-      final up = await tester.startGesture(place - const Offset(60, 0));
-      expect(map.got, 0);
-      await up.moveBy(const Offset(3, -7));
-      expect(map.got, 0);
-      await up.moveBy(const Offset(1, -5));
-      expect(map.got, 1);
-      await up.up();
-
-      await tester.tapAt(place + const Offset(60, 0));
-      expect(map.got, 2);
-
-      await swipe(tester, place, right);
-      expect(map.got, 2);
+      final one = await tester.startGesture(place - const Offset(60, 0));
+      final other = await tester.startGesture(place + const Offset(60, 0));
+      for (var i = 0; i < 10; i++) {
+        await one.moveBy(const Offset(-6, 0));
+        await other.moveBy(const Offset(9, 0));
+        await tester.pump();
+      }
+      await one.up();
+      await other.up();
+      expect(got, isEmpty);
     });
 
     testWidgets('all of it where the snow is swept away', (tester) async {

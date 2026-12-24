@@ -56,6 +56,10 @@ void main() {
     expect(drift.liesAt(Offset(190, top / 2)), isTrue);
     expect(drift.liesAt(Offset(190, top - 7)), isTrue);
     expect(drift.liesAt(Offset(190, top - 9)), isFalse);
+    // The last message of a chat ends 24 dp above the field.
+    for (var x = 0.0; x <= _width; x++) {
+      expect(drift.liesAt(Offset(x, -23)), isFalse);
+    }
     expect(drift.liesAt(const Offset(190, 0)), isTrue);
     expect(drift.liesAt(const Offset(190, 1)), isFalse, reason: 'on the bar');
     // Down with the corner.

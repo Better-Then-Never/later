@@ -55,9 +55,12 @@ class SnowDrift extends ChangeNotifier {
   static const double _onBar = 10;
 
   /// Snow higher than this (dp) is there to be swept: well over the thin line,
-  /// which nobody aims at. A fingertip may miss it by a little (dp).
+  /// which nobody aims at.
   static const double _worthSweeping = 4;
-  static const double _nearMiss = 8;
+
+  /// By how much a fingertip may miss the snow (dp). Not up to the last
+  /// message of a chat, though, which ends 24 dp above the field.
+  static const double _nearMiss = highest < 22 ? 22 - highest : 0;
 
   /// Snow that makes one crumb (dp²).
   @visibleForTesting

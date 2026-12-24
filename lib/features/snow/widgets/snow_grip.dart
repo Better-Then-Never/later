@@ -12,7 +12,8 @@ import '../engine/snow_weather.dart';
 /// So this lies on top of the app, unseen, and enters such a drag into the
 /// gesture arena before anything of the page. Everything else goes to the page
 /// as if this was not there: taps, long presses, drags up or down, and drags
-/// from beside the snow.
+/// from beside the snow. So does a pinch with one finger on the snow and one
+/// beside it: a map that got only the other finger could not zoom.
 class SnowGrip extends LeafRenderObjectWidget {
   const SnowGrip({super.key, required this.weather});
 
@@ -43,6 +44,10 @@ class RenderSnowGrip extends RenderBox {
     // It has to want something to take part.
     ..onStart = (_) {};
 
+  /// The fingers on the screen that the page got as they came down: with one
+  /// of them there, another one on the snow is no sweep.
+  final _onPage = <int>{};
+
   set settings(DeviceGestureSettings? value) => _drag.gestureSettings = value;
 
   @override
@@ -62,8 +67,15 @@ class RenderSnowGrip extends RenderBox {
 
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
-    if (event is PointerDownEvent && weather.liesAt(event.position)) {
-      _drag.addPointer(event);
+    if (event is PointerDownEvent) {
+      if (_onPage.isEmpty && weather.liesAt(event.position)) {
+        _drag.addPointer(event);
+      } else {
+        _onPage.add(event.pointer);
+        _drag.letGo();
+      }
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _onPage.remove(event.pointer);
     }
   }
 
@@ -74,8 +86,8 @@ class RenderSnowGrip extends RenderBox {
   }
 }
 
-/// A horizontal drag that gives up once the finger goes up or down instead.
-/// The usual one waits until the finger lifts, and so would the map: it gets a
+/// A horizontal drag that gives up once a finger goes up or down instead. The
+/// usual one waits until the finger lifts, and so would the map: it gets a
 /// touch only when nobody else wants it any more.
 class _SidewaysDrag extends HorizontalDragGestureRecognizer {
   _SidewaysDrag({super.debugOwner});
@@ -96,11 +108,18 @@ class _SidewaysDrag extends HorizontalDragGestureRecognizer {
       final way = event.position - start;
       if (way.dy.abs() > way.dx.abs() &&
           way.dy.abs() > computeHitSlop(event.kind, gestureSettings)) {
-        resolvePointer(event.pointer, GestureDisposition.rejected);
+        letGo();
         return;
       }
     }
     super.handleEvent(event);
+  }
+
+  /// Leaves the fingers to the page that are not sweeping yet.
+  void letGo() {
+    for (final pointer in [..._undecided.keys]) {
+      resolvePointer(pointer, GestureDisposition.rejected);
+    }
   }
 
   @override
