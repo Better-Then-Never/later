@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui';
 
 /// Many small pictures drawn by one `Canvas.drawRawAtlas` call. The lists are
-/// laid out the way that call reads them, so a painter hands them over as
-/// they are.
+/// laid out the way that call reads them and used again for every frame.
 ///
 /// The atlas is one row of square cells, each [cell] dp wide at [pixelRatio],
 /// with a picture in its middle. The sprites take the cells in turn.
@@ -50,4 +50,16 @@ class SpriteBatch {
 
   void fade(int i, double opacity) =>
       colors[i] = (opacity * 0xFF).round() << 24 | 0xFFFFFF;
+
+  void draw(Canvas canvas, Image atlas) => canvas.drawRawAtlas(
+    atlas,
+    transforms,
+    rects,
+    colors,
+    BlendMode.modulate,
+    null,
+    _smooth,
+  );
+
+  static final _smooth = Paint()..filterQuality = FilterQuality.low;
 }

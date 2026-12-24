@@ -17,9 +17,9 @@ class SnowCrumbs extends ChangeNotifier {
 
   /// The atlas these sprites need: [kinds] different ovals, each [largest]
   /// dp across, in cells of [cell] dp.
-  static const int kinds = 3;
+  static const int kinds = 6;
   static const double largest = 7;
-  static const double cell = 10;
+  static const double cell = 12;
 
   static const int _pool = 96;
 
@@ -65,7 +65,8 @@ class SnowCrumbs extends ChangeNotifier {
     _y[i] = y;
     _vx[i] = vx + 60 * (_dice.nextDouble() - 0.5);
     _vy[i] = vy - 70 * _dice.nextDouble();
-    _angle[i] = _dice.nextDouble() * math.pi;
+    // Only a little: the light comes from above for all of them.
+    _angle[i] = _dice.nextDouble() - 0.5;
     _size[i] = 0.7 + 0.3 * _dice.nextDouble();
     _flying = true;
   }

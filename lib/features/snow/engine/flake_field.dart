@@ -6,9 +6,11 @@ import 'package:flutter/foundation.dart';
 import 'sprite_batch.dart';
 
 /// The falling flakes: small specks at three depths, the near ones bigger,
-/// faster and brighter. Each turns and sways slowly at its own pace.
+/// faster and brighter. Each rocks and sways slowly at its own pace, like a
+/// falling leaf, but never turns over: its shadow stays below.
 ///
-/// The numbers are measured on the recording this snow is modelled on.
+/// The numbers are measured on the recording this snow is modelled on. Only
+/// the flakes are a little bigger and brighter: that one has dark pages.
 /// Painters draw [sprites] until the field [isGone], and repaint when it
 /// notifies. A resting clock has to be woken after [resize] and after a change
 /// of [visible].
@@ -20,16 +22,16 @@ class FlakeField extends ChangeNotifier {
       _y[i] = dice.nextDouble();
       // The depths take turns: an even mix, however many are shown.
       _near[i] = (i % 3 + dice.nextDouble()) / 3;
-      _angle[i] = dice.nextDouble() * 2 * math.pi;
-      _turn[i] = (0.35 + 0.4 * dice.nextDouble()) * (dice.nextBool() ? 1 : -1);
+      _phase[i] = dice.nextDouble() * 2 * math.pi;
+      _pace[i] = 0.35 + 0.4 * dice.nextDouble();
     }
   }
 
   /// The atlas these sprites need: [kinds] different specks, each [largest]
   /// dp across, in cells of [cell] dp.
   static const int kinds = 8;
-  static const double largest = 4;
-  static const double cell = 8;
+  static const double largest = 5;
+  static const double cell = 12;
 
   /// No screen gets more flakes than this.
   static const int _most = 160;
@@ -53,10 +55,10 @@ class FlakeField extends ChangeNotifier {
   /// 0 the farthest, 1 the nearest.
   final _near = Float64List(_most);
 
-  /// How far each has turned (radians), which also sets its sway, and how
-  /// fast it turns (radians a second).
-  final _angle = Float64List(_most);
-  final _turn = Float64List(_most);
+  /// How far each is in its sway to and fro (radians), and how fast that goes
+  /// (radians a second).
+  final _phase = Float64List(_most);
+  final _pace = Float64List(_most);
 
   Size _size = Size.zero;
   double _lean = 0;
@@ -118,7 +120,7 @@ class FlakeField extends ChangeNotifier {
       final fall = (16 + 18 * _near[i]) * speed * dt;
       _y[i] = (_y[i] + fall / (_size.height + cell)) % 1;
       _x[i] = (_x[i] + fall * sideways / (_size.width + cell)) % 1;
-      _angle[i] += _turn[i] * speed * dt;
+      _phase[i] += _pace[i] * speed * dt;
     }
     _place();
     notifyListeners();
@@ -130,7 +132,7 @@ class FlakeField extends ChangeNotifier {
     final height = _size.height + cell;
     for (var i = 0; i < _sprites.count; i++) {
       final near = _near[i];
-      final sway = 9 * math.sin(_angle[i]);
+      final sway = 9 * math.sin(_phase[i]);
       // Near flakes shift more than far ones: the depth shows as the phone
       // leans.
       final parallax = 60 * near * _lean;
@@ -140,10 +142,11 @@ class FlakeField extends ChangeNotifier {
           // Out at one edge, in at the other, half a cell out of sight.
           (_x[i] * width + sway + parallax) % width - cell / 2,
           _y[i] * height - cell / 2,
-          _angle[i],
-          0.5 + 0.5 * near,
+          // It leans into the way it drifts.
+          0.5 * math.cos(_phase[i]),
+          0.55 + 0.45 * near,
         )
-        ..fade(i, (0.45 + 0.4 * near) * _shown);
+        ..fade(i, (0.6 + 0.4 * near) * _shown);
     }
   }
 }

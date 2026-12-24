@@ -32,6 +32,10 @@ class SnowDrift extends ChangeNotifier {
   /// bar ends about 17 dp above the field.
   static const double highest = 14;
 
+  /// The snow's ends rise over this much longer a way than the bar's corners
+  /// (dp): round shoulders instead of a lid.
+  static const double _shoulder = 12;
+
   /// Every so many seconds the snow gains two thirds of what it misses:
   /// quickly at first, then slower, until it is full after about 30.
   static const double _pace = 6;
@@ -49,6 +53,11 @@ class SnowDrift extends ChangeNotifier {
   /// A finger this far below the bar's edge (dp) is on the bar, not in the
   /// snow: tapping a button leaves the snow alone.
   static const double _onBar = 10;
+
+  /// Snow higher than this (dp) is there to be swept: well over the thin line,
+  /// which nobody aims at. A fingertip may miss it by a little (dp).
+  static const double _worthSweeping = 4;
+  static const double _nearMiss = 8;
 
   /// Snow that makes one crumb (dp²).
   @visibleForTesting
@@ -72,6 +81,11 @@ class SnowDrift extends ChangeNotifier {
   Float64List get edge => _edge;
   Float64List _edge = Float64List(0);
 
+  /// How far to the right all slides together have carried the snow (dp): the
+  /// grain in it goes along.
+  double get carried => _carried;
+  double _carried = 0;
+
   /// What each column can hold, and what it grows to.
   Float64List _room = Float64List(0);
   Float64List _full = Float64List(0);
@@ -93,10 +107,10 @@ class SnowDrift extends ChangeNotifier {
   double _loose = 0;
 
   /// Fits the drift to a bar [width] dp wide with corners of [radius]. The
-  /// snow stays where it lies; what a wider bar adds is bare. Does not
-  /// notify: a painter may call it.
-  void resize(double width, double radius) {
-    if (width <= 0 || (width == _width && radius == _radius)) return;
+  /// snow stays where it lies; what a wider bar adds is bare. Returns whether
+  /// that changed anything. Does not notify: a painter may call it.
+  bool resize(double width, double radius) {
+    if (width <= 0 || (width == _width && radius == _radius)) return false;
     _width = width;
     _radius = radius;
     final before = _heights;
@@ -111,16 +125,14 @@ class SnowDrift extends ChangeNotifier {
     final corner = math.max(1.0, math.min(radius, width / 2));
     for (var i = 0; i < count; i++) {
       final x = i * _spacing;
-      // A quarter circle over each corner: 0 at the very end, 1 on the flat.
-      final beside = 1 - (math.min(x, width - x) / corner).clamp(0.0, 1.0);
-      final round = math.sqrt(1 - beside * beside);
+      final inwards = math.min(x, width - x);
       // A long and a short wave, at most 1 together.
       final wave =
           0.81 +
           0.12 * math.sin(x / 24 + _longWave) +
           0.07 * math.sin(x / 10.5 + _shortWave);
-      _edge[i] = corner * (1 - round);
-      _room[i] = highest * round;
+      _edge[i] = corner * (1 - _arc(inwards / corner));
+      _room[i] = highest * _arc(inwards / (corner + _shoulder));
       _full[i] = _room[i] * wave;
       _heights[i] = before.isEmpty
           ? _full[i] * (1 - _missingAfter(_snowedFor))
@@ -128,6 +140,7 @@ class SnowDrift extends ChangeNotifier {
     }
     _waited = 0;
     _slid = 0;
+    return true;
   }
 
   /// A `SnowStep`. [pull] is how hard a leaning bar pulls its snow along: 1
@@ -146,6 +159,15 @@ class SnowDrift extends ChangeNotifier {
     }
     _slide((before + _speed) / 2 * dt);
     return 0;
+  }
+
+  /// Whether a finger at [place] is on snow, not just near a bar.
+  bool liesAt(Offset place) {
+    if (place.dx < 0 || place.dx > _width || _heights.isEmpty) return false;
+    final i = (place.dx / _spacing).round();
+    return _heights[i] > _worthSweeping &&
+        place.dy <= _edge[i] &&
+        place.dy >= _edge[i] - _heights[i] - _nearMiss;
   }
 
   /// A finger went [from] one place [to] another, [speed] dp a second to the
@@ -238,6 +260,7 @@ class SnowDrift extends ChangeNotifier {
     _shed((x / _spacing).round(), gone * _spacing, 30 * distance.sign, 30);
     _changed();
     _slid = slid;
+    _carried += distance;
   }
 
   /// [amount] of snow (dp²) leaves column [i] at about ([vx], [vy]) dp a
@@ -256,6 +279,12 @@ class SnowDrift extends ChangeNotifier {
     _waited = 0;
     _slid = 0;
     notifyListeners();
+  }
+
+  /// A quarter circle, from 0 at its foot to 1 on top, [way] of the way in.
+  static double _arc(double way) {
+    final left = 1 - way.clamp(0.0, 1.0);
+    return math.sqrt(1 - left * left);
   }
 
   /// The height at [place], between two columns; nothing past the ends.

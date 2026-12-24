@@ -10,6 +10,7 @@ import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../data/models/chat.dart';
 import '../../../shared/motion/app_motion_widgets.dart';
+import '../../snow/snow.dart';
 
 /// Text field in the app's white input card, with a send button (disabled
 /// while empty), when [onPhotoTap] is set a photo button inside the field,
@@ -108,82 +109,85 @@ class _MessageInputState extends State<MessageInput> {
               SizedBox(width: screen.width * 0.02),
             ],
             Expanded(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: context.palette.surface,
-                  borderRadius: AppRadii.lCircular,
-                  boxShadow: AppShadows.card(context),
-                ),
-                child: TextField(
-                  controller: _controller,
-                  focusNode: widget.focusNode,
-                  onChanged: widget.onChanged,
-                  textCapitalization: TextCapitalization.sentences,
-                  keyboardType: TextInputType.multiline,
-                  minLines: 1,
-                  maxLines: 5,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(Chat.maxMessageLength),
-                  ],
-                  style: TextStyle(
-                    fontFamily: kAppFontFamily,
-                    fontSize: screen.height * 0.021,
-                    color: context.palette.textPrimary,
+              child: SnowLedge(
+                radius: AppRadii.l,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: context.palette.surface,
+                    borderRadius: AppRadii.lCircular,
+                    boxShadow: AppShadows.card(context),
                   ),
-                  decoration: InputDecoration(
-                    hintText: context.l10n.messagesInputHint,
-                    hintStyle: TextStyle(
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: widget.focusNode,
+                    onChanged: widget.onChanged,
+                    textCapitalization: TextCapitalization.sentences,
+                    keyboardType: TextInputType.multiline,
+                    minLines: 1,
+                    maxLines: 5,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(Chat.maxMessageLength),
+                    ],
+                    style: TextStyle(
                       fontFamily: kAppFontFamily,
                       fontSize: screen.height * 0.021,
-                      color: context.palette.textMuted,
+                      color: context.palette.textPrimary,
                     ),
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screen.width * 0.045,
-                      vertical: screen.height * 0.015,
-                    ),
-                    prefixIcon: switch (widget.onStickerTap) {
-                      final onStickerTap? => Semantics(
-                        button: true,
-                        label: context.l10n.messagesStickers,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onStickerTap,
-                          child: SizedBox(
-                            width: 46,
-                            height: 44,
-                            child: CustomPaint(
-                              painter: _SmileyPainter(
-                                color: context.palette.iconMuted,
+                    decoration: InputDecoration(
+                      hintText: context.l10n.messagesInputHint,
+                      hintStyle: TextStyle(
+                        fontFamily: kAppFontFamily,
+                        fontSize: screen.height * 0.021,
+                        color: context.palette.textMuted,
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: screen.width * 0.045,
+                        vertical: screen.height * 0.015,
+                      ),
+                      prefixIcon: switch (widget.onStickerTap) {
+                        final onStickerTap? => Semantics(
+                          button: true,
+                          label: context.l10n.messagesStickers,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onStickerTap,
+                            child: SizedBox(
+                              width: 46,
+                              height: 44,
+                              child: CustomPaint(
+                                painter: _SmileyPainter(
+                                  color: context.palette.iconMuted,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      null => null,
-                    },
-                    suffixIcon: switch (widget.onPhotoTap) {
-                      final onPhotoTap? => Semantics(
-                        button: true,
-                        label: context.l10n.messagesSendPhoto,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onPhotoTap,
-                          child: SizedBox(
-                            width: 48,
-                            height: 44,
-                            child: Center(
-                              child: Image.asset(
-                                AppIcons.cameraFull,
-                                width: 24,
-                                height: 20,
+                        null => null,
+                      },
+                      suffixIcon: switch (widget.onPhotoTap) {
+                        final onPhotoTap? => Semantics(
+                          button: true,
+                          label: context.l10n.messagesSendPhoto,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onPhotoTap,
+                            child: SizedBox(
+                              width: 48,
+                              height: 44,
+                              child: Center(
+                                child: Image.asset(
+                                  AppIcons.cameraFull,
+                                  width: 24,
+                                  height: 20,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                      null => null,
-                    },
+                        null => null,
+                      },
+                    ),
                   ),
                 ),
               ),

@@ -50,6 +50,33 @@ void _expectSame(SnowDrift a, SnowDrift b, {required double within}) {
 }
 
 void main() {
+  test('snow lies between its top and the bar, a fingertip more above', () {
+    final drift = _drift(SnowCrumbs());
+    final top = -_heightAt(drift, 190);
+    expect(drift.liesAt(Offset(190, top / 2)), isTrue);
+    expect(drift.liesAt(Offset(190, top - 7)), isTrue);
+    expect(drift.liesAt(Offset(190, top - 9)), isFalse);
+    expect(drift.liesAt(const Offset(190, 0)), isTrue);
+    expect(drift.liesAt(const Offset(190, 1)), isFalse, reason: 'on the bar');
+    // Down with the corner.
+    expect(drift.liesAt(const Offset(9, 5)), isTrue);
+    for (final x in [-10.0, _width + 10]) {
+      expect(drift.liesAt(Offset(x, -5)), isFalse, reason: 'beside the bar');
+    }
+  });
+
+  test('the thin line, or no snow at all, does not count as snow', () {
+    final bare = _drift(SnowCrumbs(), snowedFor: 0);
+    expect(bare.liesAt(const Offset(190, -1)), isFalse);
+    final swept = _drift(SnowCrumbs())
+      ..sweep(const Offset(100, -6), const Offset(280, -6));
+    expect(_heightAt(swept, 190), greaterThan(0));
+    expect(swept.liesAt(const Offset(190, -1)), isFalse);
+    expect(swept.liesAt(const Offset(340, -1)), isTrue);
+    final notLaidOut = SnowDrift(SnowCrumbs(), snowedFor: 60);
+    expect(notLaidOut.liesAt(Offset.zero), isFalse);
+  });
+
   group('growing', () {
     test('from a bare bar to the full shape in half a minute, then rest', () {
       final drift = _drift(SnowCrumbs(), snowedFor: 0);

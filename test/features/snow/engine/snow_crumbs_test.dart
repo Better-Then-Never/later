@@ -48,6 +48,8 @@ void main() {
     for (var i = 0; i < 50; i++) {
       final size = crumbs.sprites.scale(i) * SnowCrumbs.largest;
       expect(size, inInclusiveRange(4.8, 7));
+      // Its light comes from above.
+      expect(crumbs.sprites.angle(i).abs(), lessThan(0.51));
     }
     final before = crumbs.sprites.scale(0);
     while (crumbs.sprites.middle(0).dy < _barHeight - 5) {

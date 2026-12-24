@@ -1,0 +1,523 @@
+// A sweep belongs to the snow: a sideways drag that starts on it does not also
+// swipe what lies behind the bar. Everything else still reaches the page.
+import 'dart:async';
+import 'dart:ui' show GestureSettings;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:later/app/appearance/appearance_controller.dart';
+import 'package:later/app/shell/navbar_widget.dart';
+import 'package:later/data/models/user_profile.dart';
+import 'package:later/data/repositories/repositories.dart';
+import 'package:later/data/services/preferences_store.dart';
+import 'package:later/data/services/push_messaging_service.dart';
+import 'package:later/data/services/voice_service.dart';
+import 'package:later/features/friends/friends_store.dart';
+import 'package:later/features/messages/chat_page.dart';
+import 'package:later/features/messages/chats_store.dart';
+import 'package:later/features/messages/messages_page.dart';
+import 'package:later/features/messages/widgets/reply_bar.dart';
+import 'package:later/features/settings/settings_store.dart';
+import 'package:later/features/snow/snow.dart';
+import 'package:later/features/snow/widgets/snow_grip.dart';
+import 'package:later/shared/motion/app_tab_pager.dart';
+import 'package:provider/provider.dart';
+
+import '../../fakes/fake_repositories.dart';
+import '../../helpers/capsule_host.dart';
+import 'snow_test_kit.dart';
+
+class _NoPush implements PushMessagingService {
+  @override
+  String? activeChatId;
+
+  @override
+  Future<void> clearChat(String chatId) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Wants every touch, but only once nobody else does: as the map, which is a
+/// platform view.
+class _LastInLine extends OneSequenceGestureRecognizer {
+  var got = 0;
+
+  @override
+  void acceptGesture(int pointer) => got++;
+
+  @override
+  void handleEvent(PointerEvent event) =>
+      stopTrackingIfPointerNoLongerDown(event);
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {}
+
+  @override
+  String get debugDescription => 'last in line';
+}
+
+void main() {
+  late SnowSettings settings;
+
+  setUp(() async => settings = await snowSettings());
+
+  void onPhone(WidgetTester tester) {
+    tester.view
+      ..devicePixelRatio = 2.75
+      ..physicalSize = const Size(411 * 2.75, 890 * 2.75)
+      // An Android phone takes 8 dp for a drag, not the 18 of Flutter.
+      ..gestureSettings = const GestureSettings(physicalTouchSlop: 8 * 2.75);
+    addTearDown(tester.view.reset);
+  }
+
+  Widget withNavbar(Widget page) => Scaffold(
+    body: Stack(
+      children: [
+        page,
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: NavbarWidget(selectedIndex: 0, onItemTapped: (_) {}),
+        ),
+      ],
+    ),
+  );
+
+  /// An app of one simple [page] and the navbar.
+  Widget simpleApp(Widget page, {bool pause = false}) {
+    final home = withNavbar(page);
+    return ChangeNotifierProvider(
+      create: (_) => ChatsStore(FakeChatRepository()),
+      child: snowyApp(
+        settings: settings,
+        home: pause ? SnowPause(child: home) : home,
+      ),
+    );
+  }
+
+  /// A place in the middle of the snow on the bar, over its middle.
+  Offset onSnow(WidgetTester tester) =>
+      tester.getRect(find.byType(SnowLedge)).topCenter - const Offset(0, 6);
+
+  /// Scrolls the page until a [type] is at [place]. Without it a test would
+  /// pass for the wrong reason: with nothing there to swipe.
+  Future<void> bringTo(WidgetTester tester, Offset place, String type) async {
+    bool isThere() => find
+        .byElementPredicate((element) {
+          if ('${element.widget.runtimeType}' != type) return false;
+          final box = element.renderObject! as RenderBox;
+          return MatrixUtils.transformRect(
+            box.getTransformTo(null),
+            Offset.zero & box.size,
+          ).deflate(3).contains(place);
+        })
+        .evaluate()
+        .isNotEmpty;
+
+    final list = tester.state<ScrollableState>(
+      find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    for (var tries = 0; !isThere(); tries++) {
+      expect(tries, lessThan(20), reason: 'no $type can be brought there');
+      list.position.jumpTo(list.position.pixels + 10);
+      await tester.pump();
+    }
+  }
+
+  /// Swipes [by] so far: in small steps, or in a few large ones as a flick
+  /// does. There the first is a drag already, for everybody at once.
+  Future<void> swipe(
+    WidgetTester tester,
+    Offset from,
+    Offset by, {
+    bool flick = false,
+  }) async {
+    final finger = await tester.startGesture(from);
+    final steps = flick ? 4 : 60;
+    for (var i = 1; i <= steps; i++) {
+      await finger.moveBy(
+        by / steps.toDouble(),
+        timeStamp: Duration(milliseconds: 16 * i),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await finger.up(timeStamp: Duration(milliseconds: 16 * steps + 1));
+    await letSnow(tester, 1);
+  }
+
+  const right = Offset(200, 0);
+  const left = Offset(-200, 0);
+  const ways = [
+    ('to the right', right, false),
+    ('to the left', left, false),
+    ('in a flick to the right', right, true),
+    ('in a flick to the left', left, true),
+    ('in a slanted flick', Offset(200, -60), true),
+  ];
+
+  /// Flutter 3.50 reports that the chat rows hide their ripple. That is not
+  /// about the snow, and CI's Flutter does not.
+  void testPage(String name, Future<void> Function(WidgetTester) body) =>
+      testWidgets(name, (tester) async {
+        final report = FlutterError.onError;
+        FlutterError.onError = (details) {
+          if (!'${details.exception}'.contains('ListTile background color')) {
+            report?.call(details);
+          }
+        };
+        try {
+          await body(tester);
+        } finally {
+          FlutterError.onError = report;
+        }
+      });
+
+  group('the real pages:', () {
+    late FakeSettingsRepository saved;
+    late FakeChatRepository chats;
+    late SettingsStore store;
+
+    Future<Widget> app(Widget home, {double scale = 1}) async {
+      final users = FakeUserRepository();
+      final people = [
+        for (var i = 0; i < 12; i++)
+          UserProfile(uid: 'u$i', name: 'Friend $i', username: 'friend$i'),
+      ];
+      people.forEach(users.put);
+      saved = FakeSettingsRepository();
+      chats = FakeChatRepository();
+      for (var i = 0; i < 12; i++) {
+        await chats.sendText(
+          from: 'u$i',
+          to: 'me',
+          text: 'Coffee tomorrow?',
+          messageId: 'c$i',
+        );
+        await chats.sendText(
+          from: 'u0',
+          to: 'me',
+          text: 'Look at this one, number $i',
+          messageId: 'm$i',
+        );
+      }
+      store = SettingsStore(saved)..attach('me');
+      final prefs = PreferencesStore();
+      await prefs.init();
+      return MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: store),
+          ChangeNotifierProvider(
+            create: (_) => ChatsStore(chats)..attach('me'),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => FriendsStore(
+              friends: FakeFriendsRepository(),
+              users: users,
+              notifications: FakeNotificationRepository(),
+            )..attach('me'),
+          ),
+          Provider<SocialRepository>.value(value: FakeSocialRepository()),
+          Provider<PushMessagingService>.value(value: _NoPush()),
+          Provider(create: (_) => VoiceService()),
+          Provider.value(value: prefs),
+        ],
+        child: capsuleHost(
+          people: people,
+          child: snowyApp(settings: settings, home: home, scale: scale),
+        ),
+      );
+    }
+
+    /// Whether any chat was pinned or muted.
+    bool rowSwiped() {
+      final mine = saved.docs['me'];
+      return mine != null &&
+          (mine.pinnedChats.isNotEmpty || mine.mutedChats.isNotEmpty);
+    }
+
+    for (final (name, by, flick) in ways) {
+      testPage('a sweep $name neither pins nor mutes the chat behind', (
+        tester,
+      ) async {
+        onPhone(tester);
+        await tester.pumpWidget(await app(withNavbar(const MessagesPage())));
+        await letSnow(tester, 35);
+        final before = snowIn(driftIn(tester)!);
+        final place = onSnow(tester);
+        await bringTo(tester, place, 'Dismissible');
+        await swipe(tester, place, by, flick: flick);
+        expect(rowSwiped(), isFalse);
+        expect(snowIn(driftIn(tester)!), lessThan(before - 300));
+
+        // Now that the snow is gone, the same place is the row's again.
+        await swipe(tester, place, by, flick: flick);
+        expect(rowSwiped(), isTrue);
+      });
+    }
+
+    testPage('beside the snow a row is swiped as ever', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(await app(withNavbar(const MessagesPage())));
+      await letSnow(tester, 35);
+      final before = snowIn(driftIn(tester)!);
+      final place = onSnow(tester) - const Offset(0, 40);
+      await bringTo(tester, place, 'Dismissible');
+      await swipe(tester, place, right);
+      expect(rowSwiped(), isTrue);
+      expect(snowIn(driftIn(tester)!), greaterThan(before - 1));
+    });
+
+    testPage('it holds with a larger interface', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(
+        await app(withNavbar(const MessagesPage()), scale: UiSize.large.scale),
+      );
+      await letSnow(tester, 35);
+      final place = onSnow(tester);
+      await bringTo(tester, place, 'Dismissible');
+      await swipe(tester, place, right);
+      expect(rowSwiped(), isFalse);
+      await swipe(tester, place, right);
+      expect(rowSwiped(), isTrue);
+    });
+
+    for (final flick in [false, true]) {
+      testPage('a sweep over the text field starts no reply'
+          '${flick ? ', nor does a flick' : ''}', (tester) async {
+        onPhone(tester);
+        await tester.pumpWidget(await app(const ChatPage(friendUid: 'u0')));
+        await letSnow(tester, 35);
+        // The page ends a little above the field, so only the top of the snow
+        // lies over it.
+        final place = onSnow(tester) - const Offset(80, 4);
+        await bringTo(tester, place, '_SwipeToReply');
+        await swipe(tester, place, right, flick: flick);
+        expect(find.byType(ReplyBar), findsNothing);
+        await swipe(tester, place, right, flick: flick);
+        expect(find.byType(ReplyBar), findsOneWidget);
+      });
+    }
+  });
+
+  for (final (name, by, flick) in ways) {
+    testWidgets('a sweep $name leaves the tab as it is', (tester) async {
+      onPhone(tester);
+      final told = <int>[];
+      await tester.pumpWidget(
+        simpleApp(
+          AppTabPager(
+            index: 1,
+            count: 3,
+            onChanged: told.add,
+            builder: (_, i) => const SizedBox.expand(),
+          ),
+        ),
+      );
+      await letSnow(tester, 35);
+      // More than half the page, or it would swing back.
+      final place = onSnow(tester) - Offset(by.dx / 2, 0);
+      await swipe(tester, place, by * 1.2, flick: flick);
+      expect(told, isEmpty);
+      await swipe(tester, place, by * 1.2, flick: flick);
+      expect(told, [by.dx < 0 ? 2 : 0]);
+    });
+  }
+
+  group('what is no sweep reaches the page:', () {
+    late List<String> got;
+    late ScrollController list;
+
+    setUp(() {
+      got = [];
+      list = ScrollController();
+    });
+    tearDown(() => list.dispose());
+
+    Widget app({bool pause = false}) => simpleApp(
+      ListView.builder(
+        controller: list,
+        itemExtent: 50,
+        itemBuilder: (_, i) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => got.add('tap'),
+          onLongPress: () => got.add('long press'),
+          onHorizontalDragStart: (_) => got.add('swipe'),
+        ),
+      ),
+      pause: pause,
+    );
+
+    bool isHit(WidgetTester tester) => tester
+        .hitTestOnBinding(onSnow(tester))
+        .path
+        .any((entry) => entry.target is RenderSnowGrip);
+
+    testWidgets('a tap, a long press, a drag up and one down', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      await letSnow(tester, 35);
+      // Each at a place of its own: a touch takes the snow away.
+      final middle = onSnow(tester);
+      await tester.tapAt(middle);
+      expect(got, ['tap']);
+      await tester.longPressAt(middle - const Offset(60, 0));
+      expect(got, ['tap', 'long press']);
+      await swipe(tester, middle + const Offset(60, 0), const Offset(10, -200));
+      final up = list.offset;
+      expect(up, greaterThan(150));
+      await swipe(
+        tester,
+        middle + const Offset(120, 0),
+        const Offset(10, 60),
+        flick: true,
+      );
+      expect(list.offset, lessThan(up - 20));
+      expect(got, ['tap', 'long press']);
+    });
+
+    testWidgets('a map gets a drag up at once and a tap in the end', (
+      tester,
+    ) async {
+      onPhone(tester);
+      final map = _LastInLine();
+      addTearDown(map.dispose);
+      await tester.pumpWidget(
+        simpleApp(
+          Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: map.addPointer,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+      await letSnow(tester, 35);
+      final place = onSnow(tester);
+
+      final up = await tester.startGesture(place - const Offset(60, 0));
+      expect(map.got, 0);
+      await up.moveBy(const Offset(3, -7));
+      expect(map.got, 0);
+      await up.moveBy(const Offset(1, -5));
+      expect(map.got, 1);
+      await up.up();
+
+      await tester.tapAt(place + const Offset(60, 0));
+      expect(map.got, 2);
+
+      await swipe(tester, place, right);
+      expect(map.got, 2);
+    });
+
+    testWidgets('all of it where the snow is swept away', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      await letSnow(tester, 35);
+      final place = onSnow(tester);
+      await swipe(tester, place, right);
+      await swipe(tester, place, right);
+      expect(got, ['swipe']);
+    });
+
+    testWidgets('on a sheet over the page', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      await letSnow(tester, 35);
+      final place = onSnow(tester);
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.byType(ListView)),
+          builder: (_) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (_) => got.add('sheet'),
+          ),
+        ),
+      );
+      await letSnow(tester, 1);
+      await swipe(tester, place, right);
+      expect(got, ['sheet']);
+    });
+
+    testWidgets('and without snow on the bars nothing is in the way', (
+      tester,
+    ) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      expect(isHit(tester), isTrue);
+
+      Future<void> without(String what, Future<void> Function(bool) set) async {
+        await set(true);
+        await letSnow(tester, 1);
+        expect(isHit(tester), isFalse, reason: what);
+        await set(false);
+        await letSnow(tester, 1);
+        expect(isHit(tester), isTrue, reason: 'no longer: $what');
+      }
+
+      await without('switched off', (isOff) async {
+        unawaited(settings.setEnabled(!isOff));
+      });
+      await without('no snow on the bars', (isOff) async {
+        unawaited(settings.setDrifts(!isOff));
+      });
+      await without('paused', (isOff) => tester.pumpWidget(app(pause: isOff)));
+      await without('in the background', (isOff) async {
+        tester.binding.handleAppLifecycleStateChanged(
+          isOff ? AppLifecycleState.hidden : AppLifecycleState.resumed,
+        );
+      });
+    });
+
+    testWidgets('and in summer nothing is either', (tester) async {
+      settings = await snowSettings(now: () => DateTime(2026, 7));
+      await tester.pumpWidget(app());
+      await letSnow(tester, 1);
+      expect(isHit(tester), isFalse);
+    });
+
+    testWidgets('a screen reader finds nothing to swipe', (tester) async {
+      onPhone(tester);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(simpleApp(const SizedBox()));
+      await letSnow(tester, 35);
+      expect(isHit(tester), isTrue);
+      expect(find.semantics.byLabel('Messages'), findsOne);
+      expect(find.semantics.byAction(SemanticsAction.scrollLeft), findsNothing);
+      expect(
+        find.semantics.byAction(SemanticsAction.scrollRight),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('a touch when the snow makes a mistake', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      weatherIn(tester).addBank((_) => throw StateError('no such bar'));
+      final reported = <Object>[];
+      final report = FlutterError.onError;
+      FlutterError.onError = (details) => reported.add(details.exception);
+      await tester.tapAt(const Offset(200, 200));
+      FlutterError.onError = report;
+      expect(got, ['tap']);
+      expect(reported, isNotEmpty);
+      expect(reported, everyElement(isStateError));
+    });
+
+    testWidgets('the app may go in the middle of a sweep', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      await letSnow(tester, 35);
+      final finger = await tester.startGesture(onSnow(tester));
+      await finger.moveBy(const Offset(30, 0));
+      await tester.pumpWidget(const SizedBox());
+      await finger.moveBy(const Offset(30, 0));
+      await finger.up();
+      await tester.pump(const Duration(seconds: 1));
+    });
+  });
+}

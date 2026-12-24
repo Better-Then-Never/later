@@ -44,6 +44,7 @@ import '../features/notifications/notifications_store.dart';
 import '../features/notifications/push_registration.dart';
 import '../features/settings/device_settings_store.dart';
 import '../features/settings/settings_store.dart';
+import '../features/snow/snow.dart';
 import '../features/streak/streak_reminder.dart';
 import 'appearance/appearance_controller.dart';
 import 'entitlements_store.dart';
@@ -120,6 +121,7 @@ class _AppScopeState extends State<AppScope> {
   late final _chatsStore = ChatsStore(_chats);
   late final _settingsStore = SettingsStore(_settings);
   late final _deviceSettings = DeviceSettingsStore(_prefs);
+  late final _snow = SnowSettings(_prefs);
   late final _entitlements = EntitlementsStore(_config);
   late final _friendsStore = FriendsStore(
     friends: _friends,
@@ -263,6 +265,7 @@ class _AppScopeState extends State<AppScope> {
         ChangeNotifierProvider<DeviceSettingsStore>.value(
           value: _deviceSettings,
         ),
+        ChangeNotifierProvider<SnowSettings>.value(value: _snow),
         ChangeNotifierProvider<EntitlementsStore>.value(value: _entitlements),
       ],
       child: widget.child,

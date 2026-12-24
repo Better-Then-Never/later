@@ -7,11 +7,9 @@ import 'package:later/shared/widgets/photo_viewer.dart';
 Widget _app({required double scale}) => MaterialApp(
   supportedLocales: AppLocalizations.supportedLocales,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
-  // As LaterApp: the navigator inside the scale view and the snow stack.
-  builder: (context, child) => UiScaleView(
-    scale: scale,
-    child: Stack(children: [child ?? const SizedBox()]),
-  ),
+  // As LaterApp: the navigator inside the scale view.
+  builder: (context, child) =>
+      UiScaleView(scale: scale, child: child ?? const SizedBox()),
   home: Builder(
     builder: (context) => Center(
       child: TextButton(

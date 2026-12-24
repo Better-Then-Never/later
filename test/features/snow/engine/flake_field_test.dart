@@ -42,7 +42,7 @@ void main() {
     expect(_field(size: const Size(4000, 4000), flakes: 80).sprites.count, 160);
   });
 
-  test('flakes are 2 to 4 dp; the near ones are bigger, brighter, faster', () {
+  test('flakes are 3 to 5 dp; the near ones are bigger, brighter, faster', () {
     final field = _field();
     _run(field, 1);
     final before = _places(field);
@@ -53,8 +53,8 @@ void main() {
       ..sort((a, b) => sprites.scale(a).compareTo(sprites.scale(b)));
     final far = bySize.first;
     final near = bySize.last;
-    expect(sprites.scale(far) * FlakeField.largest, inInclusiveRange(2, 2.3));
-    expect(sprites.scale(near) * FlakeField.largest, inInclusiveRange(3.7, 4));
+    expect(sprites.scale(far) * FlakeField.largest, inInclusiveRange(2.7, 3));
+    expect(sprites.scale(near) * FlakeField.largest, inInclusiveRange(4.7, 5));
     expect(sprites.opacity(near), greaterThan(sprites.opacity(far) + 0.2));
 
     // Dp a second.
@@ -63,30 +63,26 @@ void main() {
     expect(fall(near), inInclusiveRange(31, 34));
   });
 
-  test('each turns and sways slowly, in its own time and either way', () {
+  test('each rocks and sways slowly in its own time, and stays upright', () {
     final field = _field();
     final sprites = field.sprites;
-    final start = [for (var i = 0; i < sprites.count; i++) sprites.angle(i)];
-    _run(field, 1);
-    final turns = [
-      for (var i = 0; i < sprites.count; i++)
-        (sprites.angle(i) - start[i] + pi) % (2 * pi) - pi,
-    ];
-    for (final turn in turns) {
-      expect(turn.abs(), inInclusiveRange(0.34, 0.76));
-    }
-    expect(turns.any((turn) => turn > 0), isTrue);
-    expect(turns.any((turn) => turn < 0), isTrue);
-
-    final paths = [
-      for (final place in _places(field)) [place.dx],
-    ];
+    final paths = [for (var i = 0; i < sprites.count; i++) <double>[]];
+    final leans = [for (var i = 0; i < sprites.count; i++) <double>[]];
     for (var i = 0; i < 20 * 60; i++) {
       field.step(1 / 60);
       for (final (j, place) in _places(field).indexed) {
         paths[j].add(place.dx);
+        leans[j].add(sprites.angle(j));
       }
     }
+    for (final lean in leans) {
+      // Its light comes from above and its shadow lies below.
+      expect(lean.reduce(max), closeTo(0.5, 0.02));
+      expect(lean.reduce(min), closeTo(-0.5, 0.02));
+      expect((lean[60] - lean[0]).abs(), lessThan(0.4));
+    }
+    expect(leans.any((lean) => lean.first > 0.1), isTrue);
+    expect(leans.any((lean) => lean.first < -0.1), isTrue);
     for (final path in paths) {
       final left = path.reduce(min);
       final right = path.reduce(max);
@@ -254,7 +250,7 @@ void main() {
     field.resize(Size.zero, flakes: 28, pixelRatio: 2.75);
     _run(field, 0.2);
     for (final place in _places(field)) {
-      expect(place.distance, lessThan(6));
+      expect(place.distance, lessThan(FlakeField.cell));
     }
     field.resize(_phone, flakes: 28, pixelRatio: 2.75);
     for (final top in [0.0, _phone.height / 3, _phone.height * 2 / 3]) {

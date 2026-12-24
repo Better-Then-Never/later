@@ -109,6 +109,14 @@ abstract final class AppColors {
   static const stampBlue = Color(0xFF1E68C4);
   static const stampPurple = Color(0xFF8A35B8);
 
+  // The winter snow (lib/features/snow), the same in light and dark: white,
+  // shaded with a cold blue so that it shows on white bars and pages too.
+  static const snow = Color(0xFFFFFFFF);
+  static const snowShade = Color(0xFFCFDDEB);
+
+  /// Its soft edges, nearly see-through: dark enough to vanish on dark pages.
+  static const snowShadow = Color(0xFF0B2E5C);
+
   // The drawn pictures of the sign-in pages (Figma "20 · Sign in rework"):
   // a photo's sky, and a map's water, park and blocks.
   static const artSkyTop = Color(0xFF6FC2FF);

@@ -1,0 +1,117 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+import '../engine/snow_weather.dart';
+
+/// Keeps a sweep through lying snow to the snow: a sideways drag that starts
+/// there must not also swipe the row or the tab behind it.
+///
+/// The sweeping is not done here: [SnowWeather] follows every finger. It
+/// cannot claim one though, as it only hears of a move after all recognizers.
+/// So this lies on top of the app, unseen, and enters such a drag into the
+/// gesture arena before anything of the page. Everything else goes to the page
+/// as if this was not there: taps, long presses, drags up or down, and drags
+/// from beside the snow.
+class SnowGrip extends LeafRenderObjectWidget {
+  const SnowGrip({super.key, required this.weather});
+
+  final SnowWeather weather;
+
+  @override
+  RenderSnowGrip createRenderObject(BuildContext context) =>
+      RenderSnowGrip(weather)..settings = _settings(context);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderSnowGrip renderObject) =>
+      renderObject
+        ..weather = weather
+        ..settings = _settings(context);
+
+  /// How far a finger moves before it is a drag, on this phone. Without it the
+  /// page would know sooner.
+  static DeviceGestureSettings? _settings(BuildContext context) =>
+      MediaQuery.maybeGestureSettingsOf(context);
+}
+
+class RenderSnowGrip extends RenderBox {
+  RenderSnowGrip(this.weather);
+
+  SnowWeather weather;
+
+  late final _drag = _SidewaysDrag(debugOwner: this)
+    // It has to want something to take part.
+    ..onStart = (_) {};
+
+  set settings(DeviceGestureSettings? value) => _drag.gestureSettings = value;
+
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  /// Hears of the touch without keeping it from what lies below. Where the
+  /// snow lies is asked in [handleEvent]: a mistake there is reported, one
+  /// here would cost the app the touch.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (weather.watchesFingers) result.add(BoxHitTestEntry(this, position));
+    return false;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is PointerDownEvent && weather.liesAt(event.position)) {
+      _drag.addPointer(event);
+    }
+  }
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
+  }
+}
+
+/// A horizontal drag that gives up once the finger goes up or down instead.
+/// The usual one waits until the finger lifts, and so would the map: it gets a
+/// touch only when nobody else wants it any more.
+class _SidewaysDrag extends HorizontalDragGestureRecognizer {
+  _SidewaysDrag({super.debugOwner});
+
+  /// Where the fingers came down that may still go either way.
+  final _undecided = <int, Offset>{};
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    _undecided[event.pointer] = event.position;
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    final start = _undecided[event.pointer];
+    if (start != null && event is PointerMoveEvent) {
+      final way = event.position - start;
+      if (way.dy.abs() > way.dx.abs() &&
+          way.dy.abs() > computeHitSlop(event.kind, gestureSettings)) {
+        resolvePointer(event.pointer, GestureDisposition.rejected);
+        return;
+      }
+    }
+    super.handleEvent(event);
+  }
+
+  @override
+  void acceptGesture(int pointer) {
+    _undecided.remove(pointer);
+    super.acceptGesture(pointer);
+  }
+
+  @override
+  void rejectGesture(int pointer) {
+    _undecided.remove(pointer);
+    super.rejectGesture(pointer);
+  }
+}
