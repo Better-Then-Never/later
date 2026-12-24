@@ -45,7 +45,7 @@ class SnowSettings extends ChangeNotifier {
       _amount = SnowAmount.parse(_prefs.deviceStringSync(_amountKey)),
       _speed = SnowSpeed.parse(_prefs.deviceStringSync(_speedKey)),
       _drifts = _prefs.deviceStringSync(_driftsKey) != 'false',
-      _reactsToMovement = _prefs.deviceStringSync(_movementKey) == 'true';
+      _reactsToMovement = _prefs.deviceStringSync(_movementKey) != 'false';
 
   final PreferencesStore _prefs;
   final DateTime Function() _now;

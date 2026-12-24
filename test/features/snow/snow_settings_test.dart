@@ -26,13 +26,13 @@ void main() {
     );
   }
 
-  test('snow is on by default, following the phone is not', () {
+  test('all of the snow is on by default', () {
     final settings = SnowSettings(prefs);
     expect(settings.enabled, isTrue);
     expect(settings.amount, SnowAmount.auto);
     expect(settings.speed, SnowSpeed.normal);
     expect(settings.drifts, isTrue);
-    expect(settings.reactsToMovement, isFalse);
+    expect(settings.reactsToMovement, isTrue);
   });
 
   test('every choice is told at once and still there next time', () async {
@@ -42,15 +42,15 @@ void main() {
 
     // One at a time: none may be saved in the place of another.
     await settings.setDrifts(false);
-    expect(nextTime(), (true, SnowAmount.auto, SnowSpeed.normal, false, false));
-    await settings.setReactsToMovement(true);
     expect(nextTime(), (true, SnowAmount.auto, SnowSpeed.normal, false, true));
+    await settings.setReactsToMovement(false);
+    expect(nextTime(), (true, SnowAmount.auto, SnowSpeed.normal, false, false));
     await settings.setSpeed(SnowSpeed.calm);
-    expect(nextTime(), (true, SnowAmount.auto, SnowSpeed.calm, false, true));
+    expect(nextTime(), (true, SnowAmount.auto, SnowSpeed.calm, false, false));
     await settings.setAmount(SnowAmount.heavy);
-    expect(nextTime(), (true, SnowAmount.heavy, SnowSpeed.calm, false, true));
+    expect(nextTime(), (true, SnowAmount.heavy, SnowSpeed.calm, false, false));
     await settings.setEnabled(false);
-    expect(nextTime(), (false, SnowAmount.heavy, SnowSpeed.calm, false, true));
+    expect(nextTime(), (false, SnowAmount.heavy, SnowSpeed.calm, false, false));
     expect(told, 5);
 
     // The same choice again is no news.
@@ -73,7 +73,7 @@ void main() {
     expect(settings.amount, SnowAmount.auto);
     expect(settings.speed, SnowSpeed.normal);
     expect(settings.drifts, isTrue);
-    expect(settings.reactsToMovement, isFalse);
+    expect(settings.reactsToMovement, isTrue);
   });
 
   test('the season is asked anew each time', () {

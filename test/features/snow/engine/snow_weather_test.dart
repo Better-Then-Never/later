@@ -165,13 +165,13 @@ void main() {
     ) async {
       watchClock();
       update();
-      expect((await running(tester)).sensor, isFalse);
-      unawaited(settings.setReactsToMovement(true));
-      update();
       expect((await running(tester)).sensor, isTrue);
       unawaited(settings.setReactsToMovement(false));
       update();
       expect((await running(tester)).sensor, isFalse);
+      unawaited(settings.setReactsToMovement(true));
+      update();
+      expect((await running(tester)).sensor, isTrue);
     });
 
     testWeather('the frame timings only for the amount Auto', (tester) async {

@@ -166,7 +166,7 @@ void main() {
       expect(card(tester, 'AMOUNT'), ['[Auto]', 'Light', 'Normal', 'Heavy']);
       expect(card(tester, 'SPEED'), ['Calm', '[Normal]', 'Brisk']);
       expect(isOn(tester, 'Snow piles up'), isTrue);
-      expect(isOn(tester, 'React to phone movement'), isFalse);
+      expect(isOn(tester, 'React to phone movement'), isTrue);
 
       await tester.tap(option('AMOUNT', 'Heavy'));
       await tester.tap(option('SPEED', 'Calm'));
@@ -176,7 +176,7 @@ void main() {
       expect(snow.amount, SnowAmount.heavy);
       expect(snow.speed, SnowSpeed.calm);
       expect(snow.drifts, isFalse);
-      expect(snow.reactsToMovement, isTrue);
+      expect(snow.reactsToMovement, isFalse);
 
       await tester.pumpWidget(const SizedBox());
       await tester.runAsync(() async {
@@ -188,7 +188,7 @@ void main() {
       expect(card(tester, 'AMOUNT'), ['Auto', 'Light', 'Normal', '[Heavy]']);
       expect(card(tester, 'SPEED'), ['[Calm]', 'Normal', 'Brisk']);
       expect(isOn(tester, 'Snow piles up'), isFalse);
-      expect(isOn(tester, 'React to phone movement'), isTrue);
+      expect(isOn(tester, 'React to phone movement'), isFalse);
     });
 
     testWidgets('off hides the rest, on brings it back as it was', (
@@ -208,7 +208,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(snow.enabled, isTrue);
       expect(card(tester, 'AMOUNT'), ['Auto', '[Light]', 'Normal', 'Heavy']);
-      expect(isOn(tester, 'React to phone movement'), isTrue);
+      expect(isOn(tester, 'React to phone movement'), isFalse);
     });
 
     for (final (who, features) in [
@@ -270,7 +270,7 @@ void main() {
           'React to phone movement',
           'Tilt your phone and the snow goes with it. Uses a little more '
               'battery.',
-          false,
+          true,
         ),
       ]) {
         expect(
