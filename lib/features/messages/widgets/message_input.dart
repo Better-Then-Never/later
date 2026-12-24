@@ -117,7 +117,7 @@ class _MessageInputState extends State<MessageInput> {
                 radius: AppRadii.l,
                 // The text of that message ends 16 dp above the field, 13 dp
                 // where text is enlarged.
-                room: widget.isReplying ? 12 : null,
+                limit: widget.isReplying ? 12 : null,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: context.palette.surface,

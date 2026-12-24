@@ -21,7 +21,7 @@ class SnowLedge extends StatefulWidget {
   const SnowLedge({
     super.key,
     required this.radius,
-    this.room,
+    this.limit,
     required this.child,
   });
 
@@ -31,7 +31,7 @@ class SnowLedge extends StatefulWidget {
   /// How high the snow may lie (dp), when something close above the bar has to
   /// stay readable. As soon as this changes the snow sinks to it, or has room
   /// to grow back.
-  final double? room;
+  final double? limit;
   final Widget child;
 
   @override
@@ -91,17 +91,17 @@ class _SnowLedgeState extends State<SnowLedge> {
         SnowLayer(painter: isBare ? null : CrumbPainter(bank.crumbs, pictures)),
         widget.child,
         TweenAnimationBuilder(
-          tween: Tween(end: widget.room ?? SnowDrift.highest),
+          tween: Tween(end: widget.limit ?? SnowDrift.highest),
           duration: AppMotion.of(context, AppMotion.standard),
           curve: AppMotion.emphasizedCurve,
-          builder: (context, room, _) => SnowLayer(
+          builder: (context, limit, _) => SnowLayer(
             painter: isBare
                 ? null
                 : DriftPainter(
                     bank.drift,
                     pictures,
                     radius: widget.radius,
-                    limit: room,
+                    limit: limit,
                     onResized: scope.weather.clock.wake,
                   ),
           ),

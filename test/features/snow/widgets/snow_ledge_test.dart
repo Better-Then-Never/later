@@ -34,13 +34,13 @@ void main() {
   Widget bar({
     double width = 300,
     double height = 60,
-    double? room,
+    double? limit,
     Widget child = const Text('bar'),
   }) => Align(
     alignment: Alignment.bottomCenter,
     child: SnowLedge(
       radius: 20,
-      room: room,
+      limit: limit,
       child: SizedBox(width: width, height: height, child: child),
     ),
   );
@@ -212,7 +212,7 @@ void main() {
     expect(snowIn(drift), greaterThan(full * 1.5));
   });
 
-  testWidgets('with less room over it the snow sinks, then grows back', (
+  testWidgets('under a limit the snow sinks, and without it grows back', (
     tester,
   ) async {
     await tester.pumpWidget(app(bar()));
@@ -222,7 +222,7 @@ void main() {
     final usual = top();
     final (page, inBar) = (tester.element(find.text('bar')), find.text('bar'));
 
-    await tester.pumpWidget(app(bar(room: 10)));
+    await tester.pumpWidget(app(bar(limit: 10)));
     await tester.pump(const Duration(milliseconds: 60));
     expect(top(), inExclusiveRange(10, usual), reason: 'on its way');
     await tester.pump(const Duration(milliseconds: 150));
@@ -342,8 +342,8 @@ void main() {
       expect(snowIn(driftIn(tester)!), greaterThan(full * 1.5));
     });
 
-    testWidgets('more room above a bar gets more', (tester) async {
-      await tester.pumpWidget(quiet(bar(room: 10)));
+    testWidgets('a bar without its limit gets more', (tester) async {
+      await tester.pumpWidget(quiet(bar(limit: 10)));
       await letSnow(tester, 60);
       final low = snowIn(driftIn(tester)!);
       await tester.pumpWidget(quiet(bar()));

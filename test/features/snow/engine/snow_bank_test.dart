@@ -11,9 +11,14 @@ import 'sprite_reader.dart';
 /// Where the bar's top left corner is on the screen.
 const _bar = Offset(16, 700);
 
-SnowBank _bank({Offset? Function(Offset onScreen)? toBar}) {
+class _Tilt extends SnowTilt {
+  @override
+  double pull = 0;
+}
+
+SnowBank _bank({Offset? Function(Offset onScreen)? toBar, SnowTilt? tilt}) {
   final bank = SnowBank(
-    tilt: SnowTilt(),
+    tilt: tilt ?? SnowTilt(),
     toBar: toBar ?? (onScreen) => onScreen - _bar,
     snowedFor: 60,
   );
@@ -145,6 +150,24 @@ void main() {
     bank.isCovered = false;
     isLaidOut = false;
     expect(bank.claims(place), isFalse);
+  });
+
+  test('it claims nothing while the phone leans and the snow slides off', () {
+    final tilt = _Tilt();
+    final bank = _bank(tilt: tilt);
+    final place = _bar + const Offset(190, -5);
+    for (final side in [0.7, -0.7]) {
+      tilt.pull = side;
+      expect(bank.claims(place), isFalse);
+      for (var i = 0; i < 120; i++) {
+        bank.step(1 / 60);
+      }
+      expect(snowIn(bank.drift), 0);
+      expect(bank.claims(place), isFalse);
+      // Upright again, bare as it is: from now on snow grows back.
+      tilt.pull = 0;
+      expect(bank.claims(place), isTrue);
+    }
   });
 
   test('covered snow does not grow, but crumbs in the air still land', () {

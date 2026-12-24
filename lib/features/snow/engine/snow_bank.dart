@@ -47,9 +47,11 @@ class SnowBank {
     return math.min(wait, crumbs.step(dt));
   }
 
-  /// Whether a finger there is this snow's, and can reach it.
+  /// Whether a finger there is this snow's, and can reach it. Not while the
+  /// phone leans: the snow slides off and none grows back, however long
+  /// someone reads lying down.
   bool claims(Offset onScreen) {
-    final place = isCovered ? null : _toBar(onScreen);
+    final place = isCovered || _tilt.pull != 0 ? null : _toBar(onScreen);
     return place != null && drift.claims(place);
   }
 

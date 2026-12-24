@@ -29,8 +29,9 @@
 /// **Tuning the look**
 /// * How much falls: `SnowAmount`, and `SnowLevel` for Auto. How it falls:
 ///   `FlakeField`.
-/// * How high the snow lies: `SnowDrift.highest`. How it breaks and slides:
-///   the constants next to it.
+/// * How high the snow lies: `SnowDrift.highest`, or less on a bar with a
+///   `SnowLedge.limit`, as under an open reply in a chat. How it breaks and
+///   slides: the constants next to `highest`.
 /// * Colours: `AppColors.snow` and its neighbours. The shape of the flakes and
 ///   crumbs, and the grain: `SnowPictures`. The drift's shade and soft edge:
 ///   `DriftPainter`.
