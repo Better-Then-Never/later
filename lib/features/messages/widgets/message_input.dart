@@ -29,6 +29,7 @@ class MessageInput extends StatefulWidget {
     this.onStickerTap,
     this.onChanged,
     this.focusNode,
+    this.isReplying = false,
   });
 
   /// While the field is empty, the send button records a voice message.
@@ -46,6 +47,9 @@ class MessageInput extends StatefulWidget {
 
   /// Lets the page put the cursor here (e.g. after choosing Reply).
   final FocusNode? focusNode;
+
+  /// The message that is being answered is shown right above the field.
+  final bool isReplying;
 
   @override
   State<MessageInput> createState() => _MessageInputState();
@@ -111,6 +115,9 @@ class _MessageInputState extends State<MessageInput> {
             Expanded(
               child: SnowLedge(
                 radius: AppRadii.l,
+                // The text of that message ends 16 dp above the field, 13 dp
+                // where text is enlarged.
+                room: widget.isReplying ? 12 : null,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: context.palette.surface,

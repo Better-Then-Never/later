@@ -18,6 +18,7 @@ class DriftPainter extends CustomPainter {
     this.drift,
     this.pictures, {
     required this.radius,
+    required this.limit,
     required this.onResized,
   }) : super(repaint: drift);
 
@@ -27,7 +28,10 @@ class DriftPainter extends CustomPainter {
   /// Of the bar's top corners.
   final double radius;
 
-  /// The bar got another width: there may be room to grow.
+  /// How high the snow may lie (dp).
+  final double limit;
+
+  /// The bar or the limit changed: there may be room to grow.
   final VoidCallback onResized;
 
   final _outline = Path();
@@ -53,21 +57,19 @@ class DriftPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
   ];
 
-  /// White on top, in the shade where it meets the bar and at the tips.
+  /// White, but in the shade where it meets the bar and at the tips.
   static final Paint _body = Paint()
-    ..shader = Gradient.linear(
-      const Offset(0, -SnowDrift.highest),
-      const Offset(0, 6),
-      const [AppColors.snow, AppColors.snow, AppColors.snowShade],
-      const [0, 0.4, 1],
-    );
+    ..shader = Gradient.linear(const Offset(0, -6), const Offset(0, 6), const [
+      AppColors.snow,
+      AppColors.snowShade,
+    ]);
 
   late final Paint _grain = Paint()..shader = pictures.grain;
 
   @override
   void paint(Canvas canvas, Size size) {
     // Nobody else is told how wide the bar is.
-    if (drift.resize(size.width, radius)) onResized();
+    if (drift.resize(size.width, radius, limit: limit)) onResized();
     if (!_trace(size.width)) return;
     // The grain stays with the bar while the snow grows, and goes along when
     // it slides.
@@ -141,5 +143,8 @@ class DriftPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(DriftPainter old) =>
-      old.drift != drift || old.pictures != pictures || old.radius != radius;
+      old.drift != drift ||
+      old.pictures != pictures ||
+      old.radius != radius ||
+      old.limit != limit;
 }

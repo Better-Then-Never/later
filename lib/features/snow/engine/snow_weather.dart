@@ -103,8 +103,9 @@ class SnowWeather {
     _apply();
   }
 
-  /// Whether a finger there is on snow. A sideways drag from there is a sweep.
-  bool liesAt(Offset onScreen) => _banks.any((bank) => bank.liesAt(onScreen));
+  /// Whether a finger there is the snow's: a sideways drag from there is a
+  /// sweep.
+  bool claims(Offset onScreen) => _banks.any((bank) => bank.claims(onScreen));
 
   void dispose() {
     clock.stop();

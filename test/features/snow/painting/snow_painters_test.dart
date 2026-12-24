@@ -66,11 +66,13 @@ void main() {
   DriftPainter painter(
     SnowDrift drift, {
     double radius = _radius,
+    double limit = SnowDrift.highest,
     VoidCallback? onResized,
   }) => DriftPainter(
     drift,
     pictures,
     radius: radius,
+    limit: limit,
     onResized: onResized ?? () {},
   );
 
@@ -80,14 +82,15 @@ void main() {
       for (final x in [40, 120, 190, 260, 340]) {
         expect(picture.isSnow(x, -6), isTrue, reason: 'above the bar at $x');
         expect(picture.isSnow(x, 1), isTrue, reason: 'over its edge at $x');
-        expect(picture.at(x, -18)[3], 0, reason: 'too high at $x');
+        final above = -SnowDrift.highest.ceil() - 4;
+        expect(picture.at(x, above)[3], 0, reason: 'too high at $x');
         // The bar itself stays free.
         expect(picture.at(x, 10)[3], 0, reason: 'too low at $x');
       }
       // Round the corners it goes down with the edge, and ends there.
       for (final x in [8, 372]) {
         expect(picture.isSnow(x, 8), isTrue);
-        expect(picture.at(x, -6)[3], 0);
+        expect(picture.at(x, -SnowDrift.highest ~/ 2)[3], 0);
         expect(picture.at(x, 22)[3], 0);
       }
       for (final x in [-5, 385]) {
@@ -178,7 +181,7 @@ void main() {
       }
     });
 
-    test('says when its bar got another width, and only then', () async {
+    test('says when its bar got another width or limit, and only then', () {
       var resized = 0;
       final painted = painter(drift(), onResized: () => resized++);
       final canvas = Canvas(PictureRecorder());
@@ -191,6 +194,12 @@ void main() {
       expect(resized, 1);
       painted.paint(canvas, const Size(300, 68));
       expect(resized, 2);
+      painter(
+        painted.drift,
+        limit: 10,
+        onResized: () => resized++,
+      ).paint(canvas, const Size(300, 68));
+      expect(resized, 3);
     });
 
     test('is painted anew only when something else is to be painted', () {
@@ -198,6 +207,7 @@ void main() {
       expect(painter(one).shouldRepaint(painter(one)), isFalse);
       expect(painter(one).shouldRepaint(painter(drift())), isTrue);
       expect(painter(one, radius: 20).shouldRepaint(painter(one)), isTrue);
+      expect(painter(one, limit: 10).shouldRepaint(painter(one)), isTrue);
     });
 
     test('bends round any corner, on any bar', () async {

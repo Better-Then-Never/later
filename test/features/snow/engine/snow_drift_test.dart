@@ -7,6 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/snow/engine/snow_crumbs.dart';
 import 'package:later/features/snow/engine/snow_drift.dart';
 
+const _highest = SnowDrift.highest;
+
+/// How far above the snow it still claims a finger: the highest wave reaches
+/// 22 dp with it.
+const _above = _highest < 22 ? 22 - _highest : 0;
 const _width = 380.0;
 const _radius = 30.0;
 
@@ -50,35 +55,38 @@ void _expectSame(SnowDrift a, SnowDrift b, {required double within}) {
 }
 
 void main() {
-  test('snow lies between its top and the bar, a fingertip more above', () {
+  test('it claims what is between its top and the bar, and a little above', () {
     final drift = _drift(SnowCrumbs());
     final top = -_heightAt(drift, 190);
-    expect(drift.liesAt(Offset(190, top / 2)), isTrue);
-    expect(drift.liesAt(Offset(190, top - 7)), isTrue);
-    expect(drift.liesAt(Offset(190, top - 9)), isFalse);
+    expect(drift.claims(Offset(190, top / 2)), isTrue);
+    expect(drift.claims(Offset(190, top - _above + 0.5)), isTrue);
+    expect(drift.claims(Offset(190, top - _above - 0.5)), isFalse);
     // The last message of a chat ends 24 dp above the field.
     for (var x = 0.0; x <= _width; x++) {
-      expect(drift.liesAt(Offset(x, -23)), isFalse);
+      expect(drift.claims(Offset(x, -23)), isFalse);
     }
-    expect(drift.liesAt(const Offset(190, 0)), isTrue);
-    expect(drift.liesAt(const Offset(190, 1)), isFalse, reason: 'on the bar');
+    expect(drift.claims(const Offset(190, 0)), isTrue);
+    expect(drift.claims(const Offset(190, 1)), isFalse, reason: 'on the bar');
     // Down with the corner.
-    expect(drift.liesAt(const Offset(9, 5)), isTrue);
+    expect(drift.claims(const Offset(9, 5)), isTrue);
     for (final x in [-10.0, _width + 10]) {
-      expect(drift.liesAt(Offset(x, -5)), isFalse, reason: 'beside the bar');
+      expect(drift.claims(Offset(x, -5)), isFalse, reason: 'beside the bar');
     }
+    final notLaidOut = SnowDrift(SnowCrumbs(), snowedFor: 60);
+    expect(notLaidOut.claims(Offset.zero), isFalse);
   });
 
-  test('the thin line, or no snow at all, does not count as snow', () {
+  test('it claims as much where it was swept or has yet to fall', () {
+    final full = _drift(SnowCrumbs());
     final bare = _drift(SnowCrumbs(), snowedFor: 0);
-    expect(bare.liesAt(const Offset(190, -1)), isFalse);
     final swept = _drift(SnowCrumbs())
       ..sweep(const Offset(100, -6), const Offset(280, -6));
-    expect(_heightAt(swept, 190), greaterThan(0));
-    expect(swept.liesAt(const Offset(190, -1)), isFalse);
-    expect(swept.liesAt(const Offset(340, -1)), isTrue);
-    final notLaidOut = SnowDrift(SnowCrumbs(), snowedFor: 60);
-    expect(notLaidOut.liesAt(Offset.zero), isFalse);
+    expect(_heightAt(swept, 190), lessThan(1));
+    for (var y = -30.0; y < 5; y++) {
+      final place = Offset(190, y);
+      expect(bare.claims(place), full.claims(place), reason: 'bare at $y');
+      expect(swept.claims(place), full.claims(place), reason: 'swept at $y');
+    }
   });
 
   group('growing', () {
@@ -97,7 +105,7 @@ void main() {
       expect(_snow(drift), closeTo(full, full * 0.01));
     });
 
-    test('the full shape is wavy, 14 dp at most and 10 to 12 on average', () {
+    test('the full shape is wavy, on average four fifths of the highest', () {
       for (var seed = 0; seed < 20; seed++) {
         final drift = SnowDrift(
           SnowCrumbs(),
@@ -109,9 +117,9 @@ void main() {
             if (drift.edge[i] == 0) height,
         ];
         final average = flat.reduce((a, b) => a + b) / flat.length;
-        expect(flat.reduce(max), lessThanOrEqualTo(SnowDrift.highest));
-        expect(flat.reduce(max) - flat.reduce(min), greaterThan(2));
-        expect(average, inInclusiveRange(10, 12));
+        expect(flat.reduce(max), lessThanOrEqualTo(_highest));
+        expect(flat.reduce(max) - flat.reduce(min), greaterThan(_highest / 7));
+        expect(average, inInclusiveRange(_highest * 0.72, _highest * 0.86));
         expect(drift.heights.first, 0, reason: 'round towards the end');
         expect(drift.heights.last, 0, reason: 'round towards the end');
       }
@@ -140,7 +148,7 @@ void main() {
         steps++;
       }
       expect(seconds, inInclusiveRange(25, 40));
-      expect(steps, lessThan(200), reason: 'not 60 a second');
+      expect(steps, lessThan(_highest * 10), reason: 'a tenth of a dp each');
       expect(painted, steps, reason: 'none for nothing');
       _expectSame(drift, _drift(SnowCrumbs()), within: 0.2);
     });
@@ -163,7 +171,6 @@ void main() {
       for (var x = 60.0; x <= 320; x += 20) {
         expect(_heightAt(drift, x), inExclusiveRange(0.3, 1));
       }
-      expect(crumbs.thrown.length, inInclusiveRange(40, 75));
       // Nothing is lost but what is too little for another crumb.
       final lost = before - _snow(drift);
       final rest = lost - crumbs.thrown.length * SnowDrift.crumb;
@@ -171,7 +178,18 @@ void main() {
       for (final crumb in crumbs.thrown) {
         expect(crumb.vx, 72, reason: 'the way the finger went');
         expect(crumb.x, inInclusiveRange(10, 370));
-        expect(crumb.y, inInclusiveRange(-SnowDrift.highest, _radius));
+        expect(crumb.y, inInclusiveRange(-_highest, _radius));
+      }
+    });
+
+    test('all the snow on a phone can be in the air at once', () {
+      for (var seed = 0; seed < 20; seed++) {
+        final crumbs = _Crumbs();
+        // The navbar of a phone 430 dp wide.
+        SnowDrift(crumbs, snowedFor: 60, random: Random(seed))
+          ..resize(398, 34)
+          ..sweep(const Offset(0, -5), const Offset(398, -5));
+        expect(crumbs.thrown.length, inInclusiveRange(40, SnowCrumbs.most));
       }
     });
 
@@ -180,7 +198,7 @@ void main() {
         ..sweep(const Offset(150, -5), const Offset(230, -5));
       for (var i = 1; i < drift.heights.length; i++) {
         final step = (drift.heights[i] - drift.heights[i - 1]).abs();
-        if (drift.edge[i] == 0) expect(step, lessThan(3));
+        if (drift.edge[i] == 0) expect(step, lessThan(_highest / 5));
       }
     });
 
@@ -196,14 +214,18 @@ void main() {
     test('one quick swipe clears the way between its two ends', () {
       final drift = _drift(SnowCrumbs());
       expect(drift.sweep(const Offset(60, -60), const Offset(300, -4)), isTrue);
-      expect(_heightAt(drift, 60), greaterThan(8), reason: 'passed high above');
+      expect(
+        _heightAt(drift, 60),
+        greaterThan(_highest / 2),
+        reason: 'passed high above',
+      );
       expect(_heightAt(drift, 290), lessThan(1), reason: 'came down to it');
     });
 
     test('a finger above the snow or on the bar leaves it alone', () {
       final drift = _drift(SnowCrumbs());
       final before = _snow(drift);
-      for (final y in [-50.0, 12.0, 34.0]) {
+      for (final y in [-_highest - 30, 12.0, 34.0]) {
         expect(drift.sweep(Offset(50, y), Offset(330, y)), isFalse);
       }
       expect(_snow(drift), before);
@@ -239,7 +261,11 @@ void main() {
         _run(drift, 0.5, pull: pull);
         final (high, low) = pull > 0 ? (60.0, 300.0) : (320.0, 80.0);
         expect(_heightAt(drift, high), 0, reason: 'the high end is bare');
-        expect(_heightAt(drift, low), greaterThan(8), reason: 'in one piece');
+        expect(
+          _heightAt(drift, low),
+          greaterThan(_highest / 2),
+          reason: 'in one piece',
+        );
 
         _run(drift, 1, pull: pull);
         expect(_snow(drift), 0);
@@ -281,7 +307,7 @@ void main() {
         ..sweep(const Offset(150, -5), const Offset(250, -5))
         ..step(1 / 60, pull: 0.7);
       expect(_heightAt(drift, 200), lessThan(1));
-      expect(_heightAt(drift, 320), greaterThan(8));
+      expect(_heightAt(drift, 320), greaterThan(_highest / 2));
     });
 
     test('it never stands higher than the bar can hold', () {
@@ -289,8 +315,8 @@ void main() {
       for (var i = 0; i < 90; i++) {
         drift.step(1 / 60, pull: 0.5);
         for (final (j, height) in drift.heights.indexed) {
-          expect(height, inInclusiveRange(0, SnowDrift.highest));
-          if (drift.edge[j] > 15) expect(height, lessThan(13));
+          expect(height, inInclusiveRange(0, _highest));
+          if (drift.edge[j] > 15) expect(height, lessThan(_highest * 0.9));
         }
       }
     });
@@ -345,6 +371,56 @@ void main() {
     expect(drift.heights[rim], closeTo(before, 0.3));
   });
 
+  group('a limit', () {
+    const limit = _highest * 0.6;
+
+    test('makes it lower, not flatter, and is kept', () {
+      final usual = _drift(SnowCrumbs()).heights;
+      final drift = _drift(SnowCrumbs());
+      expect(drift.resize(_width, _radius, limit: limit), isTrue);
+      expect(drift.resize(_width, _radius, limit: limit), isFalse);
+      void expectLow() {
+        for (final (i, height) in drift.heights.indexed) {
+          expect(height, closeTo(usual[i] * 0.6, 0.2), reason: 'column $i');
+        }
+      }
+
+      expectLow();
+      expect(drift.step(60), double.infinity, reason: 'no room to grow');
+      drift.sweep(const Offset(100, -5), const Offset(280, -5));
+      _run(drift, 40);
+      expectLow();
+      for (var i = 0; i < 60; i++) {
+        drift.step(1 / 60, pull: 0.5);
+        expect(drift.heights.reduce(max), lessThanOrEqualTo(limit));
+      }
+    });
+
+    test('has the snow grow back slowly once it is gone', () {
+      final drift = _drift(SnowCrumbs())..resize(_width, _radius, limit: limit);
+      final before = _snow(drift);
+      expect(drift.resize(_width, _radius), isTrue);
+      expect(_snow(drift), closeTo(before, 0.001));
+      _run(drift, 30);
+      _expectSame(drift, _drift(SnowCrumbs()), within: 0.2);
+    });
+
+    test('leaves lower snow as it is', () {
+      final drift = _drift(SnowCrumbs(), snowedFor: 2);
+      final before = _snow(drift);
+      drift.resize(_width, _radius, limit: limit);
+      expect(_snow(drift), closeTo(before, 0.001));
+    });
+
+    test('makes the place it claims smaller', () {
+      final drift = _drift(SnowCrumbs())..resize(_width, _radius, limit: limit);
+      expect(drift.claims(const Offset(190, -limit / 2)), isTrue);
+      for (var x = 0.0; x <= _width; x++) {
+        expect(drift.claims(Offset(x, -limit - _above - 0.5)), isFalse);
+      }
+    });
+  });
+
   group('any bar, any time', () {
     test('a new width leaves the snow where it lies', () {
       final drift = _drift(SnowCrumbs())
@@ -368,7 +444,7 @@ void main() {
         ..resize(_width + 60, _radius)
         ..step(1 / 60);
       expect(_heightAt(drift, _width + 20), lessThan(0.1));
-      expect(_heightAt(drift, 200), greaterThan(8));
+      expect(_heightAt(drift, 200), greaterThan(_highest / 2));
     });
 
     test('a new width in the middle of a slide loses nothing', () {
@@ -377,7 +453,7 @@ void main() {
       drift
         ..resize(_width - 10, _radius)
         ..step(1 / 60, pull: 0.7);
-      expect(_heightAt(drift, 200), greaterThan(8));
+      expect(_heightAt(drift, 200), greaterThan(_highest / 2));
     });
 
     test('changing the width again and again never piles it up', () {

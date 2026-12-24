@@ -26,11 +26,11 @@ class SnowDrift extends ChangeNotifier {
   final double _snowedFor;
   final math.Random _dice;
 
-  /// The most snow a column can hold (dp). The waves leave about four fifths
-  /// of it on average. Any higher and it would cover what stands above the
-  /// bars: cards sit 12 dp above the navbar, and the text of the chat's reply
-  /// bar ends about 17 dp above the field.
-  static const double highest = 14;
+  /// The most snow a column can hold (dp); the waves leave about four fifths
+  /// of it on average. The owner chose it to look as in the video. It covers a
+  /// little of what stands above the bars, such as the lowest few dp of a card
+  /// over the navbar. Where that has to stay readable, [resize] takes a limit.
+  static const double highest = 20;
 
   /// The snow's ends rise over this much longer a way than the bar's corners
   /// (dp): round shoulders instead of a lid.
@@ -54,17 +54,14 @@ class SnowDrift extends ChangeNotifier {
   /// snow: tapping a button leaves the snow alone.
   static const double _onBar = 10;
 
-  /// Snow higher than this (dp) is there to be swept: well over the thin line,
-  /// which nobody aims at.
-  static const double _worthSweeping = 4;
-
-  /// By how much a fingertip may miss the snow (dp). Not up to the last
-  /// message of a chat, though, which ends 24 dp above the field.
+  /// By how much a fingertip may miss the snow (dp). Only a little: the last
+  /// message of a chat ends 24 dp above the field, and swipes there are its.
   static const double _nearMiss = highest < 22 ? 22 - highest : 0;
 
-  /// Snow that makes one crumb (dp²).
+  /// Snow that makes one crumb (dp²). All the snow on a phone's bar makes no
+  /// more than [SnowCrumbs.most].
   @visibleForTesting
-  static const double crumb = 50;
+  static const double crumb = 70;
 
   /// How fast sliding snow gains speed on a bar standing upright (dp/s²), and
   /// how soon it stops once the bar is level again (s).
@@ -73,6 +70,7 @@ class SnowDrift extends ChangeNotifier {
 
   double _width = 0;
   double _radius = 0;
+  double _limit = 0;
 
   double get spacing => _spacing;
   double _spacing = 0;
@@ -109,13 +107,16 @@ class SnowDrift extends ChangeNotifier {
   /// Snow that left the drift but is too little for a crumb yet (dp²).
   double _loose = 0;
 
-  /// Fits the drift to a bar [width] dp wide with corners of [radius]. The
-  /// snow stays where it lies; what a wider bar adds is bare. Returns whether
-  /// that changed anything. Does not notify: a painter may call it.
-  bool resize(double width, double radius) {
-    if (width <= 0 || (width == _width && radius == _radius)) return false;
+  /// Fits the drift to a bar [width] dp wide with corners of [radius], where
+  /// the snow may lie up to [limit] dp high. The snow stays where it lies: what
+  /// is above a new limit is gone, what a wider bar adds is bare. Returns
+  /// whether that changed anything. Does not notify: a painter may call it.
+  bool resize(double width, double radius, {double limit = highest}) {
+    if (width <= 0) return false;
+    if (width == _width && radius == _radius && limit == _limit) return false;
     _width = width;
     _radius = radius;
+    _limit = limit;
     final before = _heights;
     final spacingBefore = _spacing;
     final count = math.max(2, (width / _column).round() + 1);
@@ -135,7 +136,7 @@ class SnowDrift extends ChangeNotifier {
           0.12 * math.sin(x / 24 + _longWave) +
           0.07 * math.sin(x / 10.5 + _shortWave);
       _edge[i] = corner * (1 - _arc(inwards / corner));
-      _room[i] = highest * _arc(inwards / (corner + _shoulder));
+      _room[i] = limit * _arc(inwards / (corner + _shoulder));
       _full[i] = _room[i] * wave;
       _heights[i] = before.isEmpty
           ? _full[i] * (1 - _missingAfter(_snowedFor))
@@ -164,13 +165,12 @@ class SnowDrift extends ChangeNotifier {
     return 0;
   }
 
-  /// Whether a finger at [place] is on snow, not just near a bar.
-  bool liesAt(Offset place) {
+  /// Whether a finger at [place] is the snow's: where it lies once full, be
+  /// it swept bare just now. People wipe back and forth.
+  bool claims(Offset place) {
     if (place.dx < 0 || place.dx > _width || _heights.isEmpty) return false;
     final i = (place.dx / _spacing).round();
-    return _heights[i] > _worthSweeping &&
-        place.dy <= _edge[i] &&
-        place.dy >= _edge[i] - _heights[i] - _nearMiss;
+    return place.dy <= _edge[i] && place.dy >= _edge[i] - _full[i] - _nearMiss;
   }
 
   /// A finger went [from] one place [to] another, [speed] dp a second to the

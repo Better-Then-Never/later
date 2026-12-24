@@ -1,6 +1,8 @@
-// A sweep belongs to the snow: a sideways drag that starts on it does not also
-// swipe what lies behind the bar. Everything else still reaches the page.
+// A sweep belongs to the snow: a sideways drag that starts where it lies, or
+// grows back, does not also swipe what is behind the bar. Everything else still
+// reaches the page, and the snow leaves an open reply readable.
 import 'dart:async';
+import 'dart:math';
 import 'dart:ui' show GestureSettings;
 
 import 'package:flutter/material.dart';
@@ -18,11 +20,14 @@ import 'package:later/features/friends/friends_store.dart';
 import 'package:later/features/messages/chat_page.dart';
 import 'package:later/features/messages/chats_store.dart';
 import 'package:later/features/messages/messages_page.dart';
+import 'package:later/features/messages/widgets/message_bubble.dart';
 import 'package:later/features/messages/widgets/reply_bar.dart';
 import 'package:later/features/settings/settings_store.dart';
+import 'package:later/features/snow/engine/snow_drift.dart';
 import 'package:later/features/snow/snow.dart';
 import 'package:later/features/snow/widgets/snow_grip.dart';
 import 'package:later/shared/motion/app_tab_pager.dart';
+import 'package:later/shared/widgets/buttons/default_icon_button.dart';
 import 'package:provider/provider.dart';
 
 import '../../fakes/fake_repositories.dart';
@@ -102,6 +107,10 @@ void main() {
   Offset onSnow(WidgetTester tester) =>
       tester.getRect(find.byType(SnowLedge)).topCenter - const Offset(0, 6);
 
+  /// Right above it, where no finger touches the snow.
+  Offset aboveSnow(WidgetTester tester) =>
+      onSnow(tester) - const Offset(0, SnowDrift.highest + 24);
+
   /// Scrolls the page until a [type] is at [place]. Without it a test would
   /// pass for the wrong reason: with nothing there to swipe.
   Future<void> bringTo(WidgetTester tester, Offset place, String type) async {
@@ -131,12 +140,14 @@ void main() {
   }
 
   /// Swipes [by] so far: in small steps, or in a few large ones as a flick
-  /// does. There the first is a drag already, for everybody at once.
+  /// does. There the first is a drag already, for everybody at once. Then
+  /// [rest] seconds pass.
   Future<void> swipe(
     WidgetTester tester,
     Offset from,
     Offset by, {
     bool flick = false,
+    double rest = 1,
   }) async {
     final finger = await tester.startGesture(from);
     final steps = flick ? 4 : 60;
@@ -148,7 +159,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     await finger.up(timeStamp: Duration(milliseconds: 16 * steps + 1));
-    await letSnow(tester, 1);
+    await letSnow(tester, rest);
   }
 
   const right = Offset(200, 0);
@@ -251,12 +262,18 @@ void main() {
         final before = snowIn(driftIn(tester)!);
         final place = onSnow(tester);
         await bringTo(tester, place, 'Dismissible');
-        await swipe(tester, place, by, flick: flick);
-        expect(rowSwiped(), isFalse);
+        await swipe(tester, place, by, flick: flick, rest: 0);
         expect(snowIn(driftIn(tester)!), lessThan(before - 300));
 
-        // Now that the snow is gone, the same place is the row's again.
+        // Nor do more of them where the first left it bare: at once, and after
+        // a second.
         await swipe(tester, place, by, flick: flick);
+        await swipe(tester, place, by, flick: flick);
+        expect(rowSwiped(), isFalse);
+
+        final above = aboveSnow(tester);
+        await bringTo(tester, above, 'Dismissible');
+        await swipe(tester, above, by, flick: flick);
         expect(rowSwiped(), isTrue);
       });
     }
@@ -266,7 +283,7 @@ void main() {
       await tester.pumpWidget(await app(withNavbar(const MessagesPage())));
       await letSnow(tester, 35);
       final before = snowIn(driftIn(tester)!);
-      final place = onSnow(tester) - const Offset(0, 40);
+      final place = aboveSnow(tester);
       await bringTo(tester, place, 'Dismissible');
       await swipe(tester, place, right);
       expect(rowSwiped(), isTrue);
@@ -282,8 +299,11 @@ void main() {
       final place = onSnow(tester);
       await bringTo(tester, place, 'Dismissible');
       await swipe(tester, place, right);
-      expect(rowSwiped(), isFalse);
       await swipe(tester, place, right);
+      expect(rowSwiped(), isFalse);
+      final above = aboveSnow(tester);
+      await bringTo(tester, above, 'Dismissible');
+      await swipe(tester, above, right);
       expect(rowSwiped(), isTrue);
     });
 
@@ -298,11 +318,59 @@ void main() {
         final place = onSnow(tester) - const Offset(80, 4);
         await bringTo(tester, place, '_SwipeToReply');
         await swipe(tester, place, right, flick: flick);
-        expect(find.byType(ReplyBar), findsNothing);
         await swipe(tester, place, right, flick: flick);
+        expect(find.byType(ReplyBar), findsNothing);
+        final above = aboveSnow(tester);
+        await bringTo(tester, above, '_SwipeToReply');
+        await swipe(tester, above, right, flick: flick);
         expect(find.byType(ReplyBar), findsOneWidget);
       });
     }
+
+    testPage('an open reply is not snowed in, and the field stays as it is', (
+      tester,
+    ) async {
+      onPhone(tester);
+      await tester.pumpWidget(await app(const ChatPage(friendUid: 'u0')));
+      await letSnow(tester, 35);
+      await tester.enterText(find.byType(TextField), 'On my way');
+      await tester.pump();
+
+      final drift = driftIn(tester)!;
+      final field = tester.state<EditableTextState>(find.byType(EditableText));
+      final place = tester.getRect(find.byType(SnowLedge));
+      double top() => drift.heights.reduce(max);
+      void expectSameField() {
+        expect(driftIn(tester), same(drift));
+        expect(tester.state(find.byType(EditableText)), same(field));
+        expect(field.textEditingValue.text, 'On my way');
+        expect(field.widget.focusNode.hasFocus, isTrue);
+        expect(tester.getRect(find.byType(SnowLedge)), place);
+      }
+
+      final usual = top();
+      expect(usual, greaterThan(SnowDrift.highest * 0.9));
+      await tester.drag(find.byType(MessageBubble).first, right);
+      await letSnow(tester, 0.4);
+      expect(find.byType(ReplyBar), findsOneWidget);
+      expectSameField();
+      for (var i = 0; i < 40; i++) {
+        // Where its text ends if that is enlarged.
+        expect(top(), inInclusiveRange(10, 13));
+        await letSnow(tester, 1);
+      }
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ReplyBar),
+          matching: find.byType(DefaultIconButton),
+        ),
+      );
+      await letSnow(tester, 35);
+      expect(find.byType(ReplyBar), findsNothing);
+      expectSameField();
+      expect(top(), closeTo(usual, 0.2));
+    });
   });
 
   for (final (name, by, flick) in ways) {
@@ -323,8 +391,10 @@ void main() {
       // More than half the page, or it would swing back.
       final place = onSnow(tester) - Offset(by.dx / 2, 0);
       await swipe(tester, place, by * 1.2, flick: flick);
-      expect(told, isEmpty);
       await swipe(tester, place, by * 1.2, flick: flick);
+      expect(told, isEmpty);
+      final above = aboveSnow(tester) - Offset(by.dx / 2, 0);
+      await swipe(tester, above, by * 1.2, flick: flick);
       expect(told, [by.dx < 0 ? 2 : 0]);
     });
   }
@@ -472,14 +542,26 @@ void main() {
       expect(got, isEmpty);
     });
 
-    testWidgets('all of it where the snow is swept away', (tester) async {
+    testWidgets('a swipe that only passes through the snow', (tester) async {
+      onPhone(tester);
+      await tester.pumpWidget(app());
+      await letSnow(tester, 35);
+      final before = snowIn(driftIn(tester)!);
+      // Where the last message of a chat ends.
+      final edge = tester.getRect(find.byType(SnowLedge)).topCenter;
+      await swipe(tester, edge - const Offset(80, 24), const Offset(160, 20));
+      expect(got, ['swipe']);
+      expect(snowIn(driftIn(tester)!), lessThan(before - 300));
+    });
+
+    testWidgets('a tap where the snow was swept away', (tester) async {
       onPhone(tester);
       await tester.pumpWidget(app());
       await letSnow(tester, 35);
       final place = onSnow(tester);
-      await swipe(tester, place, right);
-      await swipe(tester, place, right);
-      expect(got, ['swipe']);
+      await swipe(tester, place, right, rest: 0);
+      await tester.tapAt(place);
+      expect(got, ['tap']);
     });
 
     testWidgets('on a sheet over the page', (tester) async {

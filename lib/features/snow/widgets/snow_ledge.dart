@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
+import '../../../core/theme/app_motion.dart';
 import '../engine/snow_bank.dart';
+import '../engine/snow_drift.dart';
 import '../engine/snow_weather.dart';
 import '../painting/drift_painter.dart';
 import '../painting/particle_painters.dart';
@@ -16,10 +18,20 @@ import 'snow_scope.dart';
 /// page behind the drift, `SnowGrip` keeps sideways drags.
 /// Without a `SnowHost` above, this is just [child].
 class SnowLedge extends StatefulWidget {
-  const SnowLedge({super.key, required this.radius, required this.child});
+  const SnowLedge({
+    super.key,
+    required this.radius,
+    this.room,
+    required this.child,
+  });
 
   /// Of the bar's top corners: the snow bends round them.
   final double radius;
+
+  /// How high the snow may lie (dp), when something close above the bar has to
+  /// stay readable. As soon as this changes the snow sinks to it, or has room
+  /// to grow back.
+  final double? room;
   final Widget child;
 
   @override
@@ -78,15 +90,21 @@ class _SnowLedgeState extends State<SnowLedge> {
       children: [
         SnowLayer(painter: isBare ? null : CrumbPainter(bank.crumbs, pictures)),
         widget.child,
-        SnowLayer(
-          painter: isBare
-              ? null
-              : DriftPainter(
-                  bank.drift,
-                  pictures,
-                  radius: widget.radius,
-                  onResized: scope.weather.clock.wake,
-                ),
+        TweenAnimationBuilder(
+          tween: Tween(end: widget.room ?? SnowDrift.highest),
+          duration: AppMotion.of(context, AppMotion.standard),
+          curve: AppMotion.emphasizedCurve,
+          builder: (context, room, _) => SnowLayer(
+            painter: isBare
+                ? null
+                : DriftPainter(
+                    bank.drift,
+                    pictures,
+                    radius: widget.radius,
+                    limit: room,
+                    onResized: scope.weather.clock.wake,
+                  ),
+          ),
         ),
       ],
     );

@@ -134,17 +134,17 @@ void main() {
     expect(isSwept(bank, 190), isFalse);
   });
 
-  test('snow is found on the screen, unless it is covered or gone', () {
+  test('it claims a place on the screen, unless it is covered or gone', () {
     var isLaidOut = true;
     final bank = _bank(toBar: (place) => isLaidOut ? place - _bar : null);
     final place = _bar + const Offset(190, -5);
-    expect(bank.liesAt(place), isTrue);
-    expect(bank.liesAt(place - const Offset(0, 40)), isFalse);
+    expect(bank.claims(place), isTrue);
+    expect(bank.claims(place - const Offset(0, 40)), isFalse);
     bank.isCovered = true;
-    expect(bank.liesAt(place), isFalse);
+    expect(bank.claims(place), isFalse);
     bank.isCovered = false;
     isLaidOut = false;
-    expect(bank.liesAt(place), isFalse);
+    expect(bank.claims(place), isFalse);
   });
 
   test('covered snow does not grow, but crumbs in the air still land', () {

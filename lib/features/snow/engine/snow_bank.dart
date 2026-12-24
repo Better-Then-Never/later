@@ -47,10 +47,10 @@ class SnowBank {
     return math.min(wait, crumbs.step(dt));
   }
 
-  /// Whether a finger there is on this snow and can reach it.
-  bool liesAt(Offset onScreen) {
+  /// Whether a finger there is this snow's, and can reach it.
+  bool claims(Offset onScreen) {
     final place = isCovered ? null : _toBar(onScreen);
-    return place != null && drift.liesAt(place);
+    return place != null && drift.claims(place);
   }
 
   /// Follows every finger on the screen, also those that come from somewhere

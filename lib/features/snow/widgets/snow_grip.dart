@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../engine/snow_weather.dart';
 
-/// Keeps a sweep through lying snow to the snow: a sideways drag that starts
-/// there must not also swipe the row or the tab behind it.
+/// Keeps a sweep to the snow: a sideways drag that starts where snow lies, or
+/// grows back, must not also swipe the row or the tab behind it.
 ///
 /// The sweeping is not done here: [SnowWeather] follows every finger. It
 /// cannot claim one though, as it only hears of a move after all recognizers.
@@ -68,7 +68,7 @@ class RenderSnowGrip extends RenderBox {
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
     if (event is PointerDownEvent) {
-      if (_onPage.isEmpty && weather.liesAt(event.position)) {
+      if (_onPage.isEmpty && weather.claims(event.position)) {
         _drag.addPointer(event);
       } else {
         _onPage.add(event.pointer);

@@ -21,7 +21,8 @@ class SnowCrumbs extends ChangeNotifier {
   static const double largest = 7;
   static const double cell = 12;
 
-  static const int _pool = 96;
+  /// The most that are in the air at once.
+  static const int most = 96;
 
   /// Snow is light: the air lets a crumb fall this fast (dp/s) and no
   /// faster, and brakes any other speed within about [_settle] seconds.
@@ -31,14 +32,14 @@ class SnowCrumbs extends ChangeNotifier {
   /// How far under the bar the last bit of a crumb gets (dp).
   static const double _shrink = 16;
 
-  final _x = Float64List(_pool);
-  final _y = Float64List(_pool);
-  final _vx = Float64List(_pool);
-  final _vy = Float64List(_pool);
-  final _angle = Float64List(_pool);
+  final _x = Float64List(most);
+  final _y = Float64List(most);
+  final _vx = Float64List(most);
+  final _vy = Float64List(most);
+  final _angle = Float64List(most);
 
   /// Its share of [largest]; 0: not in the air.
-  final _size = Float64List(_pool);
+  final _size = Float64List(most);
 
   int _next = 0;
   double _end = 0;
@@ -50,7 +51,7 @@ class SnowCrumbs extends ChangeNotifier {
   SpriteBatch _sprites = _batch(1);
 
   static SpriteBatch _batch(double pixelRatio) =>
-      SpriteBatch(_pool, cell: cell, cells: kinds, pixelRatio: pixelRatio);
+      SpriteBatch(most, cell: cell, cells: kinds, pixelRatio: pixelRatio);
 
   void resize(double barHeight, {required double pixelRatio}) {
     _end = barHeight + _shrink;
@@ -60,7 +61,7 @@ class SnowCrumbs extends ChangeNotifier {
   /// Throws a crumb from ([x], [y]) at about ([vx], [vy]) dp a second.
   void add(double x, double y, double vx, double vy) {
     final i = _next;
-    _next = (i + 1) % _pool;
+    _next = (i + 1) % most;
     _x[i] = x;
     _y[i] = y;
     _vx[i] = vx + 60 * (_dice.nextDouble() - 0.5);
@@ -78,7 +79,7 @@ class SnowCrumbs extends ChangeNotifier {
     final kept = math.exp(-dt / _settle);
     final braking = _settle * (1 - kept);
     _flying = false;
-    for (var i = 0; i < _pool; i++) {
+    for (var i = 0; i < most; i++) {
       if (_size[i] == 0) continue;
       _x[i] += _vx[i] * braking;
       _y[i] += _fall * dt + (_vy[i] - _fall) * braking;

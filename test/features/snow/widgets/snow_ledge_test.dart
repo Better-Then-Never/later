@@ -1,13 +1,17 @@
 // Snow on a bar: swept by the fingers that pass, left alone under a sheet or
 // another page, and never in the way of the bar itself.
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:later/features/snow/engine/snow_drift.dart';
 import 'package:later/features/snow/engine/snow_quality.dart';
 import 'package:later/features/snow/engine/snow_weather.dart';
+import 'package:later/features/snow/painting/drift_painter.dart';
+import 'package:later/features/snow/painting/particle_painters.dart';
 import 'package:later/features/snow/painting/snow_pictures.dart';
 import 'package:later/features/snow/snow.dart';
 import 'package:later/features/snow/widgets/snow_layer.dart';
@@ -30,11 +34,13 @@ void main() {
   Widget bar({
     double width = 300,
     double height = 60,
+    double? room,
     Widget child = const Text('bar'),
   }) => Align(
     alignment: Alignment.bottomCenter,
     child: SnowLedge(
       radius: 20,
+      room: room,
       child: SizedBox(width: width, height: height, child: child),
     ),
   );
@@ -129,7 +135,7 @@ void main() {
     await tester.tapAt(ledge.topRight + const Offset(-60, -6));
     double heightAt(double x) => drift.heights[(x / drift.spacing).round()];
     expect(heightAt(300 - 60 / 1.12), lessThan(2));
-    expect(heightAt(300 - 60 / 1.12 - 60), greaterThan(8));
+    expect(heightAt(300 - 60 / 1.12 - 60), greaterThan(SnowDrift.highest / 2));
   });
 
   testWidgets('dragging a sheet over it sweeps nothing', (tester) async {
@@ -204,6 +210,33 @@ void main() {
     await tester.pumpWidget(app(bar(width: 500, height: 150)));
     await letSnow(tester, 35);
     expect(snowIn(drift), greaterThan(full * 1.5));
+  });
+
+  testWidgets('with less room over it the snow sinks, then grows back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app(bar()));
+    await letSnow(tester, 35);
+    final drift = driftIn(tester)!;
+    double top() => drift.heights.reduce(max);
+    final usual = top();
+    final (page, inBar) = (tester.element(find.text('bar')), find.text('bar'));
+
+    await tester.pumpWidget(app(bar(room: 10)));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(top(), inExclusiveRange(10, usual), reason: 'on its way');
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(top(), inInclusiveRange(9, 10));
+    await letSnow(tester, 10);
+    expect(top(), inInclusiveRange(9, 10));
+
+    await tester.pumpWidget(app(bar()));
+    await letSnow(tester, 1);
+    expect(top(), lessThan(usual * 0.8), reason: 'it does not jump up');
+    await letSnow(tester, 35);
+    expect(top(), closeTo(usual, 0.2));
+    expect(driftIn(tester), same(drift));
+    expect(tester.element(inBar), same(page));
   });
 
   testWidgets('without drifts the bar is bare at once, then snowed in again', (
@@ -309,6 +342,18 @@ void main() {
       expect(snowIn(driftIn(tester)!), greaterThan(full * 1.5));
     });
 
+    testWidgets('more room above a bar gets more', (tester) async {
+      await tester.pumpWidget(quiet(bar(room: 10)));
+      await letSnow(tester, 60);
+      final low = snowIn(driftIn(tester)!);
+      await tester.pumpWidget(quiet(bar()));
+      await letSnow(tester, 35);
+      expect(
+        snowIn(driftIn(tester)!),
+        closeTo(low * SnowDrift.highest / 10, low * 0.05),
+      );
+    });
+
     testWidgets('snow grows on when a dialog over it closes', (tester) async {
       await tester.pumpWidget(quiet(bar()));
       await letSnow(tester, 2);
@@ -338,14 +383,18 @@ void main() {
               .first,
         )
         .children;
-    expect(order.map((child) => child.runtimeType), [
-      SnowLayer,
-      SizedBox,
-      SnowLayer,
-    ]);
-    expect(order.first, isNot(order.last));
-    final [crumbs, _, drift] = order;
-    expect('${(crumbs as SnowLayer).painter}', contains('CrumbPainter'));
-    expect('${(drift as SnowLayer).painter}', contains('DriftPainter'));
+    expect(order, hasLength(3));
+    expect(order[1], isA<SizedBox>());
+    final [crumbs, drift] = tester
+        .widgetList<SnowLayer>(
+          find.descendant(
+            of: find.byType(SnowLedge),
+            matching: find.byType(SnowLayer),
+          ),
+        )
+        .toList();
+    expect(order.first, same(crumbs));
+    expect(crumbs.painter, isA<CrumbPainter>());
+    expect(drift.painter, isA<DriftPainter>());
   });
 }

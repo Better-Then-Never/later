@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:later/features/snow/engine/snow_bank.dart';
+import 'package:later/features/snow/engine/snow_drift.dart';
 import 'package:later/features/snow/engine/snow_quality.dart';
 import 'package:later/features/snow/engine/snow_tilt.dart';
 import 'package:later/features/snow/engine/snow_weather.dart';
@@ -485,8 +486,8 @@ void main() {
       final bank = addBar();
       await letSnow(tester, 60);
       expect(snowIn(bank.drift), greaterThan(3000));
-      // 14 dp in steps of a tenth, not thirty a second.
-      expect(steps, lessThan(200));
+      // A tenth of a dp each, not thirty a second.
+      expect(steps, lessThan(SnowDrift.highest * 10));
     });
 
     testWeather('wakes under a finger', (tester) async {
