@@ -285,6 +285,82 @@ void main() {
       expect(_heightAt(drift, 6), lessThan(1));
     });
 
+    group('a finger that is on the bar as much as in the snow,', () {
+      /// The share that is left of every column, by its distance from [x].
+      List<({double away, double share})> left(
+        SnowDrift drift,
+        List<double> before,
+        double x,
+      ) => [
+        for (var i = 0; i < before.length; i++)
+          if (before[i] > 1.5)
+            (away: i * drift.spacing - x, share: drift.heights[i] / before[i]),
+      ];
+
+      /// Nothing stands out: the farther from [x], the more is left.
+      void expectNoHat(SnowDrift drift, List<double> before, double x) {
+        final columns = left(drift, before, x);
+        for (final a in columns) {
+          for (final b in columns) {
+            if (a.away * b.away < 0 || a.away.abs() > b.away.abs()) continue;
+            expect(a.share, lessThan(b.share + 0.06), reason: '$a and $b');
+          }
+        }
+      }
+
+      for (final (bar, width, radius) in [
+        ('a small button', 48.0, 24.0),
+        ('a button', 52.0, 26.0),
+        ('the text field', 266.0, 25.0),
+        ('the navbar', _width, _radius),
+      ]) {
+        test('takes of $bar all within its reach or nothing', () {
+          for (var y = -8.0; y <= radius + 12; y++) {
+            for (final x in [width / 2, 40.0, 26.0, 14.0, 5.0, 1.0, -6.0]) {
+              final drift = SnowDrift(
+                SnowCrumbs(),
+                snowedFor: 60,
+                random: Random(1),
+              )..resize(width, radius);
+              final before = [...drift.heights];
+              final swept = drift.sweep(Offset(x, y), Offset(x, y));
+              expectNoHat(drift, before, x);
+              // Low enough it is on the bar, wherever that is touched.
+              if (y > radius) expect(swept, isFalse, reason: 'at $x, $y');
+            }
+          }
+        });
+      }
+
+      test('leaves smooth walls on a button at any speed', () {
+        for (final (from, to) in const [
+          (Offset(26, -40), Offset(26, 30)),
+          (Offset(4, -40), Offset(40, 30)),
+          (Offset(-30, -20), Offset(60, 24)),
+          (Offset(-40, 13), Offset(90, 13)),
+          (Offset(26, 14), Offset(70, 14)),
+        ]) {
+          for (final events in [70, 20, 6, 3]) {
+            final drift = SnowDrift(
+              SnowCrumbs(),
+              snowedFor: 60,
+              random: Random(1),
+            )..resize(52, 26);
+            for (var i = 0; i < events; i++) {
+              drift.sweep(
+                Offset.lerp(from, to, i / events)!,
+                Offset.lerp(from, to, (i + 1) / events)!,
+              );
+            }
+            for (var i = 3; i < drift.heights.length - 2; i++) {
+              final step = drift.heights[i] - drift.heights[i - 1];
+              expect(step.abs(), lessThan(2.5), reason: '$from to $to');
+            }
+          }
+        }
+      });
+    });
+
     test('swept snow grows back', () {
       final drift = _drift(SnowCrumbs())
         ..sweep(const Offset(100, -5), const Offset(280, -5));

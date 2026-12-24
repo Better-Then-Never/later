@@ -187,35 +187,44 @@ class SnowDrift extends ChangeNotifier {
   /// right. Returns whether it touched any snow.
   bool sweep(Offset from, Offset to, {double speed = 0}) {
     if (_heights.isEmpty) return false;
-    final left = math.min(from.dx, to.dx);
-    final right = math.max(from.dx, to.dx);
-    final first = math.max(0, ((left - _finger) / _spacing).ceil());
+    // As if it rested at every column it passed: it leaves the same however
+    // fast it goes.
+    final stops = ((to.dx - from.dx).abs() / _spacing).ceil();
+    var swept = false;
+    for (var i = 0; i <= stops; i++) {
+      final place = stops == 0 ? to : Offset.lerp(from, to, i / stops)!;
+      swept |= _clearRound(place, speed);
+    }
+    if (swept) _changed();
+    return swept;
+  }
+
+  /// Takes the snow round a [finger], as smooth walls: all of it or none.
+  bool _clearRound(Offset finger, double speed) {
+    // On the bar or not is judged by the edge under the finger, or by where
+    // the outermost snow lies. Judged column by column, a tap on a round
+    // button would take the snow's low ends and leave its middle standing.
+    final under = math.min(finger.dx / _spacing, _edge.length - 2.0);
+    if (finger.dy > _at(_edge, math.max(1.0, under)) + _onBar) return false;
+    final first = math.max(0, ((finger.dx - _finger) / _spacing).ceil());
     final last = math.min(
       _heights.length - 1,
-      ((right + _finger) / _spacing).floor(),
+      ((finger.dx + _finger) / _spacing).floor(),
     );
     var swept = false;
     for (var i = first; i <= last; i++) {
-      // Where the finger was as it passed closest to this column.
-      final x = (i * _spacing).clamp(left, right);
-      final y = left == right
-          ? to.dy
-          : from.dy + (to.dy - from.dy) * (x - from.dx) / (to.dx - from.dx);
-      if (y > _edge[i] + _onBar) continue;
-      // Down to the finger's lower side, with smooth walls. They reach up to
-      // full snow, not to what is left of it: a finger held still takes
-      // nothing more.
-      final under = math.max(_thinLine, _edge[i] - y - _finger);
-      final away = (i * _spacing - x).abs() / _finger;
+      // Down to the finger's lower side. The walls reach up to full snow, not
+      // to what is left of it: a finger held still takes nothing more.
+      final floor = math.max(_thinLine, _edge[i] - finger.dy - _finger);
+      final away = (i * _spacing - finger.dx).abs() / _finger;
       final wall = away * away * (3 - 2 * away);
       final top = math.max(_full[i], _heights[i]);
-      final stays = under + (top - under) * wall;
+      final stays = floor + (top - floor) * wall;
       if (_heights[i] <= stays) continue;
       _shed((_heights[i] - stays) * _spacing, () => _toss(i, top, speed));
       _heights[i] = stays;
       swept = true;
     }
-    if (swept) _changed();
     return swept;
   }
 
